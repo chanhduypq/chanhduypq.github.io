@@ -96,6 +96,7 @@
     bits.name.style.color = HEX.test(theme.accent || '') ? theme.accent : '';
     bits.note.textContent = theme.note || '';
     band.style.backgroundImage = 'url("' + theme.url + '")';
+    band.setAttribute('data-page', key || '');
     if (band.hidden) band.hidden = false;
   }
 

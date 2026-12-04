@@ -38,11 +38,6 @@
   <script src="/static/js/feature_select2.js"></script>
   
   <script src="/static/js/upgrade_banner.js"></script>
-<script>
-  window.DEMO_TRACKING_URL = 'https://script.google.com/macros/s/AKfycbzEmwfXAZi4pDl_4qUbMAfEUXGqwnyVeZIpJCyPkiLZR7gtVw7rpOBPFNOkGetRLiJeog/exec';
-  window.DEMO_AI_MESSAGE = "Công Tuệ chưa phát hành nên chỉ mới chạy được ở laptop của em thôi, chưa chạy được online, nếu muốn chạy được thì liên hệ với em để em gởi file exe cài đặt hệ thống để có thể chạy thử";
-</script>
-<script src="/static/js/demo_tracking.js"></script>
 </head>
 <body>
   <button type="button" class="back-to-top" id="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang" hidden>
@@ -144,7 +139,7 @@
 
     
     
-    <div class="btn-group" id="nav-track">
+    <div class="btn-group" id="nav-track" style="display:none">
       <a href="#" class="btn btn-warning btn-sm dropdown-toggle" role="button"
          data-nav-group="track"
          data-bs-toggle="dropdown" aria-expanded="false"
@@ -152,15 +147,9 @@
       <ul class="dropdown-menu" id="nav-track-menu">
         <li>
 
-
-<a href="/history.html" class="btn btn-warning btn-sm nav-sub nav-sub-orange"
-   data-nav="history">Lịch sử</a>
 </li>
         <li>
 
-
-<a href="/capability.html" class="btn btn-outline-primary btn-sm nav-sub nav-sub-teal"
-   data-nav="capability">Năng lực</a>
 </li>
         
         
@@ -175,6 +164,48 @@
     </div>
     
         
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
   </div>
   
   
@@ -339,7 +370,7 @@
   
   <div class="feature-theme" id="feature-theme" hidden>
   </div>
-  <script type="application/json" id="feature-theme-map">{"baby_care": {"accent": "#8b2357", "icon": "fa fa-child", "key": "baby_care", "label": "M\u1eb9 v\u00e0 b\u00e9", "note": "Theo d\u00f5i ch\u0103m s\u00f3c m\u1eb9 v\u00e0 b\u00e9 t\u1eeb 0 \u0111\u1ebfn 12 th\u00e1ng", "path": "feature_theme/baby_care.svg", "url": "/static/feature_theme/baby_care.svg"}, "document_converter": {"accent": "#2b5b82", "icon": "fa fa-exchange", "key": "document_converter", "label": "PDF \u2194 Word", "note": "Chuy\u1ec3n file PDF sang Word v\u00e0 ng\u01b0\u1ee3c l\u1ea1i", "path": "feature_theme/document_converter.svg", "url": "/static/feature_theme/document_converter.svg"}, "document_draft": {"accent": "#3f2786", "icon": "fa fa-pencil-square-o", "key": "document_draft", "label": "So\u1ea1n v\u0103n b\u1ea3n", "note": "So\u1ea1n v\u0103n b\u1ea3n theo m\u1eabu c\u00f3 s\u1eb5n", "path": "feature_theme/document_draft.svg", "url": "/static/feature_theme/document_draft.svg"}, "facebook_post": {"accent": "#23478b", "icon": "fa fa-facebook-square", "key": "facebook_post", "label": "T\u1ea1o b\u00e0i \u0111\u0103ng Facebook", "note": "So\u1ea1n b\u00e0i \u0111\u0103ng Facebook theo ch\u1ee7 \u0111\u1ec1", "path": "feature_theme/facebook_post.svg", "url": "/static/feature_theme/facebook_post.svg"}, "finance": {"accent": "#21734a", "icon": "fa fa-money", "key": "finance", "label": "Qu\u1ea3n l\u00fd t\u00e0i ch\u00ednh", "note": "H\u1ed3 s\u01a1 thu chi h\u1ed9 gia \u0111\u00ecnh v\u00e0 k\u1ebf ho\u1ea1ch chi ti\u00eau", "path": "feature_theme/finance.svg", "url": "/static/feature_theme/finance.svg"}, "history_materials": {"accent": "#784e36", "icon": "fa fa-history", "key": "history_materials", "label": "T\u01b0 li\u1ec7u l\u1ecbch s\u1eed", "note": "T\u01b0 li\u1ec7u l\u1ecbch s\u1eed Vi\u1ec7t Nam", "path": "feature_theme/history_materials.svg", "url": "/static/feature_theme/history_materials.svg"}, "human_assessment": {"accent": "#24657b", "icon": "fa fa-user", "key": "human_assessment", "label": "\u0110\u00e1nh gi\u00e1 con ng\u01b0\u1eddi", "note": "Quan s\u00e1t n\u0103ng l\u1ef1c v\u00e0 h\u00e0nh vi theo ti\u00eau ch\u00ed", "path": "feature_theme/human_assessment.svg", "url": "/static/feature_theme/human_assessment.svg"}, "investment": {"accent": "#1f6b61", "icon": "fa fa-line-chart", "key": "investment", "label": "\u0110\u1ea7u t\u01b0 t\u00e0i ch\u00ednh", "note": "K\u1ebf ho\u1ea1ch \u0111\u1ea7u t\u01b0, l\u00e3i su\u1ea5t v\u00e0 d\u00f2ng ti\u1ec1n", "path": "feature_theme/investment.svg", "url": "/static/feature_theme/investment.svg"}, "legal": {"accent": "#273486", "icon": "fa fa-gavel", "key": "legal", "label": "Lu\u1eadt S\u01b0", "note": "Kho v\u0103n b\u1ea3n ph\u00e1p lu\u1eadt v\u00e0 so\u1ea1n th\u1ea3o h\u1ed3 s\u01a1", "path": "feature_theme/legal.svg", "url": "/static/feature_theme/legal.svg"}, "livestream": {"accent": "#8b2323", "icon": "fa fa-video-camera", "key": "livestream", "label": "Livestream", "note": "Ph\u00e1t tr\u1ef1c ti\u1ebfp t\u1edbi nhi\u1ec1u n\u1ec1n t\u1ea3ng c\u00f9ng l\u00fac", "path": "feature_theme/livestream.svg", "url": "/static/feature_theme/livestream.svg"}, "outreach": {"accent": "#8c5c21", "icon": "fa fa-bullhorn", "key": "outreach", "label": "Ti\u1ebfp c\u1eadn kh\u00e1ch h\u00e0ng", "note": "L\u00ean danh s\u00e1ch v\u00e0 li\u00ean h\u1ec7 kh\u00e1ch h\u00e0ng", "path": "feature_theme/outreach.svg", "url": "/static/feature_theme/outreach.svg"}, "real_estate": {"accent": "#7a631f", "icon": "fa fa-home", "key": "real_estate", "label": "B\u1ea5t \u0111\u1ed9ng s\u1ea3n", "note": "S\u1ed5 tay nh\u00e0 \u0111\u1ea5t: di\u1ec7n t\u00edch, chi ph\u00ed, gi\u1ea5y t\u1edd", "path": "feature_theme/real_estate.svg", "url": "/static/feature_theme/real_estate.svg"}, "video": {"accent": "#632786", "icon": "fa fa-film", "key": "video", "label": "Video AI", "note": "D\u1ef1ng video thuy\u1ebft minh ngay tr\u00ean m\u00e1y", "path": "feature_theme/video.svg", "url": "/static/feature_theme/video.svg"}}</script>
+  <script type="application/json" id="feature-theme-map">{"baby_care": {"accent": "#8b2357", "icon": "fa fa-child", "key": "baby_care", "label": "M\u1eb9 v\u00e0 b\u00e9", "note": "Theo d\u00f5i ch\u0103m s\u00f3c m\u1eb9 v\u00e0 b\u00e9 t\u1eeb 0 \u0111\u1ebfn 12 th\u00e1ng", "path": "feature_theme/baby_care.svg", "url": "/static/feature_theme/baby_care.svg"}, "document_converter": {"accent": "#2b5b82", "icon": "fa fa-exchange", "key": "document_converter", "label": "PDF \u2194 Word", "note": "", "path": "feature_theme/document_converter.svg", "url": "/static/feature_theme/document_converter.svg"}, "document_draft": {"accent": "#3f2786", "icon": "fa fa-pencil-square-o", "key": "document_draft", "label": "So\u1ea1n v\u0103n b\u1ea3n", "note": "So\u1ea1n v\u0103n b\u1ea3n theo m\u1eabu c\u00f3 s\u1eb5n", "path": "feature_theme/document_draft.svg", "url": "/static/feature_theme/document_draft.svg"}, "facebook_post": {"accent": "#23478b", "icon": "fa fa-facebook-square", "key": "facebook_post", "label": "T\u1ea1o b\u00e0i \u0111\u0103ng Facebook", "note": "So\u1ea1n b\u00e0i \u0111\u0103ng Facebook theo ch\u1ee7 \u0111\u1ec1", "path": "feature_theme/facebook_post.svg", "url": "/static/feature_theme/facebook_post.svg"}, "finance": {"accent": "#21734a", "icon": "fa fa-money", "key": "finance", "label": "Qu\u1ea3n l\u00fd t\u00e0i ch\u00ednh", "note": "H\u1ed3 s\u01a1 thu chi h\u1ed9 gia \u0111\u00ecnh v\u00e0 k\u1ebf ho\u1ea1ch chi ti\u00eau", "path": "feature_theme/finance.svg", "url": "/static/feature_theme/finance.svg"}, "history_materials": {"accent": "#784e36", "icon": "fa fa-history", "key": "history_materials", "label": "T\u01b0 li\u1ec7u l\u1ecbch s\u1eed", "note": "T\u01b0 li\u1ec7u l\u1ecbch s\u1eed Vi\u1ec7t Nam", "path": "feature_theme/history_materials.svg", "url": "/static/feature_theme/history_materials.svg"}, "human_assessment": {"accent": "#24657b", "icon": "fa fa-user", "key": "human_assessment", "label": "\u0110\u00e1nh gi\u00e1 con ng\u01b0\u1eddi", "note": "Quan s\u00e1t n\u0103ng l\u1ef1c v\u00e0 h\u00e0nh vi theo ti\u00eau ch\u00ed", "path": "feature_theme/human_assessment.svg", "url": "/static/feature_theme/human_assessment.svg"}, "investment": {"accent": "#1f6b61", "icon": "fa fa-line-chart", "key": "investment", "label": "\u0110\u1ea7u t\u01b0 t\u00e0i ch\u00ednh", "note": "K\u1ebf ho\u1ea1ch \u0111\u1ea7u t\u01b0, l\u00e3i su\u1ea5t v\u00e0 d\u00f2ng ti\u1ec1n", "path": "feature_theme/investment.svg", "url": "/static/feature_theme/investment.svg"}, "legal": {"accent": "#273486", "icon": "fa fa-gavel", "key": "legal", "label": "Lu\u1eadt S\u01b0", "note": "Kho v\u0103n b\u1ea3n ph\u00e1p lu\u1eadt v\u00e0 so\u1ea1n th\u1ea3o h\u1ed3 s\u01a1", "path": "feature_theme/legal.svg", "url": "/static/feature_theme/legal.svg"}, "livestream": {"accent": "#8b2323", "icon": "fa fa-video-camera", "key": "livestream", "label": "Livestream", "note": "Ph\u00e1t tr\u1ef1c ti\u1ebfp t\u1edbi nhi\u1ec1u n\u1ec1n t\u1ea3ng c\u00f9ng l\u00fac", "path": "feature_theme/livestream.svg", "url": "/static/feature_theme/livestream.svg"}, "outreach": {"accent": "#8c5c21", "icon": "fa fa-bullhorn", "key": "outreach", "label": "Ti\u1ebfp c\u1eadn kh\u00e1ch h\u00e0ng", "note": "L\u00ean danh s\u00e1ch v\u00e0 li\u00ean h\u1ec7 kh\u00e1ch h\u00e0ng", "path": "feature_theme/outreach.svg", "url": "/static/feature_theme/outreach.svg"}, "real_estate": {"accent": "#7a631f", "icon": "fa fa-home", "key": "real_estate", "label": "B\u1ea5t \u0111\u1ed9ng s\u1ea3n", "note": "S\u1ed5 tay nh\u00e0 \u0111\u1ea5t: di\u1ec7n t\u00edch, chi ph\u00ed, gi\u1ea5y t\u1edd", "path": "feature_theme/real_estate.svg", "url": "/static/feature_theme/real_estate.svg"}, "video": {"accent": "#632786", "icon": "fa fa-film", "key": "video", "label": "Video AI", "note": "D\u1ef1ng video thuy\u1ebft minh ngay tr\u00ean m\u00e1y", "path": "feature_theme/video.svg", "url": "/static/feature_theme/video.svg"}}</script>
   <script type="application/json" id="feature-keys">["human_assessment", "document_converter", "document_draft", "baby_care", "finance", "outreach", "investment", "facebook_post", "history_materials", "legal", "real_estate", "video", "livestream"]</script>
   <div id="page-body">
   
@@ -348,463 +379,491 @@
 
 <link rel="stylesheet" href="/static/practice.css">
 
-<h2>Làm lại đề gần nhất</h2>
-<form method="post" action="/submit" class="fill" data-answer-form>
-  <input type="hidden" name="paper" value="8e71ede7485db5759b193c538706ae0c">
-  <div class="scroll-area">
+<div class="fill">
+
   
-    <div class="q">
-      <div class="q-number">Câu 1. <span class="q-badge branch-dai_so">Đại số</span></div>
+  <div id="toast" class="toast"></div>
+
+  
+
+  
+
+  
+
+  <form method="post" action="/submit" id="practice-form" class="fill"
+        data-answer-form>
+    <input type="hidden" name="mode" value="trac_nghiem">
+    
+    <input type="hidden" name="paper" value="837fa84c126ea64a7b8f52158593232b">
+    
+    <div class="q-pager" id="practice-pager" data-pager data-pager-index="0">
+      <h2 class="q-pager-title">Bài tập
+        
+          <span class="mode-badge trac_nghiem">🔘 Trắc nghiệm</span>
+        
+      </h2>
+      <button type="button" class="q-pager-btn" data-pager-prev>&#8249; Câu trước</button>
+      <span class="q-pager-count" data-pager-count></span>
+      <button type="button" class="q-pager-btn" data-pager-next>Câu sau &#8250;</button>
+    </div>
+    <div class="q-wrap scroll-area">
       
-        <div class="q-prompt q-structured q-blanks" data-structured-layout="equation_list"><img class="q-structured-image" src="https://cdn3.olm.vn/upload/2026/0629/picture11-1782708104297.png" alt=""><div class="q-structured-instruction">Điền số còn thiếu vào ô trống theo thứ tự từ trái sang phải.</div><div class="q-structured-equation-list"><div class="q-structured-expression">
-        <input type="text" class="blank-box" id="blank_149860_1"
-           name="blank_149860_1" inputmode="decimal"
-           autocomplete="off" placeholder="?" aria-label="Ô 1"><input type="text" class="blank-box" id="blank_149860_2"
-           name="blank_149860_2" inputmode="decimal"
-           autocomplete="off" placeholder="?" aria-label="Ô 2"><input type="text" class="blank-box" id="blank_149860_3"
-           name="blank_149860_3" inputmode="decimal"
-           autocomplete="off" placeholder="?" aria-label="Ô 3">
-      </div></div></div>
+      <div class="question-block">
+        <div class="q-number">Câu 1. <span class="q-badge branch-dai_so">Đại số</span></div>
+        
+        
+        <div class="q-prompt" style="margin-bottom:10px">Trong các số $1,1;\,83;\,-\dfrac{1}{76};\,0$ , số nào là số nguyên dương?</div>
+        
+        
+        <input type="hidden" name="qids" value="150049">
+
+        
+        
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150049" value="A">
+                <strong>A)</strong> $0$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150049" value="B">
+                <strong>B)</strong> $1,1$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150049" value="C">
+                <strong>C)</strong> $83$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150049" value="D">
+                <strong>D)</strong> $-\dfrac{1}{76}$ .
+              </label>
+            </div>
+          
+        
+
+      </div>
       
-      <input type="hidden" name="qids" value="149860">
+      <div class="question-block">
+        <div class="q-number">Câu 2. <span class="q-badge branch-dai_so">Đại số</span></div>
+        
+        
+        <div class="q-prompt" style="margin-bottom:10px">Cho $A=\left\{ x∈ ℕ \, \big | \, 10≤ x≤ 14 \right\}$ . Khẳng định nào sau đây sai ?</div>
+        
+        
+        <input type="hidden" name="qids" value="150024">
+
+        
+        
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150024" value="A">
+                <strong>A)</strong> $11 ∈ A$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150024" value="B">
+                <strong>B)</strong> $23 ∉ A$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150024" value="C">
+                <strong>C)</strong> $20 ∉ A$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150024" value="D">
+                <strong>D)</strong> $12 ∉ A$ .
+              </label>
+            </div>
+          
+        
+
+      </div>
+      
+      <div class="question-block">
+        <div class="q-number">Câu 3. <span class="q-badge branch-hinh_hoc">Hình học</span><span class="q-badge fig-0">Không vẽ hình</span></div>
+        
+        
+        <div class="q-prompt" style="margin-bottom:10px">Trong mặt phẳng với hệ tọa độ $Oxy$ , cho $\overrightarrow{u}=(3 ;-4)$ . Độ dài của vectơ $\overrightarrow{u}$ bằng</div>
+        
+        
+        <input type="hidden" name="qids" value="150352">
+
+        
+        
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150352" value="A">
+                <strong>A)</strong> $5$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150352" value="B">
+                <strong>B)</strong> $\sqrt{7}$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150352" value="C">
+                <strong>C)</strong> $25$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150352" value="D">
+                <strong>D)</strong> $1$ .
+              </label>
+            </div>
+          
+        
+
+      </div>
+      
+      <div class="question-block">
+        <div class="q-number">Câu 4. <span class="q-badge branch-hinh_hoc">Hình học</span><span class="q-badge fig-0">Không vẽ hình</span></div>
+        
+        
+        <div class="q-prompt" style="margin-bottom:10px">Cho parabol $(P ):y=3x^2 - 2x+1$ . Điểm nào sau đây là đỉnh của $(P)$ ?</div>
+        
+        
+        <input type="hidden" name="qids" value="150375">
+
+        
+        
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150375" value="A">
+                <strong>A)</strong> $I(0;1 ).$
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150375" value="B">
+                <strong>B)</strong> $I\Big(\dfrac{1}{3};\,\dfrac{2}{3} \Big)$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150375" value="C">
+                <strong>C)</strong> $I\Big(\dfrac{1}{3};\,-\dfrac{2}{3}\Big)$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150375" value="D">
+                <strong>D)</strong> $I\Big(-\dfrac{1}{3};\,\dfrac{2}{3} \Big)$ .
+              </label>
+            </div>
+          
+        
+
+      </div>
+      
+      <div class="question-block">
+        <div class="q-number">Câu 5. <span class="q-badge branch-hinh_hoc">Hình học</span><span class="q-badge fig-0">Không vẽ hình</span></div>
+        
+        
+        <div class="q-prompt" style="margin-bottom:10px">Một hình tam giác có đáy là 6,9 dm và chiều cao bằng $\frac23$ đáy. Diện tích hình tam giác đó là</div>
+        
+        
+        <input type="hidden" name="qids" value="150006">
+
+        
+        
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150006" value="A">
+                <strong>A)</strong> 63,48 dm ² .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150006" value="B">
+                <strong>B)</strong> 15,87 dm ² .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150006" value="C">
+                <strong>C)</strong> 5,29 dm ² .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150006" value="D">
+                <strong>D)</strong> 31,74 dm ² .
+              </label>
+            </div>
+          
+        
+
+      </div>
+      
+      <div class="question-block">
+        <div class="q-number">Câu 6. <span class="q-badge branch-hinh_hoc">Hình học</span><span class="q-badge fig-0">Không vẽ hình</span></div>
+        
+        
+        <div class="q-prompt" style="margin-bottom:10px">Trong các hình: tam giác đều, lục giác đều, hình vuông, hình thoi, hình chữ nhật, hình bình hành. Có bao nhiêu hình có tất cả các cạnh bằng nhau?</div>
+        
+        
+        <input type="hidden" name="qids" value="150030">
+
+        
+        
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150030" value="A">
+                <strong>A)</strong> $4$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150030" value="B">
+                <strong>B)</strong> $5$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150030" value="C">
+                <strong>C)</strong> $2$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150030" value="D">
+                <strong>D)</strong> $3$ .
+              </label>
+            </div>
+          
+        
+
+      </div>
+      
+      <div class="question-block">
+        <div class="q-number">Câu 7. <span class="q-badge branch-dai_so">Đại số</span></div>
+        
+        
+        <div class="q-prompt" style="margin-bottom:10px">Cho hàm số $y=f(x)$ liên tục trên $ℝ$ thỏa mãn $\displaystyle\int\limits_{0}^{5} f(x) \mathrm{d} x=6, \displaystyle\int\limits_{2}^{5} f(x) \mathrm{d} x=2$ . Giá trị của biểu thức $\displaystyle\int\limits_{0}^{2} f(x) \mathrm{d} x$ bằng</div>
+        
+        
+        <input type="hidden" name="qids" value="150546">
+
+        
+        
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150546" value="A">
+                <strong>A)</strong> $4$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150546" value="B">
+                <strong>B)</strong> $2$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150546" value="C">
+                <strong>C)</strong> $3$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150546" value="D">
+                <strong>D)</strong> $8$ .
+              </label>
+            </div>
+          
+        
+
+      </div>
+      
+      <div class="question-block">
+        <div class="q-number">Câu 8. <span class="q-badge branch-dai_so">Đại số</span></div>
+        
+        
+        <div class="q-prompt" style="margin-bottom:10px">Cho biết $a=\sqrt{7}=2,64575…$ . Làm tròn $a$ đến hàng phần trăm ta được kết quả</div>
+        
+        
+        <input type="hidden" name="qids" value="150123">
+
+        
+        
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150123" value="A">
+                <strong>A)</strong> $2,65$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150123" value="B">
+                <strong>B)</strong> $2,646$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150123" value="C">
+                <strong>C)</strong> $2,64$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150123" value="D">
+                <strong>D)</strong> $2,6$ .
+              </label>
+            </div>
+          
+        
+
+      </div>
+      
+      <div class="question-block">
+        <div class="q-number">Câu 9. <span class="q-badge branch-dai_so">Đại số</span></div>
+        
+        
+        <div class="q-prompt" style="margin-bottom:10px">Hằng đẳng thức lập phương của một hiệu là</div>
+        
+        
+        <input type="hidden" name="qids" value="150183">
+
+        
+        
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150183" value="A">
+                <strong>A)</strong> $(x-y)^3=x^3 + 3x^2y-3xy^2+y^3$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150183" value="B">
+                <strong>B)</strong> $x^3-y^3=(x-y)(x^2+xy+y^2)$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150183" value="C">
+                <strong>C)</strong> $(x-y)^3=x^3 - 3x^2y+3xy^2-y^3$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150183" value="D">
+                <strong>D)</strong> $x^3-y^3=(x-y)(x^2-xy+y^2)$ .
+              </label>
+            </div>
+          
+        
+
+      </div>
+      
+      <div class="question-block">
+        <div class="q-number">Câu 10. <span class="q-badge branch-dai_so">Đại số</span></div>
+        
+        
+        <div class="q-prompt" style="margin-bottom:10px">Trong không gian $Oxyz$ với $\overrightarrow{i}, \overrightarrow{j}, \overrightarrow{k}$ lần lượt là vectơ đơn vị của các trục $O x,\, O y,\, O z$ , toạ độ của vectơ $\overrightarrow{a}=2 \overrightarrow{i}+3 \overrightarrow{k}$ là</div>
+        
+        
+        <input type="hidden" name="qids" value="150522">
+
+        
+        
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150522" value="A">
+                <strong>A)</strong> $(0 ;\, 2 ;\, 3)$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150522" value="B">
+                <strong>B)</strong> $(2 ;\, 0 ;\, 3)$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150522" value="C">
+                <strong>C)</strong> $(3 ;\, 0 ;\, 2)$ .
+              </label>
+            </div>
+          
+            <div class="opt">
+              <label>
+                <input type="radio" name="q_150522" value="D">
+                <strong>D)</strong> $(2 ;\, 3 ;\, 0)$ .
+              </label>
+            </div>
+          
+        
+
+      </div>
       
     </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 2. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt">Tổng của hai số 52 và 14 là ☐ .</div>
-      
-      
-      <input type="hidden" name="qids" value="149861">
-      
-      
-      
+
+    <div class="actions-fixed">
+      <button type="submit" class="btn btn-primary">Nộp bài</button>
     </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 3. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt">Một phép cộng có tổng là 67, một số hạng là 22. Số hạng còn lại là</div>
-      
-      
-      <input type="hidden" name="qids" value="149862">
-      
-      
-        <div class="opt"><label><input type="radio" name="q_149862" value="A"> A) 55.</label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149862" value="B"> B) 35.</label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149862" value="C"> C) 45.</label></div>
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 4. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt">Đồ vật nào có dạng khối cầu?</div>
-      
-      
-      <input type="hidden" name="qids" value="149864">
-      
-      
-        <div class="opt"><label><input type="radio" name="q_149864" value="A"> A) <img src="/uploads/ing-a55273b0895d88bb.png" alt=""></label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149864" value="B"> B) <img src="/uploads/ing-7d442161d0cf3a82.jpg" alt=""></label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149864" value="C"> C) <img src="/uploads/ing-0ff5cf82686daecf.jpg" alt=""></label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149864" value="D"> D) <img src="/uploads/ing-70508dbb662818ab.webp" alt=""></label></div>
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 5. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt">Đồ vật nào có dạng khối trụ?</div>
-      
-      
-      <input type="hidden" name="qids" value="149865">
-      
-      
-        <div class="opt"><label><input type="radio" name="q_149865" value="A"> A) <img src="/uploads/ing-bb348914023e22f6.webp" alt=""></label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149865" value="B"> B) <img src="/uploads/ing-8fa0f2792f7bff5c.png" alt=""></label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149865" value="C"> C) <img src="/uploads/ing-a40769700bddd7c0.png" alt=""></label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149865" value="D"> D) <img src="/uploads/ing-d05234aaea33f3e0.webp" alt=""></label></div>
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 6. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt"><img src="/uploads/ing-2ab02834edbcc94f.png" alt="">Hình nào còn thiếu?</div>
-      
-      
-      <input type="hidden" name="qids" value="149866">
-      
-      
-        <div class="opt"><label><input type="radio" name="q_149866" value="A"> A) <img src="/uploads/ing-fd057c552dc41734.png" alt=""></label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149866" value="B"> B) <img src="/uploads/ing-db012b31ad97f63d.png" alt=""></label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149866" value="C"> C) <img src="/uploads/ing-08708f7a3627b407.png" alt=""></label></div>
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 7. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt">Bao gạo thứ nhất nặng 30 kg, bao gạo thứ hai nặng 50 kg.
-Tính tổng số ki-lô-gam gạo trong hai bao gạo.
-Đáp số: ☐ kg.</div>
-      
-      
-      <input type="hidden" name="qids" value="149868">
-      
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 8. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt"><img src="/uploads/ing-1d1ec104c11e03af.png" alt="">Duyên nặng 28 kg, Giang nhẹ hơn Duyên 2 kg, Huy nặng hơn Duyên 1 kg. Hỏi:
-a) Giang nặng bao nhiêu ki-lô-gam?
-Đáp số: ☐ kg.
-b) Huy nặng bao nhiêu ki-lô-gam?
-Đáp số: ☐ kg.</div>
-      
-      
-      <input type="hidden" name="qids" value="149869">
-      
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 9. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt">Số?<img src="/uploads/ing-ff21d6fff1f25ed2.png" alt="">Rót hết nước từ xô to vào đầy chai, can và xô nhỏ.
-Số lít nước trong xô to là ☐ l .</div>
-      
-      
-      <input type="hidden" name="qids" value="149870">
-      
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 10. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt"><img src="/uploads/ing-bc2714bc6f57c99e.png" alt="">Rót hết nước trong bình vào đầy được bao nhiêu chai?</div>
-      
-      
-      <input type="hidden" name="qids" value="149871">
-      
-      
-        <div class="opt"><label><input type="radio" name="q_149871" value="A"> A) 1 chai.</label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149871" value="B"> B) 2 chai.</label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149871" value="C"> C) 3 chai.</label></div>
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 11. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt">Tính:
-33 kg + 48 kg = ☐ kg</div>
-      
-      
-      <input type="hidden" name="qids" value="149872">
-      
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 12. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt">Tính:
-82 $l$ - 59 $l$ = ☐ $l$ .</div>
-      
-      
-      <input type="hidden" name="qids" value="149873">
-      
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 13. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt">Tổng nào nhỏ nhất?</div>
-      
-      
-      <input type="hidden" name="qids" value="149874">
-      
-      
-        <div class="opt"><label><input type="radio" name="q_149874" value="A"> A) 17 + 38</label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149874" value="B"> B) 15 + 37</label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149874" value="C"> C) 26 + 28</label></div>
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 14. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt">Mỗi bạn xách bao nhiêu lít nước?<img src="/uploads/ing-68ed8febc8df91c6.png" alt="">|<img src="/uploads/ing-b7c2d552bcf1da63.png" alt="">|<img src="/uploads/ing-904bbd42f16678b2.png" alt="">☐ l | ☐ l | ☐ l</div>
-      
-      
-      <input type="hidden" name="qids" value="149875">
-      
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 15. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt">Chọn phép trừ có hiệu bằng 92 - 19.</div>
-      
-      
-      <input type="hidden" name="qids" value="149876">
-      
-      
-        <div class="opt"><label><input type="radio" name="q_149876" value="A"> A) 82 - 9</label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149876" value="B"> B) 84 - 8</label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149876" value="C"> C) 81 - 3</label></div>
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 16. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-        <div class="q-prompt q-structured q-blanks" data-structured-layout="equation_list"><div class="q-structured-instruction">Điền chữ số thích hợp vào ô trống.</div><div class="q-structured-equation-list"><div class="q-structured-expression">
-        <span class="q-structured-token">60 - 29 &gt; 3</span><select class="blank-box blank-select" id="blank_149877_1"
-            name="blank_149877_1" autocomplete="off" aria-label="Ô 1">
-      <option value="">?</option><option value="2">2</option><option value="0">0</option><option value="9">9</option><option value="1">1</option></select>
-      </div></div></div>
-      
-      <input type="hidden" name="qids" value="149877">
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 17. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt"><img src="/uploads/ing-3494a076c144b5a9.png" alt="">Lợn con nặng 21 kg, cún nặng 18 kg. Hỏi mèo nặng bao nhiêu ki-lô-gam?
-Đáp số: ☐ kg.</div>
-      
-      
-      <input type="hidden" name="qids" value="149878">
-      
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 18. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt"><img src="/uploads/ing-2845d2bb6407e882.png" alt="">Hai bạn Loan và Huy có tất cả 41 cái nhãn vở. Loan có 19 cái nhãn vở. Hỏi bạn nào có nhiều nhãn vở hơn?</div>
-      
-      
-      <input type="hidden" name="qids" value="149879">
-      
-      
-        <div class="opt"><label><input type="radio" name="q_149879" value="A"> A) Loan.</label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149879" value="B"> B) Huy.</label></div>
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 19. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt">Tính.
-47 kg + 28 kg + 25 kg = ☐ kg</div>
-      
-      
-      <input type="hidden" name="qids" value="149880">
-      
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 20. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt">Số?
-55 l + 36 l - 10 l = ☐ l</div>
-      
-      
-      <input type="hidden" name="qids" value="149881">
-      
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 21. <span class="q-badge branch-hinh_hoc">Hình học</span><span class="q-badge fig-0">Không vẽ hình</span></div>
-      
-        <div class="q-prompt q-structured q-blanks" data-structured-layout="equation_list"><img class="q-structured-image" src="/static/images/olm-question-149882.svg" alt=""><div class="q-structured-instruction">Điền số vào ô trống.</div><div class="q-structured-stem">Đếm số hình tam giác, số hình tứ giác ở hình vẽ trên.</div><div class="q-structured-equation-list"><div class="q-structured-expression">
-        <span class="q-structured-token">Có</span><input type="text" class="blank-box" id="blank_149882_1"
-           name="blank_149882_1" inputmode="decimal"
-           autocomplete="off" placeholder="?" aria-label="Ô 1"><span class="q-structured-token">hình tam giác.</span>
-      </div><div class="q-structured-expression">
-        <span class="q-structured-token">Có</span><input type="text" class="blank-box" id="blank_149882_2"
-           name="blank_149882_2" inputmode="decimal"
-           autocomplete="off" placeholder="?" aria-label="Ô 2"><span class="q-structured-token">hình tứ giác.</span>
-      </div></div></div>
-      
-      <input type="hidden" name="qids" value="149882">
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 22. <span class="q-badge branch-hinh_hoc">Hình học</span><span class="q-badge fig-1">Có vẽ hình</span></div>
-      
-        <div class="q-prompt q-structured q-blanks" data-structured-layout="equation_list"><img class="q-structured-image" src="/uploads/ing-04b4ea047e3fbbc9.png" alt=""><div class="q-structured-instruction">Quan sát hình vẽ rồi điền số vào từng ô trống.</div><div class="q-structured-equation-list"><div class="q-structured-expression">
-        <span class="q-structured-token">Có</span><input type="text" class="blank-box" id="blank_149883_1"
-           name="blank_149883_1" inputmode="decimal"
-           autocomplete="off" placeholder="?" aria-label="Ô 1"><span class="q-structured-token">hình tròn.</span>
-      </div><div class="q-structured-expression">
-        <span class="q-structured-token">Có</span><input type="text" class="blank-box" id="blank_149883_2"
-           name="blank_149883_2" inputmode="decimal"
-           autocomplete="off" placeholder="?" aria-label="Ô 2"><span class="q-structured-token">hình tứ giác.</span>
-      </div></div></div>
-      
-      <input type="hidden" name="qids" value="149883">
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 23. <span class="q-badge branch-hinh_hoc">Hình học</span><span class="q-badge fig-1">Có vẽ hình</span></div>
-      
-      <div class="q-prompt">Số?<img src="/uploads/ing-15c5ad8efd352726.jpg" alt="">Có ☐ đoạn thẳng trong hình vẽ trên.</div>
-      
-      
-      <input type="hidden" name="qids" value="149884">
-      
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 24. <span class="q-badge branch-hinh_hoc">Hình học</span><span class="q-badge fig-1">Có vẽ hình</span></div>
-      
-      <div class="q-prompt"><img src="/uploads/ing-d009e1844451e122.webp" alt="">Đoạn thẳng trên có chiều dài ☐ cm.</div>
-      
-      
-      <input type="hidden" name="qids" value="149885">
-      
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 25. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt"><img src="/uploads/ing-c91e46eb11a94b78.png" alt="">Chú ốc sên bò từ khóm cỏ bên trái đến khóm cỏ bên phải. Hỏi chú ốc sên phải bò quãng đường dài bao nhiêu xăng-ti-mét?
-Đáp số: ☐ cm.</div>
-      
-      
-      <input type="hidden" name="qids" value="149886">
-      
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 26. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt"><img src="/uploads/ing-45b50da6e3d098d4.png" alt="">|<img src="/uploads/ing-22cb27586d3c75b2.png" alt="">Hai bạn đá bóng lúc mấy giờ?</div>
-      
-      
-      <input type="hidden" name="qids" value="149887">
-      
-      
-        <div class="opt"><label><input type="radio" name="q_149887" value="A"> A) <img src="/uploads/ing-6516f163a73f2e0e.png" alt=""></label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149887" value="B"> B) <img src="/uploads/ing-57c828edb2a75e52.png" alt=""></label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149887" value="C"> C) <img src="/uploads/ing-c1f9e85edbce952d.png" alt=""></label></div>
-      
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 27. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-        <div class="q-prompt q-structured q-blanks" data-structured-layout="equation_list"><img class="q-structured-image" src="/uploads/ing-a44619df2c227c68.png" alt=""><div class="q-structured-instruction">Chọn giờ, phút và buổi:</div><div class="q-structured-stem">Bạn nhỏ làm toán lúc</div><div class="q-structured-equation-list"><div class="q-structured-expression">
-        <select class="blank-box blank-select" id="blank_149888_1"
-            name="blank_149888_1" autocomplete="off" aria-label="Ô 1">
-      <option value="">?</option><option value="9">9</option><option value="8">8</option><option value="7">7</option></select><span class="q-structured-token">giờ</span><select class="blank-box blank-select" id="blank_149888_2"
-            name="blank_149888_2" autocomplete="off" aria-label="Ô 2">
-      <option value="">?</option><option value="15">15</option><option value="30">30</option></select><span class="q-structured-token">phút</span><select class="blank-box blank-select" id="blank_149888_3"
-            name="blank_149888_3" autocomplete="off" aria-label="Ô 3">
-      <option value="">?</option><option value="sáng">sáng</option><option value="tối">tối</option><option value="chiều">chiều</option><option value="đêm">đêm</option></select><span class="q-structured-token">.</span>
-      </div></div></div>
-      
-      <input type="hidden" name="qids" value="149888">
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 28. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-        <div class="q-prompt q-structured q-blanks" data-structured-layout="calendar"><table class="q-structured-table q-structured-calendar">
-      <caption>THÁNG 9</caption>
-      <thead>
-        <tr><th scope="col">THỨ HAI</th><th scope="col">THỨ BA</th><th scope="col">THỨ TƯ</th><th scope="col">THỨ NĂM</th><th scope="col">THỨ SÁU</th><th scope="col">THỨ BẢY</th><th scope="col">CHỦ NHẬT</th></tr>
-      </thead>
-      <tbody><tr><td></td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr><tr><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td></tr><tr><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td></tr><tr><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td><td>27</td></tr><tr><td>28</td><td>29</td><td>30</td><td></td><td></td><td></td><td></td></tr></tbody>
-    </table>
-    <div class="q-structured-stem">Tuần này, thứ Ba là ngày 15 tháng 9. Tuần sau, thứ Ba là ngày nào?</div></div>
-      
-      <input type="hidden" name="qids" value="149890">
-      
-    </div>
-  
-    <div class="q">
-      <div class="q-number">Câu 29. <span class="q-badge branch-dai_so">Đại số</span></div>
-      
-      <div class="q-prompt"><img src="/uploads/ing-bae3298706cc8e8f.png" alt="">| Đồng hồ hiện tại: 20 : 00
-Câu nào dưới đây đúng?</div>
-      
-      
-      <input type="hidden" name="qids" value="149891">
-      
-      
-        <div class="opt"><label><input type="radio" name="q_149891" value="A"> A) Cửa hàng đang đóng cửa.</label></div>
-      
-        <div class="opt"><label><input type="radio" name="q_149891" value="B"> B) Cửa hàng đang mở cửa.</label></div>
-      
-      
-    </div>
-  
-  </div>
-  <div class="actions-fixed">
-    <button type="submit" class="btn btn-primary">Nộp bài</button>
-  </div>
-</form>
+  </form>
+</div>
+
+
+
+
+
+
+
+
+<script src="/static/js/question_pager.js"></script>
 
   </div>
   
@@ -819,7 +878,7 @@ Câu nào dưới đây đúng?</div>
         <div class="footer-line">Email: <a href="mailto:trancongtue0812@gmail.com">trancongtue0812@gmail.com</a></div>
       </div>
       
-      <div class="footer-help" id="ca-slot"></div>
+      
     </div>
   </footer>
   
@@ -923,10 +982,6 @@ Câu nào dưới đây đúng?</div>
       </div>
     </div>
   </div>
-  
-  <link rel="stylesheet" href="/static/chat_assistant.css">
-  <!-- ChatAssistant: nut hoi tho + panel tra loi cau hoi "dung app the nao" (Ollama local, mien phi) -->
-  <script src="/static/js/chat_assistant.js"></script>
   
   
   <link rel="stylesheet" href="/static/feedback.css">

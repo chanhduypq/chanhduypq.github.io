@@ -204,8 +204,6 @@
       });
       // Nút "Gợi ý" chỉ gắn được SAU khi editor đã dựng xong thanh công cụ của nó.
       if (window.mathSuggestMount) window.mathSuggestMount(editor, qid);
-      // Nút mic "nhấn để nói" đứng cạnh nút gợi ý, cùng cần toolbar đã dựng xong.
-      if (window.voiceMathMount) window.voiceMathMount(editor, qid);
       /* Ô tự luận dựng MUỘN hơn lượt vẽ đầu nên câu cao lên sau khi pager đã đo: báo một
          lần `resize` để question_pager.js đo lại và co câu cho vừa vùng đọc. */
       window.dispatchEvent(new Event('resize'));
@@ -213,7 +211,6 @@
       if (window.console) console.warn('CKEditor tu luan khong san sang:', err);
       // Bài vẫn làm được bằng textarea thường, nên ô chèn ký hiệu cũng phải có.
       if (window.mathSuggestMount) window.mathSuggestMount(ta, qid);
-      if (window.voiceMathMount) window.voiceMathMount(ta, qid);
     });
   }
 

@@ -221,14 +221,6 @@
     if (!turns.length) {
       note('Trợ lý chỉ trả lời câu hỏi về cách dùng ứng dụng, không giải bài tập.');
     }
-    fetch('/chat/suggest', { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (!data || !data.ok) { suggestionsLoaded = false; return; }
-        clearChips();
-        (data.questions || []).forEach(function (q) { chip(q, false); });
-      })
-      .catch(function () { suggestionsLoaded = false; });
   }
 
   /* Nguồn thật sự đã dùng cho câu trả lời -> khối "Đọc thêm" bấm được. Chỉ link nội bộ

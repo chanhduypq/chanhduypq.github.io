@@ -342,6 +342,9 @@ select.stage-3 { background-color: var(--stage-3); }
 .feature-theme .ft-icon { font-size: 1.7rem; color: #1f2937; }
 .feature-theme .ft-name { font-weight: 700; font-size: 1.1rem; }
 .feature-theme .ft-note { color: #374151; font-size: .9rem; }
+/* Trang Soạn văn bản: mô tả "Soạn văn bản theo mẫu có sẵn" cần nổi bật hơn để người dùng
+   nhận ra chức năng chính của trang — cỡ chữ lớn hơn và màu đỏ khác các trang khác. */
+.feature-theme[data-page="document_draft"] .ft-note { color: #dc2626; font-size: 1.05rem; font-weight: 600; }
 
 
 /* ---- Nút lọc: kính lúp thay cho chữ "Lọc" ----
@@ -1042,16 +1045,6 @@ html.ajax-busy .ajax-progress { display: block; }
    căn giữa dòng để công thức có phân số/căn không đẩy dòng chữ xung quanh lệch đi. */
 .math-tex{display:inline-block;vertical-align:middle;margin:0 1px}
 .math-tex-draw{display:inline-block}
-
-/* ---- Nút mic "nhấn để nói" (static/js/voice_math.js) ----
-   Nút đội sẵn class của nơi gắn (ms-ck-btn trên thanh CKEditor, ms-plain-btn trên
-   textarea) nên ở đây chỉ thêm trạng thái ĐANG NGHE; dòng trạng thái nổi ở góc dưới
-   phải vì thanh công cụ không đủ chỗ cho chữ "đang nghe...". */
-.ms-plain-bar .vm-btn{margin-left:6px}
-.vm-btn.vm-on,.vm-btn.vm-on:hover{background:#dc2626;border-color:#dc2626;color:#fff}
-#vm-bar{position:fixed;right:16px;bottom:16px;z-index:1300;display:none;max-width:340px;
-  padding:8px 12px;border-radius:8px;background:rgba(17,24,39,.92);color:#fff;
-  font-size:.8125rem;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 
 /* ---- Kiểu chờ AI cho MỌI chatbox (static/js/ai_wait.js) ----
    Trước đây các rule này nằm trong static/chat_assistant.css, tức chỉ những trang nạp

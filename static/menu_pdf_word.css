@@ -3,3 +3,7 @@
 .site-top[data-nav-active="document_converter"] [data-nav="document_converter"] {
   background: #0b3d91; border-color: #0b3d91; color: #fff; font-weight: 700;
 }
+
+.converter-display { background: #000; color: #fff; }
+.converter-display .form-label, .converter-display .form-text { color: #fff; }
+.converter-display .text-muted { color: #ccc; }

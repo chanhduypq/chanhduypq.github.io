@@ -125,7 +125,7 @@
 .ca-msg.me { text-align: right; }
 .ca-msg.me .ca-bubble { background: #0d6efd; color: #fff; }
 
-.ca-msg.bot .ca-bubble { background: #fff; border: 1px solid #e2e8f0; text-align: left; }
+.ca-msg.bot .ca-bubble { background: #fff; border: 1px solid #e2e8f0; text-align: left; color: #1f2937; }
 .ca-msg.bot .ca-bubble ul { margin: 4px 0 0; padding-left: 18px; }
 .ca-msg.bot .ca-bubble li { margin: 2px 0; }
 .ca-msg.bot .ca-bubble a { color: #0a58ca; text-decoration: underline; }

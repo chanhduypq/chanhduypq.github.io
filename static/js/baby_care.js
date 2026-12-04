@@ -242,12 +242,13 @@
         return;
       }
       var a = d.article;
-      var wrap = doc.getElementById('baby-care-article-detail');
-      var title = doc.getElementById('baby-care-article-title');
+      var modal = doc.getElementById('baby-care-article-modal');
+      var title = doc.getElementById('baby-care-article-modal-title');
       var meta = doc.getElementById('baby-care-article-meta');
+      var linkWrap = doc.getElementById('baby-care-article-link-wrap');
       var link = doc.getElementById('baby-care-article-link');
       var body = doc.getElementById('baby-care-article-body');
-      if (!wrap || !title || !body) return;
+      if (!modal || !title || !body) return;
       title.textContent = a.tieu_de || '';
       var bits = [];
       if (a.nguon) bits.push('Nguồn: ' + a.nguon);
@@ -255,9 +256,9 @@
       if (bandLabel(a.age_band)) bits.push('Nhóm tuổi: ' + bandLabel(a.age_band));
       if (topicLabel(a.chu_de)) bits.push('Chủ đề: ' + topicLabel(a.chu_de));
       if (meta) meta.textContent = bits.join(' · ');
-      if (link) {
-        if (a.nguon_url) { link.href = a.nguon_url; link.hidden = false; }
-        else { link.hidden = true; }
+      if (linkWrap && link) {
+        if (a.nguon_url) { link.href = a.nguon_url; linkWrap.hidden = false; }
+        else { linkWrap.hidden = true; }
       }
       while (body.firstChild) body.removeChild(body.firstChild);
       String(a.noi_dung || '').split(/\n{2,}/).forEach(function (para) {
@@ -267,15 +268,17 @@
         p.textContent = t;
         body.appendChild(p);
       });
-      wrap.hidden = false;
-      var hint = doc.getElementById('baby-care-article-hint');
-      if (hint) hint.hidden = true;
       var sel = doc.getElementById('baby-care-lib-pick');
       if (sel) sel.value = String(id);
-      showTab('baby-care-tab-article');
-      window.setTimeout(function () {
-        wrap.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }, 60);
+      /* Mở modal Bootstrap thay vì chuyển tab. */
+      if (window.bootstrap && window.bootstrap.Modal) {
+        var instance = window.bootstrap.Modal.getOrCreateInstance(modal);
+        instance.show();
+      } else {
+        modal.classList.add('show');
+        modal.style.display = 'block';
+        doc.body.classList.add('modal-open');
+      }
     }).catch(function () {
       setStatus('Không tải được bài viết. Thử lại sau.', 'danger');
     });
@@ -307,14 +310,6 @@
     if (pick) pick.addEventListener('change', function () {
       var value = String(pick.value || '');
       if (value) loadArticle(value);
-    });
-    var close = doc.getElementById('baby-care-article-close');
-    if (close) close.addEventListener('click', function () {
-      var wrap = doc.getElementById('baby-care-article-detail');
-      if (wrap) wrap.hidden = true;
-      var hint = doc.getElementById('baby-care-article-hint');
-      if (hint) hint.hidden = false;
-      showTab('baby-care-tab-library');
     });
     loadArticles(false);
   }

@@ -896,8 +896,7 @@
   window.mathSuggestInsert = function (qid, id, values) {
     return insertText(qid, LAW.buildInsert(id, values || {}));
   };
-  /* Chèn một chuỗi bất kì vào ô đang soạn — bộ mic "nói -> ký hiệu toán"
-     (static/js/voice_math.js) dùng lối này thay vì mở lại đường chèn riêng. */
+  /* Chèn một chuỗi bất kì vào ô đang soạn, dùng chung với đường chèn theo khuôn. */
   window.mathSuggestText = function (qid, text) {
     return insertText(qid, String(text == null ? '' : text));
   };
