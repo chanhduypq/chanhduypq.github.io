@@ -770,7 +770,7 @@ function startSSE(url, box, btn, doneLabel, doneSuffix, onDone, onMeta) {
   es.addEventListener('meta', function(e) {
     try { meta = JSON.parse(e.data); } catch (err) { meta = null; }
     /* onMeta: hộp thoại lý thuyết cần biết bài học SGK ngay khi meta đến (trước cả chữ đầu
-       tiên) để hiện ảnh đính kèm và bài giảng MP3 của bài học SGK đó. */
+       tiên) để hiện ảnh đính kèm của bài học SGK đó. */
     if (meta && onMeta) onMeta(meta);
   });
   /* Sự kiện "note": giải thích vì sao không lưu được, không lẫn vào text lời giải */
@@ -823,11 +823,25 @@ function toggleBox(btn, box, doneLabel) {
    Một mạch render cho mọi lời giải: khung AI sau khi stream (startSSE) và
    khối "Lời giải đã lưu" khi nạp trang — để hai nơi hiển thị giống hệt nhau.
 ----------------------------------------------------------------------- */
+/* Modules register synchronous decorators before DOMContentLoaded. Core rendering
+   also works with an empty registry, including when administration is disabled. */
+var decorateSolutionBox = (function () {
+  var decorators = [];
+  window.registerSolutionDecorator = function (decorate) {
+    if (typeof decorate === 'function' && decorators.indexOf(decorate) < 0) {
+      decorators.push(decorate);
+    }
+  };
+  return function (box, meta, text) {
+    decorators.forEach(function (decorate) { decorate(box, meta, text); });
+  };
+})();
+
 function fillSolutionBox(box, text, meta) {
   box.innerHTML = '<p>' + renderMd(text || '') + '</p>';
   insertAiFigure(box, meta);
   showAlgoNote(box, meta);
-  insertSolutionEditButton(box, meta, text || '');
+  decorateSolutionBox(box, meta, text || '');
   insertMethodSwitch(box, meta);
   showBoxNote(box);
 }
@@ -939,19 +953,6 @@ function aiExplainMC(btn, qid, selected) {
   startSSE(url, box, btn, label);
 }
 
-/* Nút "Giải thích lời giải lại" ở trang quản lý câu hỏi: mỗi lần bấm là AI tìm một
-   cách giải khác với lời giải đang lưu trong question_solutions và ghi đè kết quả,
-   nên không dùng cơ chế ẩn/hiện — luôn chạy lại stream. */
-function aiRegenerate(btn, qid) {
-  var box = document.getElementById('ai-' + qid);
-  if (!box || btn.disabled) return;
-  var label = '🔁 Giải thích lời giải lại';
-  btn.disabled = true;
-  btn.innerHTML = '⏳ Đang tìm cách giải khác…';
-  delete box.dataset.loaded;
-  box.innerHTML = '';
-  startSSE('/ai/regenerate_stream?question_id=' + qid, box, btn, label, '');
-}
 
 /* Bài tự luận không còn đi qua URL: lượt nộp đã lưu nguyên văn vào student_essays, nên
    server đọc lại từ DB theo question_id (bài dài hàng nghìn chữ, đưa vào query string là
@@ -966,152 +967,6 @@ function aiExplainEssay(btn, qid) {
   startSSE('/ai/explain_essay_stream?question_id=' + qid, box, btn, label);
 }
 
-function aiExplainBoth(btn, qid, selected) {
-  var box = document.getElementById('ai-' + qid);
-  if (!box) return;
-  var label = '🤖 Xem lời giải AI';
-  if (toggleBox(btn, box, label)) return;
-  btn.disabled = true;
-  btn.innerHTML = '⏳ Đang phân tích…';
-  var url = selected
-    ? '/ai/explain_stream?question_id=' + qid + '&selected=' + encodeURIComponent(selected)
-    : '/ai/explain_essay_stream?question_id=' + qid;
-  startSSE(url, box, btn, label);
-}
-
-/* -----------------------------------------------------------------------
-   Nút "Xem lý thuyết": mở popup chứa bài giảng của bài học SGK câu hỏi.
-   Nội dung do AI sinh theo bài học SGK và lưu lại trong topic_lessons, nên lượt đầu
-   chậm (gọi Ollama), các lượt sau server phát lại ngay.
------------------------------------------------------------------------ */
-var LESSON_MODAL_TITLE = '📖 Lý thuyết';
-
-/* Ảnh SGK đính kèm bài học (topic_lessons.image), đặt trong #lesson-image.
-   Hộp đó nằm NGOÀI #lesson-body vì body bị stream ghi đè innerHTML mỗi lần nhận
-   chunk, ảnh chèn vào trong đó sẽ bị xoá mất. */
-function lessonClearImage() {
-  var holder = lessonEl('lesson-image');
-  if (!holder) return;
-  holder.innerHTML = '';
-  holder.classList.add('d-none');
-}
-
-/* Trình phát bài giảng đọc (MP3) của bài học SGK (topic_audios), đặt trong #lesson-audio.
-   Cùng lý do như khung ảnh: hộp này nằm NGOÀI #lesson-body nên không bị stream xoá.
-
-   pause() rồi mới gỡ thẻ: đóng popup lý thuyết cũng đi qua đây, mà modal của Bootstrap chỉ
-   `display: none` — thẻ <audio> vẫn nằm trong DOM nên tiếng vẫn chạy. Không được dựa vào
-   việc trình duyệt tự dừng một thẻ đã gỡ khỏi DOM (hành vi riêng của từng trình duyệt). */
-function lessonClearAudio() {
-  var holder = lessonEl('lesson-audio');
-  if (!holder) return;
-  var players = holder.querySelectorAll('audio');
-  for (var i = 0; i < players.length; i++) players[i].pause();
-  holder.innerHTML = '';
-  holder.classList.add('d-none');
-}
-
-/* SSE báo sự kiện meta với số trang ảnh (image_count): chỉ khi bài học SGK có ảnh mới xin
-   tải ảnh, vì mỗi trang ~100-200 KB không đi qua luồng chữ. Meta đến trước cả chữ đầu
-   tiên nên ảnh hiện lên trong lúc AI còn đang soạn. Một bài học SGK dài nhiều trang nên
-   mỗi trang là một thẻ <img>, xếp theo đúng thứ tự trang trong sách. */
-function lessonShowImage(meta) {
-  var holder = lessonEl('lesson-image');
-  if (!holder || !meta || !meta.has_image || !meta.lesson_topic_id) return;
-  var count = Math.max(1, parseInt(meta.image_count, 10) || 1);
-  holder.innerHTML = '';
-  for (var i = 0; i < count; i++) {
-    var img = document.createElement('img');
-    img.className = 'img-fluid border rounded mb-2';
-    img.alt = 'Ảnh SGK, trang ' + (i + 1);
-    img.src = '/ai/lesson_image?topic_id=' + encodeURIComponent(meta.lesson_topic_id)
-      + '&i=' + i;
-    holder.appendChild(img);
-  }
-  holder.classList.remove('d-none');
-}
-
-/* SSE meta báo bài học SGK đã có bài giảng đọc (has_audio): chèn trình phát MP3 trỏ thẳng
-   /ai/lesson_audio?topic_id=N. preload="none" để không tải cả file khi học sinh chỉ mở
-   popup xem chữ; bấm phát mới tải. */
-function lessonShowAudio(meta) {
-  var holder = lessonEl('lesson-audio');
-  if (!holder || !meta || !meta.has_audio || !meta.lesson_topic_id) return;
-  holder.innerHTML = '';
-  var player = document.createElement('audio');
-  player.controls = true;
-  player.preload = 'none';
-  player.className = 'w-100';
-  player.src = '/ai/lesson_audio?topic_id=' + encodeURIComponent(meta.lesson_topic_id);
-  var label = document.createElement('div');
-  label.className = 'small text-muted mb-1';
-  label.textContent = '🎧 Nghe bài giảng';
-  holder.appendChild(label);
-  holder.appendChild(player);
-  holder.classList.remove('d-none');
-}
-
-/* Sự kiện meta mang cả ảnh lẫn bài giảng đọc -> một điểm vào cho startSSE. */
-function lessonShowMedia(meta) {
-  lessonShowImage(meta);
-  lessonShowAudio(meta);
-}
-
-/* Đóng popup lý thuyết thì bài giảng đang nghe phải tắt theo. Lối đóng nào cũng bắn
-   `hidden.bs.modal` trên #modal-lesson (nút Đóng, dấu X, ESC, bấm nền mờ) và sự kiện
-   đó nổi lên tới document, nên đăng ký một lần ở đây phủ mọi trang — common.js nạp ở
-   <head> nên không thể getElementById lấy modal lúc này. */
-document.addEventListener('hidden.bs.modal', function (ev) {
-  if (ev.target && ev.target.id === 'modal-lesson') lessonClearAudio();
-});
-
-/* Mở #modal-lesson (base.html) và stream bài học về khung #lesson-body.
-   Hai lối vào dùng chung mạch này: theo câu hỏi (trang kết quả) và theo thẳng
-   bài học (trang Học tập) — chỉ khác URL và tiêu đề popup. Mỗi lần mở đều quên
-   ảnh của lần xem trước, để ảnh cũ không dính sang bài học SGK vừa xem.
-
-   Hệ thống không còn soạn bài bằng AI: luồng SSE chỉ phát lại thứ đã có nên nút không
-   đổi nhãn sau khi mở, và bài học SGK chưa có gì trả về một dòng chú thích chứ không phải
-   bài đang viết dở. */
-function openLessonModal(url, btn, doneLabel, title, onDone) {
-  var modalEl = document.getElementById('modal-lesson');
-  var box = document.getElementById('lesson-body');
-  if (!modalEl || !box || !window.bootstrap || !bootstrap.Modal) return;
-  var head = modalEl.querySelector('.modal-title');
-  if (head) head.textContent = title || LESSON_MODAL_TITLE;
-  delete box.dataset.loaded;
-  box.innerHTML = '';
-  lessonClearImage();
-  lessonClearAudio();
-  var modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
-  modal.show();
-  btn.disabled = true;
-  btn.innerHTML = '⏳ Đang mở lý thuyết…';
-  startSSE(url, box, btn, doneLabel, '', function (gotText) {
-    if (onDone) onDone(gotText);
-  }, lessonShowMedia);
-}
-
-function showLesson(btn, qid) {
-  openLessonModal('/ai/lesson_stream?question_id=' + qid, btn,
-                  '📖 Xem lý thuyết', LESSON_MODAL_TITLE);
-}
-
-var LESSON_OPEN_LABEL = '📖 Mở lý thuyết';
-
-/* Trang "Học tập" và trang Bài học SGK: mỗi hàng bài học mang data-topic-id + data-topic-name
-   (Jinja escape sẵn), nên tham số không đi qua chuỗi JS nào cả. Hàng chưa có bài học lẫn
-   ảnh SGK không có nút này — template đặt nhãn "Chúng tôi đang cập nhật lý thuyết này"
-   (.lesson-soon) thay thế, nên popup chỉ có một nhãn duy nhất, không lật qua lật lại. */
-function showLessonTopic(btn) {
-  var tid = btn.getAttribute('data-topic-id') || '';
-  var title = btn.getAttribute('data-topic-name') || LESSON_MODAL_TITLE;
-  openLessonModal('/ai/lesson_stream?topic_id=' + encodeURIComponent(tid), btn,
-                  LESSON_OPEN_LABEL, '📖 ' + title);
-}
-
-/* Tra phần tử trong popup lý thuyết — dùng chung cho khung ảnh và khung nội dung. */
-function lessonEl(id) { return document.getElementById(id); }
 
 /* Tên gọi cũ, dùng chung đúng một mạch escape với escapeHtml ở trên — chỉ khác là
    chịu được giá trị rỗng/None (nhiều nơi gọi escHtml(x) với x có thể undefined). */
@@ -1193,6 +1048,7 @@ function askConfirm(message, onYes, title) {
 }
 window.askConfirm = askConfirm;
 
+
 /* Nút bấm mang `data-confirm="..."`: hỏi xác nhận TRƯỚC rồi mới cho hành động xảy ra.
    Dùng cho các form gửi thẳng trong template (onclick="return confirm(...)") — ở đó không
    có callback nào để bọc, nên cách duy nhất là chặn cú bấm đầu rồi mô phỏng lại cú bấm
@@ -1231,8 +1087,63 @@ function syncFixedLayout() {
 }
 window.syncFixedLayout = syncFixedLayout;
 
+/* Hai trang làm bài cuộn trong #page-body; mọi trang khác cuộn ở tài liệu. Nút nằm
+   ngoài cả hai nên chỉ theo dõi sự kiện, còn chiều cao/content của nó không tạo thanh
+   cuộn ma. Đổi trang AJAX có thể đổi vùng cuộn mà không tải lại base.html. */
+function backToTopState() {
+  var button = document.getElementById('back-to-top');
+  if (!button) return {button: button, region: null, visible: false};
+  var page = document.getElementById('page-body');
+  var region = page && page.clientHeight > 0 && page.scrollHeight > page.clientHeight + 1
+    ? page : document.scrollingElement;
+  var top = region ? region.scrollTop : 0;
+  var visible = !!(region && region.scrollHeight > region.clientHeight + 1 && top > 1);
+  button.hidden = !visible;
+  return {button: button, region: region, visible: visible};
+}
+window.backToTopState = backToTopState;
+
+function initBackToTop() {
+  var button = document.getElementById('back-to-top');
+  if (!button) return;
+  var frame = 0;
+  function refresh() {
+    frame = 0;
+    backToTopState();
+  }
+  function schedule() {
+    if (frame) return;
+    if (window.requestAnimationFrame) frame = window.requestAnimationFrame(refresh);
+    else frame = window.setTimeout(refresh, 0);
+  }
+  button.addEventListener('click', function () {
+    var current = backToTopState();
+    if (!current.visible || !current.region) return;
+    current.region.scrollTo({top: 0, behavior: window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    backToTopState();
+  });
+  window.addEventListener('scroll', schedule, true);
+  window.addEventListener('resize', schedule);
+  window.addEventListener('load', schedule);
+  document.addEventListener('DOMContentLoaded', schedule);
+  if (window.ResizeObserver) {
+    var sizes = new ResizeObserver(schedule);
+    sizes.observe(document.documentElement);
+    var page = document.getElementById('page-body');
+    if (page) sizes.observe(page);
+  }
+  if (window.MutationObserver) {
+    var page = document.getElementById('page-body');
+    if (page) new MutationObserver(schedule).observe(page, {childList: true, subtree: true});
+  }
+  refresh();
+}
+window.initBackToTop = initBackToTop;
+
 document.addEventListener('DOMContentLoaded', function () {
   syncFixedLayout();
+  initBackToTop();
   window.addEventListener('resize', syncFixedLayout);
   if (!window.ResizeObserver) return;
   var ro = new ResizeObserver(syncFixedLayout);
@@ -1242,25 +1153,8 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
-/* -----------------------------------------------------------------------
-   Sửa lời giải + lưu thuật toán bài học SGK (chỉ khi có quyền quản trị)
------------------------------------------------------------------------ */
-var URL_SOLUTION_SAVE = '/ai/solution_save';
-var URL_SOLUTION_PRIMARY = '/ai/solution_primary';
-var URL_SOLUTION_METHOD_DELETE = '/ai/solution_method_delete';
-var URL_TOPIC_ALGORITHMS = '/ai/topic_algorithms';
-var URL_TOPIC_ALGORITHM_DELETE = '/ai/topic_algorithm_delete';
-var URL_TOPIC_ALGORITHM_DIGEST = '/ai/topic_algorithm_digest';
-
-var __seModal = null;
-var __seEditor = null;
-var __seCtx = null;         // {qid, meta, html}
 var __seCKPromise = null;
 
-function qidFromBox(box) {
-  var m = /^ai-(\d+)$/.exec(box.id || '');
-  return m ? parseInt(m[1], 10) : 0;
-}
 
 function algoNoteHtml(meta) {
   var parts = [];
@@ -1280,33 +1174,6 @@ function showAlgoNote(box, meta) {
   box.appendChild(div);
 }
 
-function insertSolutionEditButton(box, meta, streamedText) {
-  if (!window.CAN_EDIT_SOLUTION) return;
-  /* Nút sửa lời giải chỉ có ở trang /admin_questions; mọi trang khác (kết quả làm bài,
-     lịch sử, chi tiết bài nộp) không có phần tử đánh dấu nên không hiện nút. */
-  if (!box.closest('[data-solution-edit-host]')) return;
-  if (meta && meta.no_edit) return;   /* cách phụ: sửa là ghi đè lời giải chính */
-  var qid = (meta && meta.question_id) || qidFromBox(box);
-  if (!qid) return;
-  var btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'btn btn-outline-primary btn-sm mt-2';
-  btn.textContent = '✏️ Sửa & lưu thuật toán';
-  btn.addEventListener('click', function () { openSolutionEditor(qid, meta, streamedText); });
-  box.appendChild(document.createElement('div'));
-  box.appendChild(btn);
-}
-
-/* Loi giai luu dang HTML (do nguoi soa) thi giu nguyen; con lai chuyen text -> doan HTML */
-function solutionToEditorHtml(meta, streamedText) {
-  var sol = (meta && meta.solution) || {};
-  if (sol.format === 'html' && sol.text) return sol.text;
-  var src = (streamedText || sol.text || '').trim();
-  if (!src) return '';
-  return '<p>' + escHtml(src)
-    .replace(/\n\n+/g, '</p><p>')
-    .replace(/\n/g, '<br>') + '</p>';
-}
 
 function loadScriptOnce(src) {
   return new Promise(function (resolve, reject) {
@@ -1322,182 +1189,8 @@ function loadScriptOnce(src) {
 function ensureCKEditor() {
   if (window.ClassicEditor) return Promise.resolve();
   if (!__seCKPromise) {
-    __seCKPromise = loadScriptOnce('static/ckeditor/ckeditor.js')
-      .then(function () { return loadScriptOnce('static/ckeditor/translations/vi.js'); });
+    __seCKPromise = loadScriptOnce('/static/ckeditor/ckeditor.js')
+      .then(function () { return loadScriptOnce('/static/ckeditor/translations/vi.js'); });
   }
   return __seCKPromise;
 }
-
-function seEditorValue() {
-  if (__seEditor) return __seEditor.getData();
-  return (__seCtx && __seCtx.html) || '';
-}
-
-function seSetStatus(msg) {
-  var el = document.getElementById('se-status');
-  if (el) el.innerHTML = msg;
-}
-
-function openSolutionEditor(qid, meta, streamedText) {
-  var modalEl = document.getElementById('modal-solution-edit');
-  if (!modalEl || !window.bootstrap || !bootstrap.Modal) return;
-  __seCtx = { qid: qid, meta: meta || {}, html: solutionToEditorHtml(meta, streamedText) };
-  if (!__seModal) __seModal = new bootstrap.Modal(modalEl);
-  seSetStatus('');
-  loadSeTopics();
-  __seModal.show();
-  ensureCKEditor().then(function () {
-    if (__seEditor) { __seEditor.setData(__seCtx.html); return null; }
-    return window.ClassicEditor.create(document.getElementById('se-editor-src'),
-      { licenseKey: 'GPL', language: { ui: 'vi', content: 'vi' } })
-      .then(function (editor) { __seEditor = editor; editor.setData(__seCtx.html); });
-  }).catch(function (err) {
-    if (window.console) console.warn('CKEditor khong san sang:', err);
-    seSetStatus('⚠️ Trình soạn thảo không tải được — lưu nguyên văn lời giải đang hiển thị.');
-  });
-}
-
-function loadSeTopics() {
-  if (!__seCtx) return;
-  fetch(URL_TOPIC_ALGORITHMS + '?question_id=' + __seCtx.qid, { credentials: 'same-origin' })
-    .then(function (r) { return r.json(); })
-    .then(function (d) { renderSeTopics(d && d.ok ? (d.topics || []) : []); })
-    .catch(function () { renderSeTopics([]); });
-}
-
-function renderSeTopics(topics) {
-  var sel = document.getElementById('se-topic');
-  var exist = document.getElementById('se-existing');
-  var dig = document.getElementById('se-digest');
-  if (sel) {
-    sel.innerHTML = '';
-    topics.forEach(function (t) {
-      var o = document.createElement('option');
-      o.value = t.topic_id;
-      o.textContent = t.topic_name + ' (' + (t.algorithm_count || 0) + ' thuật toán)';
-      sel.appendChild(o);
-    });
-    sel.onchange = function () { renderSeTopicsBody(topics); };
-  }
-  renderSeTopicsBody(topics);
-}
-
-function renderSeTopicsBody(topics) {
-  var sel = document.getElementById('se-topic');
-  var tid = sel ? parseInt(sel.value || '0', 10) : 0;
-  var cur = null;
-  (topics || []).forEach(function (t) { if (String(t.topic_id) === String(tid)) cur = t; });
-  var exist = document.getElementById('se-existing');
-  var dig = document.getElementById('se-digest');
-  if (exist) {
-    if (!cur || !(cur.algorithms || []).length) {
-      exist.innerHTML = '<em>Bài học SGK này chưa có thuật toán nào.</em>';
-    } else {
-      exist.innerHTML = '<strong>Thuật toán của bài học SGK</strong>' + cur.algorithms.map(function (a) {
-        return '<div class="border-top pt-1 mt-1">' + escHtml(a.title)
-          + ' <span class="text-muted small">#' + a.id + '</span>'
-          + ' <a href="#" class="se-alg-del small ms-2" data-id="' + a.id + '">xóa</a>'
-          + '<div class="text-muted" style="font-size:.75rem">'
-          + escHtml((a.steps_text || '').slice(0, 200)) + '</div></div>';
-      }).join('');
-      Array.prototype.forEach.call(exist.querySelectorAll('.se-alg-del'), function (link) {
-        link.addEventListener('click', function (e) {
-          e.preventDefault();
-          deleteSeAlgorithm(parseInt(link.getAttribute('data-id'), 10));
-        });
-      });
-    }
-  }
-  if (dig) {
-    if (!cur) {
-      dig.innerHTML = '';
-    } else if (cur.digest_ready) {
-      dig.innerHTML = '<strong>Quy trình chuẩn của bài học SGK</strong><div class="text-muted" style="font-size:.78rem">'
-        + escHtml(cur.digest) + '</div>';
-    } else {
-      dig.innerHTML = '<em>Chưa có quy trình chuẩn (cần từ 2 thuật toán). Bấm "Gom thành quy trình chuẩn" '
-        + 'khi bài học SGK đã đủ.</em>';
-    }
-  }
-}
-
-function deleteSeAlgorithm(id) {
-  if (!id) return;
-  postSeJson(URL_TOPIC_ALGORITHM_DELETE, { id: id }).then(function (d) {
-    if (d && d.ok) loadSeTopics();
-    else seSetStatus('❌ ' + ((d && d.error) || 'Không xóa được'));
-  });
-}
-
-/* Lưu lời giải của câu hỏi, đặt lời giải chính, xóa cách giải là hành động trên câu hỏi
-   ở trang "Quản lý câu hỏi" nên phải có loading như mọi trang khác. Bộ bọc sống ở
-   ajax.js (AJAX.busyFetch); thiếu nó (trang mở một mình) thì rơi về fetch cũ. */
-function postSeJson(url, payload) {
-  var send = (window.AJAX && window.AJAX.busyFetch) || fetch;
-  return send(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'same-origin',
-    body: JSON.stringify(payload)
-  }).then(function (r) { return r.json(); }).catch(function (e) { return { ok: false, error: String(e) }; });
-}
-
-function saveSolutionEdit() {
-  if (!__seCtx) return;
-  var btn = document.getElementById('se-save');
-  if (btn) btn.disabled = true;
-  seSetStatus('⏳ Đang lưu…');
-  var sel = document.getElementById('se-topic');
-  var titleEl = document.getElementById('se-title');
-  var chk = document.getElementById('se-save-alg');
-  postSeJson(URL_SOLUTION_SAVE, {
-    question_id: __seCtx.qid,
-    solution: seEditorValue(),
-    save_algorithm: chk ? chk.checked : false,
-    topic_id: sel ? parseInt(sel.value || '0', 10) : 0,
-    title: titleEl ? String(titleEl.value || '').trim() : ''
-  }).then(function (d) {
-    if (btn) btn.disabled = false;
-    if (!d || !d.ok) { seSetStatus('❌ ' + ((d && d.error) || 'Lỗi khi lưu')); return; }
-    seSetStatus('✅ Đã lưu lời giải.' + (d.algorithm ? ' Thuật toán: <strong>'
-      + escHtml(d.algorithm.title) + '</strong>' : ''));
-    applySavedSolution(d);
-    loadSeTopics();
-  });
-}
-
-function applySavedSolution(d) {
-  var box = document.getElementById('ai-' + d.question_id);
-  if (!box || !d.solution_html) return;
-  var meta = { question_id: d.question_id, locked: true, algorithms: [],
-               solution: { format: 'html', text: d.solution_html } };
-  box.innerHTML = '<p>' + d.solution_html + '</p>';
-  showAlgoNote(box, meta);
-  insertSolutionEditButton(box, meta, '');
-  if (window.renderPageMath) window.renderPageMath(box);
-}
-
-function rebuildSeDigest() {
-  var sel = document.getElementById('se-topic');
-  var tid = sel ? parseInt(sel.value || '0', 10) : 0;
-  if (!tid) { seSetStatus('❌ Chưa chọn bài học SGK'); return; }
-  var btn = document.getElementById('se-digest-btn');
-  if (btn) btn.disabled = true;
-  seSetStatus('⏳ AI đang gom các thuật toán thành một quy trình (vài chục giây)…');
-  postSeJson(URL_TOPIC_ALGORITHM_DIGEST, { topic_id: tid }).then(function (d) {
-    if (btn) btn.disabled = false;
-    if (!d || !d.ok) {
-      seSetStatus('❌ ' + ((d && d.error) || 'Không gom được — cần từ 2 thuật toán và Ollama đang chạy.'));
-      return;
-    }
-    seSetStatus('✅ Đã tạo quy trình chuẩn.');
-    loadSeTopics();
-  });
-}
-
-document.addEventListener('DOMContentLoaded', function () {
-  var saveBtn = document.getElementById('se-save');
-  if (saveBtn) saveBtn.addEventListener('click', saveSolutionEdit);
-  var digBtn = document.getElementById('se-digest-btn');
-  if (digBtn) digBtn.addEventListener('click', rebuildSeDigest);
-});

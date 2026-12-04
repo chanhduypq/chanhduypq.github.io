@@ -1,0 +1,5 @@
+.navbar-other [data-nav="real_estate"] { background: #0f766e; border-color: #0f766e; color: #fff; }
+.navbar-other [data-nav="real_estate"]:hover, .navbar-other [data-nav="real_estate"]:focus { filter: brightness(0.9); color: #fff; }
+.site-top[data-nav-active="real_estate"] [data-nav="real_estate"] {
+  background: #0b3d91; border-color: #0b3d91; color: #fff; font-weight: 700;
+}

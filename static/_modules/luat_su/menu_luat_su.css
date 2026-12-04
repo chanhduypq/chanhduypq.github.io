@@ -1,0 +1,5 @@
+.navbar-other [data-nav="legal"] { background: #6b21a8; border-color: #6b21a8; color: #fff; }
+.navbar-other [data-nav="legal"]:hover, .navbar-other [data-nav="legal"]:focus { filter: brightness(0.9); color: #fff; }
+.site-top[data-nav-active="legal"] [data-nav="legal"] {
+  background: #0b3d91; border-color: #0b3d91; color: #fff; font-weight: 700;
+}

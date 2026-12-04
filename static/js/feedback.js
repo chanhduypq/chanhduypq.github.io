@@ -115,6 +115,13 @@
     if (text.length > MAX_CONTENT) text = text.slice(0, MAX_CONTENT);
 
     bubble('user', text);
+    /* Trang demo công khai không có máy chủ nhận Góp ý: nội dung đã được
+       static/js/demo_tracking.js chuyển sang kho, ở đây chỉ nói lời cảm ơn. */
+    if (window.DEMO_TRACKING_URL) {
+      input.value = '';
+      bubble('bot', window.DEMO_THANKS_TEXT || 'Đã ghi nhận góp ý.');
+      return;
+    }
     setBusy(true);
     fetch('/feedback', {
       method: 'POST',

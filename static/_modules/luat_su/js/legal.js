@@ -1,0 +1,446 @@
+/* Trang "Luật Sư" (công khai): lọc kho văn bản pháp luật theo loại/năm/lĩnh vực
+   + tìm chữ; xem toàn văn; soạn thảo văn bản kiện tụng/bào chữa bằng AI cục bộ
+   với căn cứ thật từ kho. Mọi nội dung động (kể cả chữ tải từ nguồn ngoài và
+   bản soạn AI) dựng bằng createElement/textContent, không innerHTML — chống XSS. */
+(function (window) {
+  'use strict';
+  if (window.__legalWired) return;
+  window.__legalWired = true;
+
+  var doc = window.document;
+  var BASE = '/luat-su';
+  var PAGE_SIZE = 12;
+  var offset = 0;
+  var total = 0;
+  var busy = false;
+  var drafting = false;
+  var chatting = false;
+  var chatHistory = [];
+  var lastRows = [];
+
+  function get(url) {
+    return window.fetch(url, {credentials: 'same-origin',
+      headers: {'X-Requested-With': 'fetch'}})
+      .then(function (r) { return r.json(); });
+  }
+  function el(tag, className, text) {
+    var n = doc.createElement(tag);
+    if (className) n.className = className;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  function clear(box) {
+    while (box && box.firstChild) box.removeChild(box.firstChild);
+  }
+  function val(id) {
+    var n = doc.getElementById(id);
+    return n ? String(n.value || '').replace(/^\s+|\s+$/g, '') : '';
+  }
+  function setStatus(text, kind) {
+    var s = doc.getElementById('legal-status');
+    if (!s) return;
+    s.hidden = false;
+    s.className = 'mt-3 mb-2 alert alert-' + (kind || 'info');
+    s.textContent = text;
+  }
+  function clearStatus() {
+    var s = doc.getElementById('legal-status');
+    if (s) { s.hidden = true; s.textContent = ''; }
+  }
+  function fail(data, fallback) {
+    setStatus((data && data.message) || fallback ||
+              'Có lỗi xảy ra. Vui lòng thử lại sau.', 'danger');
+  }
+  /* Chuyển sang tab của trang: nội dung từng vùng nằm trong một tab riêng nên sau khi có kết
+     quả phải mở đúng tab cho người dùng thấy. Bootstrap thiếu thì chỉ nội dung đổi, tab giữ
+     nguyên — trang vẫn dùng được. */
+  function showTab(buttonId) {
+    var button = doc.getElementById(buttonId);
+    if (!button || !window.bootstrap || !window.bootstrap.Tab) return;
+    try { new window.bootstrap.Tab(button).show(); } catch (e) { /* chưa có tab */ }
+  }
+
+  /* ------------------------------------------------------------ bộ lọc */
+  function selectedLinhVuc() {
+    var out = [];
+    var chips = doc.querySelectorAll('.legal-linh-vuc-chip');
+    Array.prototype.forEach.call(chips, function (chip) {
+      if (chip.getAttribute('aria-pressed') === 'true') {
+        out.push(chip.getAttribute('data-linh-vuc'));
+      }
+    });
+    return out;
+  }
+  function filterQuery() {
+    var params = [];
+    var keys = selectedLinhVuc();
+    if (keys.length) params.push('linh_vuc=' + encodeURIComponent(keys.join(',')));
+    var mode = doc.getElementById('legal-linh-vuc-mode');
+    if (mode && mode.checked) params.push('mode=and');
+    var loai = val('legal-loai');
+    if (loai) params.push('loai=' + encodeURIComponent(loai));
+    var yf = val('legal-year-from');
+    if (yf) params.push('year_from=' + encodeURIComponent(yf));
+    var yt = val('legal-year-to');
+    if (yt) params.push('year_to=' + encodeURIComponent(yt));
+    var q = val('legal-q');
+    if (q) params.push('q=' + encodeURIComponent(q));
+    return params.join('&');
+  }
+
+  /* ------------------------------------------------------------ danh sách */
+  function linhVucBadges(keys, labels) {
+    var box = el('div', 'd-flex flex-wrap gap-1');
+    (keys || []).forEach(function (k) {
+      box.appendChild(el('span', 'badge bg-info text-dark',
+                         (labels && labels[k]) || k));
+    });
+    return box;
+  }
+  function docMeta(m, loaiLabels) {
+    var meta = [];
+    if (m.so_hieu) meta.push('Số hiệu: ' + m.so_hieu);
+    if (m.loai && loaiLabels && loaiLabels[m.loai]) meta.push(loaiLabels[m.loai]);
+    if (m.ngay_ban_hanh) meta.push('Ban hành ngày ' + m.ngay_ban_hanh);
+    else if (m.nam_ban_hanh) meta.push('Ban hành năm ' + m.nam_ban_hanh);
+    if (m.co_quan_ban_hanh) meta.push(m.co_quan_ban_hanh);
+    return meta.join(' — ');
+  }
+  function renderCards(rows, labels, append) {
+    var box = doc.getElementById('legal-documents');
+    if (!box) return;
+    if (!append) clear(box);
+    if (!rows.length && !append) {
+      box.appendChild(el('p', 'text-muted',
+        'Chưa có văn bản khớp bộ lọc. Kho đang được bổ sung dần — thử bỏ bớt ' +
+        'lĩnh vực hoặc mở rộng dải năm.'));
+      return;
+    }
+    rows.forEach(function (m) {
+      var card = el('div', 'card mb-3');
+      var body = el('div', 'card-body');
+      body.appendChild(el('h3', 'h6 mb-1', m.ten));
+      body.appendChild(el('p', 'text-muted small mb-1',
+                          docMeta(m, labels.loai_labels)));
+      if (m.trich_yeu) body.appendChild(el('p', 'small mb-2', m.trich_yeu));
+      body.appendChild(linhVucBadges(m.linh_vuc, labels.linh_vuc));
+      var open = el('button', 'btn btn-sm btn-outline-primary mt-2', 'Xem toàn văn');
+      open.type = 'button';
+      open.addEventListener('click', function () { openDetail(m.id); });
+      body.appendChild(open);
+      card.appendChild(body);
+      box.appendChild(card);
+    });
+  }
+  function updateCount() {
+    var n = doc.getElementById('legal-count');
+    if (n) n.textContent = total ? (total + ' văn bản') : '';
+    var more = doc.getElementById('legal-more-btn');
+    if (more) more.hidden = !(lastRows.length < total);
+  }
+  /* Ô chọn "văn bản đang có trong danh sách": đọc một bản giữa hàng chục thẻ kết quả thì
+     chọn từ ô nhanh hơn dò — danh sách thẻ vẫn giữ vì nó là nội dung tìm được. */
+  function renderDocPick() {
+    var pick = doc.getElementById('legal-doc-pick');
+    if (!pick) return;
+    var keep = String(pick.value || '');
+    clear(pick);
+    var none = el('option', '', lastRows.length ? '— Chọn văn bản —'
+                                                : '— Chưa mở văn bản nào —');
+    none.value = '';
+    pick.appendChild(none);
+    lastRows.forEach(function (m) {
+      var opt = el('option', '',
+                   (m.so_hieu ? m.so_hieu + ' — ' : '') + (m.ten || ''));
+      opt.value = String(m.id);
+      pick.appendChild(opt);
+    });
+    var still = false;
+    Array.prototype.forEach.call(pick.options, function (o) {
+      if (o.value && o.value === keep) still = true;
+    });
+    pick.value = still ? keep : '';
+  }
+  function openPickedDoc(pickId) {
+    var pick = doc.getElementById(pickId);
+    var id = pick ? String(pick.value || '') : '';
+    if (!id) {
+      setStatus('Hãy chọn một văn bản trước khi xem toàn văn.', 'warning');
+      return;
+    }
+    openDetail(id);
+  }
+  function loadDocuments(append) {
+    if (busy) return;
+    busy = true;
+    clearStatus();
+    if (!append) { offset = 0; lastRows = []; }
+    var url = BASE + '/documents?limit=' + PAGE_SIZE + '&offset=' + offset;
+    var fq = filterQuery();
+    if (fq) url += '&' + fq;
+    get(url).then(function (d) {
+      busy = false;
+      if (!d || !d.ok) { fail(d, 'Không tải được danh sách văn bản.'); return; }
+      total = d.total || 0;
+      var rows = d.documents || [];
+      lastRows = lastRows.concat(rows);
+      renderDocPick();
+      renderCards(rows, {loai_labels: d.loai_labels || {},
+                         linh_vuc: d.linh_vuc || {}}, append);
+      offset += rows.length;
+      updateCount();
+    }).catch(function () {
+      busy = false;
+      fail(null, 'Không tải được danh sách văn bản.');
+    });
+  }
+
+  /* ------------------------------------------------------------ chi tiết */
+  function chipLabels() {
+    var labels = {};
+    var chips = doc.querySelectorAll('.legal-linh-vuc-chip');
+    Array.prototype.forEach.call(chips, function (chip) {
+      labels[chip.getAttribute('data-linh-vuc')] = chip.textContent;
+    });
+    return labels;
+  }
+  function openDetail(id) {
+    clearStatus();
+    get(BASE + '/document/' + encodeURIComponent(id)).then(function (d) {
+      if (!d || !d.ok) { fail(d, 'Không mở được văn bản.'); return; }
+      var m = d.document;
+      var box = doc.getElementById('legal-detail');
+      var title = doc.getElementById('legal-detail-title');
+      var meta = doc.getElementById('legal-detail-meta');
+      var trich = doc.getElementById('legal-detail-trich-yeu');
+      var keys = doc.getElementById('legal-detail-linh-vuc');
+      var source = doc.getElementById('legal-detail-source');
+      var content = doc.getElementById('legal-detail-content');
+      if (!box || !title || !content) return;
+      title.textContent = m.ten;
+      if (meta) meta.textContent = docMeta(m, null);
+      if (trich) { trich.textContent = m.trich_yeu || ''; trich.hidden = !m.trich_yeu; }
+      if (keys) { clear(keys); keys.appendChild(linhVucBadges(m.linh_vuc, chipLabels())); }
+      if (source) {
+        source.hidden = !m.nguon_url;
+        if (m.nguon_url) source.href = m.nguon_url;
+      }
+      content.textContent = m.noi_dung || '';
+      box.hidden = false;
+      /* Toàn văn nằm ở tab riêng nên mở văn bản là sang tab đó; ô chọn văn bản đánh dấu
+         đúng bản đang đọc nếu bản này nằm trong danh sách đã tải. */
+      showTab('legal-tab-detail');
+      var pick = doc.getElementById('legal-doc-pick');
+      if (pick) {
+        var wanted = String(m.id);
+        Array.prototype.forEach.call(pick.options, function (o) {
+          if (o.value === wanted) pick.value = wanted;
+        });
+      }
+      box.scrollIntoView({behavior: 'smooth', block: 'start'});
+    }).catch(function () { fail(null, 'Không mở được văn bản.'); });
+  }
+  function closeDetail() {
+    var box = doc.getElementById('legal-detail');
+    if (box) box.hidden = true;
+  }
+
+  /* ------------------------------------------------------------ soạn thảo */
+  /* Căn cứ đã dùng: trước đây là một danh sách nút, mỗi nút mở một văn bản — cùng một việc
+     "chọn một trong danh sách" nên đổi thành ô chọn + nút Xem toàn văn. */
+  function renderBases(bases) {
+    var pick = doc.getElementById('legal-draft-base');
+    if (!pick) return;
+    clear(pick);
+    var none = el('option', '', (bases && bases.length) ? '— Chọn căn cứ —'
+                                                        : '— Chưa tìm thấy căn cứ nào —');
+    none.value = '';
+    pick.appendChild(none);
+    (bases || []).forEach(function (b) {
+      var opt = el('option', '', b.ten + (b.so_hieu ? ' số ' + b.so_hieu : '') +
+                                 ' (' + b.nam_ban_hanh + ')');
+      opt.value = String(b.id);
+      pick.appendChild(opt);
+    });
+    pick.value = '';
+  }
+  function renderDraft(d) {
+    var box = doc.getElementById('legal-draft-result');
+    var text = doc.getElementById('legal-draft-text');
+    var bases = doc.getElementById('legal-draft-bases');
+    var disclaimer = doc.getElementById('legal-draft-disclaimer');
+    if (!box || !text || !bases) return;
+    text.textContent = d.draft || '';
+    if (disclaimer) disclaimer.textContent = d.disclaimer || '';
+    renderBases(d.bases);
+    box.hidden = false;
+    box.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+  function submitDraft() {
+    if (drafting) return;
+    var caseText = val('legal-case');
+    if (caseText.length < 30) {
+      setStatus('Hãy mô tả vụ việc tối thiểu 30 ký tự (các bên, tình tiết, yêu cầu).',
+                'warning');
+      return;
+    }
+    var form = doc.getElementById('legal-filter-form');
+    var token = form ? form.getAttribute('data-csrf-token') : '';
+    drafting = true;
+    clearStatus();
+    setStatus('Đang tìm căn cứ trong kho và soạn thảo… Có thể mất vài phút.', 'info');
+    var btn = doc.getElementById('legal-draft-btn');
+    if (btn) btn.disabled = true;
+    window.fetch(BASE + '/draft', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json',
+                'X-Requested-With': 'fetch',
+                'X-CSRF-Token': token},
+      body: JSON.stringify({case: caseText,
+                            draft_type: val('legal-draft-type') || 'don_khoi_kien'})
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      drafting = false;
+      if (btn) btn.disabled = false;
+      if (!d || !d.ok) { fail(d, 'Chưa soạn được văn bản. Vui lòng thử lại sau.'); return; }
+      clearStatus();
+      renderDraft(d);
+    }).catch(function () {
+      drafting = false;
+      if (btn) btn.disabled = false;
+      fail(null, 'Chưa soạn được văn bản. Vui lòng thử lại sau.');
+    });
+  }
+
+  function renderChatMessage(role, text) {
+    var box = doc.getElementById('legal-chat-messages');
+    if (!box) return;
+    if (box.querySelector('.text-muted')) clear(box);
+    var wrap = el('div', 'mb-3');
+    wrap.appendChild(el('div', 'small fw-bold text-' + (role === 'user' ? 'primary' : 'success'), role === 'user' ? 'Bạn' : 'AI Luật Sư'));
+    wrap.appendChild(el('div', 'border rounded p-2', text));
+    box.appendChild(wrap);
+    box.scrollTop = box.scrollHeight;
+  }
+  function renderChatBases(bases) {
+    var box = doc.getElementById('legal-chat-bases');
+    if (!box) return;
+    clear(box);
+    if (!(bases || []).length) return;
+    box.appendChild(el('div', 'text-muted small', 'Căn cứ tham khảo đã tìm thấy:'));
+    (bases || []).forEach(function (b) {
+      box.appendChild(el('div', 'small', (b.ten || '') + (b.so_hieu ? ' — ' + b.so_hieu : '') + ' (' + b.nam_ban_hanh + ')'));
+    });
+  }
+  function sendChat() {
+    if (chatting) return;
+    var input = doc.getElementById('legal-chat-question');
+    var question = input ? String(input.value || '').trim() : '';
+    if (question.length < 5) { setStatus('Hãy nhập câu hỏi pháp lý cụ thể hơn.', 'warning'); return; }
+    var form = doc.getElementById('legal-filter-form');
+    var token = form ? form.getAttribute('data-csrf-token') : '';
+    chatting = true;
+    renderChatMessage('user', question);
+    if (input) { input.value = ''; input.disabled = true; }
+    renderChatMessage('assistant', window.AIWait.PLACEHOLDER_TEXT);
+    var btn = doc.getElementById('legal-chat-send');
+    if (btn) btn.disabled = true;
+    /* Trước đây hai dòng setStatus cùng báo một câu chờ; nay lớp phủ tiến trình của
+       window.AIWait (static/js/ai_wait.js) là chỗ duy nhất nói "đang chờ AI". */
+    window.AIWait.show();
+    window.fetch(BASE + '/chat', {method: 'POST', credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json', 'X-Requested-With': 'fetch', 'X-CSRF-Token': token},
+      body: JSON.stringify({question: question, history: chatHistory})
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      chatting = false;
+      window.AIWait.hide();
+      if (btn) btn.disabled = false;
+      if (input) input.disabled = false;
+      if (!d || !d.ok) { fail(d, 'Chưa nhận được tư vấn.'); return; }
+      clearStatus();
+      renderChatMessage('assistant', d.answer || '');
+      renderChatBases(d.bases || []);
+      chatHistory.push({role: 'user', content: question});
+      chatHistory.push({role: 'assistant', content: d.answer || ''});
+      if (chatHistory.length > 8) chatHistory = chatHistory.slice(-8);
+    }).catch(function () {
+      chatting = false;
+      window.AIWait.hide();
+      if (btn) btn.disabled = false;
+      if (input) input.disabled = false;
+      fail(null, 'Chưa nhận được tư vấn. Vui lòng thử lại sau.');
+    });
+  }
+
+  /* ------------------------------------------------------------ nối dây */
+  function wire() {
+    var form = doc.getElementById('legal-filter-form');
+    if (!form) return;
+    var chips = doc.querySelectorAll('.legal-linh-vuc-chip');
+    Array.prototype.forEach.call(chips, function (chip) {
+      chip.addEventListener('click', function () {
+        var on = chip.getAttribute('aria-pressed') === 'true';
+        chip.setAttribute('aria-pressed', on ? 'false' : 'true');
+        chip.classList.toggle('btn-primary', !on);
+        chip.classList.toggle('btn-outline-primary', on);
+      });
+    });
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      closeDetail();
+      loadDocuments(false);
+    });
+    var reset = doc.getElementById('legal-reset-btn');
+    if (reset) reset.addEventListener('click', function () {
+      Array.prototype.forEach.call(chips, function (chip) {
+        chip.setAttribute('aria-pressed', 'false');
+        chip.classList.remove('btn-primary');
+        chip.classList.add('btn-outline-primary');
+      });
+      var mode = doc.getElementById('legal-linh-vuc-mode');
+      if (mode) mode.checked = false;
+      ['legal-loai', 'legal-year-from', 'legal-year-to', 'legal-q'].forEach(function (id) {
+        var n = doc.getElementById(id);
+        if (n) n.value = '';
+      });
+      closeDetail();
+      loadDocuments(false);
+    });
+    var more = doc.getElementById('legal-more-btn');
+    if (more) more.addEventListener('click', function () { loadDocuments(true); });
+    /* Ô chọn văn bản + nút Xem toàn văn (tab Toàn văn). */
+    var docPick = doc.getElementById('legal-doc-pick');
+    if (docPick) docPick.addEventListener('change', function () {
+      if (docPick.value) openPickedDoc('legal-doc-pick');
+    });
+    var docOpen = doc.getElementById('legal-doc-open');
+    if (docOpen) docOpen.addEventListener('click', function () {
+      openPickedDoc('legal-doc-pick');
+    });
+    /* Ô chọn căn cứ + nút Xem toàn văn (tab Soạn thảo). */
+    var basePick = doc.getElementById('legal-draft-base');
+    if (basePick) basePick.addEventListener('change', function () {
+      if (basePick.value) openPickedDoc('legal-draft-base');
+    });
+    var baseOpen = doc.getElementById('legal-base-open');
+    if (baseOpen) baseOpen.addEventListener('click', function () {
+      openPickedDoc('legal-draft-base');
+    });
+    var close = doc.getElementById('legal-detail-close');
+    if (close) close.addEventListener('click', closeDetail);
+    var draftBtn = doc.getElementById('legal-draft-btn');
+    if (draftBtn) draftBtn.addEventListener('click', submitDraft);
+    var chatBtn = doc.getElementById('legal-chat-send');
+    if (chatBtn) chatBtn.addEventListener('click', sendChat);
+    var chatInput = doc.getElementById('legal-chat-question');
+    if (chatInput) chatInput.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); sendChat(); }
+    });
+    loadDocuments(false);
+  }
+  if (doc.readyState === 'loading') {
+    doc.addEventListener('DOMContentLoaded', wire);
+  } else {
+    wire();
+  }
+})(window);

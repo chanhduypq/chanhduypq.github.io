@@ -1,0 +1,5 @@
+.navbar-other [data-nav="investment"] { background: #4338ca; border-color: #4338ca; color: #fff; }
+.navbar-other [data-nav="investment"]:hover, .navbar-other [data-nav="investment"]:focus { filter: brightness(0.9); color: #fff; }
+.site-top[data-nav-active="investment"] [data-nav="investment"] {
+  background: #0b3d91; border-color: #0b3d91; color: #fff; font-weight: 700;
+}

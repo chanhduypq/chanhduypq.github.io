@@ -53,13 +53,41 @@
     if (!map) return;
     var key = keyFor(atPath || pathname(), map);
     if (host.getAttribute('data-nav-active') !== key) host.setAttribute('data-nav-active', key);
+    var changed = false;
     // Cho trình đọc màn hình: dấu "đang ở đây" phải đọc được, không chỉ nhìn thấy.
     var items = host.querySelectorAll('[data-nav]');
     for (var i = 0; i < items.length; i++) {
       var it = items[i], current = it.getAttribute('data-nav') === key && key !== '';
-      if (current) it.setAttribute('aria-current', 'page');
-      else if (it.hasAttribute('aria-current')) it.removeAttribute('aria-current');
+      var had = it.hasAttribute('aria-current');
+      if (current && !had) { it.setAttribute('aria-current', 'page'); changed = true; }
+      else if (!current && had) { it.removeAttribute('aria-current'); changed = true; }
     }
+    if (markParents(host)) changed = true;
+    // Luật tô sáng (common.css) PHÓNG TO nút đang đứng, nên khối đỉnh cao thêm vài
+    // chục px ngay sau lượt đo đầu của common.js. common.js chờ ResizeObserver mà
+    // observer không chắc kịp báo (đo thật trên /symbols: --fixed-top kẹt 184px trong
+    // khi thanh menu đã 196px, nội dung bị che 12px) -> đo lại tại chỗ.
+    if (changed && global.syncFixedLayout) global.syncFixedLayout();
+  }
+
+  /* Menu cha zoom theo menu con: nút "Học tập" phải to lên khi người dùng đang đứng
+     ở "Ký hiệu toán học", nếu không dấu hiệu "đang ở đây" biến mất ngay khi menu xổ
+     xuống đóng. Thuộc tính riêng (không phải aria-current) vì nút cha không phải
+     một trang — chỉ là chỗ chứa của mục đang mở. Trả về true nếu có nút đổi dấu. */
+  function markParents(host) {
+    var toggles = host.querySelectorAll('[data-nav-group]');
+    var changed = false;
+    for (var j = 0; j < toggles.length; j++) {
+      var t = toggles[j];
+      var box = t.parentElement;
+      var childCurrent = box && box.querySelector('[data-nav][aria-current="page"]');
+      if (childCurrent && t.getAttribute('data-nav-child') !== 'active') {
+        t.setAttribute('data-nav-child', 'active'); changed = true;
+      } else if (!childCurrent && t.hasAttribute('data-nav-child')) {
+        t.removeAttribute('data-nav-child'); changed = true;
+      }
+    }
+    return changed;
   }
 
   function start() {

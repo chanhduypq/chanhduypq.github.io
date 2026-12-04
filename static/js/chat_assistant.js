@@ -1,6 +1,8 @@
 /* ChatAssistant — chatbox huong dan su dung ung dung (mien phi, can dang nhap).
    Goi /chat/answer_stream (SSE) va /chat/suggest; khong dung thu vien nao.
-   Noi dung model tra ra duoc escape truoc khi render, chi mo link noi bo "/...". */
+   Noi dung model tra ra duoc escape truoc khi render, chi mo link noi bo "/...".
+   Hội thoại được giữ trong localStorage nên F5 không xoá mất ngữ cảnh (xem o
+   "luu hoi thoai" ben duoi). */
 (function () {
   'use strict';
 
@@ -8,6 +10,10 @@
 
   var MAX_QUESTION = 600;   // khop MAX_QUESTION_CHARS cua services/help_service.py
   var MAX_TURNS = 6;        // khop MAX_HISTORY_MESSAGES
+  var MAX_TURN_CHARS = 400; // khop MAX_HISTORY_CHARS — cat troc de kho chua du lon
+  var STORE_KEY = 'chatAssistant.turns.v1';
+  var STORE_TURNS = 12;     // luu nhieu hon so luot model nho de con xem lai
+  var STORE_AGE_MS = 7 * 24 * 60 * 60 * 1000;   // 1 tuần: đủ lâu, không đeo đẳng mãi
 
   function esc(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
@@ -40,10 +46,53 @@
     return out;
   }
 
-  var turns = [];           // lich su day cho model, chi dung cho luot ke tiep
+  var turns = [];           // lich su day cho model (luon ducat theo MAX_TURNS khi gui)
   var busy = false;
   var source = null;
   var suggestionsLoaded = false;
+
+  /* --- luu hoi thoai -----------------------------------------------------------------
+     Server khong luu lich su: moi luc mo panel la `turns = []`, nen tam tai trang (F5,
+     mobile Chrome giết tab, bấm link roi quay lại) la mat het ngữ cảnh — câu "nó nằm ở
+     đâu?" sau đó trở thành câu hỏi đầu tiên. Khoá riêng trong localStorage, chỉ chứa text
+     người dùng đã gõ/trả lời, không có dữ liệu máy. Đọc/ghi đều bọc try: chế độ ẩn danh
+     hoặc hết chỗ thì coi như không có bộ nhớ, chat vẫn chạy trong bộ nhớ phiên. */
+  function clampTurn(item) {
+    if (!item || (item.role !== 'user' && item.role !== 'assistant')) return null;
+    var text = String(item.content || '').trim().slice(0, MAX_TURN_CHARS);
+    return text ? { role: item.role, content: text } : null;
+  }
+
+  function storeLoad() {
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if (!raw) return [];
+      var data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.turns)) return [];
+      if (data.at && (Date.now() - Number(data.at) || 0) > STORE_AGE_MS) return [];
+      return data.turns.map(clampTurn).filter(Boolean).slice(-STORE_TURNS);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function storeSave() {
+    try {
+      if (!turns.length) { window.localStorage.removeItem(STORE_KEY); return; }
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({
+        at: Date.now(),
+        turns: turns.map(clampTurn).filter(Boolean).slice(-STORE_TURNS)
+      }));
+    } catch (e) { /* không có localStorage: bỏ qua, hội thoại vẫn dùng được */ }
+  }
+
+  function pushTurn(role, text) {
+    var item = clampTurn({ role: role, content: text });
+    if (!item) return;
+    turns.push(item);
+    turns = turns.slice(-STORE_TURNS);
+    storeSave();
+  }
 
   function el(tag, cls, text) {
     var node = document.createElement(tag);
@@ -55,6 +104,9 @@
   // --- khung UI -------------------------------------------------------------
   var root = el('div');
   root.id = 'ca-root';
+  /* Lúc chờ AI, trang bị khoá (html.chat-disabled) — dấu này là cách chatbox vẫn bấm
+     được nút "Đóng"/"Xoá" của nó, xem luật trong static/css/common.css. */
+  root.setAttribute('data-ai-wait-keep', '');
 
   var panel = el('div');
   panel.id = 'ca-panel';
@@ -137,10 +189,17 @@
     return node;
   }
 
+  /* Lớp phủ chờ AI không còn là chuyện riêng của "Trợ giúp": window.AIWait
+     (static/js/ai_wait.js) vẽ đúng khối này ở MỌI chatbox, nên file chỉ việc gọi. */
   function setBusy(state) {
     busy = state;
     sendBtn.disabled = state;
     input.disabled = state;
+    if (state) {
+      window.AIWait.show();
+    } else {
+      window.AIWait.hide();
+    }
     if (!state) input.focus();
   }
 
@@ -148,23 +207,47 @@
     while (chips.firstChild) chips.removeChild(chips.firstChild);
   }
 
+  function chip(text, isSuggestion) {
+    var button = el('button', 'ca-chip' + (isSuggestion ? ' ca-chip-next' : ''), text);
+    button.type = 'button';
+    button.addEventListener('click', function () { ask(text); });
+    chips.appendChild(button);
+    return button;
+  }
+
   function loadSuggestions() {
-    if (suggestionsLoaded || log.childNodes.length > 0) return;
+    if (suggestionsLoaded) return;
     suggestionsLoaded = true;
-    note('Trợ lý chỉ trả lời câu hỏi về cách dùng ứng dụng, không giải bài tập.');
+    if (!turns.length) {
+      note('Trợ lý chỉ trả lời câu hỏi về cách dùng ứng dụng, không giải bài tập.');
+    }
     fetch('/chat/suggest', { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (!data || !data.ok) { suggestionsLoaded = false; return; }
         clearChips();
-        (data.questions || []).forEach(function (q) {
-          var chip = el('button', 'ca-chip', q);
-          chip.type = 'button';
-          chip.addEventListener('click', function () { ask(q); });
-          chips.appendChild(chip);
-        });
+        (data.questions || []).forEach(function (q) { chip(q, false); });
       })
       .catch(function () { suggestionsLoaded = false; });
+  }
+
+  /* Nguồn thật sự đã dùng cho câu trả lời -> khối "Đọc thêm" bấm được. Chỉ link nội bộ
+     và chỉ id hợp lệ của sổ tay ([a-z0-9-]) để không ai chèn được href lạ; sổ tay mở
+     bằng /help#<id>, trang /help tự bật đúng mục (xem openHelpTarget). */
+  function readMore(wrap, sources) {
+    var list = (sources || []).filter(function (s) {
+      return s && s.id && s.title && /^[a-z0-9][a-z0-9-]{0,60}$/.test(s.id);
+    }).slice(0, 4);
+    if (!list.length) return;
+    var block = el('div', 'ca-sources');
+    block.appendChild(el('span', 'ca-sources-label', 'Đọc thêm:'));
+    list.forEach(function (s) {
+      var link = el('a', 'ca-src', s.title);
+      link.href = '/help#' + s.id;
+      block.appendChild(link);
+    });
+    wrap.appendChild(block);
+    scrollDown();
   }
 
   function ask(question) {
@@ -175,12 +258,13 @@
     clearChips();
     bubble('user', text);
     var history = turns.slice(-MAX_TURNS);
-    turns.push({ role: 'user', content: text });
+    pushTurn('user', text);
 
     setBusy(true);
-    var box = bubble('bot', 'Đang tìm hướng dẫn…');
+    var box = bubble('bot', window.AIWait.PLACEHOLDER_TEXT);
     var buffer = '';
-    var params = new URLSearchParams({ q: text });
+    var pending = { sources: [], suggestions: [] };
+    var params = new URLSearchParams({ q: text, page: window.location.pathname });
     if (history.length) params.set('h', JSON.stringify(history));
 
     if (source) source.close();
@@ -191,19 +275,22 @@
         source.close();
         source = null;
         setBusy(false);
-        if (buffer.trim()) turns.push({ role: 'assistant', content: buffer.trim() });
+        if (buffer.trim()) pushTurn('assistant', buffer.trim());
+        readMore(box.parentNode, pending.sources);
+        pending.suggestions.slice(0, 3).forEach(function (q) { chip(q, true); });
         return;
       }
       buffer += sseUnescape(event.data);
       box.innerHTML = rich(buffer);
+      window.AIWait.setText(buffer.trim() || 'Hệ thống đang soạn câu trả lời…');
       scrollDown();
     };
 
     source.addEventListener('meta', function (event) {
       var meta;
       try { meta = JSON.parse(event.data); } catch (e) { return; }
-      var titles = (meta.sources || []).map(function (s) { return s.title; }).filter(Boolean);
-      if (titles.length) note('Nguồn tham khảo: ' + titles.join(' · '));
+      pending.sources = Array.isArray(meta.sources) ? meta.sources : [];
+      pending.suggestions = Array.isArray(meta.suggestions) ? meta.suggestions : [];
     });
 
     source.onerror = function () {
@@ -218,11 +305,36 @@
     };
   }
 
+  /* Khôi phục hội thoại trước lúc F5: vẽ lại bong bóng để người dùng thấy mình đang nói
+     tới đâu, và giữ `turns` để model vẫn hiểu các đại từ "nó", "cái đó". */
+  function restore() {
+    var saved = storeLoad();
+    if (!saved.length) return;
+    turns = saved;
+    note('Cuộc trò chuyện trước được giữ lại trên máy này. Bấm "Xoá" để bắt đầu lại.');
+    saved.forEach(function (item) { bubble(item.role, item.content, 'ca-restored'); });
+  }
+
+  /* /help ve may muc cua no: moi muc la mot modal Bootstrap (id="help-<id>") nen bam
+     mui lieu `#<id>` tu "Đọc thêm" phai mo dum modal — trang /help khong can sua. */
+  function openHelpTarget() {
+    if (window.location.pathname !== '/help') return;
+    var id = String(window.location.hash || '').replace('#', '');
+    if (!/^[a-z0-9][a-z0-9-]{0,60}$/.test(id)) return;
+    var trigger = document.querySelector('.help-item[data-bs-target="#' + id + '"]');
+    if (!trigger) return;
+    try { trigger.click(); } catch (e) { /* Bootstrap chưa nạp: để nguyên trang /help */ }
+  }
+
+  restore();
+  if (window.addEventListener) window.addEventListener('load', openHelpTarget);
+
   toggle.addEventListener('click', function () { setOpen(!root.classList.contains('open')); });
   closeBtn.addEventListener('click', function () { setOpen(false); });
   clearBtn.addEventListener('click', function () {
     if (source) { source.close(); source = null; }
     turns = [];
+    try { window.localStorage.removeItem(STORE_KEY); } catch (e) { /* bỏ, không có kho */ }
     suggestionsLoaded = false;
     setBusy(false);
     while (log.firstChild) log.removeChild(log.firstChild);

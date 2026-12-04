@@ -1,9 +1,8 @@
 /* ==========================================================================
    notifications.js — chuông thông báo góc trên: badge, bảng tin, deep-link
 
-   Luồng: một bài chấm xong thì `services/late_grading.py` ghi một dòng vào bảng
-   `notifications` cho ĐÚNG người đã nộp (`services/notification_service.notify`).
-   Bản desktop cộng thêm tin và lời trả lời từ hộp thư phát hành đã lưu cục bộ.
+   Ở máy quản trị, nguồn tin là góp ý của máy khách trong bảng `notifications`.
+   Bản desktop đọc tin cũ của máy và cộng thêm thư phát hành đã lưu cục bộ.
 
    Không có đẩy (push) — app chạy trong phòng máy, không có WebSocket — nên file này
    HỎI server mỗi 20 giây (`/notifications`, chỉ đọc) rồi vẽ badge.
@@ -15,8 +14,8 @@
    Đánh dấu đã đọc là POST `/notifications_read`, không phải GET, vì `services/ux_probe.py`
    mở lại mọi trang GET để đo — GET mà đóng tin thì một lượt đo âm thầm xóa sạch chuông.
 
-   Bấm một tin: hàng đó là `<a href="/history?mo=...">` nên trình duyệt tự lo việc sang
-   trang; JS này chỉ gập bảng, trừ badge và báo đã đọc.
+   Bấm một tin: hàng đó là `<a href="...">` nên trình duyệt tự lo việc sang trang đích;
+   JS này chỉ gập bảng, trừ badge và báo đã đọc.
   ========================================================================== */
 (function (global) {
   'use strict';
@@ -30,7 +29,7 @@
   // 40 máy không biến thành 40 cú SELECT mỗi giây.
   var EVERY_MS = 20000;
   var KIND_ICONS = { graded: '✓', grade_failed: '!', feature_update: 'CN',
-                     new_bank: 'NH', feedback_reply: 'TR' };
+                     new_bank: 'NH', feedback_reply: 'TR', feedback: 'GY' };
 
   var bell, panel, list, badge, empty, markAll;
   var timer = null;

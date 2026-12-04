@@ -1,0 +1,5 @@
+.navbar-other [data-nav="facebook_post"] { background: #0d47a1; border-color: #0d47a1; color: #fff; }
+.navbar-other [data-nav="facebook_post"]:hover, .navbar-other [data-nav="facebook_post"]:focus { filter: brightness(0.9); color: #fff; }
+.site-top[data-nav-active="facebook_post"] [data-nav="facebook_post"] {
+  background: #0b3d91; border-color: #0b3d91; color: #fff; font-weight: 700;
+}

@@ -95,7 +95,9 @@
 .notif-icon-feature_update { background: #1d4ed8; }
 .notif-icon-new_bank { background: #7e22ce; }
 .notif-icon-feedback_reply { background: #0f766e; }
-.notif-icon-feature_update, .notif-icon-new_bank, .notif-icon-feedback_reply { font-size: .625rem; }
+.notif-icon-feedback { background: #b45309; }
+.notif-icon-feature_update, .notif-icon-new_bank, .notif-icon-feedback_reply,
+.notif-icon-feedback { font-size: .625rem; }
 
 .notif-body { display: flex; flex-direction: column; min-width: 0; }
 .notif-item-title {

@@ -1,0 +1,5 @@
+.navbar-other [data-nav="human_assessment"] { background: #0e7490; border-color: #0e7490; color: #fff; }
+.navbar-other [data-nav="human_assessment"]:hover, .navbar-other [data-nav="human_assessment"]:focus { filter: brightness(0.9); color: #fff; }
+.site-top[data-nav-active="human_assessment"] [data-nav="human_assessment"] {
+  background: #0b3d91; border-color: #0b3d91; color: #fff; font-weight: 700;
+}

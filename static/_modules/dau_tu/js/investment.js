@@ -1,0 +1,413 @@
+/* Trang "Đầu tư tài chính" (công khai): danh mục đa tài sản + vốn gốc / thị giá /
+   lãi lỗ + phân bổ theo lớp + cảnh báo quy tắc / lời khuyên AI + bối cảnh kinh tế.
+   Mọi nội dung động dựng bằng createElement/textContent, không innerHTML —
+   tránh XSS từ dữ liệu người dùng và output AI. */
+(function (window) {
+  'use strict';
+  if (window.__investmentWired) return;
+  window.__investmentWired = true;
+
+  var doc = window.document;
+  var BASE = '/dau-tu-tai-chinh';
+  var ASSET_LABELS = {
+    stock: 'Cổ phiếu', real_estate: 'Bất động sản', gold: 'Vàng',
+    forex: 'Ngoại tệ', crypto: 'Tiền mã hóa', bond: 'Trái phiếu',
+    fund: 'Chứng chỉ quỹ', other: 'Khác'
+  };
+  var LEVEL_CLASS = {
+    nghiem_trong: 'alert alert-danger py-1 px-2 mb-1',
+    canh_bao: 'alert alert-warning py-1 px-2 mb-1',
+    goi_y: 'alert alert-info py-1 px-2 mb-1'
+  };
+  var currentOwner = '';
+  var busy = false;
+  /* Chủ danh mục đã thấy trong dữ liệu trả về — dùng đổ ô chọn "Lọc theo chủ danh mục".
+     Gom dần qua mỗi lượt tải nên đổi bộ lọc vẫn còn các chủ khác để quay lại. */
+  var ownerSeen = Object.create(null);
+  var ownerList = [];
+
+  function token() {
+    var n = doc.getElementById('investment-csrf');
+    if (n && n.value) return n.value;
+    var form = doc.getElementById('investment-holding-form');
+    return form ? (form.getAttribute('data-csrf-token') || '') : '';
+  }
+  function get(url) {
+    return window.fetch(url, {credentials: 'same-origin',
+      headers: {'X-Requested-With': 'fetch'}})
+      .then(function (r) { return r.json(); });
+  }
+  function post(url, body) {
+    return window.fetch(url, {
+      method: 'POST', credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json', 'X-Requested-With': 'fetch',
+                'X-CSRF-Token': token()},
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.json().then(function (d) { return {status: r.status, data: d}; });
+    });
+  }
+  function setStatus(text, kind) {
+    var s = doc.getElementById('investment-status');
+    if (!s) return;
+    s.hidden = false;
+    s.className = 'mt-3 mb-2 alert alert-' + (kind || 'info');
+    s.textContent = text;
+  }
+  function clearStatus() {
+    var s = doc.getElementById('investment-status');
+    if (s) { s.hidden = true; s.textContent = ''; }
+  }
+  function fail(r, fallback) {
+    setStatus((r && r.data && r.data.message) || fallback ||
+              'Có lỗi xảy ra. Vui lòng thử lại sau.', 'danger');
+  }
+  function clear(box) {
+    while (box && box.firstChild) box.removeChild(box.firstChild);
+  }
+  function el(tag, className, text) {
+    var n = doc.createElement(tag);
+    if (className) n.className = className;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  /* Định dạng số kiểu Việt Nam: 1.234.567,89 (tối đa 2 chữ số lẻ). */
+  function fmt(n) {
+    var v = Number(n);
+    if (!isFinite(v)) v = 0;
+    try {
+      return v.toLocaleString('vi-VN', {maximumFractionDigits: 2});
+    } catch (e) {
+      return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+  }
+  function pctStr(p) {
+    return (Number(p) || 0).toFixed(2).replace('.', ',') + '%';
+  }
+  function gainClass(v) {
+    v = Number(v) || 0;
+    return v > 0 ? 'text-success' : (v < 0 ? 'text-danger' : 'text-muted');
+  }
+  function val(id) {
+    var n = doc.getElementById(id);
+    return n ? n.value.replace(/^\s+|\s+$/g, '') : '';
+  }
+  function numOrNull(id) {
+    var s = val(id);
+    if (!s) return null;
+    var v = Number(s);
+    return isFinite(v) ? v : null;
+  }
+  function checked(id) {
+    var n = doc.getElementById(id);
+    return !!(n && n.checked);
+  }
+  function smallButton(label, className, onClick) {
+    var b = el('button', className || 'btn btn-outline-danger btn-sm ms-1', label);
+    b.type = 'button';
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  function ownerQuery() {
+    return currentOwner ? '?owner=' + encodeURIComponent(currentOwner) : '';
+  }
+
+  /* ---------------------------------------------------------- danh mục */
+  function noteOwner(name) {
+    var v = String(name === undefined || name === null ? '' : name)
+      .replace(/^\s+|\s+$/g, '');
+    if (!v || ownerSeen[v]) return;
+    ownerSeen[v] = true;
+    ownerList.push(v);
+  }
+  /* Ô chọn lọc theo chủ: dựng lại <option> từ chính danh sách chủ đã có trong dữ liệu,
+     giữ nguyên lựa chọn hiện tại. feature_select2.js sơn select2 và dựng lại khi <option>
+     thay đổi (MutationObserver), nên ở đây không đụng tới select2. */
+  function syncOwnerFilter() {
+    var sel = doc.getElementById('investment-owner-filter');
+    if (!sel) return;
+    var keep = sel.value;
+    while (sel.firstChild) sel.removeChild(sel.firstChild);
+    var head = el('option', null, '— Tất cả chủ danh mục —');
+    head.value = '';
+    sel.appendChild(head);
+    ownerList.forEach(function (name) {
+      var opt = el('option', null, name);
+      opt.value = name;
+      sel.appendChild(opt);
+    });
+    sel.value = ownerSeen[keep] ? keep : '';
+  }
+  function renderHoldings(rows) {
+    var box = doc.getElementById('investment-holdings');
+    if (!box) return;
+    (rows || []).forEach(function (h) { noteOwner(h.owner_name); });
+    syncOwnerFilter();
+    clear(box);
+    if (!rows || !rows.length) {
+      box.appendChild(el('p', 'text-muted small', 'Chưa có khoản nắm giữ nào.'));
+      return;
+    }
+    var table = el('table', 'table table-sm table-striped align-middle');
+    var thead = el('thead');
+    var hr = el('tr');
+    ['Tài sản', 'Chủ danh mục', 'SL', 'Giá mua', 'Giá hiện tại',
+     'Vốn gốc', 'Thị giá', 'Lãi/lỗ', 'Thao tác'].forEach(function (h) {
+      hr.appendChild(el('th', '', h));
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = el('tbody');
+    rows.forEach(function (h) {
+      var tr = el('tr');
+      var tdAsset = el('td');
+      tdAsset.appendChild(el('div', 'fw-semibold', h.symbol));
+      tdAsset.appendChild(el('div', 'small text-muted',
+        ASSET_LABELS[h.asset_class] || h.asset_class));
+      tr.appendChild(tdAsset);
+      tr.appendChild(el('td', 'small', h.owner_name));
+      tr.appendChild(el('td', '', fmt(h.quantity)));
+      tr.appendChild(el('td', '', fmt(h.buy_price)));
+      tr.appendChild(el('td', '', h.marked ? fmt(h.current_price) : '—'));
+      tr.appendChild(el('td', '', fmt(h.cost_basis)));
+      tr.appendChild(el('td', '', fmt(h.market_value)));
+      var tdGain = el('td', gainClass(h.gain_loss));
+      tdGain.appendChild(el('div', '', fmt(h.gain_loss)));
+      tdGain.appendChild(el('div', 'small', pctStr(h.gain_pct)));
+      tr.appendChild(tdGain);
+      var tdAct = el('td');
+      tdAct.appendChild(smallButton('Đánh dấu giá', 'btn btn-outline-primary btn-sm',
+        function () { markPrice(h); }));
+      tdAct.appendChild(smallButton('Xóa', 'btn btn-outline-danger btn-sm ms-1',
+        function () { removeHolding(h); }));
+      tr.appendChild(tdAct);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    box.appendChild(table);
+  }
+  function markPrice(h) {
+    var input = window.prompt('Giá hiện tại mới của ' + h.symbol +
+      ' (theo đơn vị ' + (h.currency || 'VND') + '):',
+      h.marked ? String(h.current_price) : '');
+    if (input === null) return;
+    var v = Number(String(input).replace(/\s/g, '').replace(',', '.'));
+    if (!isFinite(v) || v < 0) {
+      setStatus('Giá hiện tại không hợp lệ (phải là số ≥ 0).', 'warning');
+      return;
+    }
+    post(BASE + '/holding/' + h.id + '/update', {current_price: v})
+      .then(function (r) {
+        if (r.data && r.data.ok) { clearStatus(); loadAll(); }
+        else fail(r);
+      }).catch(function () { fail(null, 'Không cập nhật được giá.'); });
+  }
+  function removeHolding(h) {
+    if (!window.confirm('Xóa khoản ' + h.symbol + ' khỏi danh mục?')) return;
+    post(BASE + '/holding/' + h.id + '/delete', {}).then(function (r) {
+      if (r.data && r.data.ok) { clearStatus(); loadAll(); }
+      else fail(r);
+    }).catch(function () { fail(null, 'Không xóa được khoản đầu tư.'); });
+  }
+  function loadHoldings() {
+    return get(BASE + '/holdings' + ownerQuery()).then(function (d) {
+      if (d && d.ok) renderHoldings(d.holdings);
+      else fail({data: d});
+    }).catch(function () { fail(null, 'Không tải được danh mục.'); });
+  }
+
+  /* ---------------------------------------------------------- tóm tắt */
+  function line(box, text, className) {
+    box.appendChild(el('div', className || 'small', text));
+  }
+  function loadSummary() {
+    return get(BASE + '/summary' + ownerQuery()).then(function (d) {
+      if (!d || !d.ok) { fail({data: d}); return; }
+      var s = d.summary || {};
+      var box = doc.getElementById('investment-summary');
+      clear(box);
+      line(box, 'Tổng vốn gốc: ' + fmt(s.total_cost) + ' ₫ — Thị giá: ' +
+        fmt(s.total_market) + ' ₫');
+      var gainLine = el('div', 'small ' + gainClass(s.total_gain),
+        'Lãi/lỗ: ' + fmt(s.total_gain) + ' ₫ (' + pctStr(s.total_gain_pct) + ')');
+      box.appendChild(gainLine);
+      var abox = doc.getElementById('investment-allocation');
+      clear(abox);
+      var classes = s.by_class || [];
+      if (!classes.length) {
+        abox.appendChild(el('p', 'text-muted small mb-0',
+          'Chưa có phân bổ để hiển thị.'));
+        return;
+      }
+      abox.appendChild(el('h3', 'h6', 'Phân bổ theo lớp tài sản (theo thị giá)'));
+      var ul = el('ul', 'list-unstyled mb-0');
+      classes.forEach(function (c) {
+        var li = el('li', 'small py-1');
+        li.appendChild(el('span', 'fw-semibold',
+          (c.label || ASSET_LABELS[c.asset_class] || c.asset_class) + ': '));
+        li.appendChild(el('span', '', fmt(c.market) + ' ₫ — trọng số ' +
+          pctStr(c.weight) + ' — '));
+        li.appendChild(el('span', gainClass(c.gain),
+          'lãi/lỗ ' + fmt(c.gain) + ' ₫ (' + pctStr(c.pct) + ')'));
+        ul.appendChild(li);
+      });
+      abox.appendChild(ul);
+    }).catch(function () { fail(null, 'Không tải được tóm tắt danh mục.'); });
+  }
+  function loadAll() {
+    return loadHoldings().then(loadSummary);
+  }
+
+  /* ---------------------------------------------------------- phân tích */
+  function renderWarnings(list) {
+    var ul = doc.getElementById('investment-analysis-warnings');
+    if (!ul) return;
+    clear(ul);
+    if (!list || !list.length) {
+      ul.appendChild(el('li', 'small text-muted', 'Không có cảnh báo.'));
+      return;
+    }
+    list.forEach(function (w) {
+      ul.appendChild(el('li', LEVEL_CLASS[w.level] || LEVEL_CLASS.goi_y,
+        w.message || ''));
+    });
+  }
+  function renderAnalysis(analysis) {
+    var wrap = doc.getElementById('investment-analysis');
+    if (!wrap || !analysis) return;
+    renderWarnings(analysis.warnings);
+    var advice = doc.getElementById('investment-analysis-advice');
+    if (advice) {
+      advice.textContent = analysis.advice ||
+        'Không có lời khuyên AI cho lượt này; phân tích và cảnh báo vẫn dựa trên quy tắc.';
+    }
+    if (analysis.economic_context) renderContext(analysis.economic_context);
+    wrap.hidden = false;
+  }
+
+  /* ---------------------------------------------------------- bối cảnh */
+  function renderContext(ctx) {
+    var box = doc.getElementById('investment-context');
+    var badge = doc.getElementById('investment-context-badge');
+    if (!box || !ctx) return;
+    clear(box);
+    if (badge) {
+      badge.textContent = ctx.live ? 'Live + nền ' + (ctx.as_of || '')
+                                   : 'Nền ' + (ctx.as_of || '');
+      badge.className = 'badge ' + (ctx.live ? 'bg-success' : 'bg-secondary');
+    }
+    box.appendChild(el('p', 'small', ctx.narrative || ''));
+    var ul = el('ul', 'small mb-2');
+    var inds = ctx.indicators || {};
+    Object.keys(inds).forEach(function (k) {
+      var ind = inds[k] || {};
+      var extra = ind.year ? ' (năm ' + ind.year + ', ' + (ind.source || '') + ')'
+                           : (ind.source ? ' (' + ind.source + ')' : '');
+      ul.appendChild(el('li', '', (ind.label || k) + ': ' +
+        (ind.value === undefined ? '' : ind.value) + extra));
+    });
+    box.appendChild(ul);
+    var src = el('div', 'small text-muted');
+    src.appendChild(el('span', '', 'Nguồn: '));
+    (ctx.sources || []).forEach(function (s, i) {
+      if (i) src.appendChild(el('span', '', ' · '));
+      var a = el('a', '', s.label || s.url || '');
+      a.href = s.url || '#';
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      src.appendChild(a);
+    });
+    box.appendChild(src);
+    if (ctx.disclaimer) {
+      box.appendChild(el('p', 'small text-muted mt-1 mb-0', ctx.disclaimer));
+    }
+  }
+  function loadContext() {
+    get(BASE + '/economic_context').then(function (d) {
+      if (d && d.ok && d.context) renderContext(d.context);
+    }).catch(function () { /* offline: giữ nền tĩnh, không báo lỗi ồn ào */ });
+  }
+
+  /* ---------------------------------------------------------- nối sự kiện */
+  function wire() {
+    var form = doc.getElementById('investment-holding-form');
+    if (form) {
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var symbol = val('investment-symbol');
+        if (!symbol) { setStatus('Hãy nhập mã/tên tài sản.', 'warning'); return; }
+        var qty = numOrNull('investment-quantity');
+        var buy = numOrNull('investment-buy-price');
+        if (!(qty > 0)) { setStatus('Số lượng phải lớn hơn 0.', 'warning'); return; }
+        if (buy === null || buy < 0) {
+          setStatus('Giá mua không hợp lệ (phải là số ≥ 0).', 'warning');
+          return;
+        }
+        var klass = doc.getElementById('investment-asset-class');
+        post(BASE + '/holding', {
+          owner_name: val('investment-owner'),
+          asset_class: klass ? klass.value : 'stock',
+          symbol: symbol,
+          quantity: qty,
+          buy_price: buy,
+          current_price: numOrNull('investment-current-price'),
+          buy_date: val('investment-buy-date') || null,
+          currency: val('investment-currency') || 'VND',
+          note: val('investment-note')
+        }).then(function (r) {
+          if (r.data && r.data.ok && r.data.holding) {
+            clearStatus();
+            form.reset();
+            var cur = doc.getElementById('investment-currency');
+            if (cur) cur.value = 'VND';
+            loadAll();
+          } else fail(r);
+        }).catch(function () { fail(null, 'Không thêm được khoản đầu tư.'); });
+      });
+    }
+
+    function applyOwnerFilter() {
+      currentOwner = val('investment-owner-filter');
+      clearStatus();
+      loadAll();
+    }
+    var filterBtn = doc.getElementById('investment-filter-btn');
+    if (filterBtn) filterBtn.addEventListener('click', applyOwnerFilter);
+
+    /* Ô chọn lọc: đổi là áp bộ lọc ngay, không phải bấm thêm. */
+    var ownerFilter = doc.getElementById('investment-owner-filter');
+    if (ownerFilter) ownerFilter.addEventListener('change', applyOwnerFilter);
+
+    var analyzeBtn = doc.getElementById('investment-analyze-btn');
+    if (analyzeBtn) analyzeBtn.addEventListener('click', function () {
+      if (busy) return;
+      busy = true;
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = 'Đang phân tích…';
+      setStatus('Đang tính danh mục và hỏi trợ lý AI…', 'info');
+      post(BASE + '/analyze', {
+        owner_name: currentOwner || null,
+        use_ai: checked('investment-use-ai'),
+        live: checked('investment-live')
+      }).then(function (r) {
+        busy = false;
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = 'Phân tích AI';
+        if (r.data && r.data.ok && r.data.analysis) {
+          clearStatus();
+          renderAnalysis(r.data.analysis);
+        } else fail(r);
+      }).catch(function () {
+        busy = false;
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = 'Phân tích AI';
+        fail(null, 'Không phân tích được. Thử lại sau.');
+      });
+    });
+
+    loadAll();
+    loadContext();
+  }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', wire);
+  else wire();
+})(window);

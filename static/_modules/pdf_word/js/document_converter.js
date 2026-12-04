@@ -1,0 +1,220 @@
+(function () {
+  "use strict";
+
+  var form = document.getElementById("document-converter-form");
+  if (!form || form.getAttribute("data-converter-bound") === "1") return;
+  form.setAttribute("data-converter-bound", "1");
+
+  /* Ô "Chiều chuyển đổi" (select2 do feature_select2.js sơn): chỉ bật/tắt hướng dẫn tương
+     ứng. Máy chủ tự nhận diện định dạng theo nội dung tệp nên ô không có name — biểu mẫu
+     gửi đúng những trường như trước. */
+  var direction = document.getElementById("document-converter-direction");
+  var hintWord = document.getElementById("converter-hint-word-pdf");
+  function showDirectionHint() {
+    var toWord = !direction || direction.value !== "word_pdf";
+    if (hintWord) hintWord.hidden = toWord;
+  }
+  if (direction) {
+    direction.addEventListener("change", showDirectionHint);
+    showDirectionHint();
+  }
+
+  if (!window.fetch || !window.FormData || !window.URL ||
+      typeof window.URL.createObjectURL !== "function") return;
+
+  var fileInput = document.getElementById("document-converter-file");
+  var submit = document.getElementById("document-converter-submit");
+  var status = document.getElementById("document-converter-status");
+  var csrfInput = form.querySelector('input[name="csrf_token"]');
+  var idleLabel = submit ? submit.textContent : "Chuyển đổi và tải về";
+
+  function showStatus(message, kind) {
+    if (!status) return;
+    status.hidden = false;
+    status.className = "alert mt-3 mb-0 alert-" + kind;
+    status.textContent = message;
+  }
+
+  function fileExtension(name) {
+    var match = /\.([^.]+)$/.exec(name || "");
+    return match ? match[1].toLowerCase() : "";
+  }
+
+  function directionLabel(value) {
+    return value === "word_pdf" ? "Word sang PDF" : "PDF sang Word";
+  }
+
+  function expectedExtension(directionValue) {
+    return directionValue === "word_pdf" ? "docx" : "pdf";
+  }
+
+  function showMismatchModal(message) {
+    var modalEl = document.getElementById("document-converter-file-mismatch");
+    var messageEl = document.getElementById("document-converter-file-mismatch-message");
+    if (messageEl) messageEl.textContent = message;
+    if (modalEl && window.bootstrap && window.bootstrap.Modal) {
+      var instance = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+      instance.show();
+    } else if (modalEl) {
+      modalEl.classList.add("show");
+      modalEl.style.display = "block";
+      modalEl.removeAttribute("aria-hidden");
+      var backdrop = document.createElement("div");
+      backdrop.className = "modal-backdrop fade show";
+      document.body.appendChild(backdrop);
+      var closeButtons = modalEl.querySelectorAll("[data-bs-dismiss=\"modal\"]");
+      for (var i = 0; i < closeButtons.length; i++) {
+        closeButtons[i].addEventListener("click", function handler() {
+          modalEl.classList.remove("show");
+          modalEl.style.display = "none";
+          modalEl.setAttribute("aria-hidden", "true");
+          var bd = document.querySelector(".modal-backdrop");
+          if (bd) bd.remove();
+          closeButtons[i].removeEventListener("click", handler);
+        });
+      }
+    } else {
+      window.alert(message);
+    }
+  }
+
+  function validateFileAgainstDirection() {
+    if (!fileInput || !fileInput.files || !fileInput.files[0]) return true;
+    if (!direction) return true;
+    var file = fileInput.files[0];
+    var ext = fileExtension(file.name);
+    var expected = expectedExtension(direction.value);
+    if (ext === expected) return true;
+    var message = "Tệp bạn chọn là tệp " + (ext === "docx" ? "Word" : ext === "pdf" ? "PDF" : "." + ext)
+      + " (." + ext + "). Chiều chuyển đổi đang là " + directionLabel(direction.value)
+      + ", hãy chọn tệp " + (expected === "pdf" ? "PDF" : "Word .docx")
+      + " hoặc đổi chiều chuyển đổi.";
+    fileInput.value = "";
+    showMismatchModal(message);
+    return false;
+  }
+
+  if (fileInput) {
+    fileInput.addEventListener("change", validateFileAgainstDirection);
+  }
+  if (direction) {
+    direction.addEventListener("change", validateFileAgainstDirection);
+  }
+
+  function fallbackName(original, pdf) {
+    var base = String(original || "tai-lieu").split(/[\\/]/).pop() || "tai-lieu";
+    base = base.replace(/\.[^.]+$/, "") || "tai-lieu";
+    base = base.replace(/[\u0000-\u001f\u007f<>:"|?*]/g, "-");
+    base = base.replace(/^\.+|\.+$/g, "").slice(0, 140) || "tai-lieu";
+    return base + (pdf ? ".pdf" : ".docx");
+  }
+
+  function safeDownloadName(disposition, original, pdf) {
+    var value = "";
+    var encoded = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(disposition || "");
+    var plain = /filename\s*=\s*"([^"]+)"/i.exec(disposition || "");
+    if (encoded) {
+      try {
+        value = decodeURIComponent(encoded[1]);
+      } catch (error) {
+        value = "";
+      }
+    } else if (plain) {
+      value = plain[1];
+    }
+    if (!value) return fallbackName(original, pdf);
+
+    value = String(value)
+      .replace(/[\u0000-\u001f\u007f]/g, "")
+      .split(/[\\/]/).pop()
+      .replace(/[<>:"|?*]/g, "-")
+      .replace(/^\.+|\.+$/g, "")
+      .slice(0, 160);
+    return value || fallbackName(original, pdf);
+  }
+
+  function downloadBlob(blob, filename) {
+    var url = window.URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () {
+      window.URL.revokeObjectURL(url);
+    }, 1500);
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    var file = fileInput && fileInput.files && fileInput.files[0];
+    if (!file) {
+      showStatus("Hãy chọn một tệp PDF hoặc Word trước khi chuyển đổi.", "warning");
+      return;
+    }
+
+    var headers = {};
+    if (csrfInput && csrfInput.value) headers["X-CSRF-Token"] = csrfInput.value;
+    if (submit) {
+      submit.disabled = true;
+      submit.textContent = "Đang chuyển đổi…";
+    }
+    form.setAttribute("aria-busy", "true");
+    if (status) status.hidden = true;
+
+    fetch(form.action, {
+      method: "POST",
+      body: new window.FormData(form),
+      credentials: "same-origin",
+      headers: headers
+    }).then(function (response) {
+      var contentType = response.headers.get("Content-Type") || "";
+      if (contentType.toLowerCase().indexOf("application/json") !== -1) {
+        return response.json().catch(function () {
+          return null;
+        }).then(function (payload) {
+          var message = payload && payload.message;
+          if (!message) {
+            message = response.status === 413
+              ? "Tệp vượt quá giới hạn 12 MiB."
+              : "Không thể chuyển đổi tài liệu. Vui lòng kiểm tra tệp và thử lại.";
+          }
+          throw new Error(message);
+        });
+      }
+      if (!response.ok) {
+        throw new Error("Máy chủ không thể tạo tệp kết quả. Vui lòng thử lại sau.");
+      }
+      var validPdf = contentType.toLowerCase().indexOf("application/pdf") !== -1;
+      var validDocx = contentType.toLowerCase().indexOf("wordprocessingml") !== -1;
+      if (!validPdf && !validDocx) {
+        throw new Error("Máy chủ trả về định dạng kết quả không được hỗ trợ.");
+      }
+      return response.blob().then(function (blob) {
+        var originalName = file.name;
+        var pdf = validPdf;
+        var filename = safeDownloadName(
+          response.headers.get("Content-Disposition"), originalName, pdf
+        );
+        downloadBlob(blob, filename);
+        showStatus("Đã tạo tệp " + filename + ".", "success");
+      });
+    }).catch(function (error) {
+      showStatus(
+        error && error.message
+          ? error.message
+          : "Không thể kết nối máy chủ để chuyển đổi tài liệu.",
+        "danger"
+      );
+    }).then(function () {
+      if (submit) {
+        submit.disabled = false;
+        submit.textContent = idleLabel;
+      }
+      form.removeAttribute("aria-busy");
+    });
+  });
+}());

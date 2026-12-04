@@ -1,0 +1,194 @@
+/* Trang "Bất động sản" (công khai): nút "Cập nhật" chạy một lượt quét giới hạn
+   ở nền rồi báo kết quả; nội dung trang do server dựng từ kho. Mọi chữ động
+   ghi bằng textContent, không innerHTML. */
+(function (window) {
+  'use strict';
+  if (window.__realEstateWired) return;
+  window.__realEstateWired = true;
+
+  var doc = window.document;
+  var BASE = '/bat-dong-san';
+  var POLL_MS = 4000;
+  var MAX_POLLS = 90;   // ~6 phút: lượt quét đầy đủ nghỉ >=1s giữa các nguồn
+  var polls = 0;
+  var advisorHistory = [];
+  var advisorBusy = false;
+
+  function token() {
+    var n = doc.getElementById('real-estate-csrf');
+    if (n && n.value) return n.value;
+    var b = doc.getElementById('real-estate-refresh-btn');
+    return b ? (b.getAttribute('data-csrf-token') || '') : '';
+  }
+
+  function setStatus(text, kind) {
+    var s = doc.getElementById('real-estate-status');
+    if (!s) return;
+    s.hidden = false;
+    s.className = 'small alert alert-' + (kind || 'info') + ' py-1 px-2';
+    s.textContent = text;
+  }
+
+  function get(url) {
+    return window.fetch(url, {credentials: 'same-origin',
+      headers: {'X-Requested-With': 'fetch'}})
+      .then(function (r) { return r.json(); });
+  }
+
+  function post(url, body) {
+    return window.fetch(url, {
+      method: 'POST', credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json', 'X-Requested-With': 'fetch',
+                'X-CSRF-Token': token()},
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.json().then(function (d) { return {status: r.status, data: d}; });
+    });
+  }
+
+  function summarize(runs) {
+    var ok = 0, saved = 0, blocked = [];
+    (runs || []).forEach(function (r) {
+      if (r.status === 'ok' || r.status === 'empty') { ok += 1; saved += r.items_saved || 0; }
+      else { blocked.push(r.source_name); }
+    });
+    var text = 'Cập nhật xong: ' + ok + ' nguồn đọc được, ' + saved + ' tin đã lưu.';
+    if (blocked.length) text += ' Không truy cập được: ' + blocked.join(', ') + '.';
+    return text;
+  }
+
+  function poll() {
+    polls += 1;
+    get(BASE + '/refresh_status').then(function (d) {
+      if (!d.ok) { setStatus(d.message || 'Có lỗi xảy ra. Vui lòng thử lại sau.', 'danger'); return; }
+      if (d.running && polls < MAX_POLLS) {
+        setStatus('Đang cập nhật dữ liệu từ các nguồn…', 'info');
+        window.setTimeout(poll, POLL_MS);
+        return;
+      }
+      setStatus(summarize(d.runs), 'success');
+      var btn = doc.getElementById('real-estate-refresh-btn');
+      if (btn) btn.disabled = false;
+      // Nạp lại trang để thấy dữ liệu mới (trang chỉ đọc kho).
+      window.setTimeout(function () { window.location.reload(); }, 2500);
+    }).catch(function () {
+      setStatus('Có lỗi xảy ra. Vui lòng thử lại sau.', 'danger');
+      var btn = doc.getElementById('real-estate-refresh-btn');
+      if (btn) btn.disabled = false;
+    });
+  }
+
+  function start() {
+    var btn = doc.getElementById('real-estate-refresh-btn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      btn.disabled = true;
+      polls = 0;
+      setStatus('Đang bắt đầu lượt cập nhật…', 'info');
+      post(BASE + '/refresh', {cap: 20}).then(function (r) {
+        if (r.status === 409) {
+          setStatus(r.data.message || 'Đang có một lượt cập nhật chạy.', 'warning');
+          window.setTimeout(poll, POLL_MS);
+          return;
+        }
+        if (!r.data.ok) {
+          setStatus(r.data.message || 'Có lỗi xảy ra. Vui lòng thử lại sau.', 'danger');
+          btn.disabled = false;
+          return;
+        }
+        window.setTimeout(poll, POLL_MS);
+      }).catch(function () {
+        setStatus('Có lỗi xảy ra. Vui lòng thử lại sau.', 'danger');
+        btn.disabled = false;
+      });
+    });
+    var search = doc.getElementById('re-advisor-search');
+    if (search) search.addEventListener('click', advisorSearch);
+    var send = doc.getElementById('re-advisor-send');
+    if (send) send.addEventListener('click', advisorChat);
+    var question = doc.getElementById('re-advisor-question');
+    if (question) question.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); advisorChat(); }
+    });
+    var legalType = doc.getElementById('re-legal-type');
+    if (legalType) legalType.addEventListener('change', filterLegalDocs);
+  }
+
+  function advisorPrefs() {
+    return {purpose: (doc.getElementById('re-advisor-purpose') || {}).value || 'buy',
+      kind: (doc.getElementById('re-advisor-kind') || {}).value || '',
+      budget_max: (doc.getElementById('re-advisor-budget') || {}).value || '',
+      min_area: (doc.getElementById('re-advisor-area') || {}).value || '',
+      province: (doc.getElementById('re-advisor-province') || {}).value || ''};
+  }
+  /* Bộ lọc "Loại văn bản" trong mục Pháp lý: ẩn/hiện từng nhóm đã có sẵn trong trang,
+     không gọi thêm dữ liệu — tập lựa chọn lấy thẳng từ danh sách nhóm Jinja vẽ. */
+  function filterLegalDocs() {
+    var sel = doc.getElementById('re-legal-type');
+    if (!sel) return;
+    var want = String(sel.value || '');
+    var shown = 0;
+    Array.prototype.forEach.call(doc.querySelectorAll('.re-legal-group'), function (group) {
+      var hit = !want || group.getAttribute('data-doc-type') === want;
+      group.hidden = !hit;
+      if (hit) shown += 1;
+    });
+    var empty = doc.getElementById('re-legal-empty');
+    if (empty) empty.hidden = shown > 0;
+  }
+  function showAdvisorRows(rows) {
+    var box = doc.getElementById('re-advisor-results');
+    if (!box) return;
+    box.textContent = '';
+    if (!(rows || []).length) { box.textContent = 'Chưa có tin phù hợp trong kho.'; return; }
+    rows.forEach(function (m) {
+      var card = doc.createElement('div'); card.className = 'card mb-2';
+      var body = doc.createElement('div'); body.className = 'card-body p-2';
+      var a = doc.createElement('a'); a.href = m.url; a.target = '_blank'; a.rel = 'noopener nofollow'; a.textContent = m.title || 'Tin rao';
+      body.appendChild(a);
+      var meta = doc.createElement('div'); meta.className = 'small text-muted';
+      meta.textContent = (m.price_text || 'Chưa rõ giá') + ' · ' + (m.area_text || 'Chưa rõ diện tích') + ' · ' + (m.province || 'Chưa rõ vị trí') + ' · Điểm ' + m.advisor_score;
+      body.appendChild(meta);
+      if ((m.risk_flags || []).length) { var risk = doc.createElement('div'); risk.className = 'small text-warning'; risk.textContent = 'Cần kiểm tra: ' + m.risk_flags.join(', '); body.appendChild(risk); }
+      card.appendChild(body); box.appendChild(card);
+    });
+  }
+  function advisorSearch() {
+    var btn = doc.getElementById('re-advisor-search'); if (btn) btn.disabled = true;
+    post(BASE + '/advisor/search', advisorPrefs()).then(function (r) {
+      if (btn) btn.disabled = false;
+      if (!r.data || !r.data.ok) { setStatus(r.data.message || 'Không tìm được tin phù hợp.', 'warning'); return; }
+      showAdvisorRows(r.data.matches || []);
+    }).catch(function () { if (btn) btn.disabled = false; setStatus('Không tìm được tin phù hợp.', 'danger'); });
+  }
+  function appendChat(role, text) {
+    var box = doc.getElementById('re-advisor-chat'); if (!box) return;
+    if (box.querySelector('.text-muted')) box.textContent = '';
+    var item = doc.createElement('div'); item.className = 'mb-2';
+    var label = doc.createElement('strong'); label.className = 'small'; label.textContent = role === 'user' ? 'Bạn' : 'Chuyên gia';
+    item.appendChild(label); var p = doc.createElement('div'); p.className = 'border rounded p-2'; p.textContent = text; item.appendChild(p);
+    box.appendChild(item); box.scrollTop = box.scrollHeight;
+  }
+  function advisorChat() {
+    if (advisorBusy) return;
+    var input = doc.getElementById('re-advisor-question');
+    var question = input ? String(input.value || '').trim() : '';
+    if (question.length < 10) { setStatus('Hãy nhập câu hỏi cụ thể hơn.', 'warning'); return; }
+    advisorBusy = true; appendChat('user', question);
+    appendChat('assistant', window.AIWait.PLACEHOLDER_TEXT);
+    if (input) { input.value = ''; input.disabled = true; }
+    var btn = doc.getElementById('re-advisor-send'); if (btn) btn.disabled = true;
+    window.AIWait.show();          // lớp phủ chờ AI như "Trợ giúp" (static/js/ai_wait.js)
+    post(BASE + '/advisor/chat', {question: question, history: advisorHistory, preferences: advisorPrefs()}).then(function (r) {
+      advisorBusy = false; window.AIWait.hide(); if (btn) btn.disabled = false;
+      if (input) input.disabled = false;
+      if (!r.data || !r.data.ok) { setStatus(r.data.message || 'Chưa nhận được phân tích.', 'warning'); return; }
+      appendChat('assistant', r.data.answer || ''); showAdvisorRows(r.data.matches || []);
+      advisorHistory.push({role: 'user', content: question}); advisorHistory.push({role: 'assistant', content: r.data.answer || ''});
+      if (advisorHistory.length > 8) advisorHistory = advisorHistory.slice(-8);
+    }).catch(function () { advisorBusy = false; window.AIWait.hide(); if (btn) btn.disabled = false; if (input) input.disabled = false; setStatus('Chưa nhận được phân tích.', 'danger'); });
+  }
+
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start);
+  else start();
+})(window);

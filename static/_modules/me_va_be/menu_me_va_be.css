@@ -1,0 +1,5 @@
+.navbar-other [data-nav="baby_care"] { background: #b02a6f; border-color: #b02a6f; color: #fff; }
+.navbar-other [data-nav="baby_care"]:hover, .navbar-other [data-nav="baby_care"]:focus { filter: brightness(0.9); color: #fff; }
+.site-top[data-nav-active="baby_care"] [data-nav="baby_care"] {
+  background: #0b3d91; border-color: #0b3d91; color: #fff; font-weight: 700;
+}

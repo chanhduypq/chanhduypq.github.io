@@ -1,0 +1,347 @@
+/* ---- Hai trang làm bài vẫn giữ cột cao đúng một màn hình ----
+   Trang thi (#exam-form) và trang luyện tập (.q-wrap.scroll-area) không cuộn theo nội
+   dung: mỗi lúc chỉ hiện MỘT câu, và static/js/question_pager.js đo `clientHeight` của
+   vùng đọc rồi co câu bằng `zoom` cho vừa khít (#692/#835 — "không phải kéo lên kéo
+   xuống"). Muốn phép đo đó còn nghĩa thì vùng đọc phải cao đúng chỗ trống còn lại, tức
+   cột nội dung phải có CHIỀU CAO XÁC ĐỊNH; cột tự cao theo nội dung thì vùng đọc phồng
+   bằng luôn câu hỏi, pager kết luận "vừa rồi" và không bao giờ co.
+   Vì sao `height: calc(100vh - var(--fixed-top))` chứ không trừ luôn --fixed-bottom như
+   `inset` cũ: footer không còn chiếm đáy nữa nên phần đó trả về cho bài làm — vùng đọc
+   rộng thêm đúng bằng chiều cao footer, muốn xem footer thì tài liệu cuộn thêm cỡ đó.
+   Dùng :has() vì cột nội dung nằm trong base.html, template của trang không thêm class
+   lên nó được; đây cũng là cách common.css chọn cho các dải tab ở trên. */
+#page-body:has(#exam-form),
+#page-body:has(.q-wrap.scroll-area) {
+  height: calc(100vh - var(--fixed-top));
+  overflow-y: auto;
+}
+
+/* ---- Dải form lọc xanh (trang Học tập) ----
+   Ngay cạnh dải tiêu đề đỏ là ô chọn lớp + ô tìm bài học. Hai vùng cạnh nhau mà cùng
+   nền thì không phân biệt được vùng nào để làm gì, nên vùng lọc nhận nền xanh lơ với
+   viền đậm. .card của Bootstrap đặt nền trắng bằng `.card` (0,1,0) — độ đặc hiệu
+   ngang nhau nên thắng nhờ common.css nạp SAU bootstrap trong base/head.html (cùng
+   cơ chế như .btn-x). Hai ô bên trong phân biệt bằng màu riêng, đặt ở study.html vì đó
+   là trang duy nhất có cả ô chọn lẫn ô gõ. */
+.filter-band {
+  background: #bfdbfe; border: 1px solid #2563eb; color: #1e3a8a;
+}
+.filter-band .form-label { color: #1e3a8a; }
+
+@media print {
+  /* Hai trang làm bài bị chặn chiều cao bằng selector đặc hiệu HƠN (`:has()` ở trên), nên
+     luật in phải lặp lại đúng bộ chọn đó — ghi mỗi `#page-body` thì không thắng nổi. */
+  #page-body:has(#exam-form),
+  #page-body:has(.q-wrap.scroll-area) { height: auto; overflow: visible; }
+  .q-detail.scroll-area { min-height: 0; }
+}
+
+/* ---- Nhãn "đang cập nhật" của bài học chưa có nội dung ----
+   Bài học SGK chưa có chữ lẫn ảnh SGK thì mọi trang (Học tập, Năng lực, Quản lý bài học SGK) đều
+   đặt cái NHÃN này thay cho nút lý thuyết: hệ thống không tự soạn bài, nên không có chỗ
+   nào để bấm và chờ.
+   Nền xanh ĐẬM #1e3a8a chứ không phải #0d6efd của .btn-primary, để chữ trắng này không
+   giống một nút bấm — cạnh nó vẫn còn nút "📖 Mở lý thuyết" xanh nhạt hơn. */
+.lesson-soon {
+  display: inline-flex; align-items: center; border-radius: 8px;
+  padding: 5px 10px; font-size: .82rem; font-weight: 600; line-height: 1.25;
+  background: #1e3a8a; color: #fff;
+}
+
+/* ---- Badge loại bài ---- */
+.mode-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.85rem; padding: 4px 12px; border-radius: 20px;
+  font-weight: 600; margin-bottom: 12px;
+}
+.mode-badge.trac_nghiem { background: #dbeafe; color: #1d4ed8; }
+.mode-badge.tu_luan     { background: #fef9c3; color: #854d0e; }
+.mode-badge.ca_hai      { background: #dcfce7; color: #166534; }
+.mode-badge.dung_sai    { background: #ede9fe; color: #5b21b6; }
+
+/* ---- Trắc nghiệm options ----
+   Nền xanh lơ = vùng "phương án / câu trả lời của em": áp cho cả ô chọn A–D, ý Đúng/Sai
+   và ô tự luận, tức mọi thứ học sinh ĐIỀN hay CHỌN mang một màu duy nhất, khác hẳn màu
+   đề bài bên trên và màu lời giải bên dưới. Không viền + không đổi margin để giữ nguyên
+   hình thể hàng phương án (trang làm bài đã căn theo cỡ chữ ở #692). */
+.opt label { cursor: pointer; }
+.opt { border-radius: 6px; padding: 9px 10px; font-size: 1.02rem;
+       background: var(--zone-opt-bg); color: var(--zone-opt-fg); }
+.opt:hover { background: var(--zone-opt-bd); }
+/* Cả HÀNG phương án trắc nghiệm là một ô bấm, không chỉ hòn radio và mấy chữ. <label>
+   nội tuyến chỉ rộng đúng bằng phần chữ bên trong, nên khoảng trắng còn lại của hàng
+   không phải mục tiêu bấm: rê chuột vào mép phải dòng đáp án vẫn là mũi tên, bấm vào
+   đó không chọn gì. `display:block` + `margin` âm kéo label ra sát viền `.opt`, rồi
+   `padding` dương trả lại đúng chỗ chữ từng đứng (lệch 9px 10px) — hình thể hàng phương
+   án không đổi một pixel mà cả dòng thành nhãn của hòn radio bên trong nó.
+   `.opt > label` (label TRỰC TIẾP) là bắt buộc: câu Đúng/Sai nhúng hai nhãn Đúng/Sai
+   trong `.tf-pick`, cho khối hoá label ở hàng đó thì khoảng trống cuối dòng thành ô
+   "Đúng" và học sinh bấm nhầm ý.
+   `.opt:has(> label)` riêng cho con trỏ: trình duyệt nào chưa hiểu `:has()` thì mọi thứ
+   như cũ (mũi tên ở phần trống), chưa bao giờ hiện con trỏ tay ở nơi bấm không ăn. */
+.opt > label { display: block; cursor: pointer; margin: -9px -10px; padding: 9px 10px; }
+.opt:has(> label) { cursor: pointer; }
+/* Hòn radio/checkbox bên cạnh mỗi phương án: trình duyệt vẽ cỡ ~13px, nhỏ hơn hẳn chữ
+   1.02rem nên rất dễ bấm hụt, nhất là bằng ngón tay. Đặt 20px để cỡ bấm tương xứng với
+   dòng chữ; cộng padding 9px 10px của .opt thì cả hàng phương án thành một vùng bấm
+   cao ~40px. Luật áp cho cả hai ô Đúng/Sai của câu nhiều ý. */
+.opt input[type=radio], .opt input[type=checkbox],
+.exam-statement-pick input[type=radio] { width: 20px; height: 20px; vertical-align: middle; }
+/* Phương án CÓ ẢNH (một tranh cho mỗi ý a–d): xếp HAI cột. Bổn cũ một cột đặt bốn tranh
+   liên tiếp ~140px = ~560px, cao hơn bất kỳ vùng đọc nào nên không bao giờ thấy đủ bốn
+   phương án mà không kéo — đúng thứ trang làm bài phải hiển thị cùng lúc. Hai cột thì
+   phần chữ của mỗi phương án vẫn nguyên cỡ chữ, chỉ bớt một hàng. `:has()` giới hạn luật
+   vào câu thật sự có tranh; trình duyệt nào chưa hiểu :has() thì mọi thứ như cũ.
+   `:not(.q-hidden)` là BẮT BUỘC: `.question-block:has(.opt img)` đặc hiệu hơn `.q-hidden`
+   (static/practice.css) nên thiếu nó thì câu bị pager ẩn vẫn bày ra dưới câu đang làm,
+   thành hai câu một lúc và vùng đọc phải kéo. */
+.question-block:not(.q-hidden):has(.opt img) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+                                               gap: 0 12px; }
+.question-block:not(.q-hidden):has(.opt img) > :not(.opt) { grid-column: 1 / -1; }
+
+.essay-label { font-size: 0.9rem; color: #6b7280; margin-bottom: 4px; display: block; }
+
+/* Thanh nút hành động (Làm bài / Nộp bài…) bám góc trên-phải, ngay dưới banner/menu,
+   nổi trên nội dung để học sinh luôn thấy nút dù đề dài phải cuộn (xem #page-body).
+   Nền mờ + đổ bóng cho nút đọc được khi trôi qua thẻ câu hỏi. z-index dưới modal
+   (Bootstrap 1055) để hộp thoại vẫn phủ lên được. Màn hẹp (<700px) thì thanh trở về
+   dòng thường — xem media query ngay dưới đây. */
+.actions-fixed {
+  position: fixed;
+  top: calc(var(--fixed-top) + 12px);
+  right: 16px;
+  z-index: 1040;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .9);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, .12);
+}
+
+/* Từ 700px trở xuống KHÔNG còn khe trống bên phải để thanh nút nổi lên (exam.css chỉ
+   chừa chỗ từ 700px), nên ở màn hẹp nó che mất tiêu đề, đồng hồ đếm ngược và ô chọn.
+   Vì thanh này luôn là phần tử cuối của form, bỏ position:fixed trả nó về dòng thường
+   là đủ: nó nằm ngay dưới vùng câu hỏi, vẫn thấy mà không che gì. Nút đặt tối thiểu
+   44px theo khuyến nghị bấm bằng ngón tay.
+
+   `order: -1` sửa tiếp chỗ hở của bản "dòng thường" ấy: để cuối form thì trên cửa sổ
+   thấp, tổng các khối (thanh điều hướng + trần `min-height` của vùng đọc + thanh nút)
+   cao hơn cột nội dung, nút "Nộp bài" rơi xuống dưới mép cột và phải cuộn mới tới —
+   đo ở 680x600 mất 25px của nút cao 44px, phần bị cắt đúng chỗ footer dính đáy che
+   (footer đã về cuối tài liệu từ #853, song nút nằm sát đáy cột thì vẫn phải cuộn).
+   Dời thanh lên đứng TRƯỚC vùng câu
+   hỏi thì nút ở đầu cột, luôn thấy không cần cuộn; `order` vẫn giữ nó trong dòng nên
+   nó chiếm chỗ chứ không phủ lên câu hỏi (sticky/fixed đã đo thử: che phương án).
+   `.q-pager` order -2 để thứ tự đọc vẫn là điều hướng câu -> Nộp bài -> câu hỏi. */
+@media (max-width: 699px) {
+  .actions-fixed { position: static; justify-content: flex-start; background: #fff;
+                   box-shadow: none; border-radius: 0; padding: 8px 0 0; order: -1; }
+  .q-pager { order: -2; }
+  .actions-fixed .btn { min-height: 44px; font-size: 1rem; }
+}
+
+@media (min-width: 900px) {
+  body:has(#exam-form) .back-to-top {
+    top: calc(100% - max(80px, var(--pager-gap, 66px)));
+    background: #991b1b; border-color: #b91c1c;
+  }
+  body:has(#exam-form) .back-to-top:hover { background: #7f1d1d; }
+}
+
+/* ---- Menu con: mỗi mục một nền + một màu chữ riêng ----
+   Ba menu cha ("Lý thuyết", "Bài tập", "Theo dõi quá trình") có 2-4 mục cùng nền trắng,
+   phải đọc hết chữ mới biết mình đang trỏ vào đâu. Mỗi mục mang một lớp màu: nền nhạt +
+   chữ đậm cùng tông, mọi cặp đều đọc được: nền thường đạt từ 6,3:1, nền lúc rê chuột từ
+   4,9:1 (luật của repo là >= 4,5:1).
+   Không tô theo thứ tự (`:nth-child`): admin bật/tắt từng mục ở trang "Giao diện" và
+   static/js/nav_activity.js chèn mục "Lịch sử"/"Năng lực" sau lượt nộp bài đầu tiên, nên
+   thứ tự đổi thì màu đổi chỗ — màu phải gắn với mục, không gắn với vị trí.
+   Độ đặc hiệu: `.dropdown-menu a.nav-sub` (0,2,1) thắng `.dropdown-item` và `.btn-warning`
+   của Bootstrap (0,1,0) lẫn luật hover chung phía trên (0,2,0). Hover dùng `:where()` nên
+   không cộng đặc hiệu, vẫn (0,2,1) nhưng đứng sau dòng cơ sở nên đổi nền được. Riêng mục
+   đang đứng (0,3,0, khối "Trang đang đứng" dưới đây) thắng cả hai: rê chuột vào nó không
+   làm mất dấu tô sáng navy.
+   `a.btn.nav-sub` là nhánh dự phòng cho "Lịch sử"/"Năng lực": static/js/nav_activity.js
+   chèn hai mục đó NGANG HÀNG trên navbar (chèn vào dropdown đang ẩn thì không hiện ra),
+   nên chúng không có tổ tiên là .dropdown-menu. */
+.dropdown-menu a.nav-sub, a.btn.nav-sub { background: var(--sub-bg); color: var(--sub-fg); }
+.dropdown-menu a.nav-sub:where(:hover, :focus),
+a.btn.nav-sub:where(:hover, :focus) { background: var(--sub-bg-hover); color: var(--sub-fg); }
+.nav-sub-blue   { --sub-bg: #dbeafe; --sub-bg-hover: #bfdbfe; --sub-fg: #1e40af; }
+.nav-sub-violet { --sub-bg: #e9d5ff; --sub-bg-hover: #d8b4fe; --sub-fg: #6b21a8; }
+.nav-sub-green  { --sub-bg: #dcfce7; --sub-bg-hover: #bbf7d0; --sub-fg: #166534; }
+.nav-sub-amber  { --sub-bg: #fef3c7; --sub-bg-hover: #fde68a; --sub-fg: #92400e; }
+.nav-sub-orange { --sub-bg: #ffedd5; --sub-bg-hover: #fed7aa; --sub-fg: #9a3412; }
+.nav-sub-teal   { --sub-bg: #ccfbf1; --sub-bg-hover: #99f6e4; --sub-fg: #115e59; }
+.nav-sub-pink   { --sub-bg: #fce7f3; --sub-bg-hover: #fbcfe8; --sub-fg: #9d174d; }
+.nav-sub-indigo { --sub-bg: #e0e7ff; --sub-bg-hover: #c7d2fe; --sub-fg: #3730a3; }
+
+/* ---- Score card (kết quả) ----
+   Khối điểm đứng trên vùng "Chi tiết từng câu" và KHÔNG co lại, nên mỗi px nó chiếm
+   là một px mất của danh sách câu. Hàng trên xếp emoji + điểm + nhãn loại bài nằm
+   ngang nhau thay vì chồng lên nhau. */
+.score-card {
+  border-radius: 14px; padding: 12px 18px; text-align: center;
+  margin-bottom: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.07);
+}
+.score-top { display: flex; align-items: center; justify-content: center;
+  gap: 6px 16px; flex-wrap: wrap; }
+.score-emoji { font-size: 1.9rem; line-height: 1; }
+.score-card .mode-badge { margin-bottom: 0; }
+
+/* ---- Thanh liên kết nhảy tới từng câu (macro q_jump_bar ở 4 trang kết quả) ----
+   Thanh này có thể mang tới 50 ô nên ô số nhỏ hơn palette phòng thi (34px ở exam.css) để
+   không chiếm chỗ của danh sách câu; nó tự xuống hàng khi thanh hẹp. Tiêu đề của khối nằm
+   trong chính thanh này (tham số `title`) thay vì một hàng <h5> riêng — hàng riêng tốn thêm
+   ~24px chiều cao lấy mất của danh sách câu. */
+.q-jump {
+  position: sticky; top: var(--fixed-top); z-index: 20;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px;
+  margin-bottom: 10px; padding: 8px 0; background: #f1f5f9;
+}
+.q-jump-title { font-size: 1.02rem; font-weight: 700; color: #374151; }
+.q-jump-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.q-jump-label { font-size: .8rem; font-weight: 600; margin-right: 2px; }
+.q-jump-dot { display: inline-flex; align-items: center; justify-content: center;
+  min-width: 26px; height: 26px; padding: 0 6px; border-radius: 6px;
+  font-size: .8rem; font-weight: 600; text-decoration: none; }
+.q-jump-ok .q-jump-dot { background: #dcfce7; color: #166534; }
+.q-jump-part .q-jump-dot { background: #fef3c7; color: #92400e; }
+.q-jump-bad .q-jump-dot { background: #fee2e2; color: #991b1b; }
+.q-jump-skip .q-jump-dot { background: #e5e7eb; color: #374151; }
+.q-jump-pend .q-jump-dot { background: #f1f5f9; color: #475569; }
+.q-jump-ok .q-jump-label { color: #166534; }
+.q-jump-part .q-jump-label { color: #92400e; }
+.q-jump-bad .q-jump-label { color: #991b1b; }
+.q-jump-skip .q-jump-label { color: #374151; }
+.q-jump-pend .q-jump-label { color: #475569; }
+.q-jump-dot:hover { filter: brightness(.95); }
+/* Câu là phần tử nằm TRONG vùng cuộn .scroll-area, nên khi nhảy tới nó trình duyệt
+   chừa thêm đúng chỗ của menu dính đỉnh — cùng luật với .exam-q ở trang làm bài. */
+.q-card[id], .q[id] { scroll-margin-top: 8px; }
+
+/* Mức sàn vùng "Chi tiết từng câu" của trang kết quả: khối điểm + thanh nhảy + hàng nút
+   không co lại, nên trên cửa sổ thấp cột flex từng ép danh sách câu còn vài chục px.
+   Cùng thuốc với .tbl-wrap.scroll-area ở trang quản trị: đặt mức sàn bằng px, thiếu chỗ
+   thì #page-body tự cuộn. 420px là mức để một cửa sổ thấp vẫn hiện ra khoảng 4 câu thay
+   vì 3 — người đọc phải thấy lời giải, không phải thấy thanh cuộn. */
+.q-detail.scroll-area { min-height: 420px; }
+
+/* ---- Khối "Phân tích lỗi" (services/error_feedback.py) ----
+   Một khối duy nhất, nền hồng magenta: "bạn sai ở đâu". */
+.fb-box {
+  background: var(--zone-err-bg); color: var(--zone-err-fg);
+  border: 1px solid var(--zone-err-bd); border-radius: 8px;
+  padding: 10px 12px; margin: 10px 0;
+}
+.fb-head { font-weight: 600; color: var(--zone-err-fg); font-size: .98rem; }
+.fb-note { color: var(--zone-err-fg); font-size: .95rem; margin-top: 4px; }
+.fb-advice { color: var(--zone-err-fg); font-size: .92rem; margin-top: 4px; }
+
+/* ---- Essay box hiển thị kết quả ----
+   Vẫn là câu trả lời của học sinh nên giữ màu vùng trả lời; chỉ bỏ `resize` qua
+   `cursor:default`. Chữ "chưa làm" phải theo màu vùng: xám nhạt #9ca3af trên nền lơ
+   chỉ đạt 2.15:1, không đọc được. */
+.essay-box.readonly {
+  background: var(--zone-opt-bg); min-height: 44px; line-height: 1.6;
+  color: var(--zone-opt-fg); cursor: default;
+}
+.essay-empty { color: var(--zone-opt-fg); font-style: italic; }
+
+/* ---- Section label ---- */
+.section-lbl { font-size: .78rem; font-weight: 600; color: #6b7280; margin-bottom: 6px; }
+
+@media (max-width: 640px) {
+  .score-card { padding: 16px 12px; }
+}
+
+/* ---- Nút "Trang chủ": đỏ thương hiệu, không xám như "Bài tập" ----
+   Trước đây cả hai cùng `btn-secondary` nên đứng cạnh nhau y hệt nhau, không phân biệt
+   được nút nào mở trang giới thiệu; bản đỏ #b42318 lại gần màu cam của nút "Hướng dẫn
+   sử dụng" nên hai cổng vẫn lẫn. Đổi sang xanh rêu #0f766e — khác hẳn sắc cam, chữ trắng
+   đo 5,47:1 và đầu đậm lúc rê chuột #115e59 đo 7,58:1, đều vượt luật 4,5:1 của repo.
+   Khối này đặt TRƯỚC khối "Trang đang đứng" bên dưới. Nút thường thì rule tô sáng thắng
+   sẵn vì đặc hiệu cao hơn (0,3,0 so với 0,2,0); riêng :hover/:focus của nó (0,3,0) hòa
+   điểm nên phải nhờ thứ tự: đứng sau vẫn là navy, rê chuột vào nút "Trang chủ" khi đang
+   ở /trang-chu không xóa mất dấu "đang ở đây". */
+.navbar-middle .nav-home { background: #0f766e; border-color: #0b5d57; color: #fff; }
+.navbar-middle .nav-home:hover, .navbar-middle .nav-home:focus {
+  background: #115e59; border-color: #115e59; color: #fff;
+}
+
+/* ---- Trang đang đứng: tô sáng mục menu tương ứng ----
+   Một thuộc tính duy nhất trên khối đỉnh trang — `.site-top[data-nav-active="khóa"]`
+   — nói lên người dùng đang đứng ở trang nào; CSS chỉ việc tô mục mang `data-nav`
+   (nút thường, mục menu con) hoặc `data-nav-group` (nút cha) trùng khóa đó.
+   Khóa do services/ui_service.NAV_PATHS quyết định: Jinja ghi lúc vẽ navbar, còn
+   static/js/nav_active.js ghi lại sau mỗi lượt AJAX vì navbar nằm ngoài #page-body.
+   Màu: xanh navy đậm #0b3d91 cho mục đang đứng; nút cha của nó cũng navy nhưng mang
+   thêm vạch trắng sát mép dưới, nên "đang ở trong nhóm này" phân biệt được với
+   "đang ở đúng mục này" mà không phải dùng hai sắc xanh gần nhau khó nhận. */
+.site-top[data-nav-active="trang_chu"] [data-nav="trang_chu"],
+.site-top[data-nav-active="home"] [data-nav="home"],
+.site-top[data-nav-active="study"] [data-nav="study"],
+.site-top[data-nav-active="study_groups"] [data-nav="study_groups"],
+.site-top[data-nav-active="symbols"] [data-nav="symbols"],
+.site-top[data-nav-active="exams"] [data-nav="exams"],
+.site-top[data-nav-active="history"] [data-nav="history"],
+.site-top[data-nav-active="capability"] [data-nav="capability"],
+.site-top[data-nav-active="today"] [data-nav="today"],
+.site-top[data-nav-active="weekly_report"] [data-nav="weekly_report"],
+.site-top[data-nav-active="latest_result"] [data-nav="latest_result"] {
+  background: #0b3d91; border-color: #0b3d91; color: #fff; font-weight: 700;
+}
+
+/* Bốn mục của "Theo dõi quá trình" vẫn mang class nút (btn) trong menu con nên
+   base/head.html đã đè nền/viền/chữ của chúng. Rule (1,4,2) dưới đây thắng lại:
+   cùng một id nhưng nhiều lớp và thuộc tính hơn. */
+.site-top[data-nav-active="history"] #nav-track-menu [data-nav="history"],
+.site-top[data-nav-active="capability"] #nav-track-menu [data-nav="capability"],
+.site-top[data-nav-active="today"] #nav-track-menu [data-nav="today"],
+.site-top[data-nav-active="weekly_report"] #nav-track-menu [data-nav="weekly_report"] {
+  background: #0b3d91; border-color: #0b3d91; color: #fff; font-weight: 700;
+}
+/* Nút cha sáng khi một mục bên trong nó đang được dùng. Cùng nền navy với mục đang
+   đứng nhưng thêm vạch trắng sát mép dưới: hai chữ "Lý thuyết"/"Bài tập" đứng cạnh
+   nhau mà một nút chỉ khác nhau vài bậc xanh thì mắt không phân biệt được, còn vạch
+   ngang là dấu không nút nào trong menu có được. */
+.site-top[data-nav-active="study"] [data-nav-group="study"],
+.site-top[data-nav-active="study_groups"] [data-nav-group="study"],
+.site-top[data-nav-active="symbols"] [data-nav-group="study"],
+.site-top[data-nav-active="home"] [data-nav-group="play"],
+.site-top[data-nav-active="exams"] [data-nav-group="play"],
+.site-top[data-nav-active="history"] [data-nav-group="track"],
+.site-top[data-nav-active="capability"] [data-nav-group="track"],
+.site-top[data-nav-active="today"] [data-nav-group="track"],
+.site-top[data-nav-active="weekly_report"] [data-nav-group="track"] {
+  background: #0b3d91; border-color: #0b3d91; color: #fff; font-weight: 700;
+  box-shadow: inset 0 -3px 0 #fff;
+}
+
+/* ---- Khối nhận diện lớp 1-12 (bảng grade_themes, macro grade_theme_card) ----
+   Hình nền SVG 1200x360 cắt giữa bằng `cover` nên khối co giãn được mà lưới ô li
+   không bị biến dạng. `hidden` phải thắng `display:flex` — Bootstrap đã làm vậy bằng
+   !important, nhắc lại ở đây cho khối không lộ ra khi CSS trang nạp sau. */
+.grade-theme{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;
+  margin-bottom:14px;padding:10px 14px;min-height:64px;border:1px solid #e5e7eb;border-radius:12px;
+  background-size:cover;background-position:center}
+.grade-theme[hidden]{display:none}
+.grade-theme .gt-icon{width:40px;height:40px;flex:0 0 auto}
+.gt-name{font-weight:700;font-size:1.05rem}
+.gt-note{color:#374151;font-size:.85rem}
+/* Dòng đếm bài học của trang Học tập ("Lớp 5 · 75 bài học") nằm đè lên hình nền của lớp,
+   dạt hẳn sang phải nhờ margin-left:auto; `flex-wrap` của khối cho nó xuống hàng riêng khi
+   cửa sổ hẹp nhưng vẫn bên phải. Nền trắng + chữ đỏ để đọc được trên mọi hình nền. */
+.gt-badge{margin-left:auto;background:#fff;color:#dc2626;font-size:.85rem;font-weight:600;
+  padding:4px 10px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+
+/* Track links keep their button classes for AJAX adoption, but look like menu items. */
+#nav-track-menu > li > a.btn {
+  display: block; width: 100%; padding: .25rem 1rem; clear: both;
+  border: 0; border-radius: 0; box-shadow: none;
+  font-size: 1rem; font-weight: 400;
+  text-align: left; white-space: nowrap;
+}

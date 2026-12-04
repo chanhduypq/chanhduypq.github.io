@@ -1,4 +1,4 @@
-/* Ô chọn nhiều bài học SGK dùng chung: trang chủ (static/index.js) và bộ lọc bài học SGK ở
+/* Ô chọn nhiều bài học SGK dùng chung: trang làm bài (static/index.js) và bộ lọc bài học SGK ở
    trang Quản lý câu hỏi (static/admin_questions.js). Giao diện giống nhau: select2
    (ô tìm + chọn nhiều), mỗi hàng có ô tick phía trước, kèm checkbox "Tất cả".
 
@@ -59,7 +59,7 @@
 
   /* Nạp danh sách bài học SGK vào <select> rồi gắn select2. `selected` là các id cần tick
      sẵn (id không còn trong danh sách thì bỏ qua). `opts.disableWithoutQuestions`
-     dùng ở trang chủ: bài học SGK chưa có câu hỏi đã duyệt vẫn thấy nhưng không chọn
+     dùng ở trang làm bài: bài học SGK chưa có câu hỏi đã duyệt vẫn thấy nhưng không chọn
      được — bộ lọc quản trị cần chọn được mọi bài học SGK nên không bật cờ này. */
   function mount(selectEl, allEl, items, selected, opts) {
     if (!selectEl) { return; }

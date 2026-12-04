@@ -10,6 +10,15 @@
 #ca-root {
   font-family: inherit;
   white-space: nowrap;
+  /* Màu nút "Mở/Đóng" chatbox — đổi ở đây là đổi trên toàn trang:
+     --ca-toggle-bg:     nền nút
+     --ca-toggle-color:  chữ nút
+     --ca-toggle-border: viền nút
+     --ca-toggle-hover-bg: nền khi chuột qua */
+  --ca-toggle-bg: #0d6efd;
+  --ca-toggle-color: #fff;
+  --ca-toggle-border: #0d6efd;
+  --ca-toggle-hover-bg: #0b5ed7;
 }
 
 .ca-toggle {
@@ -17,17 +26,22 @@
   align-items: center;
   gap: 6px;
   padding: 9px 14px;
-  border: 1px solid #0d6efd;
+  border: 1px solid var(--ca-toggle-border);
   border-radius: 999px;
-  background: #0d6efd;
-  color: #fff;
+  background: var(--ca-toggle-bg);
+  color: var(--ca-toggle-color);
   font-size: .9rem;
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 2px 10px rgba(0, 0, 0, .18);
 }
 
-.ca-toggle:hover { background: #0b5ed7; }
+.ca-toggle:hover { background: var(--ca-toggle-hover-bg); }
+
+.ca-toggle:focus-visible {
+  outline: 3px solid var(--ca-toggle-bg);
+  outline-offset: 2px;
+}
 
 #ca-panel {
   display: none;
@@ -133,6 +147,39 @@
 
 .ca-chip:hover { border-color: #0d6efd; color: #0d6efd; }
 
+/* Gợi ý hỏi tiếp do server suy từ chính mục đã khớp (meta.suggestions) — nhìn khác
+   câu mẫu lúc mới mở để biết nó là bước kế tiếp của đoạn đang nói. */
+.ca-chip-next { border-style: dashed; border-color: #93c5fd; color: #1d4ed8; }
+
+/* "Đọc thêm": nguồn thật sự đã dùng cho câu trả lời, link thẳng tới mục sổ tay
+   (/help#<id>) — /help tự bật modal của mục đó. */
+.ca-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 6px;
+  font-size: .76rem;
+}
+
+.ca-sources-label { color: #6c757d; }
+
+.ca-src {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid #dbe4ef;
+  border-radius: 999px;
+  background: #f4f8ff;
+  color: #0a58ca;
+  text-decoration: none;
+}
+
+.ca-src:hover { text-decoration: underline; }
+
+/* Tin nhắn khôi phục từ localStorage sau khi tải lại trang: mờ hơn một chút để người
+   dùng phân biệt với câu vừa gõ. */
+.ca-msg.ca-restored .ca-bubble { opacity: .82; }
+
 #ca-form {
   display: flex;
   gap: 8px;
@@ -165,6 +212,13 @@
 
 .ca-send[disabled] { background: #9ec5fe; cursor: default; }
 .ca-send[disabled]:hover { background: #9ec5fe; }
+
+/* Kiểu chờ AI (khoá trang + lớp phủ tiến trình) đã dời sang static/css/common.css
+   từ khi mọi chatbox dùng chung window.AIWait (static/js/ai_wait.js) — module không bật
+   cờ Trợ giúp vẫn phải thấy đúng lớp phủ ấy. Ở đây chỉ còn thứ riêng của chatbox: */
+
+/* Đảm bảo chatbox nằm trên lớp phủ tiến trình nếu hai vùng trùng nhau. */
+#ca-root { position: relative; z-index: 2200; }
 
 @media (max-width: 480px) {
   /* Nút đã nằm trong chân trang sát mép phải nên panel chỉ việc rộng hết

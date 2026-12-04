@@ -1,0 +1,5 @@
+.navbar-other [data-nav="livestream"] { background: #b42318; border-color: #b42318; color: #fff; }
+.navbar-other [data-nav="livestream"]:hover, .navbar-other [data-nav="livestream"]:focus { filter: brightness(0.9); color: #fff; }
+.site-top[data-nav-active="livestream"] [data-nav="livestream"] {
+  background: #0b3d91; border-color: #0b3d91; color: #fff; font-weight: 700;
+}

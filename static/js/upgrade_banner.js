@@ -1,30 +1,32 @@
 /* ==========================================================================
-   upgrade_banner.js — bật/tắt băng "đang nâng cấp" đầu trang theo trang đang xem (#872)
+   upgrade_banner.js — in đúng chữ "giai đoạn của trang" lên băng đầu trang theo trang đang xem
+   (#872, đợt mở rộng 2 -> 4 mức)
 
    Vì sao cần: dải băng nằm NGOÀI #page-body (base.html) để một lượt AJAX đổi trang không
    xoá mất nó — nhưng cũng vì đứng ngoài nên nó không tự đổi theo trang mới. Server đã vẽ
-   đúng trạng thái cho lượt tải đầu tiên, JS chỉ ghi lại sau mỗi lượt AJAX; thiếu JS thì
+   đúng chữ và đúng màu cho lượt tải đầu tiên, JS chỉ ghi lại sau mỗi lượt AJAX; thiếu JS thì
    trang vẫn đúng lúc mở, chỉ là đổi trang bằng AJAX chưa cập nhật dải.
 
-   Một nguồn sự thật, hai bảng đã có sẵn: danh sách khóa admin bật ở trang "Giao diện"
-   (server in vào <script id="upgrade-keys">) và bảng "đường dẫn -> khóa menu" mà
-   base/menu.html in cho nav_active.js. Dùng lại luôn hàm khớp của nó nên băng thông báo
-   không thể nói khác dấu "đang ở đây" trên menu.
+   Một nguồn sự thật, hai bảng đã có sẵn: danh sách khóa -> {mã, chữ} admin chọn ở trang
+   "Giao diện" (server in vào <script id="upgrade-stages">) và bảng "đường dẫn -> khóa menu"
+   mà base/menu.html in cho nav_active.js. Dùng lại luôn hàm khớp của nó nên băng thông báo
+   không thể nói khác dấu "đang ở đây" trên menu. Bảng chỉ chứa trang CẦN báo, nên tra không
+   thấy nghĩa là "Đã phát hành": ẩn dải, không tự bịa chữ nào.
   ========================================================================== */
 (function (global) {
   'use strict';
 
   var BANNER_ID = 'page-upgrade';
-  var KEYS_ID = 'upgrade-keys';
+  var STAGES_ID = 'upgrade-stages';
 
-  function readKeys() {
-    var node = document.getElementById(KEYS_ID);
-    if (!node) return [];
+  function readStages() {
+    var node = document.getElementById(STAGES_ID);
+    if (!node) return {};
     try {
-      var keys = JSON.parse(node.textContent);
-      return Array.isArray(keys) ? keys : [];
+      var map = JSON.parse(node.textContent);
+      return map && typeof map === 'object' && !Array.isArray(map) ? map : {};
     } catch (e) {
-      return [];                 // bảng hỏng -> coi như không trang nào đang nâng cấp
+      return {};                 // bảng hỏng -> coi như không trang nào cần báo
     }
   }
 
@@ -42,8 +44,12 @@
     if (!banner || !nav || !nav.keyFor) return;
     var map = nav.readMap();
     if (!map) return;
-    var on = readKeys().indexOf(nav.keyFor(atPath || pathname(), map)) >= 0;
-    if (banner.hidden === on) banner.hidden = !on;
+    var entry = readStages()[nav.keyFor(atPath || pathname(), map)];
+    var text = (entry && entry.t) || '';
+    if (banner.textContent !== text) banner.textContent = text;
+    // Lớp stage-N quy định nền và chữ (static/css/common.css): đổi trang là đổi màu theo mức.
+    banner.className = 'page-upgrade stage-' + ((entry && entry.s) || 0);
+    banner.hidden = !text;
   }
 
   function start() {
@@ -58,5 +64,5 @@
     start();
   }
 
-  global.UPGRADE_BANNER = { show: show, readKeys: readKeys };
+  global.UPGRADE_BANNER = { show: show, readStages: readStages };
 })(window);

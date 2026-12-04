@@ -1,0 +1,110 @@
+function aiExplainBoth(btn, qid, selected) {
+  var box = document.getElementById('ai-' + qid);
+  if (!box) return;
+  var label = '🤖 Xem lời giải AI';
+  if (toggleBox(btn, box, label)) return;
+  btn.disabled = true;
+  btn.innerHTML = '⏳ Đang phân tích…';
+  var url = selected
+    ? '/ai/explain_stream?question_id=' + qid + '&selected=' + encodeURIComponent(selected)
+    : '/ai/explain_essay_stream?question_id=' + qid;
+  startSSE(url, box, btn, label);
+}
+
+/* -----------------------------------------------------------------------
+   Nút "Xem lý thuyết": mở popup chứa nội dung lý thuyết của bài học SGK câu hỏi.
+   Nội dung đã lưu trong topic_lessons nên server phát lại ngay.
+----------------------------------------------------------------------- */
+var LESSON_MODAL_TITLE = '📖 Lý thuyết';
+
+/* Ảnh SGK đính kèm bài học (topic_lessons.image), đặt trong #lesson-image.
+   Hộp đó nằm NGOÀI #lesson-body vì body bị stream ghi đè innerHTML mỗi lần nhận
+   chunk, ảnh chèn vào trong đó sẽ bị xoá mất. */
+function lessonClearImage() {
+  var holder = lessonEl('lesson-image');
+  if (!holder) return;
+  holder.innerHTML = '';
+  holder.classList.add('d-none');
+}
+
+/* SSE báo sự kiện meta với số trang ảnh (image_count): chỉ khi bài học SGK có ảnh mới xin
+   tải ảnh, vì mỗi trang ~100-200 KB không đi qua luồng chữ. Meta đến trước cả chữ đầu
+   tiên nên ảnh hiện lên trong lúc AI còn đang soạn. Một bài học SGK dài nhiều trang nên
+   mỗi trang là một thẻ <img>, xếp theo đúng thứ tự trang trong sách. */
+function lessonShowImage(meta) {
+  var holder = lessonEl('lesson-image');
+  if (!holder || !meta || !meta.has_image || !meta.lesson_topic_id) return;
+  var count = Math.max(1, parseInt(meta.image_count, 10) || 1);
+  holder.innerHTML = '';
+  for (var i = 0; i < count; i++) {
+    var img = document.createElement('img');
+    img.className = 'img-fluid border rounded mb-2';
+    img.alt = 'Ảnh SGK, trang ' + (i + 1);
+    img.src = '/ai/lesson_image?topic_id=' + encodeURIComponent(meta.lesson_topic_id)
+      + '&i=' + i;
+    holder.appendChild(img);
+  }
+  holder.classList.remove('d-none');
+}
+
+/* Mở #modal-lesson (base.html) và stream bài học về khung #lesson-body.
+   Hai lối vào dùng chung mạch này: theo câu hỏi (trang kết quả) và theo thẳng
+   bài học (trang Học tập) — chỉ khác URL và tiêu đề popup. Mỗi lần mở đều quên
+   ảnh của lần xem trước, để ảnh cũ không dính sang bài học SGK vừa xem.
+
+   Hệ thống không còn soạn bài bằng AI: luồng SSE chỉ phát lại thứ đã có nên nút không
+   đổi nhãn sau khi mở, và bài học SGK chưa có gì trả về một dòng chú thích chứ không phải
+   bài đang viết dở. */
+function openLessonModal(url, btn, doneLabel, title, onDone) {
+  var modalEl = document.getElementById('modal-lesson');
+  var box = document.getElementById('lesson-body');
+  if (!modalEl || !box || !window.bootstrap || !bootstrap.Modal) return;
+  var head = modalEl.querySelector('.modal-title');
+  if (head) head.textContent = title || LESSON_MODAL_TITLE;
+  delete box.dataset.loaded;
+  box.innerHTML = '';
+  lessonClearImage();
+  var modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+  modal.show();
+  btn.disabled = true;
+  btn.innerHTML = '⏳ Đang mở lý thuyết…';
+  startSSE(url, box, btn, doneLabel, '', function (gotText) {
+    if (onDone) onDone(gotText);
+  }, lessonShowImage);
+}
+
+function showLesson(btn, qid) {
+  openLessonModal('/ai/lesson_stream?question_id=' + qid, btn,
+                  '📖 Xem lý thuyết', LESSON_MODAL_TITLE);
+}
+
+var LESSON_OPEN_LABEL = '📖 Mở lý thuyết';
+
+/* Trang "Học tập" và trang Bài học SGK: mỗi hàng bài học mang data-topic-id + data-topic-name
+   (Jinja escape sẵn), nên tham số không đi qua chuỗi JS nào cả. Hàng chưa có bài học lẫn
+   ảnh SGK không có nút này — template đặt nhãn "Chúng tôi đang cập nhật lý thuyết này"
+   (.lesson-soon) thay thế, nên popup chỉ có một nhãn duy nhất, không lật qua lật lại. */
+function showLessonTopic(btn) {
+  var tid = btn.getAttribute('data-topic-id') || '';
+  var title = btn.getAttribute('data-topic-name') || LESSON_MODAL_TITLE;
+  openLessonModal('/ai/lesson_stream?topic_id=' + encodeURIComponent(tid), btn,
+                  LESSON_OPEN_LABEL, '📖 ' + title);
+}
+
+/* Tra phần tử trong popup lý thuyết — dùng chung cho khung ảnh và khung nội dung. */
+function lessonEl(id) { return document.getElementById(id); }
+
+/* Enter trong ô trả lời một dòng không được kích hoạt nút submit mặc định của form.
+   Chỉ chặn input/select (text, số, radio, ô phép tính tùy biến...); textarea và
+   contenteditable/CKEditor giữ nguyên Enter để xuống dòng. Listener đặt trên document
+   nên vẫn bắt được form và ô nhập được AJAX chèn vào sau khi trang đã tải. */
+function guardAnswerFormEnter(ev) {
+  if (ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229) return;
+  var target = ev.target;
+  if (!target || !target.closest) return;
+  var field = target.closest('input, select');
+  if (!field || !field.closest('form[data-answer-form]')) return;
+  ev.preventDefault();
+}
+
+document.addEventListener('keydown', guardAnswerFormEnter, true);

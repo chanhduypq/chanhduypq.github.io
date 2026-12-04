@@ -1,0 +1,5 @@
+.navbar-other [data-nav="document_draft"] { background: #334155; border-color: #334155; color: #fff; }
+.navbar-other [data-nav="document_draft"]:hover, .navbar-other [data-nav="document_draft"]:focus { filter: brightness(0.9); color: #fff; }
+.site-top[data-nav-active="document_draft"] [data-nav="document_draft"] {
+  background: #0b3d91; border-color: #0b3d91; color: #fff; font-weight: 700;
+}

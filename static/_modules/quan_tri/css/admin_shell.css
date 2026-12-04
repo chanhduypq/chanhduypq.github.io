@@ -1,0 +1,61 @@
+/* Nhóm tab không theo khuôn .nav-tabs + .tab-pane phải gọi thẳng tên khối:
+   trang Quản lý câu hỏi có dải tab là LIÊN KẾT tải lại trang, không có bảng nội
+   dung nào hết, nên "vùng của tab" ở đây là hai khối cố định ngay dưới dải (khung
+   bộ lọc và dải tiêu đề bảng dính). Tô theo tab đang sáng thì vừa đổi tab là cả
+   trang đổi màu, và hue nói luôn đang xem kho "theo bài học SGK" hay "theo đề thi".
+   Rule này phải thắng nền trắng mà admin_questions.css (nạp SAU file này) đặt cho
+   .qfilter-box/.qhead-overlay, nên :has() + ~ được dùng thay vì chọn một class đơn. */
+.qtabs:has(> li:nth-of-type(1) > .nav-link.active) ~ .qfilter-box {
+  background: var(--tab-1-wash); border-left: 4px solid var(--tab-1-bd);
+}
+.qtabs:has(> li:nth-of-type(2) > .nav-link.active) ~ .qfilter-box {
+  background: var(--tab-2-wash); border-left: 4px solid var(--tab-2-bd);
+}
+/* Dải tiêu đề bảng CHỈ đổi nền, không thêm mép trái: nó là bản sao nằm ngoài vùng cuộn
+   của <thead> và phải thẳng cột với bảng bên dưới theo từng px (#616/#692), thêm 3px
+   viền là lệch cột. */
+.qtabs:has(> li:nth-of-type(1) > .nav-link.active) ~ .qhead-overlay { background: var(--tab-1-wash); }
+.qtabs:has(> li:nth-of-type(2) > .nav-link.active) ~ .qhead-overlay { background: var(--tab-2-wash); }
+
+/* Mức sàn cho BẢNG dài ở trang quản trị (.tbl-wrap): các khối đứng như khung lọc đang
+   mở hay dải phân trang không co lại, nên trên cửa sổ thấp cột flex từng ép vùng bảng
+   xuống ~25px — người quản lý gần như không thấy câu hỏi nào. 220px (~2 hàng) là sàn;
+   khi chỗ không đủ thì #page-body tự cuộn, thà phải cuộn còn hơn mất vùng làm việc. */
+.tbl-wrap.scroll-area { min-height: 220px; }
+
+@media print {
+  .tbl-wrap.scroll-area { min-height: 0; }
+}
+
+/* ---- Danh sách nhiều cách giải của một câu hỏi (trang Quản lý câu hỏi) ---- */
+.solution-methods {
+  margin: 6px 0 10px; padding: 8px 10px;
+  border: 1px solid var(--zone-sol-bd); border-radius: 10px;
+  background: var(--zone-sol-bg); color: var(--zone-sol-fg);
+}
+.sol-method + .sol-method { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e5e7eb; }
+.sol-method-head { display: flex; align-items: center; flex-wrap: wrap; font-size: .9rem; }
+.sol-method-body:where(:not(.ai-box)) {
+  /* .ai-box keeps its shared 10px margin, which won the original cascade. */
+  margin-top: 6px;
+}
+
+.site-top[data-nav-active="admin_questions"] [data-nav="admin_questions"],
+.site-top[data-nav-active="admin_uploads"] [data-nav="admin_uploads"],
+.site-top[data-nav-active="admin_topics"] [data-nav="admin_topics"],
+.site-top[data-nav-active="admin_exams"] [data-nav="admin_exams"],
+.site-top[data-nav-active="admin_grading"] [data-nav="admin_grading"],
+.site-top[data-nav-active="admin_algorithms"] [data-nav="admin_algorithms"],
+.site-top[data-nav-active="admin_diagnosis"] [data-nav="admin_diagnosis"],
+.site-top[data-nav-active="admin_study_units"] [data-nav="admin_study_units"],
+.site-top[data-nav-active="admin_study_tree"] [data-nav="admin_study_tree"],
+.site-top[data-nav-active="admin_feedback"] [data-nav="admin_feedback"],
+.site-top[data-nav-active="admin_activation"] [data-nav="admin_activation"],
+.site-top[data-nav-active="admin_build_exe"] [data-nav="admin_build_exe"],
+.site-top[data-nav-active="admin_activity"] [data-nav="admin_activity"],
+.site-top[data-nav-active="admin_demo_users"] [data-nav="admin_demo_users"],
+.site-top[data-nav-active="admin_similar_exams"] [data-nav="admin_similar_exams"],
+.site-top[data-nav-active="ai_generate"] [data-nav="ai_generate"],
+.site-top[data-nav-active="settings"] [data-nav="settings"] {
+  background: #0b3d91; border-color: #0b3d91; color: #fff; font-weight: 700;
+}
