@@ -801,7 +801,13 @@ function startSSE(url, box, btn, doneLabel, doneSuffix, onDone, onMeta) {
     btn.disabled = false;
     btn.innerHTML = doneLabel;
     if (!buffer) {
-      box.innerHTML = '<span style="color:#9f1239">❌ Không kết nối được AI. Chắc chắn Ollama đang chạy (<code>ollama serve</code>).</span>';
+      // Kiểm tra xem có phải đang trên static site không (GitHub Pages)
+      var isStaticSite = window.location.hostname.includes('github.io') || 
+                         window.location.hostname.includes('githubusercontent.com');
+      var errorMsg = isStaticSite 
+        ? '❌ Tính năng AI không khả dụng trên trang demo tĩnh. Vui lòng sử dụng ứng dụng đầy đủ để trải nghiệm đầy đủ các tính năng AI.'
+        : '❌ Không kết nối được AI. Chắc chắn Ollama đang chạy (<code>ollama serve</code>).';
+      box.innerHTML = '<span style="color:#9f1239">' + errorMsg + '</span>';
       box.dataset.loaded = '1';
     }
     if (onDone) onDone(!!buffer.trim(), buffer, meta);
