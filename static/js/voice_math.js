@@ -129,8 +129,10 @@
     ['vecto', '→'], ['véc tơ', '→'],
     ['tích phân', '∫'], ['giới hạn', 'lim'],
     ['căn bậc hai', '√'], ['căn bậc ba', '∛'],
-    ['đồng dư', '≡'], ['tập rỗng', '∅'],
+    ['đồng dư', '≡'], ['tập rỗng', '∅'], ['tập hợp rỗng', '∅'],
     ['số tự nhiên', 'ℕ'], ['số nguyên', 'ℤ'], ['số hữu tỉ', 'ℚ'], ['số thực', 'ℝ'],
+    ['các số tự nhiên', 'ℕ'], ['các số nguyên', 'ℤ'], ['các số hữu tỉ', 'ℚ'],
+    ['các số thực', 'ℝ'],
     ['pi', 'π'], ['alpha', 'α'], ['anpha', 'α'], ['beta', 'β'], ['gamma', 'γ'],
     ['delta', 'Δ'], ['denta', 'Δ'], ['theta', 'θ'], ['teta', 'θ'], ['lambda', 'λ'],
     ['lamda', 'λ'], ['muy', 'μ'], ['rho', 'ρ'], ['sigma', 'σ'], ['xichma', 'σ'],
@@ -138,6 +140,15 @@
     /* "của" KHÔNG ở đây: trong dấu căn thì bộ luật căn ăn nó trước khi tới bộ quét
        (xem vmTerm), còn ngoài căn thì nó là chữ của câu ("tổng của 3 và 4") — xóa đi
        là làm mất chữ học sinh đã nói. */
+  ];
+
+  /* Cụm từ GIỮ NGUYÊN chữ, không cho ký hiệu nào chặt đôi. Các từ bên trong đều là
+     khoá của bảng ký hiệu nên "tập hợp B" vỡ thành "tập ∪ B", "số nguyên âm" thành
+     "ℤ âm", "ba cạnh bằng nhau" thành "= nhau". Mất chữ thì học sinh không đọc lại
+     được mình đã nói gì, còn thiếu ký hiệu thì vẫn dùng được — nên cụm từ thắng. */
+  var VM_KEEP = [
+    'tập hợp', 'hợp số', 'bằng nhau', 'khác nhau',
+    'số nguyên âm', 'số nguyên dương', 'số nguyên tố'
   ];
 
   /* Phân số có sẵn một ký tự Unicode thì dùng (giống bảng của math_suggest.js). */
@@ -155,9 +166,9 @@
     'can', 'cong', 'tru', 'nhan', 'chia', 'bang', 'mu', 'luy thua',
     'binh phuong',
     'lap phuong', 'phan', 'thuoc', 'phay',
-    'nho hon', 'lon hon', 'vo cung', 'vo cuc', 'gan bang', 'chia het',
+    'nho hon', 'lon hon', 'vo cung', 'vo cuc', 'gan bang', 'chia het', 'giao', 'hop',
     'goc', 'tam giac', 'song song', 'vuong goc', 'tich phan', 'gioi han',
-    'suy ra', 'tuong duong', 'dong du', 'tap rong', 'pi', 'so tu nhien',
+    'suy ra', 'tuong duong', 'dong du', 'tap rong', 'tap hop rong', 'pi', 'so tu nhien',
     'so nguyen', 'so huu ti', 'so thuc'
   ];
 
@@ -242,6 +253,22 @@
   var VM_FILL_IDX = vmIndex(VM_FILL);
   var VM_OP_IDX = vmIndex(VM_OPS);
   var VM_WORD_IDX = vmIndex(VM_WORDS);
+  var VM_KEEP_IDX = vmIndex(VM_KEEP.map(function (p) { return [p, p]; }));
+
+  /* "giao"/"hợp" chỉ là phép toán khi có TOÁN HẠNG SAT HAI BÊN ("A giao B", "12 hợp 18").
+     Tiêu chí chặt hơn vmMathyWord nhiều: số đọc bằng chữ ("hai"), tên thường và một chữ
+     cái viết thường đều bị loại, vì đo 04-12: để lỏng thì "hai hình ghép lại hợp thành
+     một" vỡ thành "∪ thành một" và "số giao của hai đường" thành "số ∩ của". */
+  function vmTightTerm(word, toned) {
+    var raw = vmBare(word);
+    if (!raw) return false;
+    return /^[0-9]+$/.test(raw) || /^[A-Z][A-Z0-9]{0,3}$/.test(raw);
+  }
+
+  /* "A hợp với B", "9 giao với 2" là cách nói hằng ngày: chữ nối này KHÔNG được tính là
+     toán hạng bên phải, phải bước qua để xét chữ sau nó. Ngược lại "giao của" vẫn chặn
+     ("số giao của hai đường thẳng" là văn, không phải phép toán). */
+  var VM_OP_SKIP = { 'voi': 1, 'thi': 1 };
 
   function vmHas(map, key) {
     return Object.prototype.hasOwnProperty.call(map, key);
@@ -284,6 +311,27 @@
       if (vmLookup(VM_VOCAB_IDX, words.slice(i, i + n).join(' '), toned) != null) return n;
     }
     return 0;
+  }
+
+  /* Gộp mỗi cụm trong VM_KEEP thành MỘT "từ" trước khi luật chạy: bộ quét từ, bộ tìm
+     phép tính và bộ phân số đều so theo từng chữ, nên chỉ cần coi cả cụm là một khối
+     không tra ra ký hiệu là chúng tự đi qua nguyên văn. */
+  function vmKeepRun(words, i, toned) {
+    for (var n = 4; n >= 2; n--) {
+      if (i + n > words.length) continue;
+      if (vmLookup(VM_KEEP_IDX, words.slice(i, i + n).join(' '), toned) != null) return n;
+    }
+    return 0;
+  }
+
+  function vmFreeze(words, toned) {
+    var out = [], i = 0;
+    while (i < words.length) {
+      var n = vmKeepRun(words, i, toned);
+      out.push(n ? words.slice(i, i + n).join(' ') : words[i]);
+      i += n || 1;
+    }
+    return out;
   }
 
   function vmSup(text) {
@@ -333,6 +381,18 @@
     }
     if (!hasMul) return plain || null;
     return String(total + (cur || 0));
+  }
+
+  /* Số đứng LIỀN TRƯỚC "phần": "phân số hai phần ba" có tử là 2 chứ không phải cả
+     chuỗi "phân số hai". Lấy ngược từ "phần" nên chữ dẫn đầu câu không bị nhét vào
+     tử số, và không có số nào thì đây không phải phân số. */
+  function vmNumBefore(words, at, toned) {
+    for (var len = 3; len >= 1; len--) {
+      if (at - len < 0) continue;
+      var v = vmNumRun(words.slice(at - len, at), toned);
+      if (v) return { num: v, from: at - len };
+    }
+    return null;
   }
 
   /* Từ chỉ phép tính -> ký hiệu. */
@@ -516,13 +576,54 @@
         return vmTerm(words.slice(0, pi), toned) + '‰';
       }
       if (vmIsNumber(words[pi + 1], toned)) {
-        var num = vmTerm(words.slice(0, pi), toned);
+        var head = vmNumBefore(words, pi, toned);
         var den = vmTerm(words.slice(pi + 1), toned);
-        if (num && den) return VM_VULGAR[num + '/' + den] || (num + '/' + den);
+        if (head && den) {
+          var frac = VM_VULGAR[head.num + '/' + den] || (head.num + '/' + den);
+          var prose = head.from ? vmScan(words.slice(0, head.from), toned) : '';
+          return prose ? prose + ' ' + frac : frac;
+        }
       }
     }
 
     return vmScan(words, toned);
+  }
+
+  /* Máy nhận dạng trên máy nghe chữ "x" thành "ít": nói "x bình phương cộng 2x bằng 0"
+     máy trả nguyên văn "ít bình phương cộng 2 ít bằng 0" (đo 04-12, file cmd_01.wav).
+     Đổi lại thành "x" CHỈ khi chữ kề bên là cấu trúc toán — "ít" là chữ thường rất phổ
+     biến, nên "ít hơn", "ít nhất" phải giữ nguyên chữ. */
+  var VM_X_NEAR = {
+    'binh': 1, 'lap': 1, 'mu': 1, 'phuong': 1, 'cong': 1, 'tru': 1,
+    'nhan': 1, 'chia': 1, 'bang': 1, 'lon': 1, 'nho': 1
+  };
+  var VM_X_BLOCK = { 'hon': 1, 'nhat': 1, 'lam': 1, 'thoi': 1, 'khi': 1, 'quá': 1, 'qua': 1 };
+
+  function vmWordIs(word, map) {
+    return !!map[vmFold(vmBare(word))];
+  }
+
+  function vmFixX(words, toned) {
+    for (var i = 0; i < words.length; i++) {
+      if (!vmEq(words[i], 'ít', toned)) continue;
+      var nxt = words[i + 1], prv = words[i - 1];
+      if (nxt && vmWordIs(nxt, VM_X_BLOCK)) continue;
+      var near = (nxt && vmWordIs(nxt, VM_X_NEAR))
+        || (prv && (vmWordIs(prv, VM_X_NEAR) || /^[0-9]$/.test(vmBare(prv))));
+      if (!near) continue;
+      /* "2 ít bằng 0" là học sinh nói "2x bằng 0" thành MỘT từ, nên ghép lại: ra
+         "2 x" thì dấu nhân ẩn mất, đơn thức đọc lên không còn nghĩa. Chỉ ghép khi chữ
+         sau "ít" vẫn thuộc cấu trúc toán, không ghép "5 ít ẽ". */
+      if (prv && /^[0-9]+$/.test(prv)
+          && (!nxt || vmWordIs(nxt, VM_X_NEAR) || /^[^\p{L}]+$/u.test(nxt))) {
+        words[i - 1] = prv + 'x';
+        words.splice(i, 1);
+        i--;
+        continue;
+      }
+      words[i] = 'x';
+    }
+    return words;
   }
 
   /* Lời nói -> ký hiệu. Không có từ khoá toán thì trả nguyên văn (đọc chính tả). */
@@ -530,8 +631,9 @@
     var raw = String(text == null ? '' : text).trim();
     if (!raw) return '';
     var toned = vmToned(raw);
-    var words = raw.split(/\s+/);
+    var words = vmFreeze(raw.split(/\s+/), toned);
     if (!VM_MATH_RE.test(' ' + words.map(vmFold).join(' ') + ' ')) return raw;
+    vmFixX(words, toned);
 
     var out = [];
     var cur = [];
@@ -562,6 +664,17 @@
          hạng ra dáng toán ở gần: "các vật khác" không được thành "≠", "các em cộng
          lại số cá" không được thành "+ lại". */
       if (op && VM_HOM[op] && !vmMathyBeside(words, i, used, toned)) op = '';
+      /* ∩ ∪ cần toán hạng sat hai bên, không chỉ "gần gần" như các phép HOM khác. */
+      if (op && (op === '\u2229' || op === '\u222a')) {
+        var rj = i + used;
+        if (vmWordIs(words[rj], VM_OP_SKIP)) rj++;
+        if (!(vmTightTerm(words[i - 1], toned) && vmTightTerm(words[rj], toned))) {
+          op = '';
+        } else if (rj > i + used) {
+          /* Ăn luôn chữ nối: "A hợp với B" phải ra "A ∪ B", không phải "A ∪ với B". */
+          used = rj - i;
+        }
+      }
       if (op) {
         var left = vmTerm(cur, toned);
         if (left) out.push(left);
@@ -575,10 +688,12 @@
     }
     var last = vmTerm(cur, toned);
     if (last) out.push(last);
-    /* ° % ‰ là hậu tố, ∠ △ là tiền tố: bám vào chữ bên cạnh, không có khoảng trống. */
+    /* ° % ‰ là hậu tố, ∠ △ là tiền tố: bám vào chữ bên cạnh, không có khoảng trống.
+       Chỉ dán khi chữ kề sau là TÊN biến/điểm (1-3 ký tự la-tinh hoặc chữ số):
+       "△đều" thì học sinh không đọc ra "tam giác đều" nữa (đo 04-12). */
     return out.join(' ')
       .replace(/ ([°%‰])/g, '$1')
-      .replace(/([∠△]) /g, '$1');
+      .replace(/([∠△]) (?=[A-Za-z0-9]{1,3}(?:\s|$))/g, '$1');
   }
 
   var LAW = {
@@ -816,8 +931,15 @@
     job.stream = null;
   }
 
+  function vmClearWaits(job) {
+    var list = job.waitTimers || [];
+    for (var i = 0; i < list.length; i++) window.clearTimeout(list[i]);
+    job.waitTimers = [];
+  }
+
   function finish(job) {
     releaseMic(job);
+    vmClearWaits(job);
     if (S.job !== job) return;
     S.job = null;
     S.media = null;
@@ -833,9 +955,24 @@
     var fd = new FormData();
     fd.append('audio', blob, 'loino.' + ext(mime));
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    /* Máy cần 10-17 s cho một bản ghi ngắn (đo 04-12: 10,9 s lúc model đã nạp, 16,5 s
+       khi phải nạp). Không có phản hồi trong lúc chờ thì học sinh tưởng chết hẳn và bấm
+       lại — mỗi lần bấm lại lại chiếm thêm một lượt CPU. Hai dòng chữ dưới đây báo máy
+       còn đang làm việc. */
+    job.waitTimers = [
+      window.setTimeout(function () {
+        report(job, 'Máy đang đổi lời nói thành chữ, em chờ thêm chút nhé…', true);
+      }, 10000),
+      window.setTimeout(function () {
+        report(job, 'Máy đang bận nên lâu hơn bình thường — vẫn đang chờ kết quả.', true);
+      }, 25000)
+    ];
+    /* 60 giây chứ không phải 30: đo trên máy, bản ghi 20 s cần ~14 s lúc máy nhàn nhưng
+       có thể lâu hơn nhiều khi Ollama đang chiếm CPU (đo 19-11: tới 202 s). Chậm còn hơn
+       mất bản ghi — học sinh nói lại một câu dài tốn hơn chờ. */
     job.uploadTimer = window.setTimeout(function () {
       if (ctrl) ctrl.abort();
-    }, 30000);
+    }, 60000);
     fetch(TRANSCRIBE_URL, { method: 'POST', body: fd, signal: ctrl && ctrl.signal })
       .then(function (r) {
         return r.json().then(function (j) { return j || null; },
@@ -843,6 +980,7 @@
       })
       .then(function (j) {
         if (job.uploadTimer) { window.clearTimeout(job.uploadTimer); job.uploadTimer = 0; }
+        vmClearWaits(job);
         if (j && j.ok) {
           if (!j.text) { report(job, 'Chưa nghe rõ nội dung để chèn.'); return; }
           commit(job, j.text);
@@ -851,7 +989,10 @@
         report(job, (j && j.detail) || 'Máy không nhận dạng được câu này.');
         if (j && j.error === 'asr_offline') S.status = { enabled: false, available: false };
       })
-      .catch(function () { report(job, 'Nhận dạng quá lâu hoặc mất kết nối — em thử nói câu ngắn hơn nhé.'); });
+      .catch(function () {
+        vmClearWaits(job);
+        report(job, 'Nhận dạng quá lâu hoặc mất kết nối — em thử nói câu ngắn hơn nhé.');
+      });
   }
 
   function startLocal(job) {
@@ -886,7 +1027,7 @@
       paint(true, job.btn);
       var secs = (S.status && S.status.max_seconds) || 20;
       report(job, 'Đang ghi âm… nói xong bấm "Dừng". Máy đổi ra chữ mất khoảng '
-          + '8-14 giây.', true);
+          + '10-15 giây.', true);
       job.limit = window.setTimeout(function () { if (S.job === job) stop(); }, secs * 1000);
     }, function () {
       if (job.cancelled || S.job !== job) return;

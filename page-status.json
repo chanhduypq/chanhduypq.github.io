@@ -1,0 +1,202 @@
+{
+ "stages": {
+  "0": "Đã phát hành",
+  "1": "Chưa hoàn thiện cả về giao diện và chức năng",
+  "2": "Đã hoàn thiện về giao diện nhưng chưa hoàn thiện về chức năng",
+  "3": "Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng"
+ },
+ "items": [
+  {
+   "key": "home",
+   "label": "Làm bài theo bài học SGK",
+   "path": "/lam-bai-tap.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  },
+  {
+   "key": "study",
+   "label": "Học tập",
+   "path": "/study.html",
+   "linked": true,
+   "stage": 0,
+   "stage_label": "Đã phát hành"
+  },
+  {
+   "key": "study_groups",
+   "label": "Cây chủ đề học tập",
+   "path": "/study-groups.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  },
+  {
+   "key": "symbols",
+   "label": "Ký hiệu toán học",
+   "path": "/symbols.html",
+   "linked": true,
+   "stage": 3,
+   "stage_label": "Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng"
+  },
+  {
+   "key": "exams",
+   "label": "Luyện thi",
+   "path": "/exams.html",
+   "linked": true,
+   "stage": 3,
+   "stage_label": "Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng"
+  },
+  {
+   "key": "history",
+   "label": "Lịch sử",
+   "path": "/history.html",
+   "linked": true,
+   "stage": 3,
+   "stage_label": "Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng"
+  },
+  {
+   "key": "latest_result",
+   "label": "Kết quả gần nhất",
+   "path": "/latest_result.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  },
+  {
+   "key": "capability",
+   "label": "Đánh giá năng lực",
+   "path": "/capability.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  },
+  {
+   "key": "human_assessment",
+   "label": "Đánh giá con người",
+   "path": "/human-assessment.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  },
+  {
+   "key": "document_converter",
+   "label": "PDF ↔ Word",
+   "path": "/document-converter.html",
+   "linked": true,
+   "stage": 3,
+   "stage_label": "Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng"
+  },
+  {
+   "key": "document_draft",
+   "label": "Soạn văn bản",
+   "path": "/document_draft.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  },
+  {
+   "key": "baby_care",
+   "label": "Mẹ và bé",
+   "path": "/me-va-be.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  },
+  {
+   "key": "finance",
+   "label": "Quản lý tài chính",
+   "path": "/quan-ly-tai-chinh.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  },
+  {
+   "key": "outreach",
+   "label": "Tiếp cận khách hàng",
+   "path": "/tiep-can-khach-hang.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  },
+  {
+   "key": "investment",
+   "label": "Đầu tư tài chính",
+   "path": "/dau-tu-tai-chinh.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  },
+  {
+   "key": "facebook_post",
+   "label": "Tạo bài đăng Facebook",
+   "path": "/tao-bai-dang-facebook.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  },
+  {
+   "key": "history_materials",
+   "label": "Tư liệu lịch sử",
+   "path": "/tu-lieu-lich-su.html",
+   "linked": true,
+   "stage": 3,
+   "stage_label": "Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng"
+  },
+  {
+   "key": "legal",
+   "label": "Luật Sư",
+   "path": "/luat-su.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  },
+  {
+   "key": "real_estate",
+   "label": "Bất động sản",
+   "path": "/bat-dong-san.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  },
+  {
+   "key": "video",
+   "label": "Video AI",
+   "path": "/video.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  },
+  {
+   "key": "livestream",
+   "label": "Livestream",
+   "path": "/livestream.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  },
+  {
+   "key": "help",
+   "label": "Hướng dẫn sử dụng",
+   "path": "/help.html",
+   "linked": true,
+   "stage": 0,
+   "stage_label": "Đã phát hành"
+  },
+  {
+   "key": "today",
+   "label": "Ôn hôm nay",
+   "path": "/today.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  },
+  {
+   "key": "weekly_report",
+   "label": "Báo cáo tuần cho phụ huynh",
+   "path": "/weekly_report.html",
+   "linked": true,
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+  }
+ ]
+}
