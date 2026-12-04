@@ -243,6 +243,9 @@
   }
 
   function start() {
+    /* Trang demo GitHub Pages không có máy chủ: chuông sẽ gọi /notifications mỗi 20 giây và
+       in lỗi 404 vào bảng điều khiển của mọi người xem, mà bản demo thì chẳng có ai gửi tin. */
+    if (global.DEMO_TRACKING_URL) return;
     bell = byId('notif-bell');
     panel = byId('notif-panel');
     list = byId('notif-list');
