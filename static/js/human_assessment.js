@@ -132,6 +132,15 @@
   }
 
   function requestJson(url, options) {
+    /* Bản demo (GitHub Pages) không có máy chủ của hệ thống nên việc đánh giá không chạy
+       được. Có cờ DEMO_AI_MESSAGE thì trả về ngay câu giải thích — mọi chỗ gọi bên dưới
+       vốn in `data.message` khi việc không thành — thay vì gửi yêu cầu rồi báo lỗi mạng.
+       Ứng dụng thật không có cờ này nên mọi thứ y hệt như trước. */
+    var demoText = window.AIWait ? window.AIWait.demoText() : '';
+    if (demoText) {
+      return Promise.resolve({status: 200,
+        data: {ok: false, error: 'demo_static', message: demoText}});
+    }
     return window.fetch(url, options).then(function (response) {
       return response.json().catch(function () { return null; }).then(function (data) {
         return {status: response.status, data: data};

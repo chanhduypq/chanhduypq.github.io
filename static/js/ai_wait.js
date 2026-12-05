@@ -106,6 +106,11 @@
     hide: hide,
     setText: setText,
     visible: function () { return !!overlay; },
+    /* Hai mạch AI còn lại (SSE trong common.js, "Trợ giúp" trong chat_assistant.js) hỏi
+       chỗ này trước khi gọi máy chủ: bản demo không có máy chủ nên chúng phải nói ngay
+       thay vì chờ rồi báo lỗi. `demoText` rỗng = ứng dụng thật, làm như cũ. */
+    demoText: demoMessage,
+    demoBlocked: function () { return !!demoMessage(); },
     WAITING_TEXT: WAITING,
     PLACEHOLDER_TEXT: PLACEHOLDER
   };

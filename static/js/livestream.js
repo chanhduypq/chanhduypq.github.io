@@ -12,7 +12,16 @@
     var n = f.querySelector('[name="csrf_token"]');
     return n ? n.value : (f.getAttribute('data-csrf-token') || '');
   }
+  /* Bản demo (GitHub Pages) không có máy chủ để phát: gọi thật chỉ tổ báo lỗi. Giữ
+     nguyên giao diện, lệnh đọc trả phiên trống, lệnh ghi nói rõ không chạy được. */
+  function demo() { return !!window.DEMO_TRACKING_URL; }
+  function demoEmpty() { return {ok: true, demo_empty: true, session: null}; }
+  function demoRefused() {
+    return {status: 200, data: {ok: false, error: 'demo_static',
+      message: 'Bản demo chỉ hiển thị giao diện; việc phát trực tiếp chạy trong ứng dụng.'}};
+  }
   function post(url, body) {
+    if (demo()) return Promise.resolve(demoRefused());
     var multipart = body instanceof window.FormData;
     var headers = {'X-Requested-With': 'fetch', 'X-CSRF-Token': token()};
     if (!multipart) headers['Content-Type'] = 'application/json';
@@ -23,6 +32,7 @@
     }).then(function (r) { return r.json().then(function (d) { return {status: r.status, data: d}; }); });
   }
   function get(url) {
+    if (demo()) return Promise.resolve(demoEmpty());
     return window.fetch(url, {credentials: 'same-origin', headers: {'X-Requested-With': 'fetch'}})
       .then(function (r) { return r.json(); });
   }
@@ -298,6 +308,9 @@
           });
       }
     });
+    if (demo()) {
+      setStatus('Bản demo chỉ hiển thị giao diện; việc phát trực tiếp chạy trong ứng dụng.', 'info');
+    }
     pollStatus();
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', wire);

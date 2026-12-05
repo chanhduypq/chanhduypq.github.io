@@ -25,6 +25,13 @@
       body: JSON.stringify(body || {})
     });
   }
+  /* Bản demo (GitHub Pages) không có máy chủ của hệ thống: tải mẫu, soạn nháp, xem
+     trước, xuất tệp và trao đổi đều chết giữa chừng rồi báo "Không gửi được yêu cầu".
+     Có cờ DEMO_AI_MESSAGE (tools/deploy_github_pages.py châm vào từng trang) thì nói
+     ngay lý do. Ứng dụng thật không có cờ này nên mọi thứ y hệt như trước. */
+  function demoAiText() {
+    return window.AIWait ? window.AIWait.demoText() : '';
+  }
   function setStatus(text, kind) {
     var s = doc.getElementById('document-draft-status');
     if (!s) return;
@@ -71,6 +78,12 @@
     var input = doc.getElementById('document-draft-chat-question');
     var question = input ? String(input.value || '').trim() : '';
     if (!question) return;
+    var demoText = demoAiText();
+    if (demoText) {
+      appendChat('user', question);
+      appendChat('assistant', demoText);
+      return;
+    }
     chatBusy = true;
     appendChat('user', question);
     /* Bóng nói chờ AI từng bị vẽ HAI lần (hai dòng appendChat giống nhau); nay một bóng
@@ -159,6 +172,12 @@
     if (references) references.hidden = true;
     clearStatus();
     if (!key) { buildFields([]); return; }
+    var demoText = demoAiText();
+    if (demoText) {
+      buildFields([]);
+      setStatus(demoText, 'info');
+      return;
+    }
     window.fetch('/document_draft/template/' + encodeURIComponent(key), {
       credentials: 'same-origin', headers: {'X-Requested-With': 'fetch', 'X-AJAX': '1'}
     }).then(function (r) { return r.json(); }).then(function (d) {
@@ -252,6 +271,8 @@
   }
 
   function generateDraft() {
+    var demoText = demoAiText();
+    if (demoText) { setStatus(demoText, 'info'); return; }
     if (!guard()) return;
     setBusy(true);
     setStatus('Đang tạo bản nháp bằng AI cục bộ…', 'info');
@@ -280,6 +301,8 @@
   }
 
   function preview() {
+    var demoText = demoAiText();
+    if (demoText) { setStatus(demoText, 'info'); return; }
     if (!guard()) return;
     setBusy(true);
     setStatus('Đang dựng bản xem trước…', 'info');
@@ -312,6 +335,8 @@
   }
 
   function exportFile(format) {
+    var demoText = demoAiText();
+    if (demoText) { setStatus(demoText, 'info'); return; }
     if (!guard()) return;
     setBusy(true);
     setStatus(format === 'pdf' ? 'Đang tạo tệp PDF…' : 'Đang tạo tệp Word…', 'info');

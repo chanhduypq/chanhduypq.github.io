@@ -158,6 +158,10 @@
   }
 
   function ask(qid, prefix) {
+    /* Bản demo (GitHub Pages) không có máy chủ: gợi ý lời giải — thuật toán lẫn AI — đều
+       tính ở phía máy chủ nên chẳng có gì để gợi ý. Có cờ DEMO_AI_MESSAGE thì đứng lại,
+       khỏi gửi một loạt request 404 mỗi lần em học sinh ngừng gõ. */
+    if (window.AIWait && window.AIWait.demoBlocked()) return;
     if (S.ctrl) { try { S.ctrl.abort(); } catch (e) { /* trình cũ không hỗ trợ */ } }
     var seq = ++S.seq;
     var ctrl = typeof AbortController === 'function' ? new AbortController() : null;

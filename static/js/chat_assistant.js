@@ -252,6 +252,16 @@
     var history = turns.slice(-MAX_TURNS);
     pushTurn('user', text);
 
+    /* Bản demo (GitHub Pages) không có máy chủ của hệ thống nên /chat/answer_stream
+       không tồn tại ở đó. Trả lời ngay bằng câu chữ của bản demo — người xem thấy lý do
+       thật tức thì thay vì lớp phủ tiến trình rồi dòng "Không gọi được trợ lý". */
+    var demoText = window.AIWait.demoText();
+    if (demoText) {
+      bubble('bot', demoText);
+      pushTurn('assistant', demoText);
+      return;
+    }
+
     setBusy(true);
     var box = bubble('bot', window.AIWait.PLACEHOLDER_TEXT);
     var buffer = '';

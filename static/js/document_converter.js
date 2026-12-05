@@ -156,6 +156,14 @@
       return;
     }
 
+    /* Bản demo (GitHub Pages) không có máy chủ của hệ thống nên chẳng có gì chuyển đổi
+       được. Nói ngay lý do thay vì gửi tệp đi rồi nhận một lỗi không hiểu nổi. */
+    var demoText = window.AIWait ? window.AIWait.demoText() : "";
+    if (demoText) {
+      showStatus(demoText, "info");
+      return;
+    }
+
     var headers = {};
     if (csrfInput && csrfInput.value) headers["X-CSRF-Token"] = csrfInput.value;
     if (submit) {

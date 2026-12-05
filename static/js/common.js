@@ -759,6 +759,22 @@ function insertAiFigure(box, meta) {
 
 function startSSE(url, box, btn, doneLabel, doneSuffix, onDone, onMeta) {
   var suffix = (doneSuffix === undefined) ? ' (ẩn/hiện)' : doneSuffix;
+  /* Bản demo (GitHub Pages) không có máy chủ của hệ thống: mỗi lượt SSE ở đây đều chờ
+     vài chục giây rồi đứt. Gặp cờ DEMO_AI_MESSAGE thì viết thẳng lý do vào hộp, trả nút
+     về nhãn cũ và coi như hộp đã tải xong — người xem thấy câu giải thích ngay thay vì
+     phải chờ một hàng chữ đỏ. Ứng dụng thật không có cờ này nên mọi thứ y như cũ. */
+  var demoText = window.AIWait ? window.AIWait.demoText() : '';
+  if (demoText) {
+    box.classList.add('visible');
+    box.textContent = demoText;
+    box.dataset.loaded = '1';
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = doneLabel + suffix;
+    }
+    if (onDone) onDone(false, '', null);
+    return null;
+  }
   var es = new EventSource(url);
   var buffer = '';
   var meta = null;

@@ -49,7 +49,19 @@
       return null;
     }
   }
+  /* Bản demo (GitHub Pages) không có máy chủ của hệ thống: dựng dàn ý, tạo video, đọc
+     thư viện đều chết. Có cờ DEMO_AI_MESSAGE thì trả ngay câu giải thích — các chỗ gọi
+     vốn in `data.message` khi việc không thành nên người xem thấy lý do thật, không phải
+     hàng chữ "Không gửi được yêu cầu". Ứng dụng thật không có cờ này nên y hệt như trước. */
+  function demoAiText() {
+    return window.AIWait ? window.AIWait.demoText() : '';
+  }
   function post(url, body) {
+    var demoText = demoAiText();
+    if (demoText) {
+      return Promise.resolve({status: 200,
+        data: {ok: false, error: 'demo_static', message: demoText}});
+    }
     return window.fetch(url, {
       method: 'POST', credentials: 'same-origin',
       headers: {'Content-Type': 'application/json', 'X-Requested-With': 'fetch',
@@ -58,6 +70,11 @@
     }).then(function (r) { return r.json().then(function (d) { return {status: r.status, data: d}; }); });
   }
   function get(url) {
+    var demoText = demoAiText();
+    if (demoText) {
+      /* {videos: []} cho thư viện, {job: {status: 'error'}} để vòng theo dõi dừng lại. */
+      return Promise.resolve({videos: [], job: {status: 'error', message: demoText}});
+    }
     return window.fetch(url, {credentials: 'same-origin', headers: {'X-Requested-With': 'fetch'}})
       .then(function (r) {
         return r.json().then(function (data) {
@@ -276,6 +293,15 @@
   function sendChat(message) {
     message = String(message || (el('video-chat-input') || {}).value || '').trim();
     if (!message || busy) return;
+    /* Bản demo: trả lời bằng câu giải thích ngay tại chỗ, không vẽ bóng nói "đang suy
+       nghĩ" rồi bỏ treo đó vì chẳng có lượt nào chạy thật. */
+    var demoText = demoAiText();
+    if (demoText) {
+      addChat(message, 'user');
+      addChat(demoText, 'assistant');
+      var demoInput = el('video-chat-input'); if (demoInput) demoInput.value = '';
+      return;
+    }
     busy = true;
     var input = el('video-chat-input'); if (input) { input.value = ''; input.disabled = true; }
     addChat(message, 'user');

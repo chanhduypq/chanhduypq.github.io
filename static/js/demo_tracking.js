@@ -267,23 +267,33 @@
 
   // --- Form Góp ý --------------------------------------------------------------
   /* Ô Góp ý ở chân trang do static/js/feedback.js dựng SAU khi tệp này nạp, nên phải nghe
-     ở cấp tài liệu thay vì duyệt danh sách form lúc chạy. Những form khác (nếu có) thì
-     bản demo chặn lượt gửi — GitHub Pages không có máy chủ nhận — và tự nói lời cảm ơn. */
+     ở cấp tài liệu. Nghe ở pha NỔI: handler của chính trang chạy trước, nên trang nào tự xử
+     lý lượt gửi (khung chat "Mẹ và bé", Soạn văn bản…) thì bản demo không giành đọc ô nhập.
+     Pha chặn (capture) trước đây gom MỌI textarea thành Góp ý rồi xoá chữ người xem vừa gõ,
+     khiến câu hỏi biến mất trước khi trang kịp đọc — và nội dung đó bị gửi lên Drive ngoài
+     phạm vi đã hứa ("không đọc nội dung form ngoài dòng Góp ý"). */
   var FEEDBACK_BOX = '#fb-input';
 
   document.addEventListener('submit', function (event) {
     var form = event.target;
     if (!form || !form.querySelector) return;
-    var box = form.querySelector('textarea');
-    if (!box || !form.querySelector('button[type="submit"], input[type="submit"]')) return;
 
-    var content = String(box.value || '').trim();
-    if (content) {
-      if (content.length > 2000) content = content.substring(0, 2000) + '...';
-      enqueue(makeEvent('Góp ý', {content: content}));
-      flush();
+    var box = form.querySelector(FEEDBACK_BOX);
+    if (box) {
+      var content = String(box.value || '').trim();
+      if (content) {
+        if (content.length > 2000) content = content.substring(0, 2000) + '...';
+        enqueue(makeEvent('Góp ý', {content: content}));
+        flush();
+      }
+      return;                       // feedback.js tự hiển thị lời cảm ơn
     }
-    if (!INTERCEPT_FORMS || form.querySelector(FEEDBACK_BOX)) return;  // feedback.js tự hiển thị
+
+    /* Form chức năng: chặn lượt gửi thật (GitHub Pages không có máy chủ nhận) nhưng CHỈ khi
+       chưa ai xử lý — `defaultPrevented` chính là dấu hiệu trang đó có mạch riêng. */
+    if (!INTERCEPT_FORMS || event.defaultPrevented) return;
+    var field = form.querySelector('textarea');
+    if (!field || !form.querySelector('button[type="submit"], input[type="submit"]')) return;
     event.preventDefault();
     var note = form.querySelector('.demo-feedback-done');
     if (!note) {
@@ -292,8 +302,8 @@
       note.textContent = DEMO_THANKS;
       form.appendChild(note);
     }
-    box.value = '';
-  }, true);
+    field.value = '';
+  }, false);
 
   // --- Gửi nốt khi rời trang ---------------------------------------------------
   window.addEventListener('beforeunload', flush);

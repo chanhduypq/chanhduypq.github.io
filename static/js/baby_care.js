@@ -90,6 +90,13 @@
     }
     return null;
   }
+  /* Bản demo (GitHub Pages) không có máy chủ của hệ thống: việc đọc bài đã chạy bằng tệp
+     JSON xuất sẵn, riêng câu hỏi cho trợ lý thì không. Có cờ DEMO_AI_MESSAGE thì trả lời
+     ngay tại khung chat bằng câu giải thích, đừng gọi `/me-va-be/ask` rồi bắt người xem
+     chờ một bóng nói "đang suy nghĩ" treo lại. Ứng dụng thật không có cờ này nên y hệt. */
+  function demoAiText() {
+    return window.AIWait ? window.AIWait.demoText() : '';
+  }
   function post(url, body) {
     return window.fetch(url, {
       method: 'POST', credentials: 'same-origin',
@@ -431,6 +438,12 @@
         var question = q ? q.value.replace(/^\s+|\s+$/g, '') : '';
         if (!question) { setStatus('Hãy nhập câu hỏi về chăm sóc trẻ.', 'warning'); return; }
         appendChat('user', question);
+        var demoText = demoAiText();
+        if (demoText) {
+          appendChat('assistant', demoText);
+          if (q) q.value = '';
+          return;
+        }
         appendChat('assistant', window.AIWait.PLACEHOLDER_TEXT);
         setBusy(true);
         window.AIWait.show();       // lớp phủ chờ AI như "Trợ giúp" (static/js/ai_wait.js)

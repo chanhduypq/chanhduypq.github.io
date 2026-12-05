@@ -24,6 +24,15 @@
       .then(function (r) { return r.json(); });
   }
 
+  /* Bản demo (GitHub Pages) không có máy chủ của hệ thống: việc đọc đã chạy bằng tệp JSON
+     xuất sẵn (DEMO_STATIC_DATA), riêng hai việc AI — soạn văn bản và tư vấn — thì không.
+     Có cờ DEMO_AI_MESSAGE (do tools/deploy_github_pages.py châm vào) thì nói ngay lý do,
+     đừng gọi `/luat-su/draft` hay `/luat-su/chat` rồi bắt người xem chờ một hàng chữ đỏ.
+     Ứng dụng thật không có cờ này nên mọi thứ y hệt như trước. */
+  function demoAiText() {
+    return window.AIWait ? window.AIWait.demoText() : '';
+  }
+
   /* ---------------- bản demo tĩnh (GitHub Pages) ----------------
      Trang này không có bảng chữ nào do máy chủ vẽ — danh sách văn bản hiện lên từ
      `/luat-su/documents`, toàn văn từ `/luat-su/document/<id>`. Pages không chạy Flask nên
@@ -378,6 +387,8 @@
     }
     var form = doc.getElementById('legal-filter-form');
     var token = form ? form.getAttribute('data-csrf-token') : '';
+    var demoText = demoAiText();
+    if (demoText) { setStatus(demoText, 'info'); return; }
     drafting = true;
     clearStatus();
     setStatus('Đang tìm căn cứ trong kho và soạn thảo… Có thể mất vài phút.', 'info');
@@ -431,8 +442,13 @@
     if (question.length < 5) { setStatus('Hãy nhập câu hỏi pháp lý cụ thể hơn.', 'warning'); return; }
     var form = doc.getElementById('legal-filter-form');
     var token = form ? form.getAttribute('data-csrf-token') : '';
-    chatting = true;
     renderChatMessage('user', question);
+    var demoText = demoAiText();
+    if (demoText) {
+      renderChatMessage('assistant', demoText);
+      return;
+    }
+    chatting = true;
     if (input) { input.value = ''; input.disabled = true; }
     renderChatMessage('assistant', window.AIWait.PLACEHOLDER_TEXT);
     var btn = doc.getElementById('legal-chat-send');

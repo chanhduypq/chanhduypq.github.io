@@ -32,12 +32,25 @@
     var form = doc.getElementById('investment-holding-form');
     return form ? (form.getAttribute('data-csrf-token') || '') : '';
   }
+  /* Bản demo (GitHub Pages) không có máy chủ của hệ thống. Lượng dữ liệu ở đây là
+     hồ sơ thật của người dùng nên KHÔNG xuất lên mạng: mọi lệnh đọc trả kết quả
+     rỗng để giữ nguyên form và các tab, mọi lệnh ghi nói rõ không lưu được. */
+  function demo() { return !!window.DEMO_TRACKING_URL; }
+  function demoEmpty() {
+    return {ok: true, demo_empty: true, holdings: [], summary: null, context: null};
+  }
+  function demoRefused() {
+    return {status: 200, data: {ok: false, error: 'demo_static',
+      message: 'Bản demo chỉ hiển thị giao diện; việc lưu dữ liệu chạy trong ứng dụng.'}};
+  }
   function get(url) {
+    if (demo()) return Promise.resolve(demoEmpty());
     return window.fetch(url, {credentials: 'same-origin',
       headers: {'X-Requested-With': 'fetch'}})
       .then(function (r) { return r.json(); });
   }
   function post(url, body) {
+    if (demo()) return Promise.resolve(demoRefused());
     return window.fetch(url, {
       method: 'POST', credentials: 'same-origin',
       headers: {'Content-Type': 'application/json', 'X-Requested-With': 'fetch',
@@ -405,6 +418,9 @@
       });
     });
 
+    if (demo()) {
+      setStatus('Bản demo chỉ hiển thị giao diện; dữ liệu và việc lưu chạy trong ứng dụng.', 'info');
+    }
     loadAll();
     loadContext();
   }

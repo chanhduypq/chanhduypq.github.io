@@ -27,12 +27,26 @@
     var n = doc.getElementById(id);
     return n ? String(n.value || '').replace(/^\s+|\s+$/g, '') : '';
   }
+  /* Bản demo (GitHub Pages) không có máy chủ, và danh bạ khách hàng là dữ liệu riêng
+     tư của người dùng thứ ba nên tuyệt đối không xuất lên mạng: lệnh đọc trả danh sách
+     rỗng để giữ form và các tab, lệnh ghi nói rõ không lưu được. */
+  function demo() { return !!window.DEMO_TRACKING_URL; }
+  function demoEmpty() {
+    return {ok: true, demo_empty: true, contacts: [], segments: [],
+            campaigns: [], messages: []};
+  }
+  function demoRefused() {
+    return {status: 200, data: {ok: false, error: 'demo_static',
+      message: 'Bản demo chỉ hiển thị giao diện; việc lưu dữ liệu chạy trong ứng dụng.'}};
+  }
   function get(url) {
+    if (demo()) return Promise.resolve(demoEmpty());
     return window.fetch(url, {credentials: 'same-origin',
       headers: {'X-Requested-With': 'fetch'}})
       .then(function (r) { return r.json(); });
   }
   function post(url, body) {
+    if (demo()) return Promise.resolve(demoRefused());
     return window.fetch(url, {
       method: 'POST', credentials: 'same-origin',
       headers: {'Content-Type': 'application/json', 'X-Requested-With': 'fetch',
@@ -408,6 +422,9 @@
         }).catch(function () { fail(null); });
     });
 
+    if (demo()) {
+      setStatus('Bản demo chỉ hiển thị giao diện; dữ liệu và việc lưu chạy trong ứng dụng.', 'info');
+    }
     loadContacts();
     loadSegments();
     loadCampaigns();
