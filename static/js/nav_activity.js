@@ -18,9 +18,12 @@
   // Mốc chèn: lấy mốc gần nhất còn tồn tại trong danh sách, theo thứ tự ưu tiên
   // (menu có thể bị ẩn ở trang "Giao diện"); không còn mốc nào thì cuối navbar.
   // Key phải khớp item.key mà /nav_gated trả về.
+  // "home" (Làm bài theo bài học SGK) và "latest_result" (Kết quả gần nhất) đã gỡ khỏi
+  // navbar nên không còn là mốc được nữa: mục chèn xuống sau khối "Bài tập" lấy đúng
+  // hàng "exams" làm mốc, vì "exams" nằm trong khối đó nên chỗ chèn không đổi.
   var ANCHORS = {
-    history: ['home'],
-    capability: ['latest_result', 'history', 'home']
+    history: ['exams'],
+    capability: ['history', 'exams']
   };
 
   function marker(key) { return '[data-nav="' + key + '"]'; }
@@ -36,7 +39,7 @@
     for (var i = 0; i < list.length; i++) {
       var anchor = host.querySelector(marker(list[i]));
       if (anchor) {
-        // Mốc có thể nằm trong menu con (thí dụ "home" giờ ở trong "Làm bài tập");
+        // Mốc có thể nằm trong menu con (thí dụ "exams" giờ ở trong menu con "Bài tập");
         // chèn ngay sau khối cấp 1 chứa nó để mục mới vẫn ra ngang hàng trên navbar.
         var top = anchor;
         while (top.parentElement && top.parentElement !== host) { top = top.parentElement; }

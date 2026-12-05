@@ -69,12 +69,12 @@ body:has(#exam-form) .page-upgrade { display: none; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .exam-bar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 /* Thanh điều hướng câu nằm NGAY TRONG thanh phòng thi nên phải cởi bỏ nền/viền/đệm mà
-   practice.css đặt cho .q-pager (ở trang luyện tập nó là một khối đứng riêng). */
+   practice.css đặt cho .q-pager (trang Luyện tập đã gỡ từng dùng nó như một khối đứng riêng). */
 .exam-bar-nav { background: none; border: 0; padding: 0; margin: 0; gap: 8px; }
 /* Nút và bộ đếm phải khác nền thanh, nếu không "Trước / Câu 3 / Sau" chìm vào đúng chỗ
    chữ cần nhìn nhất. Nút navy chữ trắng (6,3:1), bộ đếm là viên trắng chữ navy — hai
-   vai trò khác nhau nên hai hình khác nhau, và cả hai scope trong .exam-bar-nav để
-   trang Luyện tập giữ nguyên bộ nút xám của practice.css. */
+   vai trò khác nhau nên hai hình khác nhau, và cả hai scope trong .exam-bar-nav để ngoài
+   phòng thi, bộ nút xám của practice.css (trang kết quả, trang nộp bài) giữ nguyên. */
 .exam-bar-nav .q-pager-btn {
   background: #1d4ed8; border-color: #1d4ed8; color: #fff;
 }
@@ -84,62 +84,15 @@ body:has(#exam-form) .page-upgrade { display: none; }
   padding: 4px 12px; color: #1d4ed8; white-space: nowrap;
 }
 
-/* ---- Hai nút Trước/Sau ra HAI MÉP, ĐÚNG HÀNG dải "Câu N" (#862 → #867) ----
-   Trong thanh thì muốn đổi câu phải rời mắt lên đỉnh trang. Hai nút giờ bám hai mép của tờ
-   bài và ngồi ngay hàng với dải "Câu N · Đại số · Phần … · 0,21 điểm" — chỗ mắt đang đọc khi
-   quyết định làm câu nào; viên đếm "Câu N / M" vẫn ở trong thanh vì nó là chữ, không phải nút.
-
-   `fixed` chứ không `absolute`: `.exam-chrome` sticky không phải khối neo, còn khối có vị
-   trí gần nhất là chính nó — absolute sẽ neo theo trang và trôi khi tài liệu cuộn xuống
-   footer. Không tổ tiên nào đặt transform/filter/will-change nên `fixed` neo theo cửa sổ.
-
-   NGƯỠNG 900px chứ không phải 1320px (#867): đo trên máy thật thì `screen.width` chỉ 1280px
-   CSS (màn 1920x1080 độ 150%), nên rule 1320px KHÔNG BAO GIỜ bật trên máy người dùng — hai
-   nút vẫn nằm trong thanh và cả #862 thành chữ chết. Vì vậy mép trong của nút tính theo MÉP TỜ
-   BÀI (`--page-width` trừ 16px đệm của #page-body), hai nút cùng rộng 86px để phép tính ra số
-   chứ không phụ thuộc bề ngang chữ. Khe 4px giữa nút và tờ bài luôn đúng ở mọi cửa sổ ≥1252px:
-   cả hai công thức `left` đều dịch theo `50% ∓ min(--page-width,100%)/2 ± 16 ∓ 4`.
-
-   Dưới 1252px thì `max(2px, …)` / `min(…, 100% - 88px)` ghim nút sát mép cửa sổ (x = 2..88)
-   và nó đè lên vùng đệm của tờ bài — đúng lúc đó `padding: 10px 96px` của dải "Câu N" có việc:
-   chữ đầu dải bắt đầu từ 128px tính từ mép cửa sổ (16 đệm cột + 16 đệm tờ bài + 96 đệm dải)
-   nên không bao giờ nằm dưới nút. Gutter ở cửa sổ 1280px là 106px (1280−1100)/2 → nút 86px +
-   khe 4px vẫn nằm ngoài tờ bài.
-
-   `translateY(-50%)` phải lặp lại ở `:hover`: practice.css đặt `.q-pager-btn:hover
-   {transform:none}` (để trừ hiệu ứng nâng nút của Bootstrap), thiếu hai rule dưới thì con
-   trỏ rê vào là nút nhảy ngược xuống nửa chiều cao nó vừa được canh. */
-@media (min-width: 900px) {
-  .exam-bar-nav .q-pager-btn {
-    position: fixed;
-    /* `width: 86px` + đệm 14px của practice.css chỉ chừa 58px cho chữ, hẹp hơn đúng vài
-       px so với "‹ Trước" (đo thật: nút trái cao 65px vì xuống hàng, nút phải 44px) —
-       thành cặp nút lệch chiều cao trên cùng một hàng. Kéo đệm về 8px và giữ một dòng. */
-    width: 86px;
-    padding-left: 8px; padding-right: 8px; white-space: nowrap;
-    /* Tâm của dải "Câu N". `--pager-mid` do static/js/question_pager.js đo `.q-number` của
-       câu đang hiện — khung dính đỉnh (thanh + ghi chú + palette) cao bao nhiêu tuỳ
-       bề ngang cửa sổ nên CSS không tự trừ được. Giá trị dự phòng là tâm của cột nội dung
-       (cột bắt đầu ở --fixed-top + --site-top-h, cao `100vh - hai mức đó`, xem common.css)
-       dùng khi JS chưa chạy. */
-    top: var(--pager-mid, calc(50vh + (var(--fixed-top) + var(--site-top-h)) / 2));
-    transform: translateY(-50%);
-    z-index: 4;   /* trên .exam-chrome (3), vẫn dưới overlay/modal (>= 2000) */
-  }
-  /* 74px = 86 (bề ngang nút) − 16 (đệm của #page-body) + 4 (khe): mép TRONG của mỗi nút
-     dừng lại đúng 4px trước mép tờ bài ở mọi cửa sổ ≥1252px, và `min(…, 100% - 88px)` giữ
-     hai nút đối xứng qua trục giữa khi ghim vào sát cửa sổ. */
-  .exam-bar-nav [data-pager-prev] {
-    left: max(2px, calc(50% - min(var(--page-width), 100%) / 2 - 74px));
-  }
-  .exam-bar-nav [data-pager-next] {
-    left: min(calc(50% + min(var(--page-width), 100%) / 2 + 74px - 86px), calc(100% - 88px));
-  }
-  /* Đệm đứng 10px để dải cao đủ chứa nút 44px: không có nó thì mép dưới nút chạm hàng đầu
-     tiên của đề bài (dưới dải chỉ có 8px margin). */
-  #exam-form .exam-q .q-number { padding: 10px 96px; }
-  .exam-bar-nav .q-pager-btn:hover { transform: translateY(-50%); }
-}
+/* ---- Hai nút Trước/Sau: hình học đặt ở practice.css (mục "LUÔN dính hai mép, CHÍNH GIỮA
+   chiều đứng") ----
+   Cùng một luật cho mọi trang dùng bộ pager, nên hình học nằm trong tệp mà các trang đó đều
+   nạp (exam.html, exam_result.html, submit_result.html) — để riêng ở exam.css thì chỉ phòng thi
+   có nút. `@media (min-width:
+   900px)` cũ bị bỏ: người dùng yêu cầu "luôn cố định", với lại cửa sổ hẹp vẫn phải đổi được
+   câu mà không phải cuộn lên thanh phòng thi. Ở đây chỉ còn phần riêng của phòng thi: nền tờ
+   bài chừa lane cho nút (practice.css), dải "Câu N" không cần đệm 96px nữa vì nút không còn
+   ngồi theo hàng với nó. */
 
 /* Đồng hồ do server khởi động (remaining_seconds từ deadline_at trong DB), nằm gọn trong
    thanh nên nhãn và số đứng cùng hàng. .warn do JS thêm khi còn dưới 5 phút. */

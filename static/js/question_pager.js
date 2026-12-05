@@ -96,17 +96,14 @@
     area.scrollTop = 0;
   }
 
-  /* Trang thi đẩy hai nút Trước/Sau ra HAI MÉP tờ bài bằng `position:fixed` (rule
-     `@media (min-width: 900px)` trong exam.css) và yêu cầu là chúng NGỒI ĐÚNG HÀNG với dòng
-     "Câu N · Đại số · Phần … · 0,21 điểm". CSS không tự tính được: khung dính đỉnh (thanh
-     phòng thi + ghi chú + palette) cao bao nhiêu đổi theo bề ngang cửa sổ, nên đo thẳng
-     `.q-number` của câu đang hiện rồi đưa lên biến `--pager-mid`; câu nào chưa có dòng ấy
-     thì về giữa vùng đọc.
-     Toạ độ ghi theo TÀI LIỆU (trừ lại phần cửa sổ đang cuộn): nút `fixed` đứng yên khi
-     cuộn, lấy nguyên `rect.top` thì chỉ cần cuộn xuống footer là nó nhảy lệch khỏi giữa.
-     Có KHUNG CHẶN: dưới là khối đỉnh — dòng "Câu N" nằm sát mép trên nên không chặn thì
-     nút chui mất dưới menu; 40px trên là trần để câu dài tới mức phải cuộn (`fitOne` chạm
-     sàn zoom) vẫn còn đường đổi câu. */
+  /* Hai nút Trước/Sau LUÔN `position:fixed` ở CHÍNH GIỮA chiều đứng, hình học thuần CSS trong
+     modules/hoc_toan/static/practice.css — không cần JS đo nữa. Cái JS vẫn phải đo là tâm dải
+     "Câu N" (`mid`) vì biến `--pager-gap` dưới đây giữ nút "Lên đầu trang" không chồng xuống
+     vùng câu hỏi; câu nào chưa có dòng `.q-number` thì lấy tâm vùng đọc.
+     Toạ độ ghi theo TÀI LIỆU (trừ lại phần cửa sổ đang cuộn): `fixed` đứng yên khi cuộn, lấy
+     nguyên `rect.top` thì chỉ cần cuộn xuống footer là số đã lệch khỏi giữa.
+     Có KHUNG CHẶN: dưới là khối đỉnh — thiếu thì nút chui mất dưới menu; 40px trên là trần để
+     câu dài tới mức phải cuộn (`fitOne` chạm sàn zoom) vẫn còn đường đổi câu. */
 
   /* Chiều cao thật của khối đỉnh trên trang làm bài: `.site-top-fixed` (dính màn) cộng ba
      thanh menu (cuộn theo tài liệu — trang thi `overflow:hidden` nên chúng luôn hiện).
@@ -133,11 +130,10 @@
     var tall = de.clientHeight || window.innerHeight || 0;
     var keep = topChromeHeight(de) || 90;
     if (tall) mid = Math.max(keep, Math.min(tall - 40, mid));
-    /* Hai nút Trước/Sau cao tối đa 44px (nửa chiều cao 22px). Nút Lên đầu trang cũng
-       cao tối đa 52px (nửa 26px). CSS lấy khoảng cách từ tâm tới đáy làm sàn, nên khi
-       dải câu nằm sát đáy phải tính theo TÂM ĐÃ KẸP, không theo rect còn ngoài cửa sổ. */
+    /* Nút "Lên đầu trang" cao tối đa 52px (nửa 26px), hai nút Trước/Sau cao tối đa 44px (nửa
+       22px). CSS lấy khoảng cách từ tâm dải tới đáy làm sàn, nên khi dải câu nằm sát đáy phải
+       tính theo TÂM ĐÃ KẸP, không theo rect còn ngoài cửa sổ. */
     de.style.setProperty('--pager-gap', Math.max(80, tall - mid + 49) + 'px');
-    de.style.setProperty('--pager-mid', Math.round(mid) + 'px');
   }
 
   function fitCurrent(bar) {

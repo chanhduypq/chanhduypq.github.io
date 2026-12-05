@@ -126,6 +126,7 @@
 
   /* ---------------- Thư viện bài viết thật (đọc DB qua JSON) ---------------- */
   var LIB_PAGE = 12;
+  var libBusy = false;   // một lượt tìm đang chạy: chặn bấm dup và giữ lớp phủ chờ
   var libOffset = 0;
   var libTotal = 0;
   var libLabels = {bands: {}, topics: {}};
@@ -150,39 +151,13 @@
     return (key && libLabels.topics[key]) || TOPIC_LABELS[key] || '';
   }
 
-  /* Ô chọn bài viết: dựng <option> từ đúng các bài đã nạp, không xin thêm dữ liệu.
-     Bấm "Xem thêm" thì nối tiếp lựa chọn và giữ bài đang chọn. feature_select2.js sơn
-     select2 và tự dựng lại khi <option> thay đổi (MutationObserver) nên ở đây không
-     đụng tới select2. */
-  var pickItems = [];
-  function syncPick() {
-    var sel = doc.getElementById('baby-care-lib-pick');
-    if (!sel) return;
-    var keep = sel.value;
-    while (sel.firstChild) sel.removeChild(sel.firstChild);
-    var head = doc.createElement('option');
-    head.value = '';
-    head.textContent = pickItems.length ? '— Chọn bài viết để đọc —' : '— Chưa có bài viết nào —';
-    sel.appendChild(head);
-    pickItems.forEach(function (it) {
-      var o = doc.createElement('option');
-      o.value = String(it.id);
-      o.textContent = it.title + (it.meta ? ' · ' + it.meta : '');
-      sel.appendChild(o);
-    });
-    var still = false;
-    for (var i = 0; i < pickItems.length; i += 1) {
-      if (String(pickItems[i].id) === keep) still = true;
-    }
-    sel.value = still ? keep : '';
-  }
-
+  /* Mỗi bài tự mang nút "Xem chi tiết" ở góc phải phía trên, nên không còn ô chọn
+     "Chọn bài viết để đọc" nữa: danh sách dưới đây CHÍNH là lối vào duy nhất. */
   function renderArticles(items, append) {
     var box = doc.getElementById('baby-care-articles');
     if (!box) return;
     if (!append) {
       while (box.firstChild) box.removeChild(box.firstChild);
-      pickItems = [];
     }
     (items || []).forEach(function (a) {
       var bits = [];
@@ -190,13 +165,22 @@
       if (a.ngay_dang) bits.push(a.ngay_dang);
       if (bandLabel(a.age_band)) bits.push(bandLabel(a.age_band));
       if (topicLabel(a.chu_de)) bits.push(topicLabel(a.chu_de));
-      pickItems.push({id: a.id, title: a.tieu_de || ('Bài ' + a.id), meta: bits.join(' · ')});
       var card = doc.createElement('div');
-      card.className = 'border rounded p-2 bg-white';
+      card.className = 'border rounded p-2 bg-white baby-care-article';
+      var head = doc.createElement('div');
+      head.className = 'd-flex justify-content-between align-items-start gap-2';
       var b = doc.createElement('b');
-      b.className = 'd-block';
+      b.className = 'baby-care-article-title flex-grow-1';
       b.textContent = a.tieu_de || '';
-      card.appendChild(b);
+      var detail = doc.createElement('button');
+      detail.type = 'button';
+      detail.className = 'btn btn-outline-primary btn-sm baby-care-article-detail';
+      detail.textContent = 'Xem chi tiết';
+      detail.setAttribute('aria-label', 'Xem chi tiết: ' + (a.tieu_de || ''));
+      detail.addEventListener('click', function () { loadArticle(a.id); });
+      head.appendChild(b);
+      head.appendChild(detail);
+      card.appendChild(head);
       var meta = doc.createElement('small');
       meta.className = 'd-block text-muted';
       meta.textContent = bits.join(' · ');
@@ -209,18 +193,58 @@
       }
       box.appendChild(card);
     });
-    syncPick();
     var empty = doc.getElementById('baby-care-articles-empty');
     if (empty) empty.hidden = libTotal > 0;
     var more = doc.getElementById('baby-care-articles-more');
     if (more) more.hidden = !(libOffset + (items || []).length < libTotal);
   }
 
+  /* Báo cáo ngay bên phải nút "Bỏ lọc" (khối #baby-care-lib-result trong template).
+     Đếm theo KHỐI ĐANG hiển thị chứ không phải theo `libTotal` của cả kho: chữ hứa "nằm ở
+     phía dưới" nên phải khớp thứ người dùng thấy; trang còn "Xem thêm" cho phần chưa nạp.
+     Màu đỏ đặt ở CSS của chính khối đó, JS không đổi lớp — lời báo phải đỏ ở MỌI lượt
+     tìm, kể cả lượt có kết quả (sửa 05-12). */
+  function reportLibraryResult() {
+    var out = doc.getElementById('baby-care-lib-result');
+    if (!out) return;
+    var box = doc.getElementById('baby-care-articles');
+    var shown = box ? box.children.length : 0;
+    out.hidden = false;
+    out.textContent = shown ? 'Đã tìm kiếm xong, ' + shown + ' kết quả nằm ở phía dưới.'
+                            : 'Đã tìm kiếm xong, không có kết quả nào.';
+  }
+
+  /* Khóa trang + dải tiến trình bằng đúng bộ máy chờ AI (static/js/ai_wait.js), chỉ đổi
+     chữ thành "Đang tìm kiếm." — cùng một kiểu chờ trên toàn ứng dụng. */
+  function setLibBusy(state) {
+    libBusy = state;
+    if (state) {
+      if (window.AIWait) window.AIWait.show('Đang tìm kiếm.');
+    } else if (window.AIWait) {
+      window.AIWait.hide();
+    }
+    ['baby-care-lib-search', 'baby-care-lib-reset', 'baby-care-lib-all',
+     'baby-care-articles-more'].forEach(function (id) {
+      var n = doc.getElementById(id);
+      if (n) n.disabled = state;
+    });
+    var pane = doc.getElementById('baby-care-pane-library');
+    if (pane) pane.setAttribute('aria-busy', state ? 'true' : 'false');
+  }
+
   function loadArticles(append) {
+    if (libBusy) return;
+    /* MỌI lượt nạp đều do người dùng bấm (nút "Lọc", "Xem tất cả bài viết…", Enter ở ô tìm,
+       "Xem thêm") nên luôn khoá trang bằng lớp phủ chờ "Đang tìm kiếm." rồi báo số kết quả.
+       Trang mở ra KHÔNG tự nạp: danh sách chỉ hiện khi người dùng yêu cầu (sửa 05-12). */
+    var out = doc.getElementById('baby-care-lib-result');
+    if (out) out.hidden = true;
+    setLibBusy(true);
     var p = libParams();
     p.push('limit=' + LIB_PAGE);
     p.push('offset=' + (append ? libOffset : 0));
     get('/me-va-be/articles?' + p.join('&')).then(function (d) {
+      setLibBusy(false);
       if (!d || !d.ok) {
         setStatus((d && d.message) || 'Không tải được thư viện bài viết.', 'danger');
         return;
@@ -230,7 +254,9 @@
       libTotal = d.total || 0;
       libOffset = (append ? libOffset : 0) + (d.articles || []).length;
       renderArticles(d.articles, append);
+      reportLibraryResult();
     }).catch(function () {
+      setLibBusy(false);
       setStatus('Không tải được thư viện bài viết. Thử lại sau.', 'danger');
     });
   }
@@ -268,8 +294,6 @@
         p.textContent = t;
         body.appendChild(p);
       });
-      var sel = doc.getElementById('baby-care-lib-pick');
-      if (sel) sel.value = String(id);
       /* Mở modal Bootstrap thay vì chuyển tab. */
       if (window.bootstrap && window.bootstrap.Modal) {
         var instance = window.bootstrap.Modal.getOrCreateInstance(modal);
@@ -284,34 +308,48 @@
     });
   }
 
+  function clearLibFields() {
+    ['baby-care-lib-band', 'baby-care-lib-topic', 'baby-care-lib-q'].forEach(function (id) {
+      var n = doc.getElementById(id);
+      if (n) n.value = '';
+    });
+  }
+
   function wireLibrary() {
+    /* Đổi giá trị hai ô chọn NHẤN KHÔNG nạp danh sách (sửa 05-12): người dùng chọn xong
+       phải bấm "Lọc" hoặc "Xem tất cả bài viết mà không cần tìm kiếm" mới có yêu cầu đi.
+       Vì vậy không còn listener `change` nào trên select, và trang mở ra cũng không tự nạp. */
     var search = doc.getElementById('baby-care-lib-search');
     if (search) search.addEventListener('click', function () { loadArticles(false); });
     var reset = doc.getElementById('baby-care-lib-reset');
     if (reset) reset.addEventListener('click', function () {
-      ['baby-care-lib-band', 'baby-care-lib-topic', 'baby-care-lib-q'].forEach(function (id) {
-        var n = doc.getElementById(id);
-        if (n) n.value = '';
-      });
+      clearLibFields();
+      var out = doc.getElementById('baby-care-lib-result');
+      if (out) { out.hidden = true; out.textContent = ''; }
+      setStatus('Đã xóa nội dung lọc.', 'info');
+    });
+    var all = doc.getElementById('baby-care-lib-all');
+    if (all) all.addEventListener('click', function () {
+      clearLibFields();
       loadArticles(false);
     });
     var q = doc.getElementById('baby-care-lib-q');
     if (q) q.addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter') { ev.preventDefault(); loadArticles(false); }
     });
+    /* Enter trong ô chọn cũng PHẢI không được submit: hai ô này nằm trong cùng
+       `#baby-care-form` với nút "Hỏi" (`type="submit"`), nên mặc định trình duyệt sẽ gửi
+       form hỏi AI khi người dùng Enter lúc đang chọn nhóm tuổi/chủ đề. */
     ['baby-care-lib-band', 'baby-care-lib-topic'].forEach(function (id) {
       var n = doc.getElementById(id);
-      if (n) n.addEventListener('change', function () { loadArticles(false); });
+      if (n) n.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') ev.preventDefault();
+      });
     });
     var more = doc.getElementById('baby-care-articles-more');
     if (more) more.addEventListener('click', function () { loadArticles(true); });
-    /* Ô chọn bài viết là cách mở bài (thay cho danh sách nút trước đây). */
-    var pick = doc.getElementById('baby-care-lib-pick');
-    if (pick) pick.addEventListener('change', function () {
-      var value = String(pick.value || '');
-      if (value) loadArticle(value);
-    });
-    loadArticles(false);
+    /* Nút "Xem chi tiết" trên từng bài (do renderArticles gắn) là cách duy nhất mở bài:
+       ô chọn "Chọn bài viết để đọc" đã bỏ hẳn theo yêu cầu 05-12. */
   }
 
   function wire() {

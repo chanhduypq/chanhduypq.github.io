@@ -1,4 +1,7 @@
-/* Nút "Gợi ý" trên thanh CKEditor của ô trả lời tự luận (/practice, câu tu_luan).
+/* Nút "Gợi ý" trên thanh CKEditor của ô trả lời tự luận (phòng thi /exam/<id>, câu tu_luan).
+
+   Tệp được nạp ở exam.html — trang "Làm bài" (/practice) đã gỡ cùng luồng "Làm bài theo bài
+   học SGK", còn ô tự luận thì phòng thi vẫn giữ nguyên.
 
    Bấm nút -> xổ ra hàng loạt gợi ý ký hiệu toán học theo nhóm. Gợi ý nào chỉ là một
    ký tự (×, ≤, ², ∈...) thì chèn thẳng vào con trỏ. Gợi ý nào là một KHUÔN (lũy thừa,

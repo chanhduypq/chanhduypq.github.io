@@ -91,6 +91,25 @@
     return !$(el).data('select2');
   }
 
+  /* Vì sao phải cầu nối: select2 báo thay đổi bằng jQuery (`$element.trigger("change")`), mà
+     jQuery 3 tự dựng sự kiện trong hệ thống của nó — handler gắn bằng
+     `addEventListener('change')` KHÔNG nhận được. Mọi script module của trang chức năng đều
+     nghe `change` theo kiểu addEventListener, nên người dùng chọn bằng chuột thật thì trang
+     đứng im (ô vẫn đổi giá trị, nhưng form trường / cẩm nang bên dưới không dựng). Test tự
+     động dùng `select_option` (sự kiện native) nên vẫn xanh — phải bấm bằng chuột thật mới thấy.
+     Sự kiện native khi tới tay handler jQuery luôn kèm `originalEvent`, nên chỉ phát lại khi
+     đây là sự kiện jQuery tự tạo; khoá `__fs2Bridging` chắn vòng lặp. */
+  function bridgeNativeChange(el) {
+    var $el = global.jQuery(el);
+    $el.off('change.fs2bridge').on('change.fs2bridge', function (event) {
+      if (event && event.originalEvent) return;
+      if (el.__fs2Bridging) return;
+      el.__fs2Bridging = true;
+      try { el.dispatchEvent(new Event('change', {bubbles: true})); }
+      finally { el.__fs2Bridging = false; }
+    });
+  }
+
   function mountOne(el) {
     var $ = global.jQuery;
     if (!eligible(el)) return;
@@ -101,6 +120,7 @@
       // Danh sách dài (tỉnh, tháng, loại văn bản, hồ sơ) phải tìm được bằng cách gõ.
       minimumResultsForSearch: 0
     });
+    bridgeNativeChange(el);
   }
 
   /* Mount lại từ đầu: chọn đúng giá trị hiện có (select2 đọc <option selected> trong DOM)

@@ -92,7 +92,67 @@ input[type=checkbox], input[type=radio]{cursor:pointer}
 .q-pager-btn:hover{background:#e2e8f0;border-color:#94a3b8;box-shadow:none;transform:none}
 .q-pager-btn:disabled{opacity:.5;cursor:not-allowed}
 .q-pager-count{font-weight:600;color:#0f172a}
-/* Tiêu đề + badge loại bài sống TRONG thanh điều hướng (practice.html): mỗi lượt chỉ
+/* ---- Hai nút Trước/Sau: LUÔN dính hai mép, CHÍNH GIỮA chiều đứng (yêu cầu 12-05) ----
+   Người dùng đòi hai nút "luôn cố định và nằm ở vị trí giữa theo chiều đứng", trên mọi trang
+   nạp tệp này (phòng thi, trang kết quả). Ba đổi so với bản cũ (rule geometry từng nằm trong
+   `@media (min-width: 900px)` của exam.css, chỉ áp dụng cho phòng thi):
+   * không còn ngưỡng bề ngang — cửa sổ hẹp vẫn dính mép, chỉ thu gọn thành hai ô mũi tên;
+   * không dán nút vào dải "Câu N" (`--pager-mid`) nữa: tâm dải thường sát đỉnh, còn người
+     dùng muốn tâm vùng đọc. Tâm = giữa khối dính đỉnh và đáy cửa sổ, `--fixed-top` +
+     `--site-top-h` do static/js/common.js đo (mặc định 108 + 120 ở common.css);
+   * `+60px` sàn chắn: nút "Lên đầu trang" cũng đứng ở `top:50%` mép phải (common.css), hai
+     tâm phải cách nhau hơn nửa chiều cao cộng lại (22 + 26 = 48px) mọi lúc.
+   `fixed` chứ không `absolute`: khối có vị trí gần nhất là chính trang nên `absolute` trôi khi
+   cuộn; không tổ tiên nào đặt transform/filter/will-change nên `fixed` neo theo cửa sổ.
+   z-index 4: trên `.exam-chrome` (3), vẫn dưới overlay/modal (>= 2000). */
+.q-pager-btn[data-pager-prev], .q-pager-btn[data-pager-next] {
+  position: fixed; z-index: 4; margin: 0;
+  width: 86px; min-height: 44px; padding: 8px; white-space: nowrap;
+  top: clamp(calc(var(--fixed-top) + var(--site-top-h) + 30px),
+             max(calc(50vh + (var(--fixed-top) + var(--site-top-h)) / 2), calc(50vh + 60px)),
+             calc(100vh - 30px));
+  transform: translateY(-50%);
+}
+/* `translateY(-50%)` phải lặp lại ở `:hover`: `.q-pager-btn:hover` ở trên đặt `transform:none`
+   (trừ hiệu ứng nâng nút của Bootstrap) — thiếu dòng này thì rê chuột vào là nút nhảy ngược
+   xuống nửa chiều cao nó vừa được canh. */
+.q-pager-btn[data-pager-prev]:hover, .q-pager-btn[data-pager-next]:hover {
+  transform: translateY(-50%);
+}
+/* 74px = 86 (bề ngang nút) − 16 (đệm của #page-body) + 4 (khe): mép TRONG của mỗi nút dừng
+   lại đúng 4px trước mép tờ bài ở cửa sổ đủ rộng; hai nút cùng rộng nên phép tính ra số. */
+.q-pager-btn[data-pager-prev] {
+  left: max(2px, calc(50% - min(var(--page-width), 100%) / 2 - 74px));
+}
+.q-pager-btn[data-pager-next] {
+  left: min(calc(50% + min(var(--page-width), 100%) / 2 + 74px - 86px), calc(100% - 88px));
+}
+/* Cửa sổ hẹp hơn 1280px thì gutter không còn đủ 90px cho hai nút: nút ghim sát mép cửa sổ
+   (x = 2..88) và đè lên vùng đệm tờ bài, nên tờ bài phải tự chừa lane cho chữ không nằm dưới
+   nút. Đọc chữ giữa màn hình là chỗ nút ngồi — không phải dải "Câu N" sát đỉnh. */
+@media (max-width: 1279px) {
+  .q-wrap .question-block:not(.q-hidden), #exam-form .exam-q:not(.q-hidden) {
+    padding-left: 96px; padding-right: 96px;
+  }
+}
+@media (max-width: 699px) {
+  /* Điện thoại: 86px × 2 = hơn 40% bề ngang 390px. Hai nút thành ô mũi tên 44px sát mép,
+     chữ vẫn còn trong DOM (trình đọc màn hình và `aria-label` giữ nguyên), chỉ về cỡ chữ 0. */
+  .q-pager-btn[data-pager-prev], .q-pager-btn[data-pager-next] {
+    width: 44px; padding: 0; font-size: 0; border-radius: 10px;
+  }
+  .q-pager-btn[data-pager-prev]::before, .q-pager-btn[data-pager-next]::before {
+    font-size: 1.25rem; line-height: 1;
+  }
+  .q-pager-btn[data-pager-prev]::before { content: "\2039"; }
+  .q-pager-btn[data-pager-next]::before { content: "\203A"; }
+  .q-pager-btn[data-pager-prev] { left: 4px; }
+  .q-pager-btn[data-pager-next] { left: auto; right: 4px; }
+  .q-wrap .question-block:not(.q-hidden), #exam-form .exam-q:not(.q-hidden) {
+    padding-left: 52px; padding-right: 52px;
+  }
+}
+/* Tiêu đề + badge loại bài sống TRONG thanh điều hướng (exam.html): mỗi lượt chỉ
    thấy một câu nên khối tiêu đề đứng riêng là 59px mất không có gì dưới nó. `h2` vẫn
    là heading — trình đọc màn hình giữ thứ tự chương. Badge nội tuyến để hàng không cao
    thêm một dòng (đo trên 1366x768: cả thanh vẫn dưới 40px). */
@@ -113,7 +173,7 @@ input[type=checkbox], input[type=radio]{cursor:pointer}
   .q-pager-btn{padding:8px 10px;font-size:.9rem}
 }
 
-/* Câu có cấu trúc dựng lại (đề 8802): dùng chung cho trang thi, luyện tập và kết quả.
+/* Câu có cấu trúc dựng lại (đề 8802): dùng chung cho trang thi và trang kết quả.
    Radio thay vì select để static/js/exam.js nhận diện đã chọn. Bảng giữ đúng 3×5. */
 .q-structured-instruction,.q-structured-solution-title{font-weight:600;margin:0 0 8px}
 .q-structured-comparison,.q-structured-expression{display:flex;align-items:center;

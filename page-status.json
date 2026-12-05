@@ -7,14 +7,6 @@
  },
  "items": [
   {
-   "key": "home",
-   "label": "Làm bài theo bài học SGK",
-   "path": "/lam-bai-tap.html",
-   "linked": true,
-   "stage": 1,
-   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
-  },
-  {
    "key": "study",
    "label": "Học tập",
    "path": "/study.html",
@@ -23,20 +15,12 @@
    "stage_label": "Đã phát hành"
   },
   {
-   "key": "study_groups",
-   "label": "Cây chủ đề học tập",
-   "path": "/study-groups.html",
-   "linked": true,
-   "stage": 1,
-   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
-  },
-  {
    "key": "symbols",
    "label": "Ký hiệu toán học",
    "path": "/symbols.html",
    "linked": true,
-   "stage": 3,
-   "stage_label": "Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng"
+   "stage": 0,
+   "stage_label": "Đã phát hành"
   },
   {
    "key": "exams",
@@ -53,14 +37,6 @@
    "linked": true,
    "stage": 3,
    "stage_label": "Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng"
-  },
-  {
-   "key": "latest_result",
-   "label": "Kết quả gần nhất",
-   "path": "/latest_result.html",
-   "linked": true,
-   "stage": 1,
-   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
   },
   {
    "key": "capability",
@@ -139,8 +115,8 @@
    "label": "Tư liệu lịch sử",
    "path": "/tu-lieu-lich-su.html",
    "linked": true,
-   "stage": 3,
-   "stage_label": "Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng"
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
   },
   {
    "key": "legal",

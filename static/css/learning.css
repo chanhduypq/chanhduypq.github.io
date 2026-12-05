@@ -285,16 +285,13 @@ a.btn.nav-sub:where(:hover, :focus) { background: var(--sub-bg-hover); color: va
    thêm vạch trắng sát mép dưới, nên "đang ở trong nhóm này" phân biệt được với
    "đang ở đúng mục này" mà không phải dùng hai sắc xanh gần nhau khó nhận. */
 .site-top[data-nav-active="trang_chu"] [data-nav="trang_chu"],
-.site-top[data-nav-active="home"] [data-nav="home"],
 .site-top[data-nav-active="study"] [data-nav="study"],
-.site-top[data-nav-active="study_groups"] [data-nav="study_groups"],
 .site-top[data-nav-active="symbols"] [data-nav="symbols"],
 .site-top[data-nav-active="exams"] [data-nav="exams"],
 .site-top[data-nav-active="history"] [data-nav="history"],
 .site-top[data-nav-active="capability"] [data-nav="capability"],
 .site-top[data-nav-active="today"] [data-nav="today"],
-.site-top[data-nav-active="weekly_report"] [data-nav="weekly_report"],
-.site-top[data-nav-active="latest_result"] [data-nav="latest_result"] {
+.site-top[data-nav-active="weekly_report"] [data-nav="weekly_report"] {
   background: #0b3d91; border-color: #0b3d91; color: #fff; font-weight: 700;
 }
 
@@ -312,9 +309,7 @@ a.btn.nav-sub:where(:hover, :focus) { background: var(--sub-bg-hover); color: va
    nhau mà một nút chỉ khác nhau vài bậc xanh thì mắt không phân biệt được, còn vạch
    ngang là dấu không nút nào trong menu có được. */
 .site-top[data-nav-active="study"] [data-nav-group="study"],
-.site-top[data-nav-active="study_groups"] [data-nav-group="study"],
 .site-top[data-nav-active="symbols"] [data-nav-group="study"],
-.site-top[data-nav-active="home"] [data-nav-group="play"],
 .site-top[data-nav-active="exams"] [data-nav-group="play"],
 .site-top[data-nav-active="history"] [data-nav-group="track"],
 .site-top[data-nav-active="capability"] [data-nav-group="track"],

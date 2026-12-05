@@ -20,6 +20,8 @@
     goi_y: 'alert alert-info py-1 px-2 mb-1'
   };
   var currentId = null;
+  var currentName = '';   // tên thật của hồ sơ đang gắn, để phát hiện ô tên bị sửa
+  var profileRows = [];   // danh sách hồ sơ đã nạp, dùng đối chiếu tên
   var busy = false;
   var chatBusy = false;
   var chatHistory = [];
@@ -51,6 +53,10 @@
     s.hidden = false;
     s.className = 'mt-3 mb-2 alert alert-' + (kind || 'info');
     s.textContent = text;
+    /* Lời báo nằm CUỐI trang, ngoài khối tab (xem templates/finance.html). Người dùng đang
+       ở tab "Nguồn thu" thì nó ở tuốt dưới màn hình: app có nói gì cũng trông như im lặng rồi
+       mất dữ liệu. Cuộn tới để lời báo luôn hiện ra. */
+    if (s.scrollIntoView) s.scrollIntoView({block: 'nearest'});
   }
   function clearStatus() {
     var s = doc.getElementById('finance-status');
@@ -80,9 +86,39 @@
     var n = doc.getElementById(id);
     return n ? n.value.replace(/^\s+|\s+$/g, '') : '';
   }
+  function setVal(id, value) {
+    var n = doc.getElementById(id);
+    if (n) n.value = value;
+  }
   function checked(id) {
     var n = doc.getElementById(id);
     return !!(n && n.checked);
+  }
+  /* Số tiền VND người dùng gõ, chấp nhận cả dấu phân cách kiểu Việt Nam: "12.000.000",
+     "12,000,000", "12 000 000" hay "12000000". Trước đây ô nhập là type=number nên trình
+     duyệt biến "12,000,000" thành chuỗi rỗng và `Number('') || 0` lưu 0 ₫ không báo gì —
+     khoản thu coi như không có. Trả về null khi không hợp lệ (đã tự báo lỗi trên màn hình). */
+  function readAmount(id) {
+    var raw = val(id).replace(/\s+/g, '').replace(/[.,]/g, '');
+    if (!raw) {
+      setStatus('Hãy nhập số tiền (VND), ví dụ 12.000.000.', 'warning');
+      return null;
+    }
+    if (!/^\d+$/.test(raw)) {
+      setStatus('Số tiền phải là số nguyên VND, ví dụ 12.000.000.', 'warning');
+      return null;
+    }
+    var n = Number(raw);
+    if (!isFinite(n) || n <= 0) {
+      setStatus('Số tiền phải lớn hơn 0.', 'warning');
+      return null;
+    }
+    return n;
+  }
+  function readLabel(id, message) {
+    var v = val(id);
+    if (!v) setStatus(message, 'warning');
+    return v;
   }
   function smallButton(label, onClick) {
     var b = el('button', 'btn btn-outline-danger btn-sm ms-2', label);
@@ -151,6 +187,7 @@
     var sel = doc.getElementById('finance-profile-select');
     var box = doc.getElementById('finance-profiles');
     if (!sel || !box) return;
+    profileRows = rows || [];
     clear(sel); clear(box);
     var ph = el('option', '', '— Chọn hồ sơ —');
     ph.value = '';
@@ -165,7 +202,7 @@
       row.appendChild(smallButton('Xóa', function () {
         post(BASE + '/profile/' + p.id + '/delete', {}).then(function (r) {
           if (r.data && r.data.ok) {
-            if (currentId === p.id) currentId = null;
+            if (currentId === p.id) deselectProfile();
             loadProfiles();
           } else fail(r);
         }).catch(function () { fail(null); });
@@ -206,13 +243,114 @@
     });
     box.appendChild(ul);
   }
+  /* Chọn hồ sơ thì biểu mẫu PHẢI hiện đúng hồ sơ đó. Trước đây các ô giữ nguyên chữ người
+     dùng gõ, nên "nhập liệu Lưu Thị Luân từ hồ sơ Trần Công Tuệ" khiến khoản thu chi âm thầm
+     gắn vào Trần Công Tuệ (mọi khoản gắn theo `currentId`, không theo ô tên) mà không có cách
+     nào sửa lại hồ sơ đang gắn. */
+  function fillProfileForm(p) {
+    currentName = p.name || '';
+    setVal('finance-name', currentName);
+    setVal('finance-members', p.members === undefined ? 1 : p.members);
+    setVal('finance-dependents', p.dependents === undefined ? 0 : p.dependents);
+    setVal('finance-location', p.location || '');
+    setVal('finance-note', p.note || '');
+    renderSaveMode();
+    renderEntryTarget();
+  }
+  /* Cùng một nút đổi chữ theo chế độ: đang xem hồ sơ thì SỬA hồ sơ đó, chưa chọn thì TẠO mới. */
+  function renderSaveMode() {
+    var b = doc.getElementById('finance-profile-save');
+    if (b) b.textContent = currentId ? 'Cập nhật hồ sơ đang xem' : 'Lưu hồ sơ';
+  }
+  function deselectProfile() {
+    currentId = null;
+    currentName = '';
+    var sel = doc.getElementById('finance-profile-select');
+    if (sel) sel.value = '';
+    renderSaveMode();
+    renderEntryTarget();
+  }
+  function profileByName(name) {
+    for (var i = 0; i < profileRows.length; i++) {
+      if (profileRows[i].name === name) return profileRows[i];
+    }
+    return null;
+  }
+  /* Ô "Tên hồ sơ" khác tên hồ sơ đang gắn => người dùng đang sửa dở hoặc nhầm hồ sơ. */
+  function nameMismatch() {
+    if (!currentId) return '';
+    var typed = val('finance-name');
+    return (typed && typed !== currentName) ? typed : '';
+  }
+  function renderEntryTarget() {
+    var typed = val('finance-name');
+    var other = typed ? profileByName(typed) : null;
+    var message, red;
+    if (!currentId) {
+      message = typed
+        ? 'Chưa chọn hồ sơ nào. Bấm "Lưu hồ sơ" để tạo hồ sơ "' + typed +
+          '", hoặc chọn hồ sơ ở tab "Hồ sơ".'
+        : 'Chưa chọn hồ sơ nào — khoản thu/chi chỉ lưu được vào một hồ sơ.';
+      red = false;
+    } else if (nameMismatch()) {
+      message = 'Ô "Tên hồ sơ" đang ghi "' + typed + '" nhưng khoản này sẽ vào hồ sơ "' +
+        currentName + '". ' + (other
+          ? 'Hồ sơ "' + typed + '" đã có — hãy chọn nó ở ô "Hồ sơ đang xem".'
+          : 'Bấm "Cập nhật hồ sơ đang xem" để đổi tên "' + currentName + '" thành "' +
+            typed + '", hoặc bấm "Tạo hồ sơ mới".');
+      red = true;
+    } else {
+      message = 'Đang nhập liệu cho hồ sơ "' + currentName + '".';
+      red = false;
+    }
+    ['finance-income-target', 'finance-expense-target'].forEach(function (id) {
+      var n = doc.getElementById(id);
+      if (!n) return;
+      n.className = 'small mb-2 ' + (red ? 'text-danger fw-semibold' : 'text-muted');
+      n.textContent = message;
+    });
+  }
+  /* Đưa người dùng về tab "Hồ sơ" khi phát hiện lệch. Nút tab mang data-bs-toggle nên
+     Bootstrap bắt sự kiện delegate trên document — click() là đủ, không cần nạp thêm thư viện. */
+  function showTab(buttonId) {
+    var b = doc.getElementById(buttonId);
+    if (b && !b.classList.contains('active')) b.click();
+  }
+  /* Trước khi thêm khoản: chốt lại việc chọn hồ sơ. Nếu người dùng chỉ gõ nhầm tên thì
+     chặn lại kèm đường xử lý, không âm thầm gắn khoản vào hồ sơ khác tên. */
+  function ensureProfileSelection() {
+    var typed = val('finance-name');
+    if (currentId && !nameMismatch()) return true;
+    if (!currentId && typed) {
+      var hit = profileByName(typed);
+      if (hit) {
+        selectProfile(hit.id);
+        setStatus('Đã gắn khoản vào hồ sơ "' + hit.name +
+                  '" có tên trùng trong danh sách.', 'info');
+        return true;
+      }
+    }
+    setStatus(currentId
+      ? 'Ô "Tên hồ sơ" ghi "' + typed + '" nhưng hồ sơ đang xem là "' + currentName +
+        '". Hãy bấm "Cập nhật hồ sơ đang xem" để đổi tên, hoặc chọn hồ sơ khác.'
+      : 'Hãy chọn hồ sơ ở tab "Hồ sơ", hoặc bấm "Lưu hồ sơ" để tạo hồ sơ mới.', 'warning');
+    showTab('finance-tab-profile');
+    return false;
+  }
   function selectProfile(id) {
     currentId = id ? Number(id) : null;
     var sel = doc.getElementById('finance-profile-select');
     if (sel) sel.value = currentId ? String(currentId) : '';
-    if (!currentId) return;
+    if (!currentId) {
+      currentName = '';
+      renderSaveMode();
+      renderEntryTarget();
+      return;
+    }
+    renderEntryTarget();
     get(BASE + '/profile/' + currentId).then(function (d) {
       if (d && d.ok && d.profile) {
+        fillProfileForm(d.profile);
         renderEntries('finance-incomes', d.profile.incomes, 'income');
         renderEntries('finance-expenses', d.profile.expenses, 'expense');
         loadSummary();
@@ -336,6 +474,140 @@
     }).catch(function () { /* offline: giữ nền tĩnh, không báo lỗi ồn ào */ });
   }
 
+  /* ---------------------------------------------------------- các hành động */
+  /* MỌI tab đều nằm trong cùng <form id="finance-profile-form">, mà submit của form này là
+     "tạo hồ sơ mới". Người dùng gõ nguồn thu rồi bấm Enter (thói quen tự nhiên) vì thế vừa
+     MẤT khoản thu vừa âm thầm sinh thêm một hồ sơ TRỐNG — phân tích hồ sơ trống ấy chính là
+     câu "Chưa ghi nhận thu nhập nào trong tháng". Submit bây giờ được phân loại theo ô đang
+     nhận chữ: Enter ở tab nào làm đúng việc của tab đó, và không còn đường nào tạo hồ sơ
+     ngoài ý (kể cả ô tìm kiếm của select2 trong tab Hồ sơ). */
+  var PROFILE_FIELDS = ['finance-name', 'finance-members', 'finance-dependents',
+                        'finance-location', 'finance-note'];
+  var PANE_LABELS = {
+    'finance-pane-profile': 'Hồ sơ', 'finance-pane-income': 'Nguồn thu',
+    'finance-pane-expense': 'Khoản chi', 'finance-pane-plan': 'Kế hoạch',
+    'finance-pane-context': 'Bối cảnh kinh tế', 'finance-pane-chat': 'Hỏi chuyên gia'
+  };
+  function paneLabel(pane) {
+    return PANE_LABELS[pane] || 'Hồ sơ';
+  }
+
+  function activePaneId() {
+    var n = doc.activeElement;
+    while (n && n !== doc.body) {
+      if (n.classList && n.classList.contains('tab-pane')) return n.id;
+      n = n.parentNode;
+    }
+    return '';
+  }
+
+  function saveProfile() {
+    var name = readLabel('finance-name', 'Hãy nhập tên hồ sơ.');
+    if (!name) return;
+    var editing = !!currentId;
+    var url = editing ? BASE + '/profile/' + currentId + '/update' : BASE + '/profile';
+    post(url, {
+      name: name,
+      members: Number(val('finance-members')) || 1,
+      dependents: Number(val('finance-dependents')) || 0,
+      location: val('finance-location'),
+      note: val('finance-note')
+    }).then(function (r) {
+      if (r.data && r.data.ok && r.data.profile) {
+        clearStatus();
+        currentId = r.data.profile.id;
+        loadProfiles().then(function () { selectProfile(currentId); });
+        setStatus((editing ? 'Đã cập nhật hồ sơ "' : 'Đã tạo hồ sơ "') + name + '".', 'success');
+      } else fail(r);
+    }).catch(function () { fail(null, 'Không lưu được hồ sơ.'); });
+  }
+
+  /* Nút "Tạo hồ sơ mới" là lối duy nhất còn lại để thêm hồ sơ khi ĐANG XEM một hồ sơ:
+     ở chế độ sửa, gõ tên mới rồi bấm "Cập nhật" sẽ đổi tên luôn hồ sơ đang xem. */
+  function newProfile() {
+    deselectProfile();
+    setVal('finance-name', '');
+    setVal('finance-members', 1);
+    setVal('finance-dependents', 0);
+    setVal('finance-location', '');
+    setVal('finance-note', '');
+    renderEntryTarget();
+    var n = doc.getElementById('finance-name');
+    if (n) n.focus();
+    setStatus('Đang soạn hồ sơ mới. Điền tên rồi bấm "Lưu hồ sơ".', 'info');
+  }
+
+  function addIncome() {
+    if (!ensureProfileSelection()) return;
+    var source = readLabel('finance-income-source', 'Hãy nhập tên nguồn thu.');
+    if (!source) return;
+    var amount = readAmount('finance-income-amount');
+    if (amount === null) return;
+    post(BASE + '/profile/' + currentId + '/income', {source: source, amount: amount})
+      .then(function (r) {
+        if (r.data && r.data.ok) {
+          clearStatus();
+          setVal('finance-income-source', '');
+          setVal('finance-income-amount', '');
+          setStatus('Đã thêm nguồn thu "' + source + '" (' + fmt(amount) + ' ₫).', 'success');
+          selectProfile(currentId);
+        } else fail(r);
+      }).catch(function () { fail(null, 'Không thêm được nguồn thu.'); });
+  }
+
+  function addExpense() {
+    if (!ensureProfileSelection()) return;
+    var category = readLabel('finance-expense-category', 'Hãy nhập tên khoản chi.');
+    if (!category) return;
+    var bucket = doc.getElementById('finance-expense-bucket');
+    var amount = readAmount('finance-expense-amount');
+    if (amount === null) return;
+    post(BASE + '/profile/' + currentId + '/expense', {
+      category: category, bucket: bucket ? bucket.value : '', amount: amount
+    }).then(function (r) {
+      if (r.data && r.data.ok) {
+        clearStatus();
+        setVal('finance-expense-category', '');
+        setVal('finance-expense-amount', '');
+        setStatus('Đã thêm khoản chi "' + category + '" (' + fmt(amount) + ' ₫).', 'success');
+        selectProfile(currentId);
+      } else fail(r);
+    }).catch(function () { fail(null, 'Không thêm được khoản chi.'); });
+  }
+
+  function runAnalyze() {
+    var analyzeBtn = doc.getElementById('finance-analyze-btn');
+    if (busy) return;
+    if (!currentId) { setStatus('Hãy chọn hoặc tạo hồ sơ trước.', 'warning'); return; }
+    busy = true;
+    if (analyzeBtn) {
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = 'Đang phân tích…';
+    }
+    setStatus('Đang tính kế hoạch và hỏi trợ lý AI…', 'info');
+    post(BASE + '/profile/' + currentId + '/analyze', {
+      use_ai: checked('finance-use-ai'),
+      live: checked('finance-live')
+    }).then(function (r) {
+      busy = false;
+      if (analyzeBtn) {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = 'Phân tích & lời khuyên';
+      }
+      if (r.data && r.data.ok && r.data.plan) {
+        clearStatus();
+        renderPlan(r.data.plan);
+      } else fail(r);
+    }).catch(function () {
+      busy = false;
+      if (analyzeBtn) {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = 'Phân tích & lời khuyên';
+      }
+      fail(null, 'Không phân tích được. Thử lại sau.');
+    });
+  }
+
   /* ---------------------------------------------------------- nối sự kiện */
   function wire() {
     var chatSend = doc.getElementById('finance-chat-send');
@@ -346,79 +618,63 @@
     });
     var form = doc.getElementById('finance-profile-form');
     if (form) {
+      /* Enter ở ô nhập nào thì chạy đúng việc của tab đó. Phải bắt ở keydown chứ không trông
+         vào submit: form này không còn nút `type="submit"` nên trình duyệt chẳng phát sự kiện
+         submit nào — trước đây nó phát submit của "Lưu hồ sơ" và tạo thêm một hồ sơ TRỐNG mỗi
+         lần người dùng bấm Enter khi đang gõ nguồn thu. */
+      form.addEventListener('keydown', function (ev) {
+        if (ev.key !== 'Enter') return;
+        for (var m = ev.target; m && m !== form; m = m.parentNode) {
+          /* select2 tự xử lý Enter (chọn phương án trong danh sách) — không cướp phím này. */
+          if (m.classList && m.classList.contains('select2-container')) return;
+        }
+        var pane = activePaneId();
+        var id = ev.target && ev.target.id ? ev.target.id : '';
+        if (pane === 'finance-pane-income') { ev.preventDefault(); addIncome(); }
+        else if (pane === 'finance-pane-expense') { ev.preventDefault(); addExpense(); }
+        else if (pane === 'finance-pane-chat') { return; }  // ô hỏi tự lo (xem sendChat)
+        else if (PROFILE_FIELDS.indexOf(id) >= 0) { ev.preventDefault(); saveProfile(); }
+        else {
+          ev.preventDefault();
+          setStatus('Đang ở tab "' + paneLabel(pane) +
+                    '": hãy bấm nút của tab đó để lưu, hoặc sang tab Hồ sơ rồi Enter để lưu hồ sơ.',
+                    'warning');
+        }
+      });
       form.addEventListener('submit', function (ev) {
+        /* preventDefault VÔ ĐIỀU KIỆN: form này không bao giờ được nộp theo kiểu gửi-trang. */
         ev.preventDefault();
-        var name = val('finance-name');
-        if (!name) { setStatus('Hãy nhập tên hồ sơ.', 'warning'); return; }
-        post(BASE + '/profile', {
-          name: name,
-          members: Number(val('finance-members')) || 1,
-          dependents: Number(val('finance-dependents')) || 0,
-          location: val('finance-location'),
-          note: val('finance-note')
-        }).then(function (r) {
-          if (r.data && r.data.ok && r.data.profile) {
-            clearStatus();
-            currentId = r.data.profile.id;
-            loadProfiles().then(function () { selectProfile(currentId); });
-          } else fail(r);
-        }).catch(function () { fail(null, 'Không lưu được hồ sơ.'); });
+        var pane = activePaneId();
+        if (pane === 'finance-pane-income') addIncome();
+        else if (pane === 'finance-pane-expense') addExpense();
+        else if (PROFILE_FIELDS.indexOf(
+              doc.activeElement && doc.activeElement.id ? doc.activeElement.id : '') >= 0) {
+          saveProfile();
+        }
       });
     }
+    var saveBtn = doc.getElementById('finance-profile-save');
+    if (saveBtn) saveBtn.addEventListener('click', saveProfile);
+    var newBtn = doc.getElementById('finance-profile-new');
+    if (newBtn) newBtn.addEventListener('click', newProfile);
     var sel = doc.getElementById('finance-profile-select');
     if (sel) sel.addEventListener('change', function () { selectProfile(sel.value); });
+    /* Gõ tên thì dòng chữ "đang nhập liệu cho hồ sơ nào" phải đổi theo ngay, nếu không nó
+       chỉ đúng tại lúc chọn hồ sơ còn chỗ lệch thì người dùng thấy sau khi lưu xong. */
+    var nameInput = doc.getElementById('finance-name');
+    if (nameInput) nameInput.addEventListener('input', renderEntryTarget);
 
     var incBtn = doc.getElementById('finance-income-add');
-    if (incBtn) incBtn.addEventListener('click', function () {
-      if (!currentId) { setStatus('Hãy chọn hoặc tạo hồ sơ trước.', 'warning'); return; }
-      post(BASE + '/profile/' + currentId + '/income', {
-        source: val('finance-income-source'),
-        amount: Number(val('finance-income-amount')) || 0
-      }).then(function (r) {
-        if (r.data && r.data.ok) { clearStatus(); selectProfile(currentId); }
-        else fail(r);
-      }).catch(function () { fail(null, 'Không thêm được nguồn thu.'); });
-    });
+    if (incBtn) incBtn.addEventListener('click', addIncome);
     var expBtn = doc.getElementById('finance-expense-add');
-    if (expBtn) expBtn.addEventListener('click', function () {
-      if (!currentId) { setStatus('Hãy chọn hoặc tạo hồ sơ trước.', 'warning'); return; }
-      var bucket = doc.getElementById('finance-expense-bucket');
-      post(BASE + '/profile/' + currentId + '/expense', {
-        category: val('finance-expense-category'),
-        bucket: bucket ? bucket.value : '',
-        amount: Number(val('finance-expense-amount')) || 0
-      }).then(function (r) {
-        if (r.data && r.data.ok) { clearStatus(); selectProfile(currentId); }
-        else fail(r);
-      }).catch(function () { fail(null, 'Không thêm được khoản chi.'); });
-    });
-
+    if (expBtn) expBtn.addEventListener('click', addExpense);
     var analyzeBtn = doc.getElementById('finance-analyze-btn');
-    if (analyzeBtn) analyzeBtn.addEventListener('click', function () {
-      if (busy) return;
-      if (!currentId) { setStatus('Hãy chọn hoặc tạo hồ sơ trước.', 'warning'); return; }
-      busy = true;
-      analyzeBtn.disabled = true;
-      analyzeBtn.textContent = 'Đang phân tích…';
-      setStatus('Đang tính kế hoạch và hỏi trợ lý AI…', 'info');
-      post(BASE + '/profile/' + currentId + '/analyze', {
-        use_ai: checked('finance-use-ai'),
-        live: checked('finance-live')
-      }).then(function (r) {
-        busy = false;
-        analyzeBtn.disabled = false;
-        analyzeBtn.textContent = 'Phân tích & lời khuyên';
-        if (r.data && r.data.ok && r.data.plan) {
-          clearStatus();
-          renderPlan(r.data.plan);
-        } else fail(r);
-      }).catch(function () {
-        busy = false;
-        analyzeBtn.disabled = false;
-        analyzeBtn.textContent = 'Phân tích & lời khuyên';
-        fail(null, 'Không phân tích được. Thử lại sau.');
-      });
-    });
+    if (analyzeBtn) analyzeBtn.addEventListener('click', runAnalyze);
+
+    /* Vẽ chữ ngay lúc mở trang: khi chưa chọn hồ sơ thì nút là "Lưu hồ sơ" và dòng nhắc
+       phải nói rõ chưa gắn vào đâu — để trống thì người dùng không biết dòng đó có ý gì. */
+    renderSaveMode();
+    renderEntryTarget();
 
     loadProfiles();
     loadContext();

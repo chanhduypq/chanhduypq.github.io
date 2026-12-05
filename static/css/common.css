@@ -977,9 +977,14 @@ option, .dropdown-item {
    luôn đúng giữa trang, kể cả khi chỉ có MỘT nút ở một bên. Trước đây để flex thì ô "Góp ý"
    bên trái đẩy chữ sang phải ~50px mà không có nút nào bên phải cân lại.
    minmax(0,...) để chữ dài biết xuống dòng thay vì tràn ra đè lên nút. */
-.footer-feedback { grid-column: 1; }
+/* Hai ô nút bó về bề rộng nút rồi TÂM vào giữa cột của mình. `.footer-main` là
+   `1fr max-content 1fr` — hai cột ngoài RỘNG BẰNG NHAU nên tâm hai nút đối xứng qua tâm
+   trang: dải "Copyright ..." (cột giữa, canh giữa) đúng là TRUNG ĐIỂM giữa nút "Góp ý" và
+   nút "Trợ giúp", không phụ thuộc nhãn dài hay ngắn. Để ô khối giăng đầy cột thì nút dính
+   mép ngoài cột và cái giữa lệch hẳn ~130px. */
+.footer-feedback { grid-column: 1; width: max-content; justify-self: center; }
 .footer-info { grid-column: 2; text-align: center; }
-.footer-help { grid-column: 3; }
+.footer-help { grid-column: 3; width: max-content; justify-self: center; }
 .footer-line + .footer-line { margin-top: 4px; }
 .footer-copyright { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .footer-avatar {
@@ -996,10 +1001,13 @@ option, .dropdown-item {
 
 /* Màn hẹp dưới ~600px thì một hàng ba cột hết chỗ: cột trái bị ô nút "Góp ý" chèn
    (min-content của nó), cột phải rỗng nên không cân lại được, chữ lệch khỏi giữa. Vì vậy
-   xếp chồng — mỗi ô một dòng, chữ liên hệ vẫn canh giữa hàng của nó. } */
+   xếp chồng — mỗi ô một dòng, chữ liên hệ vẫn canh giữa hàng của nó. */
 @media (max-width: 599px) {
   .footer-main { grid-template-columns: minmax(0, 1fr); }
   .footer-feedback, .footer-info, .footer-help { grid-column: 1; }
+  /* Màn hẹp chỉ còn MỘT cột: không còn cặp đối xứng để giữ trung điểm, nên trả hai nút
+     về hai mép như cũ (trái = Góp ý, phải = Trợ giúp). */
+  .footer-feedback { justify-self: start; }
   .footer-help { justify-self: end; }
 }
 

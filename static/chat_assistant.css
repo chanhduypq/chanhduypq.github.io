@@ -1,7 +1,7 @@
 /* Chatbox huong dan su dung ung dung — widget noi trong chân trang.
-   Nút "Trợ giúp" nằm TRONG dải chân trang (ô #ca-slot do base.html dành sẵn,
-   canh phải theo cột nội dung), nên ở đây chỉ còn panel là lớp phủ: nó mở ngay
-   phía trên nút, neo vào #ca-slot. */
+   Nút "Trợ giúp" nằm TRONG dải chân trang; vị trí trái/phải do `.footer-help`
+   quyết định (static/css/common.css), ở đây chỉ còn panel là lớp phủ: nó mở ngay
+   phía trên nút, neo vào ô nút. */
 #ca-slot { position: relative; }
 
 /* #ca-root KHONG duoc an: panel an hien bang #ca-panel + .open, con nut "Tro

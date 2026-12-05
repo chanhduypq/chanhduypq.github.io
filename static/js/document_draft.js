@@ -3,14 +3,13 @@
    với chữ người dùng; HTML xem trước chỉ nhận từ máy chủ và nằm trong iframe sandbox. */
 (function (window) {
   'use strict';
-  if (window.__documentDraftWired) return;
-  window.__documentDraftWired = true;
 
   var doc = window.document;
   var busy = false;
   var currentFields = [];
   var chatBusy = false;
   var chatHistory = [];
+  var reloaded = {};   // đã thử tải lại mẫu lần nào chưa (chống vòng lặp tải lại)
 
   function token() {
     var form = doc.getElementById('document-draft-form');
@@ -48,13 +47,6 @@
   function selectedKey() {
     var sel = doc.getElementById('document-draft-template');
     return sel ? sel.value : '';
-  }
-  /* Trang chia mỗi vùng dữ liệu một tab (xem templates/document_draft.html). Sau khi máy
-     chủ trả nội dung thì đưa người dùng tới đúng vùng, không bắt tự đi tìm. Nút tab dùng
-     data-bs-toggle nên Bootstrap bắt được delegate trên document — click() là đủ. */
-  function showTab(buttonId) {
-    var b = doc.getElementById(buttonId);
-    if (b && !b.classList.contains('active')) b.click();
   }
 
   function appendChat(role, text) {
@@ -109,8 +101,10 @@
 
   function buildFields(fields) {
     var box = doc.getElementById('document-draft-fields');
+    // Không có ô dựng thì coi như chưa có trường nào: `guard()` chặn lại thay vì để POST
+    // rỗng đi tới máy chủ (máy chủ báo "Thiếu trường bắt buộc" trên màn hình không có ô nào).
+    currentFields = box ? (fields || []) : [];
     if (!box) return;
-    currentFields = fields || [];
     while (box.firstChild) box.removeChild(box.firstChild);
     var lastGroup = null;
     currentFields.forEach(function (field) {
@@ -156,7 +150,7 @@
     });
   }
 
-  function loadTemplate(key, reveal) {
+  function loadTemplate(key) {
     var frameWrap = doc.getElementById('document-draft-preview-wrap');
     var generateBtn = doc.getElementById('document-draft-generate');
     var references = doc.getElementById('document-draft-references');
@@ -170,7 +164,7 @@
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (d && d.ok && d.template) {
         buildFields(d.template.fields);
-        if (reveal) showTab('document-draft-tab-fields');
+        delete reloaded[key];   // tải được rồi: cho phép thử lại một lần nếu DOM mất ô
       } else setStatus((d && d.message) || 'Không mở được mẫu văn bản.', 'danger');
     }).catch(function () {
       setStatus('Không mở được mẫu văn bản. Thử lại sau.', 'danger');
@@ -193,9 +187,33 @@
     }
     return null;
   }
+  /* Ô không còn trong DOM = mảnh HTML khác vừa xoá vùng trường: lúc đó mọi giá trị đều rỗng
+     và máy chủ sẽ báo "thiếu trường bắt buộc" dù người dùng chẳng thấy ô nào. */
+  function fieldsReady() {
+    return currentFields.length > 0 && currentFields.every(function (field) {
+      return !!doc.getElementById('document-draft-field-' + field.key);
+    });
+  }
+
+  /* Chặn ngay trên máy người dùng, trước khi gửi: form trường chưa dựng (lượt tải mẫu lỗi,
+     hoặc DOM vừa bị mảnh HTML khác thay) thì POST rỗng vẫn bị máy chủ từ chối bằng chữ
+     "Thiếu trường bắt buộc" — khó hiểu vì trên màn hình chẳng có ô nào. Lần đầu thì thử tải
+     lại mẫu, lần sau thì bảo người dùng chọn lại. */
   function guard() {
     if (busy) return false;
-    if (!selectedKey()) { setStatus('Hãy chọn một mẫu văn bản.', 'warning'); return false; }
+    var key = selectedKey();
+    if (!key) { setStatus('Hãy chọn một mẫu văn bản.', 'warning'); return false; }
+    if (!fieldsReady()) {
+      if (reloaded[key]) {
+        setStatus('Chưa tải được các trường của mẫu. Hãy chọn lại mẫu văn bản rồi thử lại.',
+          'danger');
+      } else {
+        reloaded[key] = 1;
+        loadTemplate(key);
+        setStatus('Đang tải các trường của mẫu, vui lòng bấm lại sau giây lát…', 'info');
+      }
+      return false;
+    }
     var missing = missingRequired();
     if (missing) { setStatus('Thiếu trường bắt buộc: "' + missing + '".', 'warning'); return false; }
     return true;
@@ -326,29 +344,44 @@
       });
   }
 
+  /* Mỗi phần tử chỉ gắn một lần (`data-draft-bound`): mảnh HTML nạp lại thì ô mới chưa có dấu
+     nên được gắn tiếp, còn thẻ script chạy lại trên DOM cũ không tạo bộ xử lý thứ hai. */
+  function bind(el, type, handler) {
+    if (!el) return;
+    var mark = 'data-draft-bound-' + type;
+    if (el.getAttribute(mark)) return;
+    el.setAttribute(mark, '1');
+    el.addEventListener(type, handler);
+  }
+
   function wire() {
     var sel = doc.getElementById('document-draft-template');
-    if (sel) {
-      sel.addEventListener('change', function () { loadTemplate(sel.value, true); });
-      if (sel.value) loadTemplate(sel.value);
+    if (sel && !sel.getAttribute('data-draft-bound-change')) {
+      sel.setAttribute('data-draft-bound-change', '1');
+      sel.addEventListener('change', function () { loadTemplate(sel.value); });
+      var box = doc.getElementById('document-draft-fields');
+      if (sel.value && !(box && box.firstChild)) loadTemplate(sel.value);
     }
-    var previewBtn = doc.getElementById('document-draft-preview');
-    if (previewBtn) previewBtn.addEventListener('click', preview);
-    var generateBtn = doc.getElementById('document-draft-generate');
-    if (generateBtn) generateBtn.addEventListener('click', generateDraft);
-    var docxBtn = doc.getElementById('document-draft-docx');
-    if (docxBtn) docxBtn.addEventListener('click', function () { exportFile('docx'); });
-    var pdfBtn = doc.getElementById('document-draft-pdf');
-    if (pdfBtn) pdfBtn.addEventListener('click', function () { exportFile('pdf'); });
+    bind(doc.getElementById('document-draft-preview'), 'click', preview);
+    bind(doc.getElementById('document-draft-generate'), 'click', generateDraft);
+    bind(doc.getElementById('document-draft-docx'), 'click', function () { exportFile('docx'); });
+    bind(doc.getElementById('document-draft-pdf'), 'click', function () { exportFile('pdf'); });
     var form = doc.getElementById('document-draft-form');
-    if (form) form.addEventListener('submit', function (ev) { ev.preventDefault(); preview(); });
+    bind(form, 'submit', function (ev) { ev.preventDefault(); preview(); });
     var chatSend = doc.getElementById('document-draft-chat-send');
-    if (chatSend) chatSend.addEventListener('click', chat);
+    bind(chatSend, 'click', chat);
     var chatInput = doc.getElementById('document-draft-chat-question');
-    if (chatInput) chatInput.addEventListener('keydown', function (ev) {
+    bind(chatInput, 'keydown', function (ev) {
       if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); chat(); }
     });
   }
-  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', wire);
-  else wire();
+  /* Trang chạy trong ứng dụng một mảnh: thẻ script có thể được thực thi lại sau mỗi lần nạp.
+     Dùng lại chính bộ nối của lượt đầu để state (danh sách trường, lịch sử chat) không bị
+     tách đôi — hai closure cùng gắn xử lý thì một cú bấm gửi đi hai yêu cầu. */
+  if (window.__documentDraftWire) window.__documentDraftWire();
+  else {
+    window.__documentDraftWire = wire;
+    if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', wire);
+    else wire();
+  }
 })(window);
