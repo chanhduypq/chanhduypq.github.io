@@ -530,12 +530,13 @@ code { color: #9b1c5c; }
    của vùng cuộn. Ẩn bằng hidden ngay từ lượt render đầu; JS chỉ mở khi vùng ĐANG cuộn
    được và đã rời đỉnh. Trên trang thi desktop, nút tránh hai nút "Trước/Sau": ở vị trí
    mặc định nếu còn khoảng trống, ngược lại nằm phía trên cặp nút đó. */
-/* Nút "Lên đầu trang" đứng ở vạch 80% của cửa sổ (luật 06-12: "cách trên 80%, cách dưới 20%").
-   `top` + `translateY(-50%)` đặt TÂM nút đúng vạch đó nên khoảng trống trên/dưới giữ tỉ lệ
-   80/20 ở mọi cỡ cửa sổ; con số px sẽ đẩy nút sát đáy khi màn thấp. Trang thi có override riêng
-   trong learning.css (neo theo dải điều hướng câu) — ở đó phủ lên nút cuộn là lỗi thật. */
+/* Nút "Lên đầu trang" đứng ở vạch 25% của cửa sổ (luật 06-12: "cách trên 25%, cách dưới 75%",
+   đổi từ vạch 80% cùng ngày). `top` + `translateY(-50%)` đặt TÂM nút đúng vạch đó nên khoảng
+   trống trên/dưới giữ tỉ lệ 25/75 ở mọi cỡ cửa sổ; con số px sẽ đẩy nút sát mép khi màn thấp.
+   Trang thi có override riêng trong learning.css (neo theo dải điều hướng câu) — ở đó phủ lên
+   nút cuộn là lỗi thật. */
 .back-to-top {
-  position: fixed; right: 12px; top: 80%; z-index: 1029;
+  position: fixed; right: 12px; top: 25%; z-index: 1029;
   transform: translateY(-50%);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 3px; width: 52px; height: 52px; min-height: 52px; padding: 5px 3px;
