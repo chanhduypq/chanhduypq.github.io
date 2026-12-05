@@ -944,7 +944,10 @@ option, .dropdown-item {
   display: inline-flex; white-space: nowrap;
   animation: marquee-scroll 24s linear infinite;
 }
-.marquee-text { padding: 7px 48px; font-size: .9rem; color: #92400e; }
+/* Chữ tri ân gấp đôi cỡ cũ và đỏ: #c92a2a đạt 5,14:1 trên đúng nền vàng #fff8e1 của dải
+   (#e03131 chỉ 4,25:1 nên không dùng). Cỡ chữ tăng làm dải cao thêm — chiều cao phần dính
+   đỉnh do common.js đo và đổ vào --fixed-top, không phải hằng số. */
+.marquee-text { padding: 7px 48px; font-size: 1.8rem; color: #c92a2a; }
 
 @keyframes marquee-scroll {
   from { transform: translateX(0); }

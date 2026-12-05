@@ -108,7 +108,10 @@
 .fb-msg.me { text-align: right; }
 .fb-msg.me .fb-bubble { background: #198754; color: #fff; }
 
-.fb-msg.bot .fb-bubble { background: #fff; border: 1px solid #e2e8f0; text-align: left; }
+/* Chữ xanh da trời: lời xác nhận sau khi gửi phải nhìn ra ngay là của phần mềm, không phải
+   chữ đen của người dùng. #0d6efd chỉ đạt 4,30:1 trên nền xám nhạt của panel nên lấy đậm
+   hơn một bậc — 5,28:1 trên nền trắng, 5,04:1 trên #f8fafc. */
+.fb-msg.bot .fb-bubble { background: #fff; border: 1px solid #e2e8f0; text-align: left; color: #0b6fb8; }
 
 /* .fb-tip chứ không phải .fb-note: common.css đã dùng .fb-note cho khối "Phân tích lỗi"
    ở trang kết quả (chữ màu lỗi). Trùng tên thì panel này ăn theo màu đỏ và chỉ đúng nhờ
