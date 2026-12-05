@@ -465,10 +465,35 @@
     });
   }
 
+  /* Trang demo GitHub Pages không chạy máy chủ: một form `data-ajax` ở đó chỉ tạo ra lỗi mạng
+     ("Không tải được nội dung") thay vì kết quả. Dấu hiệu nhận bản demo là
+     `DEMO_TRACKING_URL` — đoạn chữ mà `tools/deploy_github_pages.py` châm vào mọi trang xuất,
+     cũng là dấu chuông thông báo dùng để im lặng (static/js/notifications.js). Ở ứng dụng thật
+     cờ này không tồn tại nên mọi thứ y hệt như trước. */
+  function demoPage() {
+    return !!global.DEMO_TRACKING_URL;
+  }
+
+  function demoNote(form) {
+    var note = form.querySelector('.demo-form-note');
+    if (!note) {
+      note = document.createElement('p');
+      note.className = 'demo-form-note small text-muted mt-2 mb-0';
+      note.textContent = 'Bộ lọc này chưa chạy trên bản demo.';
+      form.appendChild(note);
+    }
+    note.hidden = false;
+  }
+
   function wireSubmit(ev) {
     var form = ev.target && ev.target.matches ? ev.target.closest('form') : null;
     if (!form || !ajaxForm(form) || ev.defaultPrevented) return;
     if (isBusy()) { ev.preventDefault(); return; }
+    if (demoPage()) {
+      ev.preventDefault();
+      demoNote(form);
+      return;
+    }
     var isGet = (form.getAttribute('method') || 'GET').toUpperCase() === 'GET';
     ev.preventDefault();
     submitForm(form, {
@@ -523,6 +548,7 @@
     submitForm: submitForm,
     message: message,
     decorate: decorate,
+    demoNote: demoNote,
     fillSlots: fillSlots,
     autowire: autowire,
     toQuery: toQuery,

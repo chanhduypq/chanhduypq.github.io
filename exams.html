@@ -38,6 +38,11 @@
   <script src="/static/js/feature_select2.js"></script>
   
   <script src="/static/js/upgrade_banner.js"></script>
+<script>
+  window.DEMO_TRACKING_URL = 'https://script.google.com/macros/s/AKfycbzEmwfXAZi4pDl_4qUbMAfEUXGqwnyVeZIpJCyPkiLZR7gtVw7rpOBPFNOkGetRLiJeog/exec';
+  window.DEMO_AI_MESSAGE = "Công Tuệ chưa phát hành nên chỉ mới chạy được ở laptop của em thôi, chưa chạy được online, nếu muốn chạy được thì liên hệ với em để em gởi file exe cài đặt hệ thống để có thể chạy thử";
+</script>
+<script src="/static/js/demo_tracking.js"></script>
 </head>
 <body>
   <button type="button" class="back-to-top" id="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang" hidden>
@@ -379,16 +384,16 @@
       kho theo mẫu đó. Bấm một lần là vào làm một đề bạn chưa làm.
     </p>
     
-    <form method="get" action="/exams.html" class="exams-grade" data-ajax>
+    <form method="get" action="/exams.html" class="exams-grade">
       <select class="form-select" id="exam-grade" name="grade" aria-label="Chọn lớp"
-              onchange="this.form.requestSubmit()">
+              onchange="if(this.value){location.href='/exams_lop-' + this.value + '.html';}">
         <option value="">— Chọn lớp —</option>
         
         <option value="1" >Lớp 1</option>
         
         <option value="2" >Lớp 2</option>
         
-        <option value="3" >Lớp 3</option>
+        <option value="3" selected>Lớp 3</option>
         
         <option value="4" >Lớp 4</option>
         
@@ -413,13 +418,384 @@
   </div>
 
   
-  <div class="empty-state">
-    <div class="icon">🎯</div>
-    <div style="font-size:1.1rem;font-weight:600;color:#374151">Chọn một lớp để bắt đầu</div>
-    <p>Cấu trúc mỗi loại đề được thiết lập theo lớp.</p>
-  </div>
-  
 
+  
+  
+  <ul class="nav nav-tabs mb-3" id="exam-tabs" role="tablist">
+    
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" id="exam-tab-ghk1"
+              data-bs-toggle="tab" data-bs-target="#exam-pane-ghk1" type="button"
+              role="tab" aria-controls="exam-pane-ghk1"
+              aria-selected="true">Giữa học kì 1</button>
+    </li>
+    
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="exam-tab-ck1"
+              data-bs-toggle="tab" data-bs-target="#exam-pane-ck1" type="button"
+              role="tab" aria-controls="exam-pane-ck1"
+              aria-selected="false">Cuối học kì 1</button>
+    </li>
+    
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="exam-tab-ghk2"
+              data-bs-toggle="tab" data-bs-target="#exam-pane-ghk2" type="button"
+              role="tab" aria-controls="exam-pane-ghk2"
+              aria-selected="false">Giữa học kì 2</button>
+    </li>
+    
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="exam-tab-ck2"
+              data-bs-toggle="tab" data-bs-target="#exam-pane-ck2" type="button"
+              role="tab" aria-controls="exam-pane-ck2"
+              aria-selected="false">Cuối học kì 2</button>
+    </li>
+    
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="exam-tab-cuoi_nam"
+              data-bs-toggle="tab" data-bs-target="#exam-pane-cuoi_nam" type="button"
+              role="tab" aria-controls="exam-pane-cuoi_nam"
+              aria-selected="false">Cuối năm</button>
+    </li>
+    
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="exam-tab-tu_luyen"
+              data-bs-toggle="tab" data-bs-target="#exam-pane-tu_luyen" type="button"
+              role="tab" aria-controls="exam-pane-tu_luyen"
+              aria-selected="false">Tự luyện</button>
+    </li>
+    
+  </ul>
+
+  <div class="tab-content scroll-area" id="exam-tabs-content">
+    
+    <div class="tab-pane fade show active"
+         id="exam-pane-ghk1" role="tabpanel" tabindex="0"
+         aria-labelledby="exam-tab-ghk1">
+      <div class="sub-card">
+        <div class="sub-info">
+          <div style="font-weight:600">Giữa học kì 1 · Toán lớp 3</div>
+          
+          <div class="sub-grade">
+            12 câu · thang 10 điểm ·
+            40 phút
+          </div>
+          <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
+            <li>Phần I — Trắc nghiệm chọn một phương án: 8 câu, 4 điểm</li><li>Phần II — Tự luận: 4 câu, 6 điểm</li>
+          </ul>
+          
+
+          
+          
+          <form method="post" action="/exam_ability"
+               style="margin-top:8px">
+            <input type="hidden" name="grade" value="3">
+            <input type="hidden" name="kind" value="ghk1">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <button type="submit" class="btn btn-outline-primary btn-sm">
+                Đề ôn theo bài học SGK yếu</button>
+              <span class="sub-grade">
+                Máy bốc đủ 12 câu theo đúng cấu trúc trên, ưu
+                tiên bài học SGK bạn chưa vững ở lớp 3.</span>
+            </div>
+          </form>
+          
+
+          
+          <div style="border-top:1px solid #e5e7eb; margin-top:10px; padding-top:8px">
+            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+              <div class="sub-grade">
+                
+                Trong kho có <strong>1 đề</strong> theo mẫu này
+                · đã làm 0 · còn 1 chưa làm
+                
+              </div>
+              
+              
+              
+              <a href="/exam_de-8802.html"
+                 class="btn btn-primary btn-sm">Làm đề</a>
+              
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+    
+    <div class="tab-pane fade"
+         id="exam-pane-ck1" role="tabpanel" tabindex="0"
+         aria-labelledby="exam-tab-ck1">
+      <div class="sub-card">
+        <div class="sub-info">
+          <div style="font-weight:600">Cuối học kì 1 · Toán lớp 3</div>
+          
+          <div class="sub-grade">
+            12 câu · thang 10 điểm ·
+            60 phút
+          </div>
+          <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
+            <li>Phần I — Trắc nghiệm chọn một phương án: 8 câu, 4 điểm</li><li>Phần II — Tự luận: 4 câu, 6 điểm</li>
+          </ul>
+          
+
+          
+          
+          <form method="post" action="/exam_ability"
+               style="margin-top:8px">
+            <input type="hidden" name="grade" value="3">
+            <input type="hidden" name="kind" value="ck1">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <button type="submit" class="btn btn-outline-primary btn-sm">
+                Đề ôn theo bài học SGK yếu</button>
+              <span class="sub-grade">
+                Máy bốc đủ 12 câu theo đúng cấu trúc trên, ưu
+                tiên bài học SGK bạn chưa vững ở lớp 3.</span>
+            </div>
+          </form>
+          
+
+          
+          <div style="border-top:1px solid #e5e7eb; margin-top:10px; padding-top:8px">
+            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+              <div class="sub-grade">
+                
+                Trong kho có <strong>1 đề</strong> theo mẫu này
+                · đã làm 0 · còn 1 chưa làm
+                
+              </div>
+              
+              
+              
+              <a href="/exam_de-8803.html"
+                 class="btn btn-primary btn-sm">Làm đề</a>
+              
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+    
+    <div class="tab-pane fade"
+         id="exam-pane-ghk2" role="tabpanel" tabindex="0"
+         aria-labelledby="exam-tab-ghk2">
+      <div class="sub-card">
+        <div class="sub-info">
+          <div style="font-weight:600">Giữa học kì 2 · Toán lớp 3</div>
+          
+          <div class="sub-grade">
+            12 câu · thang 10 điểm ·
+            40 phút
+          </div>
+          <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
+            <li>Phần I — Trắc nghiệm chọn một phương án: 8 câu, 4 điểm</li><li>Phần II — Tự luận: 4 câu, 6 điểm</li>
+          </ul>
+          
+
+          
+          
+          <form method="post" action="/exam_ability"
+               style="margin-top:8px">
+            <input type="hidden" name="grade" value="3">
+            <input type="hidden" name="kind" value="ghk2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <button type="submit" class="btn btn-outline-primary btn-sm">
+                Đề ôn theo bài học SGK yếu</button>
+              <span class="sub-grade">
+                Máy bốc đủ 12 câu theo đúng cấu trúc trên, ưu
+                tiên bài học SGK bạn chưa vững ở lớp 3.</span>
+            </div>
+          </form>
+          
+
+          
+          <div style="border-top:1px solid #e5e7eb; margin-top:10px; padding-top:8px">
+            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+              <div class="sub-grade">
+                
+                Trong kho có <strong>1 đề</strong> theo mẫu này
+                · đã làm 0 · còn 1 chưa làm
+                
+              </div>
+              
+              
+              
+              <a href="/exam_de-8804.html"
+                 class="btn btn-primary btn-sm">Làm đề</a>
+              
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+    
+    <div class="tab-pane fade"
+         id="exam-pane-ck2" role="tabpanel" tabindex="0"
+         aria-labelledby="exam-tab-ck2">
+      <div class="sub-card">
+        <div class="sub-info">
+          <div style="font-weight:600">Cuối học kì 2 · Toán lớp 3</div>
+          
+          <div class="sub-grade">
+            12 câu · thang 10 điểm ·
+            60 phút
+          </div>
+          <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
+            <li>Phần I — Trắc nghiệm chọn một phương án: 8 câu, 4 điểm</li><li>Phần II — Tự luận: 4 câu, 6 điểm</li>
+          </ul>
+          
+
+          
+          
+          <form method="post" action="/exam_ability"
+               style="margin-top:8px">
+            <input type="hidden" name="grade" value="3">
+            <input type="hidden" name="kind" value="ck2">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <button type="submit" class="btn btn-outline-primary btn-sm">
+                Đề ôn theo bài học SGK yếu</button>
+              <span class="sub-grade">
+                Máy bốc đủ 12 câu theo đúng cấu trúc trên, ưu
+                tiên bài học SGK bạn chưa vững ở lớp 3.</span>
+            </div>
+          </form>
+          
+
+          
+          <div style="border-top:1px solid #e5e7eb; margin-top:10px; padding-top:8px">
+            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+              <div class="sub-grade">
+                
+                Trong kho có <strong>1 đề</strong> theo mẫu này
+                · đã làm 0 · còn 1 chưa làm
+                
+              </div>
+              
+              
+              
+              <a href="/exam_de-8805.html"
+                 class="btn btn-primary btn-sm">Làm đề</a>
+              
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+    
+    <div class="tab-pane fade"
+         id="exam-pane-cuoi_nam" role="tabpanel" tabindex="0"
+         aria-labelledby="exam-tab-cuoi_nam">
+      <div class="sub-card">
+        <div class="sub-info">
+          <div style="font-weight:600">Cuối năm · Toán lớp 3</div>
+          
+          <div class="sub-grade">
+            12 câu · thang 10 điểm ·
+            60 phút
+          </div>
+          <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
+            <li>Phần I — Trắc nghiệm chọn một phương án: 8 câu, 4 điểm</li><li>Phần II — Tự luận: 4 câu, 6 điểm</li>
+          </ul>
+          
+
+          
+          
+          <form method="post" action="/exam_ability"
+               style="margin-top:8px">
+            <input type="hidden" name="grade" value="3">
+            <input type="hidden" name="kind" value="cuoi_nam">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <button type="submit" class="btn btn-outline-primary btn-sm">
+                Đề ôn theo bài học SGK yếu</button>
+              <span class="sub-grade">
+                Máy bốc đủ 12 câu theo đúng cấu trúc trên, ưu
+                tiên bài học SGK bạn chưa vững ở lớp 3.</span>
+            </div>
+          </form>
+          
+
+          
+          <div style="border-top:1px solid #e5e7eb; margin-top:10px; padding-top:8px">
+            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+              <div class="sub-grade">
+                
+                Chưa có đề nào cho loại này.
+                
+              </div>
+              
+              
+              
+            </div>
+          </div>
+          
+          <div class="sub-grade" style="margin-top:8px">
+            Cấu trúc ở trên áp dụng cho lớp 3; đề làm được sẽ
+            xuất hiện khi kho có đủ câu cho từng phần như vậy.
+          </div>
+          
+        </div>
+      </div>
+    </div>
+    
+    <div class="tab-pane fade"
+         id="exam-pane-tu_luyen" role="tabpanel" tabindex="0"
+         aria-labelledby="exam-tab-tu_luyen">
+      <div class="sub-card">
+        <div class="sub-info">
+          <div style="font-weight:600">Tự luyện · Toán lớp 3</div>
+          
+          <div class="sub-grade">
+            12 câu · thang 10 điểm ·
+            60 phút
+          </div>
+          <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
+            <li>Phần I — Trắc nghiệm chọn một phương án: 8 câu, 4 điểm</li><li>Phần II — Tự luận: 4 câu, 6 điểm</li>
+          </ul>
+          
+
+          
+          
+          <form method="post" action="/exam_ability"
+               style="margin-top:8px">
+            <input type="hidden" name="grade" value="3">
+            <input type="hidden" name="kind" value="tu_luyen">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <button type="submit" class="btn btn-outline-primary btn-sm">
+                Đề ôn theo bài học SGK yếu</button>
+              <span class="sub-grade">
+                Máy bốc đủ 12 câu theo đúng cấu trúc trên, ưu
+                tiên bài học SGK bạn chưa vững ở lớp 3.</span>
+            </div>
+          </form>
+          
+
+          
+          <div style="border-top:1px solid #e5e7eb; margin-top:10px; padding-top:8px">
+            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+              <div class="sub-grade">
+                
+                Chưa có đề nào cho loại này.
+                
+              </div>
+              
+              
+              
+            </div>
+          </div>
+          
+          <div class="sub-grade" style="margin-top:8px">
+            Cấu trúc ở trên áp dụng cho lớp 3; đề làm được sẽ
+            xuất hiện khi kho có đủ câu cho từng phần như vậy.
+          </div>
+          
+        </div>
+      </div>
+    </div>
+    
+  </div>
   
 </div>
 

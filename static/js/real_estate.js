@@ -14,6 +14,10 @@
   var advisorHistory = [];
   var advisorBusy = false;
 
+  /* Bản demo (GitHub Pages) không có máy chủ: mọi route POST đều chết. Gặp cờ
+     `DEMO_TRACKING_URL` thì cất điều khiển ghi và nói rõ thay vì để người xem nhận lỗi. */
+  function demo() { return !!window.DEMO_TRACKING_URL; }
+
   function token() {
     var n = doc.getElementById('real-estate-csrf');
     if (n && n.value) return n.value;
@@ -78,10 +82,67 @@
     });
   }
 
+  /* Bản demo (GitHub Pages) không chạy máy chủ: form "Nguồn / Giao dịch / Tỉnh thành" là
+     `<form method="get">` nên bấm lọc chỉ tải lại đúng trang đó, như thể không có gì xảy ra.
+     Ba ô vẫn lọc được — ngay trong số dòng máy chủ đã vẽ — nhờ mỗi `<tr>` mang data-re-*.
+     Trang thật không có cờ `DEMO_TRACKING_URL` nên form vẫn GET và máy chủ lọc trong cả kho. */
+  function demoFilterValue(id) {
+    var node = doc.getElementById(id);
+    return node ? String(node.value || '') : '';
+  }
+  function filterListings() {
+    var want = {source: demoFilterValue('re-filter-source'),
+                kind: demoFilterValue('re-filter-kind'),
+                province: demoFilterValue('re-filter-province')};
+    var rows = doc.querySelectorAll('tr[data-re-kind]');
+    var shown = 0;
+    Array.prototype.forEach.call(rows, function (tr) {
+      var hit = (!want.source || tr.getAttribute('data-re-source') === want.source) &&
+                (!want.kind || tr.getAttribute('data-re-kind') === want.kind) &&
+                (!want.province || tr.getAttribute('data-re-province') === want.province);
+      tr.hidden = !hit;
+      if (hit) shown += 1;
+    });
+    var count = doc.getElementById('re-listing-count');
+    if (count) {
+      count.textContent = 'Hiển thị ' + shown + ' / ' + rows.length +
+                          ' tin đang có trên trang.';
+    }
+    var empty = doc.getElementById('re-listing-empty');
+    if (!empty && !shown) {
+      empty = doc.createElement('p');
+      empty.id = 're-listing-empty';
+      empty.className = 'text-muted';
+      empty.textContent = 'Không có tin nào trong số đang hiển thị khớp bộ lọc.';
+      if (count && count.parentNode) count.parentNode.insertBefore(empty, count);
+    }
+    if (empty) empty.hidden = shown > 0;
+  }
+  function wireDemoListingFilter() {
+    var sel = doc.getElementById('re-filter-province');
+    var form = sel ? sel.form : null;
+    if (!form) return;
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      filterListings();
+    });
+    var note = doc.createElement('p');
+    note.className = 'text-muted small mb-2';
+    note.textContent = 'Ở bản demo, bộ lọc chỉ tìm trong số tin đang hiển thị; ' +
+                       'bản ứng dụng lọc trong toàn bộ kho.';
+    if (form.parentNode) form.parentNode.insertBefore(note, form.nextSibling);
+  }
+
   function start() {
+    if (demo()) wireDemoListingFilter();
     var btn = doc.getElementById('real-estate-refresh-btn');
     if (!btn) return;
     btn.addEventListener('click', function () {
+      if (demo()) {
+        setStatus('Ở bản demo, lượt cập nhật từ các nguồn chỉ chạy trong ứng dụng; ' +
+                  'trang này chỉ đọc dữ liệu đã quét sẵn.', 'info');
+        return;
+      }
       btn.disabled = true;
       polls = 0;
       setStatus('Đang bắt đầu lượt cập nhật…', 'info');
@@ -154,6 +215,14 @@
     });
   }
   function advisorSearch() {
+    /* Xếp hạng theo ngân sách cần cả kho; bản demo chỉ có vài chục tin đã vẽ, nên
+       nói thẳng thay vì gọi API rồi báo "không tìm được". */
+    if (demo()) {
+      var box = doc.getElementById('re-advisor-results');
+      if (box) box.textContent = 'Ở bản demo, việc xếp hạng theo ngân sách chỉ chạy trong ứng dụng. ' +
+                                 'Hãy dùng bộ lọc ở mục Nguồn cung để xem tin đã có.';
+      return;
+    }
     var btn = doc.getElementById('re-advisor-search'); if (btn) btn.disabled = true;
     post(BASE + '/advisor/search', advisorPrefs()).then(function (r) {
       if (btn) btn.disabled = false;

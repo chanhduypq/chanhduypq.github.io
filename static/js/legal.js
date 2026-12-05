@@ -18,10 +18,92 @@
   var chatHistory = [];
   var lastRows = [];
 
-  function get(url) {
+  function fetchJson(url) {
     return window.fetch(url, {credentials: 'same-origin',
       headers: {'X-Requested-With': 'fetch'}})
       .then(function (r) { return r.json(); });
+  }
+
+  /* ---------------- bản demo tĩnh (GitHub Pages) ----------------
+     Trang này không có bảng chữ nào do máy chủ vẽ — danh sách văn bản hiện lên từ
+     `/luat-su/documents`, toàn văn từ `/luat-su/document/<id>`. Pages không chạy Flask nên
+     cả hai trả 404, và người xem thấy một trang trống. Tool xuất trang
+     (`tools/export_static_site.py`) đặt cạnh trang hai loại tệp — `luat-su/documents.json`
+     (chỉ mục cả kho, đã sắp đúng thứ tự máy chủ, đã bỏ toàn văn) và
+     `luat-su/document/<id>.json` (toàn văn một văn bản) — rồi bật `window.DEMO_STATIC_DATA`.
+     Có cờ thì lọc/nâng trang chạy trong trình duyệt trên dữ liệu thật; không có cờ (ứng dụng
+     có máy chủ) thì mọi thứ y hệt như trước.
+     Khác biệt duy nhất: tìm chữ chỉ quét tên/số hiệu/trích yếu vì toàn văn nằm ở tệp riêng. */
+  var staticIndex = null;
+
+  function pathOf(url) {
+    var i = url.indexOf('?');
+    return i < 0 ? url : url.slice(0, i);
+  }
+  /* Bỏ dấu + chữ hoa: đúng cách máy chủ so chuỗi (bảng khai báo utf8mb4_general_ci nên
+     "bo luat" vẫn tìm thấy "Bộ luật"), nên người gõ không dấu vẫn ra kết quả như trong app.
+     NFD tách dấu khỏi chữ cái rồi lược bỏ; riêng "đ" không tách được nên thay tay. */
+  function fold(text) {
+    return String(text || '').toLowerCase().normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd');
+  }
+  function matches(row, params) {
+    var loai = params.get('loai') || '';
+    if (loai && row.loai !== loai) return false;
+    var yf = parseInt(params.get('year_from'), 10);
+    var yt = parseInt(params.get('year_to'), 10);
+    var nam = parseInt(row.nam_ban_hanh, 10);
+    if (!isNaN(yf) && (isNaN(nam) || nam < yf)) return false;
+    if (!isNaN(yt) && (isNaN(nam) || nam > yt)) return false;
+    var keys = (params.get('linh_vuc') || '').split(',').filter(function (k) { return k; });
+    if (keys.length) {
+      var have = row.linh_vuc || [];
+      var test = params.get('mode') === 'and' ? 'every' : 'some';
+      if (!keys[test](function (k) { return have.indexOf(k) >= 0; })) return false;
+    }
+    var needle = fold(params.get('q'));
+    if (needle) {
+      var hay = [row.ten, row.so_hieu, row.trich_yeu].map(fold).join(' ');
+      if (hay.indexOf(needle) < 0) return false;
+    }
+    return true;
+  }
+  function loadStaticIndex() {
+    if (staticIndex) return Promise.resolve(staticIndex);
+    return fetchJson('/luat-su/documents.json').then(function (d) {
+      staticIndex = d || {};
+      return staticIndex;
+    });
+  }
+  function staticPayload(url) {
+    var path = pathOf(url);
+    if (path === '/luat-su/documents') {
+      var params = new window.URLSearchParams(url.slice(path.length + 1));
+      var limit = parseInt(params.get('limit'), 10) || 0;
+      var offset = parseInt(params.get('offset'), 10) || 0;
+      return loadStaticIndex().then(function (idx) {
+        var rows = (idx.documents || []).filter(function (row) {
+          return matches(row, params);
+        });
+        return {ok: true, total: rows.length, documents: rows.slice(offset, limit > 0
+                ? offset + limit : rows.length),
+                loai_labels: idx.loai_labels || {}, linh_vuc: idx.linh_vuc || {}};
+      });
+    }
+    if (path.indexOf('/luat-su/document/') === 0) {
+      return fetchJson('/luat-su/document/' +
+                 encodeURIComponent(path.slice('/luat-su/document/'.length)) + '.json');
+    }
+    return null;
+  }
+
+  function get(url) {
+    if (window.DEMO_STATIC_DATA) {
+      var local = staticPayload(url);
+      if (local) return local;
+    }
+    return fetchJson(url);
   }
   function el(tag, className, text) {
     var n = doc.createElement(tag);
@@ -111,9 +193,15 @@
     if (!box) return;
     if (!append) clear(box);
     if (!rows.length && !append) {
-      box.appendChild(el('p', 'text-muted',
-        'Chưa có văn bản khớp bộ lọc. Kho đang được bổ sung dần — thử bỏ bớt ' +
-        'lĩnh vực hoặc mở rộng dải năm.'));
+      var msg = 'Chưa có văn bản khớp bộ lọc. Kho đang được bổ sung dần — thử bỏ bớt ' +
+                'lĩnh vực hoặc mở rộng dải năm.';
+      if (window.DEMO_STATIC_DATA && val('legal-q')) {
+        /* Nói rõ phạm vi tìm của bản demo: toàn văn nằm ở tệp riêng nên không quét được,
+           người xem đừng kết luận kho thiếu văn bản chỉ vì demo không tìm thấy. */
+        msg = 'Chưa có văn bản khớp bộ lọc. Ở bản demo, ô tìm kiếm chỉ đọc tên, số hiệu và ' +
+              'trích yếu; bản ứng dụng tìm trong cả toàn văn.';
+      }
+      box.appendChild(el('p', 'text-muted', msg));
       return;
     }
     rows.forEach(function (m) {
@@ -170,7 +258,10 @@
     }
     openDetail(id);
   }
-  function loadDocuments(append) {
+  /* `reveal`: khi người dùng vừa bấm Lọc/Bỏ lọc, đưa họ sang tab Danh sách —
+     thẻ kết quả nằm trong tab đó, ở lại tab Bộ lọc thì trông như không có gì xảy ra.
+     Lần tải đầu vẫn ở tab Bộ lọc để họ thấy ngay các ô lọc. */
+  function loadDocuments(append, reveal) {
     if (busy) return;
     busy = true;
     clearStatus();
@@ -189,6 +280,7 @@
                          linh_vuc: d.linh_vuc || {}}, append);
       offset += rows.length;
       updateCount();
+      if (reveal) { showTab('legal-tab-list'); }
     }).catch(function () {
       busy = false;
       fail(null, 'Không tải được danh sách văn bản.');
@@ -388,7 +480,7 @@
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       closeDetail();
-      loadDocuments(false);
+      loadDocuments(false, true);
     });
     var reset = doc.getElementById('legal-reset-btn');
     if (reset) reset.addEventListener('click', function () {
@@ -404,7 +496,7 @@
         if (n) n.value = '';
       });
       closeDetail();
-      loadDocuments(false);
+      loadDocuments(false, true);
     });
     var more = doc.getElementById('legal-more-btn');
     if (more) more.addEventListener('click', function () { loadDocuments(true); });
