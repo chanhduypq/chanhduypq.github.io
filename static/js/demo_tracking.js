@@ -266,31 +266,34 @@
   }, true);
 
   // --- Form Góp ý --------------------------------------------------------------
-  /* Ô Góp ý ở chân trang do static/js/feedback.js dựng SAU khi tệp này nạp, nên phải nghe
-     ở cấp tài liệu. Nghe ở pha NỔI: handler của chính trang chạy trước, nên trang nào tự xử
-     lý lượt gửi (khung chat "Mẹ và bé", Soạn văn bản…) thì bản demo không giành đọc ô nhập.
-     Pha chặn (capture) trước đây gom MỌI textarea thành Góp ý rồi xoá chữ người xem vừa gõ,
-     khiến câu hỏi biến mất trước khi trang kịp đọc — và nội dung đó bị gửi lên Drive ngoài
-     phạm vi đã hứa ("không đọc nội dung form ngoài dòng Góp ý"). */
+  /* Ô Góp ý ở chân trang do static/js/feedback.js dựng SAU khi tệp này nạp, nên phải nghe ở
+     cấp tài liệu — và phải nghe ở pha CHẶN: handler của chính trang chạy ở pha ĐÍCH rồi xóa
+     `input.value` ngay khi in lời cảm ơn (feedback.js), nên mạch pha NỔI chỉ đọc được một ô
+     trống. Nội dung Góp ý mất mà không ai báo. Mạch này vì vậy CHỈ ĐỌC, không ghi gì lên ô. */
   var FEEDBACK_BOX = '#fb-input';
 
   document.addEventListener('submit', function (event) {
     var form = event.target;
     if (!form || !form.querySelector) return;
-
     var box = form.querySelector(FEEDBACK_BOX);
-    if (box) {
-      var content = String(box.value || '').trim();
-      if (content) {
-        if (content.length > 2000) content = content.substring(0, 2000) + '...';
-        enqueue(makeEvent('Góp ý', {content: content}));
-        flush();
-      }
-      return;                       // feedback.js tự hiển thị lời cảm ơn
-    }
+    if (!box) return;
+    var content = String(box.value || '').trim();
+    if (!content) return;
+    if (content.length > 2000) content = content.substring(0, 2000) + '...';
+    enqueue(makeEvent('Góp ý', {content: content}));
+    flush();
+  }, true);
 
-    /* Form chức năng: chặn lượt gửi thật (GitHub Pages không có máy chủ nhận) nhưng CHỈ khi
-       chưa ai xử lý — `defaultPrevented` chính là dấu hiệu trang đó có mạch riêng. */
+  // --- Form chức năng ----------------------------------------------------------
+  /* Chặn lượt gửi thật (GitHub Pages không có máy chủ nhận) nhưng nghe ở pha NỔI và bỏ qua
+     form đã có mạch riêng — `defaultPrevented` là dấu hiệu trang đó tự xử lý. Pha chặn ở đây
+     từng gom MỌI textarea thành Góp ý rồi xoá chữ người xem vừa gõ, khiến câu hỏi biến mất
+     trước khi trang kịp đọc (khung chat "Mẹ và bé", Soạn văn bản…), và nội dung đó bị gửi lên
+     Drive ngoài phạm vi đã hứa ("không đọc nội dung form ngoài dòng Góp ý"). */
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!form || !form.querySelector) return;
+    if (form.querySelector(FEEDBACK_BOX)) return;  // feedback.js tự hiển thị lời cảm ơn
     if (!INTERCEPT_FORMS || event.defaultPrevented) return;
     var field = form.querySelector('textarea');
     if (!field || !form.querySelector('button[type="submit"], input[type="submit"]')) return;
