@@ -23,10 +23,72 @@
     var form = doc.getElementById('baby-care-form');
     return form ? (form.getAttribute('data-csrf-token') || '') : '';
   }
-  function get(url) {
+  function fetchJson(url) {
     return window.fetch(url, {credentials: 'same-origin',
       headers: {'X-Requested-With': 'fetch'}})
       .then(function (r) { return r.json(); });
+  }
+
+  function get(url) {
+    if (window.DEMO_STATIC_DATA) {
+      var local = staticPayload(url);
+      if (local) return local;
+    }
+    return fetchJson(url);
+  }
+
+  /* Bản demo tĩnh (GitHub Pages) không chạy Flask nên `/articles` trả 404 và thư viện báo
+     "Không tải được thư viện bài viết.". Tool xuất trang đặt cạnh trang này ba loại tệp —
+     `articles.json` (chỉ mục cả kho, đã sắp theo đúng thứ tự máy chủ), `article/<id>.json`
+     (toàn văn một bài) và `band/<key>.json` (cẩm nang) — rồi bật `window.DEMO_STATIC_DATA`.
+     Lọc nhóm tuổi / chủ đề và phân trang vì thế chạy trong trình duyệt, kết quả vẫn là bài
+     thật của kho. Tìm chữ tự do quét tiêu đề + tóm tắt (thân bài nằm ở tệp riêng).
+     Ở hệ thống có máy chủ cờ không tồn tại, `get()` gọi API y như cũ. */
+  var staticIndex = null;
+
+  function pathOf(url) {
+    var i = url.indexOf('?');
+    return i < 0 ? url : url.slice(0, i);
+  }
+  function loadStaticIndex() {
+    if (staticIndex) return Promise.resolve(staticIndex);
+    return fetchJson('/me-va-be/articles.json').then(function (d) {
+      staticIndex = d || {};
+      return staticIndex;
+    });
+  }
+  function staticPayload(url) {
+    var path = pathOf(url);
+    if (path === '/me-va-be/articles') {
+      var params = new window.URLSearchParams(url.slice(path.length + 1));
+      var band = params.get('band') || '';
+      var topic = params.get('topic') || '';
+      var needle = (params.get('q') || '').replace(/^\s+|\s+$/g, '').toLowerCase();
+      var limit = parseInt(params.get('limit'), 10) || 0;
+      var offset = parseInt(params.get('offset'), 10) || 0;
+      return loadStaticIndex().then(function (idx) {
+        var rows = (idx.articles || []).filter(function (a) {
+          if (band && a.age_band !== band) return false;
+          if (topic && a.chu_de !== topic) return false;
+          if (needle && String(a.tieu_de || '').toLowerCase().indexOf(needle) < 0 &&
+              String(a.tom_tat || '').toLowerCase().indexOf(needle) < 0) return false;
+          return true;
+        });
+        return {ok: true, total: rows.length, bands: idx.bands || [],
+                topic_labels: idx.topic_labels || {}, disclaimer: idx.disclaimer,
+                articles: limit > 0 ? rows.slice(offset, offset + limit)
+                                    : rows.slice(offset)};
+      });
+    }
+    if (path.indexOf('/me-va-be/article/') === 0) {
+      return fetchJson('/me-va-be/article/' +
+                 encodeURIComponent(path.slice('/me-va-be/article/'.length)) + '.json');
+    }
+    if (path.indexOf('/me-va-be/band/') === 0) {
+      return fetchJson('/me-va-be/band/' +
+                 encodeURIComponent(path.slice('/me-va-be/band/'.length)) + '.json');
+    }
+    return null;
   }
   function post(url, body) {
     return window.fetch(url, {

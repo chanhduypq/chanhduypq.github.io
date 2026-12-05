@@ -152,21 +152,19 @@ input[type=checkbox], input[type=radio]{cursor:pointer}
     padding-left: 52px; padding-right: 52px;
   }
 }
-/* Tiêu đề + badge loại bài sống TRONG thanh điều hướng (exam.html): mỗi lượt chỉ
-   thấy một câu nên khối tiêu đề đứng riêng là 59px mất không có gì dưới nó. `h2` vẫn
-   là heading — trình đọc màn hình giữ thứ tự chương. Badge nội tuyến để hàng không cao
-   thêm một dòng (đo trên 1366x768: cả thanh vẫn dưới 40px). */
-.q-pager-title{margin:0;font-size:1.15rem;line-height:1.2;font-weight:600;color:#0f172a;
-  display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.q-pager-title .mode-badge{vertical-align:middle}
+/* Tiêu đề + badge loại bài sống TRONG thanh điều hướng của phòng thi, không thành khối
+   đứng riêng: mỗi lượt chỉ thấy một câu nên khối tiêu đề là 59px mất không có gì dưới nó.
+   Luật và markup nằm ở exam.css (`.exam-bar-id`, `.exam-part-badge`). Bộ selector
+   `.q-pager-title` từng thuộc `students/practice.html` — trang đã gỡ cùng luồng "Làm bài
+   theo bài học SGK" nên không còn chỗ nào vẽ nó. */
 .q-pager-jump{display:flex;gap:6px;flex-wrap:wrap}
 .q-pager-dot{display:inline-flex;align-items:center;justify-content:center;min-width:34px;
   height:34px;padding:0 6px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;
   color:#0f172a;text-decoration:none;font-weight:600}
 .q-pager-dot:hover{background:#f3f4f6;border-color:#94a3b8}
 .q-pager-dot.current{background:#2563eb;border-color:#2563eb;color:#fff}
-/* Câu ẩn vẫn phải nằm trong DOM: một lượt làm bài là MỘT form và /submit đọc field của MỌI
-   câu, nên pager chỉ đổi câu nào nhìn thấy chứ không cắt câu nào khỏi đề. */
+/* Câu ẩn vẫn phải nằm trong DOM: một lượt làm bài là MỘT form và /exam/<id>/submit đọc
+   field của MỌI câu, nên pager chỉ đổi câu nào nhìn thấy chứ không cắt câu nào khỏi đề. */
 .q-hidden{display:none}
 @media (max-width:480px){
   .q-pager{gap:6px}

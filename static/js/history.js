@@ -13,10 +13,64 @@
   var BASE = '/tu-lieu-lich-su';
   var PAGE_SIZE = 12;
 
-  function get(url) {
+  function fetchJson(url) {
     return window.fetch(url, {credentials: 'same-origin',
       headers: {'X-Requested-With': 'fetch'}})
       .then(function (r) { return r.json(); });
+  }
+
+  /* Bản demo tĩnh (GitHub Pages) không chạy Flask nên `/materials` trả 404 và danh sách
+     báo "Không tải được danh sách tư liệu.". Tool xuất trang đặt cạnh trang này hai loại
+     tệp — `materials.json` (chỉ mục cả kho, đã sắp theo đúng thứ tự máy chủ trả về) và
+     `material/<id>.json` (toàn văn một tư liệu) — rồi bật `window.DEMO_STATIC_DATA`.
+     Lọc theo chủ đề và phân trang vì thế chạy trong trình duyệt; kết quả vẫn là chữ của
+     kho thật. Ở hệ thống có máy chủ cờ không tồn tại, `get()` gọi API y như cũ. */
+  var staticIndex = null;
+
+  function pathOf(url) {
+    var i = url.indexOf('?');
+    return i < 0 ? url : url.slice(0, i);
+  }
+  function queryOf(url) {
+    var i = url.indexOf('?');
+    return i < 0 ? '' : url.slice(i + 1);
+  }
+  function loadStaticIndex() {
+    if (staticIndex) return Promise.resolve(staticIndex);
+    return fetchJson(BASE + '/materials.json').then(function (d) {
+      staticIndex = d || {};
+      return staticIndex;
+    });
+  }
+  function staticPayload(url) {
+    var path = pathOf(url);
+    if (path === BASE + '/materials') {
+      var params = new window.URLSearchParams(queryOf(url));
+      var key = params.get('topics') || '';
+      var limit = parseInt(params.get('limit'), 10) || 0;
+      var offset = parseInt(params.get('offset'), 10) || 0;
+      return loadStaticIndex().then(function (idx) {
+        var rows = (idx.materials || []).filter(function (m) {
+          return !key || (m.topics || []).indexOf(key) >= 0;
+        });
+        return {ok: true, topics: idx.topics || {}, total: rows.length,
+                materials: limit > 0 ? rows.slice(offset, offset + limit)
+                                     : rows.slice(offset)};
+      });
+    }
+    var prefix = BASE + '/material/';
+    if (path.indexOf(prefix) === 0) {
+      return fetchJson(prefix + encodeURIComponent(path.slice(prefix.length)) + '.json');
+    }
+    return null;
+  }
+
+  function get(url) {
+    if (window.DEMO_STATIC_DATA) {
+      var local = staticPayload(url);
+      if (local) return local;
+    }
+    return fetchJson(url);
   }
   function el(tag, className, text) {
     var n = doc.createElement(tag);
@@ -214,6 +268,11 @@
         if (!m.images || !m.images.length) {
           images.appendChild(el('p', 'text-muted small mb-0',
                                  'Tư liệu này chưa có ảnh trang sách.'));
+        } else if (window.DEMO_STATIC_DATA && !window.DEMO_STATIC_IMAGES) {
+          /* Bản demo tĩnh chưa kèm ảnh trang sách (118 MB): vẽ ảnh sẽ thành hàng loạt
+             khung vỡ, nên báo rõ một dòng thay thế. */
+          images.appendChild(el('p', 'text-muted small mb-0',
+                                 'Bản demo chưa kèm ảnh trang sách, chỉ có toàn văn chữ.'));
         } else {
           m.images.forEach(function (name, i) {
             var img = doc.createElement('img');

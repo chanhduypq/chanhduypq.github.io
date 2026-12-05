@@ -175,7 +175,6 @@
 a.btn.nav-sub:where(:hover, :focus) { background: var(--sub-bg-hover); color: var(--sub-fg); }
 .nav-sub-blue   { --sub-bg: #dbeafe; --sub-bg-hover: #bfdbfe; --sub-fg: #1e40af; }
 .nav-sub-violet { --sub-bg: #e9d5ff; --sub-bg-hover: #d8b4fe; --sub-fg: #6b21a8; }
-.nav-sub-green  { --sub-bg: #dcfce7; --sub-bg-hover: #bbf7d0; --sub-fg: #166534; }
 .nav-sub-amber  { --sub-bg: #fef3c7; --sub-bg-hover: #fde68a; --sub-fg: #92400e; }
 .nav-sub-orange { --sub-bg: #ffedd5; --sub-bg-hover: #fed7aa; --sub-fg: #9a3412; }
 .nav-sub-teal   { --sub-bg: #ccfbf1; --sub-bg-hover: #99f6e4; --sub-fg: #115e59; }
