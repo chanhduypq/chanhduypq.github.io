@@ -38,6 +38,11 @@
   <script src="/static/js/feature_select2.js"></script>
   
   <script src="/static/js/upgrade_banner.js"></script>
+<script>
+  window.DEMO_TRACKING_URL = 'https://script.google.com/macros/s/AKfycbzEmwfXAZi4pDl_4qUbMAfEUXGqwnyVeZIpJCyPkiLZR7gtVw7rpOBPFNOkGetRLiJeog/exec';
+  window.DEMO_AI_MESSAGE = "Công Tuệ chưa phát hành nên chỉ mới chạy được ở laptop của em thôi, chưa chạy được online, nếu muốn chạy được thì liên hệ với em để em gởi file exe cài đặt hệ thống để có thể chạy thử";
+</script>
+<script src="/static/js/demo_tracking.js"></script>
 </head>
 <body>
   <button type="button" class="back-to-top" id="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang" hidden>
@@ -50,6 +55,7 @@
   
   
   <div class="site-top" data-nav-active="history_materials">
+  <div class="site-top-fixed">
   
   <div class="topband">
   
@@ -86,6 +92,12 @@
     <p class="notif-empty" id="notif-empty" hidden>Không có thông báo nào chưa đọc.</p>
   </div>
 </div>
+  </div>
+  
+  <div class="navbar-decoration">
+    <img src="/static/images/bac-ho.jpg" alt="Bác Hồ" class="navbar-decoration-left">
+    <img src="/static/images/thien-ton-phat-quang.png" alt="Thiền Tôn Phật Quang" class="navbar-decoration-right">
+  </div>
   </div>
   
 
@@ -282,7 +294,7 @@
 </nav>
 
 
-<script type="application/json" id="nav-path-map">{"baby_care":["/me-va-be"],"capability":["/capability"],"document_converter":["/document-converter"],"document_draft":["/document_draft"],"exams":["/exams","/exam","/exam_ability"],"facebook_post":["/tao-bai-dang-facebook"],"finance":["/quan-ly-tai-chinh"],"help":["/help"],"history":["/history"],"history_materials":["/tu-lieu-lich-su"],"home":["/lam-bai-tap","/practice","/practice_ratio","/practice_similar","/redo","/redo_last","/submit"],"human_assessment":["/human-assessment"],"investment":["/dau-tu-tai-chinh"],"latest_result":["/latest_result"],"legal":["/luat-su"],"livestream":["/livestream"],"outreach":["/tiep-can-khach-hang"],"real_estate":["/bat-dong-san"],"study":["/study","/study_lessons"],"study_groups":["/study-groups"],"symbols":["/symbols"],"today":["/today"],"trang_chu":["/trang-chu"],"video":["/video"],"weekly_report":["/weekly_report"]}</script>
+<script type="application/json" id="nav-path-map">{"baby_care":["/me-va-be"],"capability":["/capability"],"document_converter":["/document-converter"],"document_draft":["/document_draft"],"exams":["/exams","/exam","/exam_ability"],"facebook_post":["/tao-bai-dang-facebook"],"finance":["/quan-ly-tai-chinh"],"help":["/help"],"history":["/history"],"history_materials":["/tu-lieu-lich-su"],"home":["/lam-bai-tap","/practice","/practice_ratio","/practice_similar","/redo","/redo_last","/submit"],"human_assessment":["/human-assessment"],"investment":["/dau-tu-tai-chinh"],"latest_result":["/latest_result"],"legal":["/luat-su"],"livestream":["/livestream"],"outreach":["/tiep-can-khach-hang"],"real_estate":["/bat-dong-san"],"study":["/study"],"study_groups":["/study-groups"],"symbols":["/symbols"],"today":["/today"],"trang_chu":["/trang-chu"],"video":["/video"],"weekly_report":["/weekly_report"]}</script>
   </div>
   
   
@@ -633,110 +645,23 @@
           <p class="text-muted small mb-2">
             Gồm những người được tài liệu lịch sử gọi là anh hùng, dũng sĩ, liệt sĩ,
             nhà yêu nước, hoặc chép là có công kháng chiến, cứu nước, được truy tặng,
-            tuyên dương. Mỗi dòng kèm đúng đoạn chép nói về người đó để đối chiếu;
-            bấm vào tên để xem toàn văn bài chứa đoạn chép.
+            tuyên dương. Chọn một vị trong danh sách — danh sách lấy từ toàn bộ tư liệu
+            đang có, không giới hạn số mục — để xem đúng đoạn chép nói về người đó, rồi
+            bấm vào tên tư liệu để mở toàn văn bài chứa đoạn chép.
           </p>
           <div class="row g-3">
-            <div class="col-md-4">
-              <label for="history-merit-q" class="form-label">Họ tên hoặc cách gọi</label>
-              <input type="search" class="form-control" id="history-merit-q" maxlength="80"
-                     placeholder="Ví dụ: Võ Tánh, Hồ Chí Minh…">
-            </div>
-            <div class="col-md-4">
-              <label for="history-merit-cue" class="form-label">Lời lẽ trong tài liệu</label>
-              <select class="form-select" id="history-merit-cue">
-                <option value="all">Mọi lời lẽ kể trên</option>
-                
-                <option value="anh_hung">Anh hùng, dũng sĩ, liệt sĩ, danh hiệu</option>
-                
-                <option value="khang_chien">Kháng chiến, cứu nước, giữ nước</option>
-                
-                <option value="yeu_nuoc">Yêu nước, cách mạng, độc lập</option>
-                
-                <option value="cong_trong">Sách chép là có công, lập công</option>
-                
-                <option value="van_the">Văn hoá, giáo dục, y tế, sử sách</option>
-                
+            <div class="col-md-6">
+              <label for="history-merit-figure" class="form-label">Chọn Vị có công với Tổ Quốc</label>
+              <select class="form-select" id="history-merit-figure">
+                <option value="" data-placeholder>— Chọn một vị —</option>
               </select>
             </div>
-            <div class="col-md-2">
-              <label for="history-merit-min" class="form-label">Số lần được chép</label>
-              <input type="number" class="form-control" id="history-merit-min"
-                     min="1" max="500" step="1" placeholder="2">
-            </div>
-          </div>
-          <div class="row g-3 mt-0">
-            <div class="col-md-2">
-              <label for="history-merit-year-min" class="form-label">Thời kỳ từ năm</label>
-              <input type="number" class="form-control" id="history-merit-year-min"
-                     min="1000" max="2100" step="1" placeholder="1000">
-            </div>
-            <div class="col-md-2">
-              <label for="history-merit-year-max" class="form-label">đến năm</label>
-              <input type="number" class="form-control" id="history-merit-year-max"
-                     min="1000" max="2100" step="1" placeholder="2018">
-            </div>
-            <div class="col-md-3">
-              <label for="history-merit-source" class="form-label">Nguồn tài liệu</label>
-              <select class="form-select" id="history-merit-source">
-                <option value="all">Tất cả nguồn</option>
-                <option value="dntl">Đại Nam thực lục</option>
-                <option value="other">Nguồn khác</option>
-              </select>
-            </div>
-            <div class="col-md-2">
-              <label for="history-merit-grade" class="form-label">Lớp</label>
-              <select class="form-select" id="history-merit-grade">
-                <option value="">Tất cả</option>
-                
-                <option value="1">Lớp 1</option>
-                
-                <option value="2">Lớp 2</option>
-                
-                <option value="3">Lớp 3</option>
-                
-                <option value="4">Lớp 4</option>
-                
-                <option value="5">Lớp 5</option>
-                
-                <option value="6">Lớp 6</option>
-                
-                <option value="7">Lớp 7</option>
-                
-                <option value="8">Lớp 8</option>
-                
-                <option value="9">Lớp 9</option>
-                
-                <option value="10">Lớp 10</option>
-                
-                <option value="11">Lớp 11</option>
-                
-                <option value="12">Lớp 12</option>
-                
-              </select>
-            </div>
-            <div class="col-md-3">
-              <label for="history-merit-sort" class="form-label">Thứ tự</label>
-              <select class="form-select" id="history-merit-sort">
-                <option value="score">Nhiều lời lẽ xưng tụng trước</option>
-                <option value="mentions">Được nhắc nhiều trước</option>
-                <option value="year">Thời kỳ sớm trước</option>
-                <option value="name">Tên A → Z</option>
-              </select>
-            </div>
-          </div>
-          <div class="mt-3 d-flex gap-2">
-            <button type="button" class="btn btn-primary" id="history-merit-btn">Tìm</button>
-            <button type="button" class="btn btn-outline-secondary" id="history-merit-reset">Bỏ lọc</button>
           </div>
           <div class="d-flex justify-content-between align-items-center mt-3">
             <h3 class="h6 mb-0">Kết quả</h3>
             <span id="history-merit-count" class="text-muted small" aria-live="polite"></span>
           </div>
           <div id="history-merit-list" class="mt-2" aria-live="polite"></div>
-          <div class="mt-3">
-            <button type="button" class="btn btn-outline-primary" id="history-merit-more" hidden>Xem thêm</button>
-          </div>
         </div>
 
         
@@ -1130,7 +1055,7 @@
         <div class="footer-line">Email: <a href="mailto:trancongtue0812@gmail.com">trancongtue0812@gmail.com</a></div>
       </div>
       
-      
+      <div class="footer-help" id="ca-slot"></div>
     </div>
   </footer>
   
@@ -1234,6 +1159,10 @@
       </div>
     </div>
   </div>
+  
+  <link rel="stylesheet" href="/static/chat_assistant.css">
+  <!-- ChatAssistant: nut hoi tho + panel tra loi cau hoi "dung app the nao" (Ollama local, mien phi) -->
+  <script src="/static/js/chat_assistant.js"></script>
   
   
   <link rel="stylesheet" href="/static/feedback.css">

@@ -38,6 +38,11 @@
   <script src="/static/js/feature_select2.js"></script>
   
   <script src="/static/js/upgrade_banner.js"></script>
+<script>
+  window.DEMO_TRACKING_URL = 'https://script.google.com/macros/s/AKfycbzEmwfXAZi4pDl_4qUbMAfEUXGqwnyVeZIpJCyPkiLZR7gtVw7rpOBPFNOkGetRLiJeog/exec';
+  window.DEMO_AI_MESSAGE = "Công Tuệ chưa phát hành nên chỉ mới chạy được ở laptop của em thôi, chưa chạy được online, nếu muốn chạy được thì liên hệ với em để em gởi file exe cài đặt hệ thống để có thể chạy thử";
+</script>
+<script src="/static/js/demo_tracking.js"></script>
 </head>
 <body>
   <button type="button" class="back-to-top" id="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang" hidden>
@@ -50,6 +55,7 @@
   
   
   <div class="site-top" data-nav-active="document_draft">
+  <div class="site-top-fixed">
   
   <div class="topband">
   
@@ -86,6 +92,12 @@
     <p class="notif-empty" id="notif-empty" hidden>Không có thông báo nào chưa đọc.</p>
   </div>
 </div>
+  </div>
+  
+  <div class="navbar-decoration">
+    <img src="/static/images/bac-ho.jpg" alt="Bác Hồ" class="navbar-decoration-left">
+    <img src="/static/images/thien-ton-phat-quang.png" alt="Thiền Tôn Phật Quang" class="navbar-decoration-right">
+  </div>
   </div>
   
 
@@ -282,7 +294,7 @@
 </nav>
 
 
-<script type="application/json" id="nav-path-map">{"baby_care":["/me-va-be"],"capability":["/capability"],"document_converter":["/document-converter"],"document_draft":["/document_draft"],"exams":["/exams","/exam","/exam_ability"],"facebook_post":["/tao-bai-dang-facebook"],"finance":["/quan-ly-tai-chinh"],"help":["/help"],"history":["/history"],"history_materials":["/tu-lieu-lich-su"],"home":["/lam-bai-tap","/practice","/practice_ratio","/practice_similar","/redo","/redo_last","/submit"],"human_assessment":["/human-assessment"],"investment":["/dau-tu-tai-chinh"],"latest_result":["/latest_result"],"legal":["/luat-su"],"livestream":["/livestream"],"outreach":["/tiep-can-khach-hang"],"real_estate":["/bat-dong-san"],"study":["/study","/study_lessons"],"study_groups":["/study-groups"],"symbols":["/symbols"],"today":["/today"],"trang_chu":["/trang-chu"],"video":["/video"],"weekly_report":["/weekly_report"]}</script>
+<script type="application/json" id="nav-path-map">{"baby_care":["/me-va-be"],"capability":["/capability"],"document_converter":["/document-converter"],"document_draft":["/document_draft"],"exams":["/exams","/exam","/exam_ability"],"facebook_post":["/tao-bai-dang-facebook"],"finance":["/quan-ly-tai-chinh"],"help":["/help"],"history":["/history"],"history_materials":["/tu-lieu-lich-su"],"home":["/lam-bai-tap","/practice","/practice_ratio","/practice_similar","/redo","/redo_last","/submit"],"human_assessment":["/human-assessment"],"investment":["/dau-tu-tai-chinh"],"latest_result":["/latest_result"],"legal":["/luat-su"],"livestream":["/livestream"],"outreach":["/tiep-can-khach-hang"],"real_estate":["/bat-dong-san"],"study":["/study"],"study_groups":["/study-groups"],"symbols":["/symbols"],"today":["/today"],"trang_chu":["/trang-chu"],"video":["/video"],"weekly_report":["/weekly_report"]}</script>
   </div>
   
   
@@ -356,6 +368,23 @@
     .document-draft-dark .btn-outline-primary:hover { background: #0d6efd !important; color: #fff !important; }
     .document-draft-dark .btn-outline-danger { color: #dc3545 !important; border-color: #dc3545 !important; background: transparent !important; }
     .document-draft-dark .btn-outline-danger:hover { background: #dc3545 !important; color: #fff !important; }
+    /* Cột "Chat với Trợ lý Soạn văn bản" đảo ngược hoàn toàn: nền trắng, chữ đen. Các quy
+       tắc của vùng nền đen đều dùng `!important` nên phải đặc hiệu hơn (cha + cột con) mới
+       thắng. Riêng nút "Gửi" không nằm trong danh sách này: nó là .btn-primary Bootstrap —
+       màu của nút, không phải màu của vùng, và người dùng yêu cầu giữ nguyên. */
+    .document-draft-dark .document-draft-chat {
+      background: #fff; color: #000; padding: 14px 16px; border-radius: 8px;
+    }
+    .document-draft-dark .document-draft-chat h2 { color: #000 !important; }
+    .document-draft-dark .document-draft-chat .text-muted { color: #495057 !important; }
+    .document-draft-dark .document-draft-chat .form-control {
+      background: #fff !important; color: #000 !important; border-color: #ced4da !important;
+    }
+    .document-draft-dark .document-draft-chat .form-control::placeholder { color: #6c757d !important; }
+    .document-draft-dark .document-draft-chat .border { border-color: #dee2e6 !important; }
+    .document-draft-dark .document-draft-chat .alert-warning {
+      background: #fff8e1 !important; color: #000 !important; border-color: #ffe69c !important;
+    }
   </style>
   <h1 id="document-draft-title" class="h3">Soạn văn bản</h1>
   <p class="text-muted">
@@ -368,6 +397,9 @@
 
   
 
+  
+  <div class="row g-4 document-draft-cols">
+  <div class="col-12 col-lg-8">
   <form id="document-draft-form" method="post" action="/document_draft/preview">
     
     <fieldset >
@@ -415,18 +447,22 @@
             sandbox="" style="width: 100%; height: 640px; border: 1px solid #ccc; background: #fff;"></iframe>
   </div>
 
-  <hr class="my-4">
+  </div>
+  <div class="col-12 col-lg-4 document-draft-chat">
   <h2 class="h5">Chat với Trợ lý Soạn văn bản</h2>
   <p class="text-muted small">Trợ lý hiểu mẫu và các trường bạn đang nhập, giúp giải thích cách điền, rà soát bố cục và chỉnh cách diễn đạt.</p>
-  <div id="document-draft-chat-messages" class="border rounded p-3 mb-2" style="max-height: 360px; overflow-y: auto;" aria-live="polite">
+  
+  <div id="document-draft-chat-messages" data-ai-wait-keep class="border rounded p-3 mb-2" style="max-height: 360px; overflow-y: auto;" aria-live="polite">
     <p class="text-muted small mb-0">Bạn có thể hỏi cách điền mẫu hoặc nhờ rà soát nội dung đang nhập.</p>
   </div>
   <div class="input-group mb-2">
     <textarea class="form-control" id="document-draft-chat-question" rows="2" maxlength="1200"
-              placeholder="Ví dụ: Trường này nên ghi nội dung như thế nào?"></textarea>
+              placeholder="Nhập nội dung bạn mong muốn hoặc gợi ý để hệ thống Hỗ trợ bạn tốt nhất có thể"></textarea>
     <button type="button" class="btn btn-primary" id="document-draft-chat-send">Gửi</button>
   </div>
   <p class="alert alert-warning small mb-0" role="note">Thông tin chỉ hỗ trợ soạn thảo; hãy kiểm tra bản nháp và căn cứ chính thức trước khi sử dụng.</p>
+  </div>
+  </div>
 </section>
 
 <script src="/static/js/document_draft.js"></script>
@@ -444,7 +480,7 @@
         <div class="footer-line">Email: <a href="mailto:trancongtue0812@gmail.com">trancongtue0812@gmail.com</a></div>
       </div>
       
-      
+      <div class="footer-help" id="ca-slot"></div>
     </div>
   </footer>
   
@@ -548,6 +584,10 @@
       </div>
     </div>
   </div>
+  
+  <link rel="stylesheet" href="/static/chat_assistant.css">
+  <!-- ChatAssistant: nut hoi tho + panel tra loi cau hoi "dung app the nao" (Ollama local, mien phi) -->
+  <script src="/static/js/chat_assistant.js"></script>
   
   
   <link rel="stylesheet" href="/static/feedback.css">

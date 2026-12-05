@@ -1073,10 +1073,13 @@ document.addEventListener('click', function (ev) {
 }, true);
 
 /* -----------------------------------------------------------------------
-   Đo chiều cao lớp đỉnh. Chỉ banner + menu (`.site-top`) còn là position:fixed;
-   footer đã về dòng thường ở cuối tài liệu nên không che ai nữa.
-   - --fixed-top: chỗ body phải chừa ra để cột nội dung không chui dưới menu.
-     Bắt buộc đo bằng JS vì menu tự xuống dòng theo bề ngang màn hình.
+   Đo chiều cao lớp đỉnh. Chỉ banner chữ tri ân + hai ảnh trang trí (`.site-top-fixed`)
+   còn là position:fixed; ba thanh menu (.site-top phần còn lại) và footer đã về dòng
+   thường nên chúng cuộn theo tài liệu chứ không che ai.
+   - --fixed-top: chỗ body phải chừa ra để khối đỉnh dính màn không đè lên nội dung.
+     Bắt buộc đo bằng JS vì dải chữ tự xuống dòng theo bề ngang màn hình.
+   - --site-top-h: chiều cao ba thanh menu, vẫn nằm trong dòng chảy nhưng phải trừ ở
+     #page-body — thiếu nó thì trang ngắn cao hơn màn hình đúng bằng chừng đó px.
    - --fixed-bottom: không còn để trừ vào khung cố định nữa, mà là SÀN chiều cao
      của #page-body (trang ngắn vẫn đẩy footer xuống sát đáy trình duyệt).
      Footer cao lên chậm hơn lượt vẽ (chữ tải xong, ảnh vào chỗ) nên
@@ -1088,7 +1091,8 @@ function syncFixedLayout() {
     var el = document.querySelector(sel);
     return el ? Math.round(el.getBoundingClientRect().height) : 0;
   }
-  root.style.setProperty('--fixed-top', heightOf('.site-top') + 'px');
+  root.style.setProperty('--fixed-top', heightOf('.site-top-fixed') + 'px');
+  root.style.setProperty('--site-top-h', heightOf('.site-top') + 'px');
   root.style.setProperty('--fixed-bottom', heightOf('.footer-shell') + 'px');
 }
 window.syncFixedLayout = syncFixedLayout;
@@ -1153,7 +1157,7 @@ document.addEventListener('DOMContentLoaded', function () {
   window.addEventListener('resize', syncFixedLayout);
   if (!window.ResizeObserver) return;
   var ro = new ResizeObserver(syncFixedLayout);
-  ['.site-top', '.footer-shell'].forEach(function (sel) {
+  ['.site-top', '.site-top-fixed', '.footer-shell'].forEach(function (sel) {
     var el = document.querySelector(sel);
     if (el) ro.observe(el);
   });

@@ -38,6 +38,11 @@
   <script src="/static/js/feature_select2.js"></script>
   
   <script src="/static/js/upgrade_banner.js"></script>
+<script>
+  window.DEMO_TRACKING_URL = 'https://script.google.com/macros/s/AKfycbzEmwfXAZi4pDl_4qUbMAfEUXGqwnyVeZIpJCyPkiLZR7gtVw7rpOBPFNOkGetRLiJeog/exec';
+  window.DEMO_AI_MESSAGE = "Công Tuệ chưa phát hành nên chỉ mới chạy được ở laptop của em thôi, chưa chạy được online, nếu muốn chạy được thì liên hệ với em để em gởi file exe cài đặt hệ thống để có thể chạy thử";
+</script>
+<script src="/static/js/demo_tracking.js"></script>
 </head>
 <body>
   <button type="button" class="back-to-top" id="back-to-top" aria-label="Lên đầu trang" title="Lên đầu trang" hidden>
@@ -50,6 +55,7 @@
   
   
   <div class="site-top" data-nav-active="help">
+  <div class="site-top-fixed">
   
   <div class="topband">
   
@@ -86,6 +92,12 @@
     <p class="notif-empty" id="notif-empty" hidden>Không có thông báo nào chưa đọc.</p>
   </div>
 </div>
+  </div>
+  
+  <div class="navbar-decoration">
+    <img src="/static/images/bac-ho.jpg" alt="Bác Hồ" class="navbar-decoration-left">
+    <img src="/static/images/thien-ton-phat-quang.png" alt="Thiền Tôn Phật Quang" class="navbar-decoration-right">
+  </div>
   </div>
   
 
@@ -282,7 +294,7 @@
 </nav>
 
 
-<script type="application/json" id="nav-path-map">{"baby_care":["/me-va-be"],"capability":["/capability"],"document_converter":["/document-converter"],"document_draft":["/document_draft"],"exams":["/exams","/exam","/exam_ability"],"facebook_post":["/tao-bai-dang-facebook"],"finance":["/quan-ly-tai-chinh"],"help":["/help"],"history":["/history"],"history_materials":["/tu-lieu-lich-su"],"home":["/lam-bai-tap","/practice","/practice_ratio","/practice_similar","/redo","/redo_last","/submit"],"human_assessment":["/human-assessment"],"investment":["/dau-tu-tai-chinh"],"latest_result":["/latest_result"],"legal":["/luat-su"],"livestream":["/livestream"],"outreach":["/tiep-can-khach-hang"],"real_estate":["/bat-dong-san"],"study":["/study","/study_lessons"],"study_groups":["/study-groups"],"symbols":["/symbols"],"today":["/today"],"trang_chu":["/trang-chu"],"video":["/video"],"weekly_report":["/weekly_report"]}</script>
+<script type="application/json" id="nav-path-map">{"baby_care":["/me-va-be"],"capability":["/capability"],"document_converter":["/document-converter"],"document_draft":["/document_draft"],"exams":["/exams","/exam","/exam_ability"],"facebook_post":["/tao-bai-dang-facebook"],"finance":["/quan-ly-tai-chinh"],"help":["/help"],"history":["/history"],"history_materials":["/tu-lieu-lich-su"],"home":["/lam-bai-tap","/practice","/practice_ratio","/practice_similar","/redo","/redo_last","/submit"],"human_assessment":["/human-assessment"],"investment":["/dau-tu-tai-chinh"],"latest_result":["/latest_result"],"legal":["/luat-su"],"livestream":["/livestream"],"outreach":["/tiep-can-khach-hang"],"real_estate":["/bat-dong-san"],"study":["/study"],"study_groups":["/study-groups"],"symbols":["/symbols"],"today":["/today"],"trang_chu":["/trang-chu"],"video":["/video"],"weekly_report":["/weekly_report"]}</script>
   </div>
   
   
@@ -358,9 +370,13 @@
   <p class="help-intro">
     Sổ tay hướng dẫn các chức năng hiện có trong bản ứng dụng này.
     Bấm một mục để mở bảng hướng dẫn; đóng bằng nút <strong>Đóng</strong> hoặc phím Esc.
-    
+    Cần hỏi nhanh thì dùng nút
+    <strong>💬 Trợ giúp</strong> ở góc phải chân trang.
   </p>
 
+  
+  
+  
   
   
   
@@ -484,6 +500,9 @@
          role="tabpanel" aria-labelledby="help-tab-other">
       <div class="scroll-area">
         <div class="help-index">
+          
+          <button type="button" class="help-item" data-bs-toggle="modal"
+                  data-bs-target="#help-chatbox">Chatbox trợ giúp này là gì?</button>
           
           <button type="button" class="help-item" data-bs-toggle="modal"
                   data-bs-target="#help-gop-y">Gửi góp ý cho phần mềm</button>
@@ -674,6 +693,21 @@
     </div>
   </div>
   
+  <div class="modal fade" id="help-chatbox" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Chatbox trợ giúp này là gì?</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body help-body"><p>Đây là <strong>chatbox hướng dẫn sử dụng ứng dụng</strong>: nó chỉ trả lời câu hỏi về cách dùng Ứng dụng Toán học, dựa trên sổ tay tính năng có sẵn trong mã nguồn (không bịa). Nó <strong>không</strong> giải bài tập toán.</p><ul><li>Muốn giải một câu cụ thể: làm bài rồi bấm <strong>Xem lời giải</strong> ở <a href="/practice">trang kết quả</a>.</li><li>Chatbox không bấm nút thay bạn, nhưng luôn kèm link tới trang cần đến.</li><li>Chatbox miễn phí và không cần quyền quản trị.</li><li>Không thấy nút <strong>💬 Trợ giúp</strong> ở góc phải chân trang nghĩa là quản trị đang tắt trợ lý; hướng dẫn vẫn đọc được ở <a href="/help.html">Hướng dẫn sử dụng</a>.</li></ul></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
   <div class="modal fade" id="help-gop-y" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content">
@@ -854,7 +888,7 @@
         <div class="footer-line">Email: <a href="mailto:trancongtue0812@gmail.com">trancongtue0812@gmail.com</a></div>
       </div>
       
-      
+      <div class="footer-help" id="ca-slot"></div>
     </div>
   </footer>
   
@@ -958,6 +992,10 @@
       </div>
     </div>
   </div>
+  
+  <link rel="stylesheet" href="/static/chat_assistant.css">
+  <!-- ChatAssistant: nut hoi tho + panel tra loi cau hoi "dung app the nao" (Ollama local, mien phi) -->
+  <script src="/static/js/chat_assistant.js"></script>
   
   
   <link rel="stylesheet" href="/static/feedback.css">

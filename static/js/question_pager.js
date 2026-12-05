@@ -104,9 +104,24 @@
      thì về giữa vùng đọc.
      Toạ độ ghi theo TÀI LIỆU (trừ lại phần cửa sổ đang cuộn): nút `fixed` đứng yên khi
      cuộn, lấy nguyên `rect.top` thì chỉ cần cuộn xuống footer là nó nhảy lệch khỏi giữa.
-     Có KHUNG CHẶN: 90px dưới là dải banner + menu dính đỉnh (`--fixed-top` = 74px) — dòng
-     "Câu N" nằm sát mép trên nên không chặn thì nút chui mất dưới menu; 40px trên là trần để
-     câu dài tới mức phải cuộn (`fitOne` chạm sàn zoom) vẫn còn đường đổi câu. */
+     Có KHUNG CHẶN: dưới là khối đỉnh — dòng "Câu N" nằm sát mép trên nên không chặn thì
+     nút chui mất dưới menu; 40px trên là trần để câu dài tới mức phải cuộn (`fitOne` chạm
+     sàn zoom) vẫn còn đường đổi câu. */
+
+  /* Chiều cao thật của khối đỉnh trên trang làm bài: `.site-top-fixed` (dính màn) cộng ba
+     thanh menu (cuộn theo tài liệu — trang thi `overflow:hidden` nên chúng luôn hiện).
+     Lấy đúng số common.js vừa đo, không phỏng đoán bằng hằng số: 90px cũ chỉ đủ khi cả
+     chrome cao 74px, còn thanh menu tự xuống dòng theo bề ngang cửa sổ. */
+  function topChromeHeight(de) {
+    if (!window.getComputedStyle) return 0;
+    var cs = window.getComputedStyle(de);
+    function px(name) {
+      var v = parseFloat(cs.getPropertyValue(name));
+      return v > 0 ? v : 0;
+    }
+    return px('--fixed-top') + px('--site-top-h');
+  }
+
   function anchor(block, area) {
     var de = document.documentElement;
     if (!de || !de.style || !de.style.setProperty) return;
@@ -116,7 +131,8 @@
     if (!r.height) return;   // chua bo cuc thi con so do khong phai chieu cao that
     var mid = r.top + (window.pageYOffset || 0) + r.height / 2;
     var tall = de.clientHeight || window.innerHeight || 0;
-    if (tall) mid = Math.max(90, Math.min(tall - 40, mid));
+    var keep = topChromeHeight(de) || 90;
+    if (tall) mid = Math.max(keep, Math.min(tall - 40, mid));
     /* Hai nút Trước/Sau cao tối đa 44px (nửa chiều cao 22px). Nút Lên đầu trang cũng
        cao tối đa 52px (nửa 26px). CSS lấy khoảng cách từ tâm tới đáy làm sàn, nên khi
        dải câu nằm sát đáy phải tính theo TÂM ĐÃ KẸP, không theo rect còn ngoài cửa sổ. */

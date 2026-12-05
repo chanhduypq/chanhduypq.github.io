@@ -5,14 +5,17 @@
    xuống"). Muốn phép đo đó còn nghĩa thì vùng đọc phải cao đúng chỗ trống còn lại, tức
    cột nội dung phải có CHIỀU CAO XÁC ĐỊNH; cột tự cao theo nội dung thì vùng đọc phồng
    bằng luôn câu hỏi, pager kết luận "vừa rồi" và không bao giờ co.
-   Vì sao `height: calc(100vh - var(--fixed-top))` chứ không trừ luôn --fixed-bottom như
-   `inset` cũ: footer không còn chiếm đáy nữa nên phần đó trả về cho bài làm — vùng đọc
-   rộng thêm đúng bằng chiều cao footer, muốn xem footer thì tài liệu cuộn thêm cỡ đó.
+   Vì sao `height: calc(100vh - var(--fixed-top) - var(--site-top-h))` chứ không trừ luôn
+   --fixed-bottom như `inset` cũ: footer không còn chiếm đáy nữa nên phần đó trả về cho bài
+   làm — vùng đọc rộng thêm đúng bằng chiều cao footer, muốn xem footer thì tài liệu cuộn
+   thêm cỡ đó. --site-top-h phải trừ từ 12-05: chỉ banner chữ tri ân + hai ảnh trang trí còn
+   position:fixed, ba thanh menu cuộn theo tài liệu nên chúng chiếm chỗ THẬT phía trên cột —
+   quên trừ thì cột cao hơn chỗ trống đúng bằng chiều cao menu và bài làm bị cắt.
    Dùng :has() vì cột nội dung nằm trong base.html, template của trang không thêm class
    lên nó được; đây cũng là cách common.css chọn cho các dải tab ở trên. */
 #page-body:has(#exam-form),
 #page-body:has(.q-wrap.scroll-area) {
-  height: calc(100vh - var(--fixed-top));
+  height: calc(100vh - var(--fixed-top) - var(--site-top-h));
   overflow-y: auto;
 }
 

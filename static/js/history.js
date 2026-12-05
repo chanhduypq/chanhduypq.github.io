@@ -55,8 +55,9 @@
   /* Trang chia thành 9 tab (Chủ đề / Điều kiện tìm / Tư liệu / Nội dung / Nhân vật /
      Người có công / Người bị tư liệu gán chữ phản quốc / Mốc thời gian / Sự kiện).
      Bấm nút tab để chuyển — Bootstrap xử lý aria + lớp active, feature_select2.js nghe
-     shown.bs.tab để đo lại ô chọn của tab vừa mở. Bốn tab tra cứu cuối có form riêng
-     và chỉ tải khi bấm lần đầu (xem wireTabLazy) vì mỗi lượt quét cả kho chữ. */
+     shown.bs.tab để đo lại ô chọn của tab vừa mở. Bốn tab tra cứu cuối có bộ lọc riêng
+     và chỉ tải khi bấm lần đầu (xem wireTabLazy) vì mỗi lượt quét cả kho chữ; tab "Những
+     Vị có công" chỉ nạp danh sách cho ô chọn của nó, không tự đổ kết quả. */
   function showTab(id) {
     var btn = doc.getElementById(id);
     if (btn && !btn.classList.contains('active')) btn.click();
@@ -279,19 +280,22 @@
   }
 
   /* ------------------------------------------------------- nhân vật lịch sử */
-  function figureOptions(select, rows) {
-    /* Giữ lại ô mồi của template ("Không lọc theo nhân vật" / "— Chọn nhân vật —"):
-       ô này nhận biết bằng `data-placeholder` chứ không bằng giá trị trống, vì ô mồi
-       của tab sự kiện mang giá trị "all" — nếu đo bằng giá trị thì ô mồi bị xoá và
-       nhân vật đầu tiên âm thầm thành bộ lọc, tab ra 0 sự kiện. */
+  function fillSelect(select, rows, label) {
+    /* Giữ lại ô mồi của template ("Không lọc theo nhân vật" / "— Chọn nhân vật —" /
+       "— Chọn một vị —"): ô này nhận biết bằng `data-placeholder` chứ không bằng giá
+       trị trống, vì ô mồi của tab sự kiện mang giá trị "all" — nếu đo bằng giá trị thì
+       ô mồi bị xoá và nhân vật đầu tiên âm thầm thành bộ lọc, tab ra 0 sự kiện. */
     var keep = (select.options.length && select.options[0].hasAttribute('data-placeholder')) ? 1 : 0;
     while (select.options.length > keep) select.remove(select.options.length - 1);
     rows.forEach(function (f) {
       var opt = doc.createElement('option');
       opt.value = f.key;
-      opt.textContent = f.name + ' — ' + f.role + ' (' + f.mentions + ' lượt nhắc)';
+      opt.textContent = label(f);
       select.appendChild(opt);
     });
+  }
+  function figureLabel(f) {
+    return f.name + ' — ' + f.role + ' (' + f.mentions + ' lượt nhắc)';
   }
   function loadFigures() {
     var select = doc.getElementById('history-figure-select');
@@ -303,10 +307,27 @@
         return;
       }
       var rows = d.figures || [];
-      if (select) figureOptions(select, rows);
-      if (eventSelect) figureOptions(eventSelect, rows);
+      if (select) fillSelect(select, rows, figureLabel);
+      if (eventSelect) fillSelect(eventSelect, rows, figureLabel);
     }).catch(function () {
       setStatus('Không tải được danh sách nhân vật.', 'warning');
+    });
+  }
+  /* Ô chọn của tab "Những Vị có công với Tổ Quốc": cả danh sách lấy từ toàn bộ kho,
+     không phân trang, nên một vị chỉ được chép một lần vẫn tìm ra được. */
+  function loadMeritFigures() {
+    var select = doc.getElementById('history-merit-figure');
+    if (!select) return;
+    get(BASE + '/meritorious/options').then(function (d) {
+      if (!d || !d.ok) {
+        setStatus((d && d.message) || 'Không tải được danh sách Vị có công.', 'warning');
+        return;
+      }
+      fillSelect(select, d.persons || [], function (p) {
+        return p.name + ' — ' + p.role + ' (' + p.evidence + ' dẫn chứng)';
+      });
+    }).catch(function () {
+      setStatus('Không tải được danh sách Vị có công.', 'warning');
     });
   }
   function renderFigure(f) {
@@ -447,6 +468,10 @@
     var state = {offset: 0, total: 0, busy: false, loaded: false};
     function query() {
       var params = [];
+      if (cfg.select) {
+        var picked = val(cfg.select);
+        if (picked) params.push('key=' + encodeURIComponent(picked));
+      }
       cfg.fields.forEach(function (f) {
         var v = val(f.id);
         if (v && v !== (f.def || '')) params.push(f.name + '=' + encodeURIComponent(v));
@@ -473,6 +498,17 @@
     function load(append) {
       var box = emptyBox();
       if (!box || state.busy) return;
+      if (cfg.select && !val(cfg.select)) {
+        /* Chưa chọn ai thì bảng kết quả để trống có chủ ý: tab này chỉ có MỘT ô chọn,
+           dumping cả danh sách xuống dưới nó thì ô chọn thành vô nghĩa. */
+        clear(box);
+        box.appendChild(el('p', 'text-muted', cfg.pick));
+        state.total = 0;
+        state.offset = 0;
+        state.loaded = true;
+        updateCount();
+        return;
+      }
       state.busy = true;
       clearStatus();
       if (!append) { state.offset = 0; }
@@ -512,24 +548,21 @@
         ev.preventDefault();
         load(false);
       });
+      if (cfg.select) {
+        var sel = doc.getElementById(cfg.select);
+        if (sel) sel.addEventListener('change', function () { load(false); });
+      }
     }
     return {load: load, wire: wire, state: state};
   }
 
   var ANNALS = [
     {tab: 'history-tab-merit', pre: 'history-merit', url: '/meritorious', list: 'persons',
+     select: 'history-merit-figure', fields: [], loadOptions: loadMeritFigures,
      unit: 'người', render: renderPerson,
-     empty: 'Chưa tìm thấy người nào có lời lẽ xưng tụng trong tài liệu ở bộ lọc này. ' +
-            'Thử giảm số lần dẫn chứng, đổi nhóm lời lẽ hoặc bỏ lọc nguồn.',
-     fail: 'Không tải được danh sách người có công.',
-     fields: [{id: 'history-merit-q', name: 'q'},
-              {id: 'history-merit-cue', name: 'cue', def: 'all'},
-              {id: 'history-merit-min', name: 'min_evidence'},
-              {id: 'history-merit-year-min', name: 'year_min'},
-              {id: 'history-merit-year-max', name: 'year_max'},
-              {id: 'history-merit-source', name: 'source', def: 'all'},
-              {id: 'history-merit-grade', name: 'grade'},
-              {id: 'history-merit-sort', name: 'sort', def: 'score'}]},
+     pick: 'Chọn một vị trong danh sách trên để xem những đoạn chép nói về vị đó.',
+     empty: 'Không tìm thấy đoạn chép nào xưng tụng người này trong tư liệu đang có.',
+     fail: 'Không tải được thông tin về Vị có công đã chọn.'},
     {tab: 'history-tab-traitor', pre: 'history-traitor', url: '/traitors', list: 'persons',
      unit: 'người', render: renderPerson,
      empty: 'Không có người nào bị tài liệu gán chữ phản quốc trong bộ lọc này. ' +
@@ -573,11 +606,21 @@
   ];
   var annals = {};
 
-  /* Bấm nút tab lần đầu mới tải: khỏi quét bốn bảng cùng lúc khi mở trang. */
+  /* Bấm nút tab lần đầu mới tải: khỏi quét bốn bảng cùng lúc khi mở trang. Tab chỉ có
+     ô chọn thì lần bấm ấy nạp danh sách cho ô, vì quét cả kho để dựng ô chọn cũng đắt
+     như quét để dựng danh sách. */
   function wireTabLazy(cfg) {
     var btn = doc.getElementById(cfg.tab);
     if (!btn) return;
     btn.addEventListener('click', function () {
+      if (cfg.loadOptions) {
+        if (!cfg.optionsLoaded) {
+          cfg.optionsLoaded = true;
+          cfg.loadOptions();
+        }
+        if (!annals[cfg.pre].state.loaded) annals[cfg.pre].load(false);
+        return;
+      }
       if (!annals[cfg.pre].state.loaded) annals[cfg.pre].load(false);
     });
   }

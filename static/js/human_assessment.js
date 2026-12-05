@@ -36,12 +36,29 @@
     while (node && node.firstChild) node.removeChild(node.firstChild);
   }
 
-  /* Nền tảng đang chọn: ô chọn (select2) là kiểu mới, nhóm nút radio cũ vẫn đọc được
-     để mảnh HTML nào còn dùng radio thì không hỏng. */
+  /* Nền tảng đang chọn: nhóm nút radio là kiểu hiện tại, ô chọn cũ vẫn đọc được để mảnh
+     HTML nào còn dùng select thì không hỏng. */
   function platformField(form) {
     if (!form) return null;
     return form.querySelector('select[name="platform"]') ||
       form.querySelector('input[name="platform"]:checked');
+  }
+
+  /* Khuôn URL từng nền tảng — máy chủ cũng chỉ nhận đúng khuôn này (parse_account_url).
+     Chữ mờ phải đổi theo nền tảng vì dán URL Facebook vào lúc đang chọn YouTube thì chỉ
+     tổ bị từ chối ở bước kiểm tra. */
+  var URL_HINT = {
+    facebook: 'https://www.facebook.com/ten-trang-cong-khai',
+    youtube: 'https://www.youtube.com/@ten-kenh',
+    tiktok: 'https://www.tiktok.com/@ten-tai-khoan'
+  };
+
+  function applyPlatformHint(selected) {
+    var input = window.document.getElementById('ha-account-url');
+    if (!selected || !input) return;
+    var hint = URL_HINT[selected.value];
+    if (hint) input.placeholder = hint;
+    input.value = '';
   }
 
   /* Khi có kết quả thì đưa người dùng sang tab "Kết quả"; trang dựng bằng Bootstrap,
@@ -563,8 +580,12 @@
     else if (button.classList.contains('ha-setup-check')) checkKeys(row, platform);
   });
 
+  /* Đổi nền tảng = đổi khuôn URL, nên nội dung đang gõ bị xóa luôn (giữ lại chỉ chuốc lỗi
+     "URL không thuộc nền tảng đã chọn") rồi mở khóa nút "Đánh giá" theo nền tảng mới. */
   window.document.addEventListener('change', function (event) {
-    if (event.target && event.target.name === 'platform') refreshGate();
+    if (!event.target || event.target.name !== 'platform') return;
+    applyPlatformHint(event.target);
+    refreshGate();
   });
 
   refreshGate();

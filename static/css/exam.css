@@ -25,7 +25,7 @@ html:has(#exam-form), body:has(#exam-form) { overflow: hidden; }
 body:has(#exam-form) .footer-shell,
 body:has(#exam-form) .page-upgrade { display: none; }
 #page-body:has(#exam-form) {
-  height: calc(100dvh - var(--fixed-top));
+  height: calc(100dvh - var(--fixed-top) - var(--site-top-h));
   min-height: 0;
   overflow: hidden;
 }
@@ -120,8 +120,9 @@ body:has(#exam-form) .page-upgrade { display: none; }
     /* Tâm của dải "Câu N". `--pager-mid` do static/js/question_pager.js đo `.q-number` của
        câu đang hiện — khung dính đỉnh (thanh + ghi chú + palette) cao bao nhiêu tuỳ
        bề ngang cửa sổ nên CSS không tự trừ được. Giá trị dự phòng là tâm của cột nội dung
-       (cột cao `100vh - --fixed-top`, xem common.css) dùng khi JS chưa chạy. */
-    top: var(--pager-mid, calc(50vh + var(--fixed-top) / 2));
+       (cột bắt đầu ở --fixed-top + --site-top-h, cao `100vh - hai mức đó`, xem common.css)
+       dùng khi JS chưa chạy. */
+    top: var(--pager-mid, calc(50vh + (var(--fixed-top) + var(--site-top-h)) / 2));
     transform: translateY(-50%);
     z-index: 4;   /* trên .exam-chrome (3), vẫn dưới overlay/modal (>= 2000) */
   }

@@ -8,13 +8,16 @@
    Không file CSS theo trang nào được đặt max-width cho body nữa. */
 :root { --page-width: 1100px; }
 
-/* ---- Layout cố định: chỉ banner + menu dính đỉnh ----
-   --fixed-top do common.js đo bằng thật (menu tự xuống dòng theo bề ngang); giá trị ở
+/* ---- Layout cố định: chỉ banner chữ tri ân + hai ảnh trang trí dính đỉnh ----
+   --fixed-top do common.js đo bằng thật (dải chữ tự xuống dòng theo bề ngang); giá trị ở
    đây chỉ là dự phòng khi JS chưa chạy.
+   --site-top-h: chiều cao BA THANH MENU, giờ nằm trong dòng chảy thường nên cuộn theo
+   tài liệu. Phải trừ thêm nó ở #page-body, nếu không trang ngắn cao hơn màn hình đúng
+   bằng chiều cao menu và tự sinh một thanh cuộn thua.
    --fixed-bottom VẪN còn dùng dù footer không dính đáy nữa: nó là sàn chiều cao của cột
    nội dung (#page-body) để trang ngắn vẫn đẩy footer xuống sát đáy trình duyệt. Footer là khối thường nằm cuối tài liệu — muốn xem phải cuộn tới hết
    trang, đổi lại không còn chuyện footer che mất bài hay mép dưới với tới không nổi. */
-:root { --fixed-top: 74px; --fixed-bottom: 60px; }
+:root { --fixed-top: 108px; --site-top-h: 120px; --fixed-bottom: 60px; }
 
 /* Ba mặt nền phải khác nhau để phân biệt vùng: menu trắng, nền trang xám nhạt,
    footer xám đậm. Các khối nội dung (card, .q, .ai-box) có nền riêng nên vẫn nổi.
@@ -170,17 +173,23 @@ body { background: #f1f5f9; padding-top: var(--fixed-top); }
    liệt kê từng khối, để khối chữ thêm sau này không phải nhớ. */
 img, video, audio { max-width: 100%; }
 
-.site-top {
+/* .site-top chỉ còn là khối chứa để `data-nav-active` phủ cả phần dính đỉnh lẫn ba thanh
+   menu — mọi selector `.site-top[data-nav-active=...] ...` nhờ vậy không đổi. Bản thân nó
+   KHÔNG fixed: fixed là `.site-top-fixed` bên trong, nên các thanh menu cuộn theo tài liệu. */
+.site-top { background: #fff; }
+
+/* Phần thật sự dính đỉnh: banner chữ tri ân + hai ảnh trang trí menu. */
+.site-top-fixed {
   position: fixed; top: 0; left: 0; right: 0; z-index: 1030;
   background: #fff;
 }
 
 /* Cột nội dung nằm trong dòng chảy bình thường: nội dung dài thì ĐẨY CẢ TRANG cuộn,
    footer đi theo xuống cuối trang. Khoảng trống đỉnh do body chừa bằng --fixed-top
-   (banner/menu vẫn dính đỉnh), không phải bằng inset nữa.
-   min-height là mức sàn để trang NGẮN vẫn đủ cao: đỉnh (var(--fixed-top)) + cột + footer
-   (var(--fixed-bottom)) đúng bằng 100vh, nhờ footer đứng sát đáy trình duyệt chứ không
-   lơ lửng giữa màn hình. 100vh trên mobile dài hơn chỗ thật một chút (thanh địa chỉ),
+   (chữ tri ân + hai ảnh trang trí vẫn dính đỉnh), không phải bằng inset nữa.
+   min-height là mức sàn để trang NGẮN vẫn đủ cao: đỉnh dính màn (var(--fixed-top)) + ba
+   thanh menu (var(--site-top-h)) + cột + footer (var(--fixed-bottom)) đúng bằng 100vh, nhờ
+   footer đứng sát đáy trình duyệt chứ không lơ lửng giữa màn hình. 100vh trên mobile dài hơn chỗ thật một chút (thanh địa chỉ),
    nhưng ở đây hậu quả chỉ là footer thấp hơn đáy vài chục px chứ không phải nội dung bị
    che như khi cột từng `position: fixed` theo phép tính vh.
    width + margin auto: cột vẫn rộng --page-width và thẳng hàng menu.
@@ -189,7 +198,7 @@ img, video, audio { max-width: 100%; }
   width: min(var(--page-width), 100%);
   margin: 0 auto;
   padding: 16px;
-  min-height: calc(100vh - var(--fixed-top) - var(--fixed-bottom));
+  min-height: calc(100vh - var(--fixed-top) - var(--site-top-h) - var(--fixed-bottom));
   display: flex;
   flex-direction: column;
 }
@@ -712,6 +721,52 @@ option, .dropdown-item {
 /* Nền + vạch phân chia căng hết chiều ngang, nội dung menu bó vào --page-width
    để thẳng hàng với cột nội dung (#page-body). */
 .navbar-shell { background: #fff; border-bottom: 1px solid #dee2e6; }
+/* Menu trang trí: ảnh Bác Hồ bên trái, Thiền Tôn Phật Quang bên phải */
+.navbar-decoration {
+  display: flex; justify-content: space-between; align-items: center;
+  width: min(var(--page-width), 100%); margin: 0 auto;
+  padding: 8px 16px; background: #fef3c7; border-bottom: 1px solid #fbbf24;
+}
+.navbar-decoration img {
+  height: 60px; width: auto; object-fit: contain;
+  border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.navbar-decoration-left { order: 1; }
+.navbar-decoration-right { order: 2; }
+
+/* ---- Chữ tri ân chạy NGAY DƯỚI hai ảnh trang trí: MỘT dải, không hai hàng ----
+   Trước đây `.topband` (chữ chạy + chuông) và `.navbar-decoration` (hai ảnh) là hai hàng
+   kế tiếp, nên dòng chữ không bao giờ đi qua ảnh. Gộp hai khối về CÙNG MỘT ô lưới thì dải
+   chữ nằm trọn trong dải ảnh, và ảnh CHE chữ chỗ nào có ảnh — đúng luật "chạy qua 2 ảnh
+   phải nằm dưới 2 ảnh, không được đè lên".
+
+   `grid-area: 1 / 1` cho cả hai con; ai che ai nói bằng `z-index` (chữ 1, ảnh 2) chứ không
+   dựa thứ tự khai báo. Dải cao theo khối cao hơn (hai ảnh 60px + đệm = 77px), và common.js
+   đo nguyên `.site-top-fixed` nên `--fixed-top` tự đổi theo, không có hằng số nào phải sửa.
+
+   Bỏ nền của dải ảnh: giữ `#fef3c7` thì nó che chữ trên TOÀN dải chứ không chỉ chỗ có ảnh.
+   Ngược lại mỗi bức ảnh phải có nền riêng — PNG trong suốt mà không đặt nền thì chữ xuyên
+   qua ảnh, vẫn là đè, chỉ ngược chiều.
+
+   Chuông bám mép phải CỦA CẢ MÀN HÌNH (`.topband` tràn ngang), còn hai ảnh bó trong
+   --page-width: từ 1160px trở xuống hai cái chạm nhau, nên dải ảnh chừa 58px
+   (34px ô chuông + 12px khe của dải + 12px đệm của chính nó) ở đúng mép đó. */
+.site-top-fixed { display: grid; grid-template-columns: minmax(0, 1fr); }
+.site-top-fixed > .topband,
+.site-top-fixed > .navbar-decoration { grid-area: 1 / 1; min-width: 0; }
+.site-top-fixed > .topband { position: relative; z-index: 1; }
+.site-top-fixed > .navbar-decoration {
+  position: relative; z-index: 2;
+  background: none; border-bottom: 0; pointer-events: none;
+}
+.site-top-fixed .navbar-decoration img { background: #fff8e1; }
+/* Chữ canh giữa dải 77px: không có ba dòng này thì chữ dính mép trên, đi ngang qua TOP
+   của hai bức ảnh thay vì qua giữa. */
+.site-top-fixed .marquee-shell { display: flex; align-items: center; }
+@media (max-width: 1160px) {
+  .navbar-decoration { padding-right: 58px; }
+}
+
 .navbar-main {
   display: flex; align-items: center; gap: 6px;
   width: min(var(--page-width), 100%); margin: 0 auto;
@@ -730,7 +785,7 @@ option, .dropdown-item {
 .navbar-middle .btn-sm { padding: 4px 8px; font-size: 0.82rem; }
 /* Mục menu của trang đang đứng: phóng to 1,5 lần. Dùng `zoom` chứ không `transform`
    vì zoom chiếm chỗ thật — nút bên cạnh dãn ra, không bị đè chữ; chiều cao thanh menu
-   đổi theo nên common.js (ResizeObserver trên .site-top) đo lại --fixed-top.
+   đổi theo nên common.js (ResizeObserver trên .site-top) đo lại --site-top-h.
    `data-nav-child="active"` là nút CHA của menu xổ xuống (nav_active.js gắn khi một mục
    con đang là trang hiện hành): con to thì cha to theo, dấu "đang ở đây" không mất khi
    menu đóng. */
@@ -781,7 +836,8 @@ option, .dropdown-item {
 /* ---- Thanh menu thứ hai: "Chức năng khác" ----
    Cùng bố cục flex với thanh trên nhưng nền xám nhạt và vạch ngăn ở mép trên để đọc ra
    hai thanh riêng biệt. Nhãn .nav-bar-label đứng đầu mỗi thanh nói rõ thanh đó dành cho
-   nhóm chức năng nào. Chiều cao cả hai thanh đều được common.js đo vào --fixed-top. */
+   nhóm chức năng nào. Cả ba thanh đều cuộn theo tài liệu nên common.js đo chung vào
+   --site-top-h, không phải --fixed-top. */
 .navbar-other {
   display: flex; align-items: center; gap: 6px;
   width: min(var(--page-width), 100%); margin: 0 auto;
@@ -850,7 +906,7 @@ option, .dropdown-item {
 
 /* ---- Dải trên cùng: chữ tri ân + chuông thông báo ----
    Một hàng flex: dải chữ chiếm phần còn lại, ô chuông khít góc trên cùng.
-   Dải nằm trong .site-top (position:fixed) nên chuông thấy được ở mọi trang và mọi
+   Dải nằm trong .site-top-fixed (position:fixed) nên chuông thấy được ở mọi trang và mọi
    vị trí cuộn — đó là lý do nó không cần một nút riêng trong menu. */
 .topband {
   display: flex; align-items: stretch;
