@@ -850,12 +850,6 @@ option, .dropdown-item {
   /* Hai cổng lớn vẫn phải hơn nút thường kể cả trên màn hẹp. */
   .navbar-middle .nav-help, .navbar-middle .nav-home { font-size: 0.9rem; }
 }
-@media (max-width: 480px) {
-  .navbar-main { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
-  .navbar-main > * { flex-shrink: 0; }
-  .navbar-middle { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
-  .navbar-middle > * { flex-shrink: 0; }
-}
 
 /* ---- Thanh menu thứ hai: "Chức năng khác" ----
    Cùng bố cục flex với thanh trên nhưng nền xám nhạt và vạch ngăn ở mép trên để đọc ra
@@ -920,9 +914,65 @@ option, .dropdown-item {
   .navbar-other .btn-sm { padding: 3px 6px; font-size: 0.75rem; }
   .nav-bar-label { font-size: 0.8rem; }
 }
-@media (max-width: 480px) {
-  .navbar-other { overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; }
-  .navbar-other > * { flex-shrink: 0; }
+
+/* ---- Mobile: MỖI thanh menu là một dải lướt, đúng 3 menu mỗi màn (luật 06-12) ----------
+   "nếu màn hình là mobile thì mỗi thanh menu chỉ chứa tối đa 3 menu". Ba thanh vốn
+   `flex-wrap: wrap`, nên thanh "Chức năng khác" (13 mục) trải thành 4-5 hàng và khối đỉnh cố
+   định ăn gần phân nửa màn điện thoại. Ở đây mỗi thanh thành ĐÚNG MỘT hàng lướt:
+   `flex-wrap: nowrap` + `overflow-x: auto`, còn `flex-basis: calc((100% - 8px) / 3)` (8px = hai
+   khe `gap: 4px` mà block ≤768px đặt cho cả ba thanh) ép mỗi menu chiếm 1/3 bề rộng thanh — tại
+   bất kỳ lúc nào cũng không thấy quá 3 menu, muốn tới menu thứ 4 thì vuốt.
+
+   Hai hệ quả phải xử lý kèm, không phải chuyện trang trí:
+   1) Nhãn thanh `.nav-bar-label` bị ẩn. Nó không phải một menu nhưng chiếm chỗ thật trong
+      hàng: giữ lại thì chỉ còn chỗ cho 2 menu, trái đúng luật vừa chốt. Ba thanh vẫn phân
+      biệt được bằng màu nền riêng (xanh dương / tím / xanh lá).
+   2) Dấu "đang ở đây" phóng to nút 1,5 lần (`zoom` ở trên) phải về 1: một nút bằng nửa màn thì
+      hàng lướt không còn ra 3 menu. Màu tô sáng vẫn nguyên.
+
+   Menu xổ xuống KHÔNG còn là lớp phủ nửa màn: `overflow-x: auto` cắt mọi thứ absolut ra ngoài
+   hàng, nên trên mobile các mục con được kéo thẳng VÀO DẢI (`.dropdown-menu` bỏ định vị,
+   `display: flex` chiếm phần hàng còn lại). Bấm "Học tập ▾" là thấy ngay hai chip
+   "/study" và "/symbols" bên cạnh, vuốt tiếp thì thấy hết — thứ mà bản ≤480px cũ làm ảnh
+   chìm hẳn dưới mép thanh. */
+@media (max-width: 768px) {
+  .navbar-main, .navbar-middle, .navbar-other {
+    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+    -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+    scrollbar-width: none; scroll-snap-type: x proximity;
+  }
+  .navbar-main::-webkit-scrollbar, .navbar-middle::-webkit-scrollbar,
+  .navbar-other::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  .navbar-main > a, .navbar-main > .btn-group, .navbar-middle > a, .navbar-other > a {
+    flex: 0 0 calc((100% - 8px) / 3); min-width: 0; scroll-snap-align: start;
+  }
+  .navbar-main > *, .navbar-middle > *, .navbar-other > * { flex-shrink: 0; }
+  .nav-bar-label { display: none; }
+  .site-top [aria-current="page"], .site-top [data-nav-child="active"] { zoom: 1; }
+  .navbar-main .btn-sm, .navbar-middle .btn-sm, .navbar-other .btn-sm {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 2.8em;
+    white-space: normal; text-align: center; line-height: 1.15;
+  }
+  .navbar-main .btn-group { display: inline-flex; align-items: center; gap: 4px; }
+  .navbar-main .dropdown-menu {
+    position: static !important; inset: auto !important; transform: none !important;
+    margin: 0 !important; min-width: 0; padding: 0; border: 0; border-radius: 0;
+    background: none; box-shadow: none; list-style: none;
+  }
+  .navbar-main .dropdown-menu.show { display: flex; flex: 1 1 0; gap: 4px; min-width: 0; }
+  /* Nhóm đang mở chiếm cả hàng: nhét menu con vào cột 1/3 thì chữ dồn dọc không đọc được.
+     Mục con xếp thành chip rộng đúng 1/3 màn, vẫn giữ luật "tối đa 3 menu mỗi màn". */
+  .navbar-main .btn-group:has(.dropdown-menu.show) {
+    flex: 0 0 100%; flex-wrap: wrap; align-items: stretch;
+  }
+  .navbar-main .btn-group:has(.dropdown-menu.show) > .dropdown-toggle {
+    flex: 0 0 calc((100% - 4px) / 3);
+  }
+  .navbar-main .dropdown-item {
+    flex: 0 0 calc((100% - 4px) / 2); min-width: 0;
+    white-space: normal; font-size: 0.72rem; padding: 3px 6px; min-height: 2.8em;
+    display: flex; align-items: center;
+  }
 }
 
 

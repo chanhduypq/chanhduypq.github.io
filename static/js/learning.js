@@ -27,6 +27,20 @@ function lessonClearImage() {
   holder.classList.add('d-none');
 }
 
+/* Đường dẫn một trang ảnh bài học SGK, tính từ `meta` — cùng hình với sự kiện SSE. Hai phía
+   dùng chung số thứ tự trang `i`: ứng dụng mở tệp qua `/ai/lesson_image?topic_id=N&i=k`, còn
+   bản demo tĩnh không có route đó, nên `tools/export_static_site.py::export_lesson_images` nén
+   từng trang thành `bai-hoc/p/<tên tệp>.webp` và liệt kê đúng thứ tự trong `meta.image_files`
+   (một trang sách dùng chung cho mấy bài học liền kề chỉ có MỘT bản trên mạng).
+   Cờ DEMO_STATIC_LESSONS do chính tool xuất bật — ứng dụng thật không có cờ nên vẫn đi route. */
+function lessonPageSrc(meta, i) {
+  var files = (meta && meta.image_files) || [];
+  if (window.DEMO_STATIC_LESSONS && files[i]) {
+    return '/bai-hoc/p/' + encodeURIComponent(files[i]);
+  }
+  return '/ai/lesson_image?topic_id=' + encodeURIComponent(meta.lesson_topic_id) + '&i=' + i;
+}
+
 /* SSE báo sự kiện meta với số trang ảnh (image_count): chỉ khi bài học SGK có ảnh mới xin
    tải ảnh, vì mỗi trang ~100-200 KB không đi qua luồng chữ. Meta đến trước cả chữ đầu
    tiên nên ảnh hiện lên trong lúc AI còn đang soạn. Một bài học SGK dài nhiều trang nên
@@ -40,11 +54,38 @@ function lessonShowImage(meta) {
     var img = document.createElement('img');
     img.className = 'img-fluid border rounded mb-2';
     img.alt = 'Ảnh SGK, trang ' + (i + 1);
-    img.src = '/ai/lesson_image?topic_id=' + encodeURIComponent(meta.lesson_topic_id)
-      + '&i=' + i;
+    img.src = lessonPageSrc(meta, i);
     holder.appendChild(img);
   }
   holder.classList.remove('d-none');
+}
+
+/* Nút "Mở lý thuyết" trên bản demo tĩnh: Pages không có `/ai/lesson_stream` nên luồng SSE
+   rơi vào nhánh chặn AI và in câu "chưa phát hành" — trong khi bài học SGK vốn KHÔNG do AI
+   soạn lúc mở: nó là chữ đã lưu + ảnh trang sách đã có sẵn trong `topic_lessons`.
+   `export_lesson_images` đông lạnh đúng dữ liệu ấy thành `bai-hoc/<topic_id>.json` (cùng
+   hình với sự kiện SSE `meta`: lesson_topic_id / has_image / image_count / text) nên demo
+   hiện được nội dung thật, vẽ bằng đúng `fillSolutionBox` + `lessonShowImage` của ứng dụng.
+   Bài học nào thiếu tệp thì nói rõ như mọi chức năng cần máy chủ khác trên demo. */
+function openLessonLocal(url, box, btn, doneLabel, onDone, topicId) {
+  fetch('/bai-hoc/' + encodeURIComponent(topicId) + '.json')
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .catch(function () { return null; })
+    .then(function (meta) {
+      if (!meta || (!meta.text && !meta.image_count)) {
+        startSSE(url, box, btn, doneLabel, '', function (gotText) {
+          if (onDone) onDone(gotText);
+        }, lessonShowImage);
+        return;
+      }
+      box.classList.add('visible');
+      fillSolutionBox(box, meta.text || '', meta);
+      box.dataset.loaded = '1';
+      btn.disabled = false;
+      btn.innerHTML = doneLabel;
+      lessonShowImage(meta);
+      if (onDone) onDone(!!String(meta.text || '').trim(), meta.text || '', meta);
+    });
 }
 
 /* Mở #modal-lesson (base.html) và stream bài học về khung #lesson-body.
@@ -55,7 +96,7 @@ function lessonShowImage(meta) {
    Hệ thống không còn soạn bài bằng AI: luồng SSE chỉ phát lại thứ đã có nên nút không
    đổi nhãn sau khi mở, và bài học SGK chưa có gì trả về một dòng chú thích chứ không phải
    bài đang viết dở. */
-function openLessonModal(url, btn, doneLabel, title, onDone) {
+function openLessonModal(url, btn, doneLabel, title, onDone, topicId) {
   var modalEl = document.getElementById('modal-lesson');
   var box = document.getElementById('lesson-body');
   if (!modalEl || !box || !window.bootstrap || !bootstrap.Modal) return;
@@ -68,6 +109,11 @@ function openLessonModal(url, btn, doneLabel, title, onDone) {
   modal.show();
   btn.disabled = true;
   btn.innerHTML = '⏳ Đang mở lý thuyết…';
+  /* Bản demo có ảnh bài học SGK đã đông lạnh thì đọc tệp, không gọi máy chủ. */
+  if (topicId && window.DEMO_STATIC_LESSONS) {
+    openLessonLocal(url, box, btn, doneLabel, onDone, topicId);
+    return;
+  }
   startSSE(url, box, btn, doneLabel, '', function (gotText) {
     if (onDone) onDone(gotText);
   }, lessonShowImage);
@@ -88,7 +134,7 @@ function showLessonTopic(btn) {
   var tid = btn.getAttribute('data-topic-id') || '';
   var title = btn.getAttribute('data-topic-name') || LESSON_MODAL_TITLE;
   openLessonModal('/ai/lesson_stream?topic_id=' + encodeURIComponent(tid), btn,
-                  LESSON_OPEN_LABEL, '📖 ' + title);
+                  LESSON_OPEN_LABEL, '📖 ' + title, null, tid);
 }
 
 /* Tra phần tử trong popup lý thuyết — dùng chung cho khung ảnh và khung nội dung. */
