@@ -8,16 +8,20 @@
    Không file CSS theo trang nào được đặt max-width cho body nữa. */
 :root { --page-width: 1100px; }
 
-/* ---- Layout cố định: chỉ banner chữ tri ân + hai ảnh trang trí dính đỉnh ----
+/* ---- Layout cố định: banner + BA THANH MENU dính đỉnh, trừ trang thi ----
+   Luật 06-12: người dùng nhìn thấy menu suốt lượt học, không phải cuộn lên mới thấy.
+   12-05 (`bd58a9c`) từng gỡ fixed cả khối vì trên hai trang làm bài phần dính màn ~280px
+   ăn gần nửa cửa sổ 768px — nhưng thứ cần chỗ rộng chỉ là trang THI, nên luật giờ thu về
+   đúng một ngoại lệ: `html:has(#exam-form)` trả ba thanh menu về dòng chảy thường.
    --fixed-top do common.js đo bằng thật (dải chữ tự xuống dòng theo bề ngang); giá trị ở
    đây chỉ là dự phòng khi JS chưa chạy.
-   --site-top-h: chiều cao BA THANH MENU, giờ nằm trong dòng chảy thường nên cuộn theo
-   tài liệu. Phải trừ thêm nó ở #page-body, nếu không trang ngắn cao hơn màn hình đúng
-   bằng chiều cao menu và tự sinh một thanh cuộn thua.
+   --site-top-h: phần đỉnh VẪN còn nằm trong dòng chảy (0 khi cả khối đã dính đỉnh, bằng
+   chiều cao ba thanh menu ở trang thi). Thiếu nó thì trang ngắn cao hơn màn hình đúng
+   bằng chừng đó px và tự sinh một thanh cuộn thua.
    --fixed-bottom VẪN còn dùng dù footer không dính đáy nữa: nó là sàn chiều cao của cột
    nội dung (#page-body) để trang ngắn vẫn đẩy footer xuống sát đáy trình duyệt. Footer là khối thường nằm cuối tài liệu — muốn xem phải cuộn tới hết
    trang, đổi lại không còn chuyện footer che mất bài hay mép dưới với tới không nổi. */
-:root { --fixed-top: 108px; --site-top-h: 120px; --fixed-bottom: 60px; }
+:root { --fixed-top: 206px; --site-top-h: 0px; --fixed-bottom: 60px; }
 
 /* Ba mặt nền phải khác nhau để phân biệt vùng: menu trắng, nền trang xám nhạt,
    footer xám đậm. Các khối nội dung (card, .q, .ai-box) có nền riêng nên vẫn nổi.
@@ -173,15 +177,30 @@ body { background: #f1f5f9; padding-top: var(--fixed-top); }
    liệt kê từng khối, để khối chữ thêm sau này không phải nhớ. */
 img, video, audio { max-width: 100%; }
 
-/* .site-top chỉ còn là khối chứa để `data-nav-active` phủ cả phần dính đỉnh lẫn ba thanh
-   menu — mọi selector `.site-top[data-nav-active=...] ...` nhờ vậy không đổi. Bản thân nó
-   KHÔNG fixed: fixed là `.site-top-fixed` bên trong, nên các thanh menu cuộn theo tài liệu. */
-.site-top { background: #fff; }
-
-/* Phần thật sự dính đỉnh: banner chữ tri ân + hai ảnh trang trí menu. */
-.site-top-fixed {
+/* Khối đỉnh dính màn: banner chữ tri ân + hai ảnh trang trí + BA THANH MENU (luật 06-12).
+   Nó cũng là khối chứa để dấu "đang ở đây" phủ cả phần dính đỉnh lẫn ba thanh menu, nên mọi
+   selector tô sáng không đổi. common.js đọc lại computed style của chính phần tử này nên
+   không có hằng số nào phải sửa khi luật đổi. */
+.site-top {
   position: fixed; top: 0; left: 0; right: 0; z-index: 1030;
   background: #fff;
+}
+
+/* Dải chữ tri ân + hai ảnh: nằm TRONG khối fixed nên chỉ còn là hàng của lưới.
+   `position: relative` để mọi `position:absolute` bên trong (ô chuông) vẫn bám vào nó. */
+.site-top-fixed {
+  position: relative;
+  background: #fff;
+}
+
+/* NGOẠI LỆ DUY NHẤT — trang thi `/exam/<id>`. `bd58a9c` (12-05) từng gỡ fixed cả khối vì
+   phần dính màn ~280px ăn gần nửa cửa sổ 768px, nhưng chỗ cần rộng chỉ là vùng đọc bài của
+   một lượt thi, nên luật thu về đúng trang có `#exam-form`: menu cuộn theo tài liệu, chỉ
+   dải chữ còn dính đỉnh. Tổng chỗ chừa ở đỉnh (fixed + dòng chảy) bằng nhau ở cả hai kiểu,
+   nên chiều cao cột nội dung không đổi — khác nhau mỗi chỗ phần nào dính màn. */
+html:has(#exam-form) .site-top { position: static; }
+html:has(#exam-form) .site-top-fixed {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1030;
 }
 
 /* Cột nội dung nằm trong dòng chảy bình thường: nội dung dài thì ĐẨY CẢ TRANG cuộn,
@@ -511,8 +530,12 @@ code { color: #9b1c5c; }
    của vùng cuộn. Ẩn bằng hidden ngay từ lượt render đầu; JS chỉ mở khi vùng ĐANG cuộn
    được và đã rời đỉnh. Trên trang thi desktop, nút tránh hai nút "Trước/Sau": ở vị trí
    mặc định nếu còn khoảng trống, ngược lại nằm phía trên cặp nút đó. */
+/* Nút "Lên đầu trang" đứng ở vạch 80% của cửa sổ (luật 06-12: "cách trên 80%, cách dưới 20%").
+   `top` + `translateY(-50%)` đặt TÂM nút đúng vạch đó nên khoảng trống trên/dưới giữ tỉ lệ
+   80/20 ở mọi cỡ cửa sổ; con số px sẽ đẩy nút sát đáy khi màn thấp. Trang thi có override riêng
+   trong learning.css (neo theo dải điều hướng câu) — ở đó phủ lên nút cuộn là lỗi thật. */
 .back-to-top {
-  position: fixed; right: 12px; top: 50%; z-index: 1029;
+  position: fixed; right: 12px; top: 80%; z-index: 1029;
   transform: translateY(-50%);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 3px; width: 52px; height: 52px; min-height: 52px; padding: 5px 3px;

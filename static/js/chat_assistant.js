@@ -50,6 +50,8 @@
   var busy = false;
   var source = null;
   var suggestionsLoaded = false;
+  var demoTimer = null;     // hẹn giờ vẽ từng dòng khi máy cục bộ trả lời
+  var helpPromise = null;   // ngữ liệu chỉ fetch một lần cho cả phiên
 
   /* --- luu hoi thoai -----------------------------------------------------------------
      Server khong luu lich su: moi luc mo panel la `turns = []`, nen tam tai trang (F5,
@@ -161,10 +163,11 @@
     root.classList.toggle('open', open);
     if (open) {
       loadSuggestions();
+      prefetchHelp();
       input.focus();
-    } else if (source) {
-      source.close();
-      source = null;
+    } else {
+      if (source) { source.close(); source = null; }
+      stopDemo();                      // đang vẽ từng dòng mà đóng panel thì dừng hẳn
     }
   }
 
@@ -191,16 +194,23 @@
 
   /* Lớp phủ chờ AI không còn là chuyện riêng của "Trợ giúp": window.AIWait
      (static/js/ai_wait.js) vẽ đúng khối này ở MỌI chatbox, nên file chỉ việc gọi. */
-  function setBusy(state) {
+  /* `overlay=false` cho máy cục bộ: câu trả lời đã có ngay trong trình duyệt, vẽ lớp phủ
+     "hệ thống đang suy nghĩ" cho một việc không chờ ai cả là nói dối người xem. Ô nhập vẫn
+     khoá để hai lượt không vẽ chồng lên nhau. */
+  function setBusy(state, overlay) {
     busy = state;
     sendBtn.disabled = state;
     input.disabled = state;
     if (state) {
-      window.AIWait.show();
+      if (overlay !== false) window.AIWait.show();
     } else {
       window.AIWait.hide();
     }
     if (!state) input.focus();
+  }
+
+  function stopDemo() {
+    if (demoTimer) { window.clearTimeout(demoTimer); demoTimer = null; }
   }
 
   function clearChips() {
@@ -226,6 +236,12 @@
   /* Nguồn thật sự đã dùng cho câu trả lời -> khối "Đọc thêm" bấm được. Chỉ link nội bộ
      và chỉ id hợp lệ của sổ tay ([a-z0-9-]) để không ai chèn được href lạ; sổ tay mở
      bằng /help#<id>, trang /help tự bật đúng mục (xem openHelpTarget). */
+  function helpBase() {
+    /* Trên Pages mỗi trang là MỘT TỆP: "/help" sẽ rơi vào 404. `ChatHelp.href` trả nguyên
+       đường dẫn khi chạy trong ứng dụng (ngữ liệu chưa nạp, không có bảng đổi tên). */
+    return (window.ChatHelp && window.ChatHelp.ready()) ? window.ChatHelp.href('/help') : '/help';
+  }
+
   function readMore(wrap, sources) {
     var list = (sources || []).filter(function (s) {
       return s && s.id && s.title && /^[a-z0-9][a-z0-9-]{0,60}$/.test(s.id);
@@ -235,11 +251,65 @@
     block.appendChild(el('span', 'ca-sources-label', 'Đọc thêm:'));
     list.forEach(function (s) {
       var link = el('a', 'ca-src', s.title);
-      link.href = '/help#' + s.id;
+      link.href = helpBase() + '#' + s.id;
       block.appendChild(link);
     });
     wrap.appendChild(block);
     scrollDown();
+  }
+
+  /* --- máy trả lời cục bộ của bản demo -------------------------------------------------
+     Pages không có máy chủ, nên `/chat/answer_stream` không tồn tại ở đó. Nhưng trợ lý
+     "Trợ giúp" KHÔNG gọi mô hình ngôn ngữ: nó là thuật toán tất định
+     (`services/help_service.py` — BM25 trên sổ tay, chọn nguyên văn từng dòng, nối bảng trang).
+     Vì vậy `static/js/chat_help.js` chép lại đúng thuật toán đó và
+     `tools/export_static_site.py` đóng băng ngữ liệu vào `static/data/chat_corpus.json` lúc xuất;
+     `tests/test_demo_chat_parity.py` buộc hai bên khớp từng ký tự trên 422 lượt hỏi.
+     Chữ "chưa phát hành" chỉ còn là lối thoát khi tệp ngữ liệu tải không được (mạng chặn). */
+  function helpAsk(text, history) {
+    var engine = window.ChatHelp;
+    if (!engine) return Promise.resolve(null);
+    if (!helpPromise) helpPromise = engine.load();
+    return helpPromise.then(function (ok) {
+      if (!ok) return null;
+      var r = engine.ask(text, history, window.location.pathname);
+      var body = engine.localize(r.answer);        // "/capability" -> "/capability.html"
+      return { answer: body, sources: r.sources, suggestions: r.suggestions,
+               lines: engine.streamLines(body) };  // cùng khuôn cắt dòng với SSE của máy chủ
+    }).catch(function () { return null; });
+  }
+
+  function prefetchHelp() {
+    if (window.ChatHelp && window.AIWait.demoBlocked() && !helpPromise) helpPromise = window.ChatHelp.load();
+  }
+
+  function askLocal(text, history, fallback) {
+    setBusy(true, false);
+    var box = bubble('bot', '');
+    helpAsk(text, history).then(function (r) {
+      if (!r) {
+        setBusy(false);
+        box.innerHTML = rich(fallback);
+        pushTurn('assistant', fallback);
+        scrollDown();
+        return;
+      }
+      var buffer = '';
+      var i = 0;
+      stopDemo();
+      (function step() {
+        buffer += r.lines[i];
+        i += 1;
+        box.innerHTML = rich(buffer);             // link nội bộ đã đổi tên tệp, vẫn escape như máy chủ
+        scrollDown();
+        if (i < r.lines.length) { demoTimer = window.setTimeout(step, 90); return; }
+        demoTimer = null;
+        setBusy(false);
+        if (buffer.trim()) pushTurn('assistant', buffer.trim());
+        readMore(box.parentNode, r.sources);
+        r.suggestions.slice(0, 3).forEach(function (q) { chip(q, true); });
+      })();
+    });
   }
 
   function ask(question) {
@@ -252,13 +322,12 @@
     var history = turns.slice(-MAX_TURNS);
     pushTurn('user', text);
 
-    /* Bản demo (GitHub Pages) không có máy chủ của hệ thống nên /chat/answer_stream
-       không tồn tại ở đó. Trả lời ngay bằng câu chữ của bản demo — người xem thấy lý do
-       thật tức thì thay vì lớp phủ tiến trình rồi dòng "Không gọi được trợ lý". */
+    /* Bản demo (GitHub Pages) không có máy chủ của hệ thống nên /chat/answer_stream không
+       tồn tại ở đó — nhưng máy trả lời tất định chạy ngay trong trình duyệt, nên người xem
+       hỏi được thật. Chỉ khi tệp ngữ liệu tải không nổi mới quay về chữ "chưa phát hành". */
     var demoText = window.AIWait.demoText();
     if (demoText) {
-      bubble('bot', demoText);
-      pushTurn('assistant', demoText);
+      askLocal(text, history, demoText);
       return;
     }
 
@@ -318,9 +387,10 @@
   }
 
   /* /help ve may muc cua no: moi muc la mot modal Bootstrap (id="help-<id>") nen bam
-     mui lieu `#<id>` tu "Đọc thêm" phai mo dum modal — trang /help khong can sua. */
+     mui lieu `#<id>` tu "Đọc thêm" phai mo dum modal — trang /help khong can sua.
+     Trên demo trang này là `/help.html` (mỗi trang một tệp) nên so sánh sau khi bỏ đuôi. */
   function openHelpTarget() {
-    if (window.location.pathname !== '/help') return;
+    if (String(window.location.pathname || '').replace(/\.html$/, '') !== '/help') return;
     var id = String(window.location.hash || '').replace('#', '');
     if (!/^[a-z0-9][a-z0-9-]{0,60}$/.test(id)) return;
     var trigger = document.querySelector('.help-item[data-bs-target="#' + id + '"]');
@@ -335,6 +405,7 @@
   closeBtn.addEventListener('click', function () { setOpen(false); });
   clearBtn.addEventListener('click', function () {
     if (source) { source.close(); source = null; }
+    stopDemo();
     turns = [];
     try { window.localStorage.removeItem(STORE_KEY); } catch (e) { /* bỏ, không có kho */ }
     suggestionsLoaded = false;

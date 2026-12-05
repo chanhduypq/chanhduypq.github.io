@@ -573,6 +573,7 @@
     var raw = trimSpace(page == null ? '' : String(page));
     if (raw.charAt(0) !== '/' || raw.indexOf('//') === 0) return '';
     var path = cpSlice(trimSpace(raw.split('?')[0].split('#')[0]) || '/', 0, MAX_PAGE);
+    path = path.replace(/\.html$/, '') || '/';   // cùng luật với `_current_page_line`: .html là tên tệp demo
     var key = navKeyFor(path);
     var row = pages[key || ''];
     if (!row) return '- Trang bạn đang mở (' + path + ') không thuộc menu nào của hệ thống.';
