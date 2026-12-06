@@ -3,9 +3,12 @@
 (function () {
   "use strict";
 
-  var box = document.getElementById("personal-study-chat");
-  var log = document.getElementById("personal-study-log");
-  var urls = window.PERSONAL_STUDY || {};
+  /* Tệp nạp trong <head> (MANIFEST "head"), còn khung chat và `window.PERSONAL_STUDY`
+     nằm tận trong <body>. Lấy phần tử ngay lúc chạy thì mọi biến đều rỗng, nên boot()
+     dưới đây chờ DOM — cùng khuôn với admin_solution.js. */
+  var box = null;
+  var log = null;
+  var urls = {};
 
   function byId(name) { return document.getElementById(name); }
   function csrf() {
@@ -52,6 +55,7 @@
     var btnSend = byId("ps-chat-send");
     var text = area ? area.value.trim() : "";
     if (!text || !box || !log) return;
+    var demoText = demoNote();
     if (demoText) {
       /* Bản demo: trả lời ngay tại khung thay vì gửi rồi để bóng nói "Đang suy nghĩ…" mãi. */
       clearEmpty();
@@ -107,14 +111,7 @@
     });
   }
 
-  var form = byId("ps-chat-form");
-  if (form) form.addEventListener("submit", send);
-  var area = byId("ps-chat-text");
-  if (area) {
-    area.addEventListener("keydown", function (event) {
-      if (event.key === "Enter" && !event.shiftKey) send(event);
-    });
-  }
+  /* Gắn listeners trong boot() — xem cuối tệp. */
 
   function detailRow(item) {
     var block = document.createElement("div");
@@ -197,6 +194,7 @@
       function (row) { return row.getAttribute("data-running") === "1"; });
   }
 
+  /* `timer` khởi động trong boot(): lúc này các hàng [data-job] mới tồn tại. */
   var timer = null;
   function pollJobs() {
     var rows = runningJobs();
@@ -218,10 +216,6 @@
           }
         });
     });
-  }
-
-  if (runningJobs().length) {
-    timer = window.setInterval(pollJobs, 5000);
   }
 
   /* Bản demo GitHub Pages không chạy máy chủ: gửi seri hay nạp tệp sẽ đưa người xem tới
@@ -247,15 +241,38 @@
     title.parentNode.insertBefore(note, title.nextSibling);
   }
 
-  var demoText = demoNote();
-  if (demoText) {
-    Array.prototype.forEach.call(
-      document.querySelectorAll("section[aria-labelledby='personal-study-title'] form"),
-      function (form) {
-        form.addEventListener("submit", function (ev) {
-          ev.preventDefault();
-          showDemoNote(demoText);
-        });
+  /* Form nhập seri và form nạp tệp nộp thẳng tới máy chủ: bản demo không có máy chủ nên
+     chặn tại chỗ. Nghe ở `document` vì sự kiện submit nổi lên tận đây — không phụ thuộc
+     form đã có trong DOM lúc tệp chạy hay chưa. Chữ demo phải đọc TRỄ: `DEMO_AI_MESSAGE`
+     được châm vào cuối <head>, sau khi tệp này bắt đầu chạy (xưa đã dính ở ai_wait.js). */
+  document.addEventListener("submit", function (ev) {
+    var f = ev.target;
+    if (!f || !f.closest || !f.closest("section[aria-labelledby='personal-study-title']")) return;
+    if (f.id === "ps-chat-form") return;   // form hỏi đáp đã có send() lo
+    var text = demoNote();
+    if (!text) return;                     // ứng dụng thật: để form nộp bình thường
+    ev.preventDefault();
+    showDemoNote(text);
+  });
+
+  function boot() {
+    urls = window.PERSONAL_STUDY || {};
+    box = byId("personal-study-chat");
+    log = byId("personal-study-log");
+    var chatForm = byId("ps-chat-form");
+    if (chatForm) chatForm.addEventListener("submit", send);
+    var area = byId("ps-chat-text");
+    if (area) {
+      area.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" && !event.shiftKey) send(event);
       });
+    }
+    if (runningJobs().length) timer = window.setInterval(pollJobs, 5000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
   }
 })();
