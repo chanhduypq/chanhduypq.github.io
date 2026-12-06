@@ -139,8 +139,8 @@
    "label": "Học tập cá nhân",
    "path": "/hoc-tap-ca-nhan.html",
    "linked": true,
-   "stage": 0,
-   "stage_label": "Đã phát hành"
+   "stage": 1,
+   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
   },
   {
    "key": "video",
