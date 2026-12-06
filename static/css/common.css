@@ -530,13 +530,14 @@ code { color: #9b1c5c; }
    của vùng cuộn. Ẩn bằng hidden ngay từ lượt render đầu; JS chỉ mở khi vùng ĐANG cuộn
    được và đã rời đỉnh. Trên trang thi desktop, nút tránh hai nút "Trước/Sau": ở vị trí
    mặc định nếu còn khoảng trống, ngược lại nằm phía trên cặp nút đó. */
-/* Nút "Lên đầu trang" đứng ở vạch 25% của cửa sổ (luật 06-12: "cách trên 25%, cách dưới 75%",
-   đổi từ vạch 80% cùng ngày). `top` + `translateY(-50%)` đặt TÂM nút đúng vạch đó nên khoảng
-   trống trên/dưới giữ tỉ lệ 25/75 ở mọi cỡ cửa sổ; con số px sẽ đẩy nút sát mép khi màn thấp.
+/* Nút "Lên đầu trang" đứng ở vạch 90% của cửa sổ (luật 06-12 lần ba: "cách trên 90%, cách
+   dưới 10%"; cùng ngày từng dời từ 80% xuống 25%). `top` + `translateY(-50%)` đặt TÂM nút đúng
+   vạch đó nên khoảng trống trên/dưới giữ đúng tỉ lệ ở mọi cỡ cửa sổ; con số px sẽ đẩy nút sát
+   mép khi màn thấp. Bút 52 px nên ở vạch 90% vẫn còn ≥24 px phía dưới trên cửa sổ 400 px.
    Trang thi có override riêng trong learning.css (neo theo dải điều hướng câu) — ở đó phủ lên
    nút cuộn là lỗi thật. */
 .back-to-top {
-  position: fixed; right: 12px; top: 25%; z-index: 1029;
+  position: fixed; right: 12px; top: 90%; z-index: 1029;
   transform: translateY(-50%);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 3px; width: 52px; height: 52px; min-height: 52px; padding: 5px 3px;
@@ -948,7 +949,14 @@ option, .dropdown-item {
   }
   .navbar-main > *, .navbar-middle > *, .navbar-other > * { flex-shrink: 0; }
   .nav-bar-label { display: none; }
-  .site-top [aria-current="page"], .site-top [data-nav-child="active"] { zoom: 1; }
+  /* Dấu "đang đứng" trên mobile = nền trắng, chữ đỏ (luật 06-12), thay cho phóng to 1,5 lần.
+     `!important` là bắt buộc chứ không phải thói quen: màu navy riêng của từng mục nằm ở
+     `menu_*.css` của module — tệp ấy nạp TRONG thanh menu nên đến SAU common.css, và selector
+     `.site-top[data-nav-active="…"] [data-nav="…"]` đặc biệt (0,3,0) hơn rule ở đây (0,2,0). */
+  .site-top [aria-current="page"], .site-top [data-nav-child="active"] {
+    zoom: 1; background: #fff !important; border-color: #dc2626 !important;
+    color: #b42318 !important; font-weight: 700;
+  }
   .navbar-main .btn-sm, .navbar-middle .btn-sm, .navbar-other .btn-sm {
     display: inline-flex; align-items: center; justify-content: center; min-height: 2.8em;
     white-space: normal; text-align: center; line-height: 1.15;
