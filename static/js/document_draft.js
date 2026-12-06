@@ -163,6 +163,16 @@
     });
   }
 
+  /* Danh sách trường của mỗi mẫu là CHỮ TĨNH trong `document_draft_service`, không phụ thuộc
+     AI, nên bản xuất demo nhúng thẳng vào trang (`DEMO_DRAFT_TEMPLATES`, do
+     tools/export_static_site.py châm vào). Chọn mẫu vì thế vẫn hiện đủ ô nhập như ứng dụng
+     thật; ứng dụng thật không có biến này nên luôn rơi về lời gọi `/document_draft/template/`. */
+  function demoFields(key) {
+    var map = window.DEMO_DRAFT_TEMPLATES;
+    var item = map ? map[key] : null;
+    return item && item.fields ? item.fields : null;
+  }
+
   function loadTemplate(key) {
     var frameWrap = doc.getElementById('document-draft-preview-wrap');
     var generateBtn = doc.getElementById('document-draft-generate');
@@ -172,6 +182,8 @@
     if (references) references.hidden = true;
     clearStatus();
     if (!key) { buildFields([]); return; }
+    var staticFields = demoFields(key);
+    if (staticFields) { buildFields(staticFields); return; }
     var demoText = demoAiText();
     if (demoText) {
       buildFields([]);

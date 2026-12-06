@@ -152,6 +152,11 @@
           message += ' Có ' + data.errors.length + ' file lỗi: ' +
             (data.errors[0].message || data.errors[0].code);
         }
+        // Dữ liệu đã nằm trong DB nên lượt sync vẫn "ok"; nếu không in lý do dọn tệp thì
+        // admin chỉ thấy một con số và không biết phải deploy Apps Script.
+        if (data.delete_errors && data.delete_errors.length) {
+          message += ' ' + (data.delete_errors[0].message || 'Chưa dọn được tệp trên Drive.');
+        }
         syncMessages[serial] = message;
         if (status) status.textContent = message;
         return refreshTable();

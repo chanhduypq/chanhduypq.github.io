@@ -33277,6 +33277,93 @@
    "text_sufficient": "du",
    "image_role_note": null,
    "readiness": "canh_bao"
+  },
+  {
+   "id": 150621,
+   "prompt": "Câu 1. Kết quả của 12 + 15 bằng bao nhiêu?",
+   "source_url": "uploads/upload_test.txt",
+   "grade": 6,
+   "subject": "math",
+   "created_at": "2026-12-06 13:21:57",
+   "content_hash": "27f827428130eb5a0d782552034b139b332f8d51",
+   "source_type": "upload",
+   "branch": "dai_so",
+   "has_figure": 0,
+   "figure_note": null,
+   "image_path": null,
+   "geogebra": null,
+   "question_format": "trac_nghiem",
+   "visible": 0,
+   "difficulty": "trung_binh",
+   "allow_explain": 1,
+   "allow_lesson": 1,
+   "short_answer": null,
+   "ai_gen_mode": null,
+   "ai_content": null,
+   "answer_is_number": 0,
+   "origin": "topic",
+   "image_role": "khong_anh",
+   "text_sufficient": "du",
+   "image_role_note": null,
+   "readiness": "an"
+  },
+  {
+   "id": 150622,
+   "prompt": "Câu 2. Giá trị của x thoả mãn x × 4 = 36 là:",
+   "source_url": "uploads/upload_test.txt",
+   "grade": 6,
+   "subject": "math",
+   "created_at": "2026-12-06 13:21:57",
+   "content_hash": "cc0f674c51355d615fcb930eafa017a4817cf48b",
+   "source_type": "upload",
+   "branch": "dai_so",
+   "has_figure": 0,
+   "figure_note": null,
+   "image_path": null,
+   "geogebra": null,
+   "question_format": "trac_nghiem",
+   "visible": 0,
+   "difficulty": "trung_binh",
+   "allow_explain": 1,
+   "allow_lesson": 1,
+   "short_answer": null,
+   "ai_gen_mode": null,
+   "ai_content": null,
+   "answer_is_number": 0,
+   "origin": "topic",
+   "image_role": "khong_anh",
+   "text_sufficient": "du",
+   "image_role_note": null,
+   "readiness": "an"
+  },
+  {
+   "id": 150623,
+   "prompt": "Câu 3. Một hình chữ nhật có chiều dài 8 cm, chiều rộng 5 cm. Chu vi của hình là:",
+   "source_url": "uploads/upload_test.txt",
+   "grade": 6,
+   "subject": "math",
+   "created_at": "2026-12-06 13:21:57",
+   "content_hash": "2d5371992417603f2b96ea498c9f375bfda1c7c0",
+   "source_type": "upload",
+   "branch": "hinh_hoc",
+   "has_figure": 0,
+   "figure_note": "Không có hình sẵn: học sinh phải vẽ hình theo mô tả của đề.",
+   "image_path": null,
+   "geogebra": null,
+   "question_format": "trac_nghiem",
+   "visible": 0,
+   "difficulty": "trung_binh",
+   "allow_explain": 1,
+   "allow_lesson": 1,
+   "short_answer": null,
+   "ai_gen_mode": null,
+   "ai_content": null,
+   "answer_is_number": 0,
+   "origin": "topic",
+   "image_role": "khong_anh",
+   "text_sufficient": "du",
+   "image_role_note": null,
+   "readiness": "canh_bao"
   }
  ],
  "options": [
@@ -49343,6 +49430,102 @@
    "text": "Khác",
    "is_correct": 0,
    "image_path": null
+  },
+  {
+   "id": 397191,
+   "question_id": 150621,
+   "label": "A",
+   "text": "25",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 397192,
+   "question_id": 150621,
+   "label": "B",
+   "text": "26",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 397193,
+   "question_id": 150621,
+   "label": "C",
+   "text": "27",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 397194,
+   "question_id": 150621,
+   "label": "D",
+   "text": "28\nCâu 1: 12 + 15 = 27, chọn C.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 397195,
+   "question_id": 150622,
+   "label": "A",
+   "text": "6",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 397196,
+   "question_id": 150622,
+   "label": "B",
+   "text": "8",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 397197,
+   "question_id": 150622,
+   "label": "C",
+   "text": "9",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 397198,
+   "question_id": 150622,
+   "label": "D",
+   "text": "12\nCâu 2: x = 36 : 4 = 9, chọn C.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 397199,
+   "question_id": 150623,
+   "label": "A",
+   "text": "13 cm",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 397200,
+   "question_id": 150623,
+   "label": "B",
+   "text": "26 cm",
+   "is_correct": 1,
+   "image_path": null
+  },
+  {
+   "id": 397201,
+   "question_id": 150623,
+   "label": "C",
+   "text": "40 cm",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 397202,
+   "question_id": 150623,
+   "label": "D",
+   "text": "20 cm",
+   "is_correct": 0,
+   "image_path": null
   }
  ],
  "question_topics": [],
@@ -59406,6 +59589,19 @@
    "geogebra": null,
    "source": "manual",
    "updated_at": "2026-12-02 14:47:58",
+   "format": "text",
+   "numbers": null
+  },
+  {
+   "id": 7425,
+   "question_id": 150623,
+   "solution_text": ":\nCâu 3: Chu vi = (8 + 5) × 2 = 26 cm, chọn B.",
+   "branch": null,
+   "has_figure": 0,
+   "figure_note": null,
+   "geogebra": null,
+   "source": "upload",
+   "updated_at": "2026-12-06 13:21:57",
    "format": "text",
    "numbers": null
   }
@@ -71020,6 +71216,21 @@
    "is_primary": 1,
    "created_at": "2026-12-02 21:47:59",
    "updated_at": "2026-12-02 21:47:59"
+  },
+  {
+   "id": 7425,
+   "question_id": 150623,
+   "method_no": 1,
+   "solution_text": ":\nCâu 3: Chu vi = (8 + 5) × 2 = 26 cm, chọn B.",
+   "branch": null,
+   "has_figure": 0,
+   "figure_note": null,
+   "geogebra": null,
+   "source": "upload",
+   "format": "text",
+   "is_primary": 1,
+   "created_at": "2026-12-06 13:21:57",
+   "updated_at": "2026-12-06 13:21:57"
   }
  ],
  "question_similarity": [
