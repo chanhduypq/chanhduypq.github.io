@@ -117243,6 +117243,3750 @@
    "text": "$(4; 0)$.",
    "is_correct": 0,
    "image_path": null
+  },
+  {
+   "id": 400184,
+   "question_id": 151968,
+   "label": "A",
+   "text": "$T = 5$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400185,
+   "question_id": 151968,
+   "label": "B",
+   "text": "$T = -4$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400186,
+   "question_id": 151968,
+   "label": "C",
+   "text": "$T = 4$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400187,
+   "question_id": 151968,
+   "label": "D",
+   "text": "$T = 1$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400188,
+   "question_id": 151969,
+   "label": "A",
+   "text": "$\\overrightarrow{KP}=(8;6;-11)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400189,
+   "question_id": 151969,
+   "label": "B",
+   "text": "$\\overrightarrow{KP}=(6;6;-11)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400190,
+   "question_id": 151969,
+   "label": "C",
+   "text": "$\\overrightarrow{KP}=(3;3;-2)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400191,
+   "question_id": 151969,
+   "label": "D",
+   "text": "$\\overrightarrow{KP}=(6;6;-4)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400192,
+   "question_id": 151970,
+   "label": "A",
+   "text": "$\\overrightarrow{AB}$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400193,
+   "question_id": 151970,
+   "label": "B",
+   "text": "$\\overrightarrow{CB}$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400194,
+   "question_id": 151970,
+   "label": "C",
+   "text": "$\\overrightarrow{B^{'}C^{'}}$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400195,
+   "question_id": 151970,
+   "label": "D",
+   "text": "$\\overrightarrow{DA}$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400196,
+   "question_id": 151971,
+   "label": "A",
+   "text": "$\\dfrac{x^2 -x+4}{x+1}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400197,
+   "question_id": 151971,
+   "label": "B",
+   "text": "$\\dfrac{x^2 + 2x+4}{x-1}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400198,
+   "question_id": 151971,
+   "label": "C",
+   "text": "$\\dfrac{x^2 +x+4}{x+1}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400199,
+   "question_id": 151971,
+   "label": "D",
+   "text": "$\\dfrac{x^2 -x-4}{x+1}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400200,
+   "question_id": 151972,
+   "label": "A",
+   "text": "$2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400201,
+   "question_id": 151972,
+   "label": "B",
+   "text": "$0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400202,
+   "question_id": 151972,
+   "label": "C",
+   "text": "$3$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400203,
+   "question_id": 151972,
+   "label": "D",
+   "text": "$1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400204,
+   "question_id": 151973,
+   "label": "A",
+   "text": "$G (2 ; 1 ; 1).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400205,
+   "question_id": 151973,
+   "label": "B",
+   "text": "$G (3 ; 1 ; 1).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400206,
+   "question_id": 151973,
+   "label": "C",
+   "text": "$G (1 ; 3 ; 2).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400207,
+   "question_id": 151973,
+   "label": "D",
+   "text": "$G(-1 ; 2 ; 1).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400208,
+   "question_id": 151974,
+   "label": "A",
+   "text": "$-1$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400209,
+   "question_id": 151974,
+   "label": "B",
+   "text": "$2$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400210,
+   "question_id": 151974,
+   "label": "C",
+   "text": "$5$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400211,
+   "question_id": 151974,
+   "label": "D",
+   "text": "$3$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400212,
+   "question_id": 151975,
+   "label": "a",
+   "text": "Hàm số $y=f(x)$ đồng biến trên khoảng $(-∞ ; 2)$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400213,
+   "question_id": 151975,
+   "label": "b",
+   "text": "Đồ thị hàm số có điểm cực đại là $x=0$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400214,
+   "question_id": 151975,
+   "label": "c",
+   "text": "Đường thẳng đi qua hai điểm cực trị của đồ thị hàm số $y=f(x)$ là $d: y=-3 x$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400215,
+   "question_id": 151975,
+   "label": "d",
+   "text": "Giá trị nhỏ nhất của hàm số $y=f(x)$ trên đoạn $[0 ; 3]$ bằng $-1$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400216,
+   "question_id": 151977,
+   "label": "a",
+   "text": "Thiết bị bay đạt độ cao cực đại tại $t = 7$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400217,
+   "question_id": 151977,
+   "label": "b",
+   "text": "Độ cao cực đại của thiết bị bay là $250$ mét.",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400218,
+   "question_id": 151977,
+   "label": "c",
+   "text": "Tại thời điểm $t = 2$ , thiết bị bay đang rơi xuống.",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400219,
+   "question_id": 151977,
+   "label": "d",
+   "text": "Đạo hàm bậc hai $h\"(t)$ triệt tiêu tại $t = 3$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400220,
+   "question_id": 151985,
+   "label": "A",
+   "text": "Hàm số đồng biến trên khoảng $(1;\\,+∞).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400221,
+   "question_id": 151985,
+   "label": "B",
+   "text": "Hàm số nghịch biến trên khoảng $(-3;\\,+∞).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400222,
+   "question_id": 151985,
+   "label": "C",
+   "text": "Hàm số đồng biến trên khoảng $(-3;\\,1).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400223,
+   "question_id": 151985,
+   "label": "D",
+   "text": "Hàm số đồng biến trên khoảng $(-∞;\\,-3).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400224,
+   "question_id": 151986,
+   "label": "A",
+   "text": "$x=0, \\, x=2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400225,
+   "question_id": 151986,
+   "label": "B",
+   "text": "$x=± 1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400226,
+   "question_id": 151986,
+   "label": "C",
+   "text": "$x=± 2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400227,
+   "question_id": 151986,
+   "label": "D",
+   "text": "$x=0, \\, x=1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400228,
+   "question_id": 151987,
+   "label": "A",
+   "text": "$2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400229,
+   "question_id": 151987,
+   "label": "B",
+   "text": "$3$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400230,
+   "question_id": 151987,
+   "label": "C",
+   "text": "$1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400231,
+   "question_id": 151987,
+   "label": "D",
+   "text": "$5$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400232,
+   "question_id": 151988,
+   "label": "A",
+   "text": "$\\dfrac{4}{5}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400233,
+   "question_id": 151988,
+   "label": "B",
+   "text": "$\\dfrac{5}{6}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400234,
+   "question_id": 151988,
+   "label": "C",
+   "text": "$\\dfrac{6}{7}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400235,
+   "question_id": 151988,
+   "label": "D",
+   "text": "$\\dfrac{2}{3}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400236,
+   "question_id": 151989,
+   "label": "A",
+   "text": "$y=x+2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400237,
+   "question_id": 151989,
+   "label": "B",
+   "text": "$y=-x+2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400238,
+   "question_id": 151989,
+   "label": "C",
+   "text": "$y=x-2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400239,
+   "question_id": 151989,
+   "label": "D",
+   "text": "$y=x$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400240,
+   "question_id": 151990,
+   "label": "A",
+   "text": "$2$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400241,
+   "question_id": 151990,
+   "label": "B",
+   "text": "$0$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400242,
+   "question_id": 151990,
+   "label": "C",
+   "text": "$3$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400243,
+   "question_id": 151990,
+   "label": "D",
+   "text": "$1$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400244,
+   "question_id": 151991,
+   "label": "A",
+   "text": "$y=x^{3}+3 x^{2}+4 x+2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400245,
+   "question_id": 151991,
+   "label": "B",
+   "text": "$y=-x^{3}-4 x^{2}-x+2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400246,
+   "question_id": 151991,
+   "label": "C",
+   "text": "$y=x^{3}+x^{2}+2 x+2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400247,
+   "question_id": 151991,
+   "label": "D",
+   "text": "$y=x^{3}+3 x^{2}-4 x+2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400248,
+   "question_id": 151992,
+   "label": "A",
+   "text": "$\\overrightarrow{SA}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400249,
+   "question_id": 151992,
+   "label": "B",
+   "text": "$\\overrightarrow{SD}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400250,
+   "question_id": 151992,
+   "label": "C",
+   "text": "$\\overrightarrow{SC}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400251,
+   "question_id": 151992,
+   "label": "D",
+   "text": "$\\overrightarrow{SB}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400252,
+   "question_id": 151993,
+   "label": "A",
+   "text": "$\\left(0;\\,3;\\,0 \\right).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400253,
+   "question_id": 151993,
+   "label": "B",
+   "text": "$\\left(0;\\,2;\\,3 \\right)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400254,
+   "question_id": 151993,
+   "label": "C",
+   "text": "$\\left(-2;\\,0;\\,1 \\right).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400255,
+   "question_id": 151993,
+   "label": "D",
+   "text": "$\\left(3;\\,0;\\,0 \\right).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400256,
+   "question_id": 151994,
+   "label": "A",
+   "text": "$\\sqrt{13}.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400257,
+   "question_id": 151994,
+   "label": "B",
+   "text": "$\\sqrt{19}.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400258,
+   "question_id": 151994,
+   "label": "C",
+   "text": "$19 .$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400259,
+   "question_id": 151994,
+   "label": "D",
+   "text": "$13 .$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400260,
+   "question_id": 151995,
+   "label": "A",
+   "text": "$M=40$ ; $m=8$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400261,
+   "question_id": 151995,
+   "label": "B",
+   "text": "$M=40$ ; $m=-41$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400262,
+   "question_id": 151995,
+   "label": "C",
+   "text": "$M=40$ ; $m=-8$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400263,
+   "question_id": 151995,
+   "label": "D",
+   "text": "$M=15$ ; $m=-41$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400264,
+   "question_id": 151996,
+   "label": "A",
+   "text": "$1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400265,
+   "question_id": 151996,
+   "label": "B",
+   "text": "$2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400266,
+   "question_id": 151996,
+   "label": "C",
+   "text": "$3$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400267,
+   "question_id": 151996,
+   "label": "D",
+   "text": "$4$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400268,
+   "question_id": 151997,
+   "label": "a",
+   "text": "Hàm số $f(x)$ đồng biến trên khoảng $(-3;0)$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400269,
+   "question_id": 151997,
+   "label": "b",
+   "text": "Hàm số $f(x)$ đạt cực đại tại $x=2$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400270,
+   "question_id": 151997,
+   "label": "c",
+   "text": "Giá trị lớn nhất của hàm số $f(x)$ trên đoạn $[-1 ; 2]$ là $f(-1)$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400271,
+   "question_id": 151997,
+   "label": "d",
+   "text": "Giá trị nhỏ nhất của hàm số $f(x)$ trên đoạn $[-1 ; 3]$ là $f(3)$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400272,
+   "question_id": 152006,
+   "label": "A",
+   "text": "Hàm số nghịch biến trên $(-∞ ; 1)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400273,
+   "question_id": 152006,
+   "label": "B",
+   "text": "Hàm số nghịch biến trên $(-∞ ; +∞)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400274,
+   "question_id": 152006,
+   "label": "C",
+   "text": "Hàm số đồng biến trên $(-∞ ; +∞)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400275,
+   "question_id": 152006,
+   "label": "D",
+   "text": "Hàm số nghịch biến trên $(-1;1)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400276,
+   "question_id": 152007,
+   "label": "A",
+   "text": "$\\dfrac{14}{3}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400277,
+   "question_id": 152007,
+   "label": "B",
+   "text": "$\\dfrac{11}{2}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400278,
+   "question_id": 152007,
+   "label": "C",
+   "text": "$-38$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400279,
+   "question_id": 152007,
+   "label": "D",
+   "text": "$-2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400280,
+   "question_id": 152008,
+   "label": "A",
+   "text": "$y=\\dfrac{x}{x^2 + 1}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400281,
+   "question_id": 152008,
+   "label": "B",
+   "text": "$y=\\dfrac{2x+1}{2-x}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400282,
+   "question_id": 152008,
+   "label": "C",
+   "text": "$y=x^4 - 3x^2 + 2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400283,
+   "question_id": 152008,
+   "label": "D",
+   "text": "$y=\\dfrac{1}{x}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400284,
+   "question_id": 152009,
+   "label": "A",
+   "text": "$y={{x}^{3}}-x+3$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400285,
+   "question_id": 152009,
+   "label": "B",
+   "text": "$y=-{{x}^{4}}+2{{x}^{2}}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400286,
+   "question_id": 152009,
+   "label": "C",
+   "text": "$y=3{{x}^{4}}-6{{x}^{2}}+3$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400287,
+   "question_id": 152009,
+   "label": "D",
+   "text": "$y={{x}^{3}}-x$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400288,
+   "question_id": 152010,
+   "label": "A",
+   "text": "$k = 0$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400289,
+   "question_id": 152010,
+   "label": "B",
+   "text": "$k = 4$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400290,
+   "question_id": 152010,
+   "label": "C",
+   "text": "$k = 2$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400291,
+   "question_id": 152010,
+   "label": "D",
+   "text": "$k = 1.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400292,
+   "question_id": 152011,
+   "label": "A",
+   "text": "$(2;\\,-3;\\,1)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400293,
+   "question_id": 152011,
+   "label": "B",
+   "text": "$(1;\\,-3;\\,2)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400294,
+   "question_id": 152011,
+   "label": "C",
+   "text": "$(1;\\,2;\\,-3)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400295,
+   "question_id": 152011,
+   "label": "D",
+   "text": "$(2;\\,1;\\,-3)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400296,
+   "question_id": 152012,
+   "label": "A",
+   "text": "$5a\\sqrt{3}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400297,
+   "question_id": 152012,
+   "label": "B",
+   "text": "$5a$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400298,
+   "question_id": 152012,
+   "label": "C",
+   "text": "$10a$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400299,
+   "question_id": 152012,
+   "label": "D",
+   "text": "$\\dfrac{5a\\sqrt{3}}{2}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400300,
+   "question_id": 152013,
+   "label": "A",
+   "text": "$(3;9)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400301,
+   "question_id": 152013,
+   "label": "B",
+   "text": "$(2;10)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400302,
+   "question_id": 152013,
+   "label": "C",
+   "text": "$(-1;1)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400303,
+   "question_id": 152013,
+   "label": "D",
+   "text": "$(-3;0)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400304,
+   "question_id": 152014,
+   "label": "A",
+   "text": "$2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400305,
+   "question_id": 152014,
+   "label": "B",
+   "text": "$1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400306,
+   "question_id": 152014,
+   "label": "C",
+   "text": "$4$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400307,
+   "question_id": 152014,
+   "label": "D",
+   "text": "$3$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400308,
+   "question_id": 152015,
+   "label": "A",
+   "text": "$17$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400309,
+   "question_id": 152015,
+   "label": "B",
+   "text": "$15$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400310,
+   "question_id": 152015,
+   "label": "C",
+   "text": "$16$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400311,
+   "question_id": 152015,
+   "label": "D",
+   "text": "$14$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400312,
+   "question_id": 152016,
+   "label": "A",
+   "text": "$26,(6).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400313,
+   "question_id": 152016,
+   "label": "B",
+   "text": "$32,(3).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400314,
+   "question_id": 152016,
+   "label": "C",
+   "text": "$33,9.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400315,
+   "question_id": 152016,
+   "label": "D",
+   "text": "$30,4.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400316,
+   "question_id": 152017,
+   "label": "A",
+   "text": "$\\overrightarrow{x}=(4;\\,-3;\\,7 )$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400317,
+   "question_id": 152017,
+   "label": "B",
+   "text": "$\\overrightarrow{x}=(-1;\\,9;\\,11 )$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400318,
+   "question_id": 152017,
+   "label": "C",
+   "text": "$\\overrightarrow{x}=(-2;\\,4;\\,4 )$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400319,
+   "question_id": 152017,
+   "label": "D",
+   "text": "$\\overrightarrow{x}=(-4;\\,9;\\,11 )$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400320,
+   "question_id": 152019,
+   "label": "a",
+   "text": "Giá trị đại diện của nhóm $[ 15;16 )$ là $15,5$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400321,
+   "question_id": 152019,
+   "label": "b",
+   "text": "Số trung bình của mẫu số liệu trên là $16,25$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400322,
+   "question_id": 152019,
+   "label": "c",
+   "text": "Phương sai của mẫu số liệu trên là $0,9875$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400323,
+   "question_id": 152019,
+   "label": "d",
+   "text": "Độ lệch chuẩn của mẫu số liệu trên là $\\dfrac{\\sqrt{395}}{20}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400324,
+   "question_id": 152020,
+   "label": "a",
+   "text": "Số lượng xe máy điện của cửa hàng được bán ra trong tháng đầu là $40$ xe.",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400325,
+   "question_id": 152020,
+   "label": "b",
+   "text": "Từ tháng thứ ba trở đi thì số lượng xe bán ra trong tháng đạt mức lớn hơn hoặc bằng $45$ xe/tháng",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400326,
+   "question_id": 152020,
+   "label": "c",
+   "text": "Nếu xem $y=f(x)$ là một hàm số xác định trên $\\left[ 1;+∞ \\right)$ thì đường tiệm cận ngang của đồ thị hàm số $y=f(x)$ là $y=0$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400327,
+   "question_id": 152020,
+   "label": "d",
+   "text": "Khi $x$ càng lớn thì số lượng xe bán ra càng tiến gần đến mức $50$ xe/tháng.",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400328,
+   "question_id": 152021,
+   "label": "a",
+   "text": "Có đúng $3$ vectơ khác $\\overrightarrow{AA'}$ có điểm đầu và điểm cuối là các đỉnh của hình lăng trụ bằng với $\\overrightarrow{AA'}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400329,
+   "question_id": 152021,
+   "label": "b",
+   "text": "$ | \\overrightarrow{AD} - \\overrightarrow{AB} | = a\\sqrt{2}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400330,
+   "question_id": 152021,
+   "label": "c",
+   "text": "Gọi $O$ là tâm của đáy $ABCD$ , ta có $\\overrightarrow{A'O} = \\overrightarrow{A'A} + \\dfrac{1}{2}\\overrightarrow{AB} + \\dfrac{1}{2}\\overrightarrow{AD}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400331,
+   "question_id": 152021,
+   "label": "d",
+   "text": "$\\overrightarrow{BD} × \\overrightarrow{A'C'} = a^2$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400332,
+   "question_id": 152028,
+   "label": "A",
+   "text": "$(-∞; 0)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400333,
+   "question_id": 152028,
+   "label": "B",
+   "text": "$(0; 4)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400334,
+   "question_id": 152028,
+   "label": "C",
+   "text": "$(-∞; 4)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400335,
+   "question_id": 152028,
+   "label": "D",
+   "text": "$(4; +∞)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400336,
+   "question_id": 152029,
+   "label": "A",
+   "text": "$0.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400337,
+   "question_id": 152029,
+   "label": "B",
+   "text": "$3$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400338,
+   "question_id": 152029,
+   "label": "C",
+   "text": "$5.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400339,
+   "question_id": 152029,
+   "label": "D",
+   "text": "$7$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400340,
+   "question_id": 152030,
+   "label": "A",
+   "text": "$2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400341,
+   "question_id": 152030,
+   "label": "B",
+   "text": "$4$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400342,
+   "question_id": 152030,
+   "label": "C",
+   "text": "$3$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400343,
+   "question_id": 152030,
+   "label": "D",
+   "text": "$1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400344,
+   "question_id": 152031,
+   "label": "A",
+   "text": "$y=x^4 + 3x^2 + 2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400345,
+   "question_id": 152031,
+   "label": "B",
+   "text": "$y=\\dfrac49x^3 - 2x^2 + 2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400346,
+   "question_id": 152031,
+   "label": "C",
+   "text": "$y=-x^3 + 3x^2 + 2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400347,
+   "question_id": 152031,
+   "label": "D",
+   "text": "$y=\\dfrac{x+1}{x-2}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400348,
+   "question_id": 152032,
+   "label": "A",
+   "text": "$\\overrightarrow{AM} = \\overrightarrow{a} - \\overrightarrow{c} + \\frac{1}{2}\\overrightarrow{b}$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400349,
+   "question_id": 152032,
+   "label": "B",
+   "text": "$\\overrightarrow{AM} = \\overrightarrow{a} + \\overrightarrow{c} - \\frac{1}{2}\\overrightarrow{b}$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400350,
+   "question_id": 152032,
+   "label": "C",
+   "text": "$\\overrightarrow{AM} = \\overrightarrow{b} + \\overrightarrow{c} - \\frac{1}{2}\\overrightarrow{a}$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400351,
+   "question_id": 152032,
+   "label": "D",
+   "text": "$\\overrightarrow{AM} = \\overrightarrow{b} - \\overrightarrow{a} + \\frac{1}{2}\\overrightarrow{c}$.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400352,
+   "question_id": 152033,
+   "label": "A",
+   "text": "$10 + 3\\sqrt{2}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400353,
+   "question_id": 152033,
+   "label": "B",
+   "text": "$\\dfrac{\\sqrt{34}}{2}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400354,
+   "question_id": 152033,
+   "label": "C",
+   "text": "$10$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400355,
+   "question_id": 152033,
+   "label": "D",
+   "text": "$\\sqrt{34}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400356,
+   "question_id": 152034,
+   "label": "A",
+   "text": "$I(-1 ; 3 ; 1).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400357,
+   "question_id": 152034,
+   "label": "B",
+   "text": "$I(2 ;-1 ;-4).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400358,
+   "question_id": 152034,
+   "label": "C",
+   "text": "$I(-1 ;-3 ; 1).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400359,
+   "question_id": 152034,
+   "label": "D",
+   "text": "$I(-2 ; 1 ; 4).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400360,
+   "question_id": 152035,
+   "label": "A",
+   "text": "$1\\,213$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400361,
+   "question_id": 152035,
+   "label": "B",
+   "text": "$1\\,103$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400362,
+   "question_id": 152035,
+   "label": "C",
+   "text": "$1\\,013$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400363,
+   "question_id": 152035,
+   "label": "D",
+   "text": "$1\\,113$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400364,
+   "question_id": 152036,
+   "label": "A",
+   "text": "$y=3x-2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400365,
+   "question_id": 152036,
+   "label": "B",
+   "text": "$y=-2x+1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400366,
+   "question_id": 152036,
+   "label": "C",
+   "text": "$y=-3x-2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400367,
+   "question_id": 152036,
+   "label": "D",
+   "text": "$y=2x+1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400368,
+   "question_id": 152037,
+   "label": "A",
+   "text": "A\nHàm số $y=f(x)$ có $1$ điểm cực đại và $2$ điểm cực tiểu.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400369,
+   "question_id": 152037,
+   "label": "B",
+   "text": "B\nHàm số $y=f(x)$ có $2$ điểm cực đại và $1$ điểm cực tiểu.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400370,
+   "question_id": 152037,
+   "label": "C",
+   "text": "C\nHàm số $y=f(x)$ có $1$ điểm cực đại và $1$ điểm cực tiểu.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400371,
+   "question_id": 152037,
+   "label": "D",
+   "text": "D\nHàm số $y=f(x)$ có $2$ điểm cực đại và $2$ điểm cực tiểu.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400372,
+   "question_id": 152038,
+   "label": "A",
+   "text": "$75$ km/h.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400373,
+   "question_id": 152038,
+   "label": "B",
+   "text": "$25$ km/h.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400374,
+   "question_id": 152038,
+   "label": "C",
+   "text": "$100$ km/h.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400375,
+   "question_id": 152038,
+   "label": "D",
+   "text": "$5$ km/h.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400376,
+   "question_id": 152039,
+   "label": "A",
+   "text": "$5$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400377,
+   "question_id": 152039,
+   "label": "B",
+   "text": "$100$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400378,
+   "question_id": 152039,
+   "label": "C",
+   "text": "$50$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400379,
+   "question_id": 152039,
+   "label": "D",
+   "text": "$20$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400380,
+   "question_id": 152040,
+   "label": "a",
+   "text": "Đạo hàm $C'(v)=\\dfrac{-16 \\, 000}{v^2}+\\dfrac{5}{2}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400381,
+   "question_id": 152040,
+   "label": "b",
+   "text": "$C'(v)=0$ có hai nghiệm.",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400382,
+   "question_id": 152040,
+   "label": "c",
+   "text": "Hàm số đạt cực tiểu tại $v=-80$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400383,
+   "question_id": 152040,
+   "label": "d",
+   "text": "Đồ thị hàm số có tiệm cận đứng $y=0$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400384,
+   "question_id": 152041,
+   "label": "a",
+   "text": "Đạo hàm $P'(R) = \\dfrac{E^{2}(r - R)}{(R + r)^{3}}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400385,
+   "question_id": 152041,
+   "label": "b",
+   "text": "Công suất $P$ đạt cực đại khi $R = r$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400386,
+   "question_id": 152041,
+   "label": "c",
+   "text": "Khi $R$ tăng dần từ $r$ đến $+∞$ , công suất $P$ giảm dần.",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400387,
+   "question_id": 152041,
+   "label": "d",
+   "text": "Giá trị công suất cực đại là $\\dfrac{E^{2}}{2r}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400388,
+   "question_id": 152042,
+   "label": "a",
+   "text": "Khoảng biến thiên của mẫu số liệu ghép nhóm trên là $50$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400389,
+   "question_id": 152042,
+   "label": "b",
+   "text": "Số trung bình cộng của mẫu số liệu ghép nhóm trên là $90$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400390,
+   "question_id": 152042,
+   "label": "c",
+   "text": "Khoảng tứ phân vị của mẫu số liệu ghép nhóm trên là $10$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400391,
+   "question_id": 152042,
+   "label": "d",
+   "text": "Phương sai của mẫu số liệu ghép nhóm trên là $120$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400392,
+   "question_id": 152043,
+   "label": "a",
+   "text": "Hai vectơ $\\overrightarrow{OA}$ và $\\overrightarrow{OC}$ ngược hướng.",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400393,
+   "question_id": 152043,
+   "label": "b",
+   "text": "$ | \\overrightarrow{OB} - \\overrightarrow{OA} | = a\\sqrt{3}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400394,
+   "question_id": 152043,
+   "label": "c",
+   "text": "$\\overrightarrow{SO} = \\dfrac{1}{4}(\\overrightarrow{SA} + \\overrightarrow{SB} + \\overrightarrow{SC} + \\overrightarrow{SD})$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400395,
+   "question_id": 152043,
+   "label": "d",
+   "text": "$\\overrightarrow{SA} × \\overrightarrow{SC} = SO^2 - a^2$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400396,
+   "question_id": 152050,
+   "label": "A",
+   "text": "Nếu trên $K$ , các hàm số $G(x)$ và $F(x)$ là nguyên hàm của $f(x)$ thì tồn tại hằng số $C$ sao cho $F(x)=G(x)+C$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400397,
+   "question_id": 152050,
+   "label": "B",
+   "text": "Nếu $F(x)$ là một nguyên hàm của $f(x)$ trên $K$ thì $f(x)+C$ ( $C$ là hằng số) cũng là một nguyên hàm của $f(x)$ trên $K$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400398,
+   "question_id": 152050,
+   "label": "C",
+   "text": "Mọi hàm số $f(x)$ liên tục trên $K$ đều có nguyên hàm trên $K$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400399,
+   "question_id": 152050,
+   "label": "D",
+   "text": "Nếu $f(x)=g(x)$ trên $K$ thì $\\displaystyle \\int f(x) \\mathrm{d}x=\\displaystyle \\int g(x)\\mathrm{d}x$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400400,
+   "question_id": 152051,
+   "label": "A",
+   "text": "$\\displaystyle \\int f(x)\\mathrm{d}x = -\\dfrac23x^{-\\frac{3}{2}}+\\dfrac{x^{-2}}{2}+C$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400401,
+   "question_id": 152051,
+   "label": "B",
+   "text": "$\\displaystyle \\int f(x)\\mathrm{d}x = \\dfrac23x^{-\\frac{3}{2}}-2x^{-2}+C$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400402,
+   "question_id": 152051,
+   "label": "C",
+   "text": "$\\displaystyle \\int f(x)\\mathrm{d}x = -\\dfrac23x^{-\\frac{3}{2}}-\\dfrac{x^{-2}}{2}+C$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400403,
+   "question_id": 152051,
+   "label": "D",
+   "text": "$\\displaystyle \\int f(x)\\mathrm{d}x = -\\dfrac32x^{-\\frac{3}{2}}-2x^{-2}+C$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400404,
+   "question_id": 152052,
+   "label": "A",
+   "text": "$-1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400405,
+   "question_id": 152052,
+   "label": "B",
+   "text": "$2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400406,
+   "question_id": 152052,
+   "label": "C",
+   "text": "$1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400407,
+   "question_id": 152052,
+   "label": "D",
+   "text": "$4$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400408,
+   "question_id": 152053,
+   "label": "A",
+   "text": "$S= -\\displaystyle\\int\\limits_{a}^{c} f(x)\\,\\mathrm{d}x+\\displaystyle\\int\\limits_{c}^{b} f(x)\\,\\mathrm{d}x$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400409,
+   "question_id": 152053,
+   "label": "B",
+   "text": "$S= \\displaystyle\\int\\limits_{a}^{c} f(x)\\,\\mathrm{d}x+\\displaystyle\\int\\limits_{c}^{b} f(x)\\,\\mathrm{d}x$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400410,
+   "question_id": 152053,
+   "label": "C",
+   "text": "$S= \\displaystyle\\int\\limits_{a}^{b} f(x)\\,\\mathrm{d}x$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400411,
+   "question_id": 152053,
+   "label": "D",
+   "text": "$S= \\left | \\displaystyle\\int\\limits_{a}^{b} f(x)\\,\\mathrm{d}x\\right | $ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400412,
+   "question_id": 152054,
+   "label": "A",
+   "text": "$\\overrightarrow{n}=(9;4;-1)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400413,
+   "question_id": 152054,
+   "label": "B",
+   "text": "$\\overrightarrow{n}=(9;4;1)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400414,
+   "question_id": 152054,
+   "label": "C",
+   "text": "$\\overrightarrow{n}=(4;9;-1)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400415,
+   "question_id": 152054,
+   "label": "D",
+   "text": "$\\overrightarrow{n}=(-1;9;4)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400416,
+   "question_id": 152055,
+   "label": "A",
+   "text": "$x-2y+3z-9=0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400417,
+   "question_id": 152055,
+   "label": "B",
+   "text": "$-x+y-2z+9=0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400418,
+   "question_id": 152055,
+   "label": "C",
+   "text": "$-x+y-2z-9=0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400419,
+   "question_id": 152055,
+   "label": "D",
+   "text": "$x-2y+3z+9=0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400420,
+   "question_id": 152056,
+   "label": "A",
+   "text": "$\\dfrac{14}{3}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400421,
+   "question_id": 152056,
+   "label": "B",
+   "text": "$6$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400422,
+   "question_id": 152056,
+   "label": "C",
+   "text": "$5$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400423,
+   "question_id": 152056,
+   "label": "D",
+   "text": "$4$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400424,
+   "question_id": 152057,
+   "label": "A",
+   "text": "$\\dfrac{1}{4x-2}+C$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400425,
+   "question_id": 152057,
+   "label": "B",
+   "text": "$\\dfrac{-1}{4x-2}+C$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400426,
+   "question_id": 152057,
+   "label": "C",
+   "text": "$\\dfrac{-1}{2x-1}+C$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400427,
+   "question_id": 152057,
+   "label": "D",
+   "text": "$\\dfrac{1}{2x-1}+C$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400428,
+   "question_id": 152058,
+   "label": "A",
+   "text": "$2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400429,
+   "question_id": 152058,
+   "label": "B",
+   "text": "$1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400430,
+   "question_id": 152058,
+   "label": "C",
+   "text": "$-1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400431,
+   "question_id": 152058,
+   "label": "D",
+   "text": "$0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400432,
+   "question_id": 152059,
+   "label": "A",
+   "text": "$6$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400433,
+   "question_id": 152059,
+   "label": "B",
+   "text": "$-4$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400434,
+   "question_id": 152059,
+   "label": "C",
+   "text": "$-6$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400435,
+   "question_id": 152059,
+   "label": "D",
+   "text": "$4$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400436,
+   "question_id": 152060,
+   "label": "A",
+   "text": "$\\dfrac{1}{2}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400437,
+   "question_id": 152060,
+   "label": "B",
+   "text": "$\\dfrac{1}{4}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400438,
+   "question_id": 152060,
+   "label": "C",
+   "text": "$0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400439,
+   "question_id": 152060,
+   "label": "D",
+   "text": "$-\\dfrac{1}{2}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400440,
+   "question_id": 152061,
+   "label": "A",
+   "text": "$14 + 3~\\mathrm{e}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400441,
+   "question_id": 152061,
+   "label": "B",
+   "text": "$4 + 12~\\mathrm{e}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400442,
+   "question_id": 152061,
+   "label": "C",
+   "text": "$12 + 4~\\mathrm{e}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400443,
+   "question_id": 152061,
+   "label": "D",
+   "text": "$3~\\mathrm{e}+14$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400444,
+   "question_id": 152062,
+   "label": "a",
+   "text": "$f(x )=x+5-\\dfrac{7}{x}$ với $x≠ 0$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400445,
+   "question_id": 152062,
+   "label": "b",
+   "text": "$\\displaystyle\\int f(x )\\mathrm{d}x=\\dfrac{x^2}{2}+5x-7\\ln | x | +C$ trên $ℝ\\backslash \\{ 0\\}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400446,
+   "question_id": 152062,
+   "label": "c",
+   "text": "Gọi $F(x )$ là một nguyên hàm của hàm số $f(x )$ và thỏa mãn $F(1 )=5$ . Khi đó\n$F(x )=\\dfrac{x^2}{2}+5x-7\\ln | x | +\\dfrac{1}{2}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400447,
+   "question_id": 152062,
+   "label": "d",
+   "text": "Gọi $G(x )$ là một nguyên hàm của hàm số $f(x )$ . Biết $G(1 )=4$ và $G(3 )+G(-9 )=20$ . Khi đó\n$G(-6 )=a\\ln 2+b\\ln 3+c$ , với $a,\\, b,\\, c$ là các phân số tối giản. Vậy $a+b+c=\\dfrac{2}{3}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400448,
+   "question_id": 152063,
+   "label": "a",
+   "text": "Diện tích hình phẳng giới hạn bởi đồ thị hàm số đã cho, trục hoành và hai đường thẳng $x=0, \\, x=2$ bằng $2$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400449,
+   "question_id": 152063,
+   "label": "b",
+   "text": "Hàm số đã cho có một nguyên hàm là hàm số $G(x)=\\dfrac{x^{4}}{2}-x^{3}+x$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400450,
+   "question_id": 152063,
+   "label": "c",
+   "text": "$F(x)$ là một nguyên hàm của hàm số đã cho thoả mãn $F(2)=2$ , khi đó $F(-1)=\\dfrac{1}{2}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400451,
+   "question_id": 152063,
+   "label": "d",
+   "text": "Với $a ∈[-1 ; 2]$ , hàm số $H(a)=\\displaystyle\\int\\limits_{-1}^{a} f(x) \\mathrm{d}x$ đạt giá trị lớn nhất tại $a=1$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400452,
+   "question_id": 152064,
+   "label": "a",
+   "text": "Toạ độ của điểm $B'$ là $(-6;0;0)$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400453,
+   "question_id": 152064,
+   "label": "b",
+   "text": "Khoảng cách từ $O$ đến mặt phẳng $(BCC'{B}')$ bằng $\\sqrt{3}$ cm.",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400454,
+   "question_id": 152064,
+   "label": "c",
+   "text": "Phương trình mặt phẳng $(ABCD)$ là $z=3$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400455,
+   "question_id": 152064,
+   "label": "d",
+   "text": "Hai mặt phẳng $(BCC'B')$ và $(DCC'D')$ tạo với nhau một góc lớn hơn $70°$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400456,
+   "question_id": 152065,
+   "label": "a",
+   "text": "Mặt phẳng $(\\alpha )$ đi qua điểm $I(1;-1;-2 )$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400457,
+   "question_id": 152065,
+   "label": "b",
+   "text": "Mặt phẳng $(\\alpha )$ có vectơ pháp tuyến là $\\overrightarrow{n}=(-1;1;2 )$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400458,
+   "question_id": 152065,
+   "label": "c",
+   "text": "Phương trình mặt phẳng $(\\alpha )$ có dạng $ax+by+cz-9=0$ . Khi đó $a+b+c=2$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400459,
+   "question_id": 152065,
+   "label": "d",
+   "text": "Khoảng cách từ $C(0;-1;2 )$ đến mặt phẳng $(\\alpha )$ là $\\dfrac{\\sqrt{6}}{6}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400460,
+   "question_id": 152072,
+   "label": "A",
+   "text": "$(1;+∞)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400461,
+   "question_id": 152072,
+   "label": "B",
+   "text": "$(-∞ ;-2)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400462,
+   "question_id": 152072,
+   "label": "C",
+   "text": "$(-2;+∞)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400463,
+   "question_id": 152072,
+   "label": "D",
+   "text": "$(-2;1)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400464,
+   "question_id": 152073,
+   "label": "A",
+   "text": "$[ 60;80)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400465,
+   "question_id": 152073,
+   "label": "B",
+   "text": "$[ 20;40)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400466,
+   "question_id": 152073,
+   "label": "C",
+   "text": "$[ 80;100)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400467,
+   "question_id": 152073,
+   "label": "D",
+   "text": "$[ 40;60)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400468,
+   "question_id": 152074,
+   "label": "A",
+   "text": "$f(-3)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400469,
+   "question_id": 152074,
+   "label": "B",
+   "text": "$f(0)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400470,
+   "question_id": 152074,
+   "label": "C",
+   "text": "$f(4)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400471,
+   "question_id": 152074,
+   "label": "D",
+   "text": "$f(2)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400472,
+   "question_id": 152075,
+   "label": "A",
+   "text": "$y=1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400473,
+   "question_id": 152075,
+   "label": "B",
+   "text": "$x=1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400474,
+   "question_id": 152075,
+   "label": "C",
+   "text": "$y=0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400475,
+   "question_id": 152075,
+   "label": "D",
+   "text": "$x=0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400476,
+   "question_id": 152076,
+   "label": "A",
+   "text": "$y=-x^3 - 3x+1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400477,
+   "question_id": 152076,
+   "label": "B",
+   "text": "$y=x^3 - 3x+1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400478,
+   "question_id": 152076,
+   "label": "C",
+   "text": "$y=x^3 + 3x+1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400479,
+   "question_id": 152076,
+   "label": "D",
+   "text": "$y=-x^3 + 3x+1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400480,
+   "question_id": 152077,
+   "label": "A",
+   "text": "$bc&gt;0,\\, ad\\lt 0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400481,
+   "question_id": 152077,
+   "label": "B",
+   "text": "$ac&gt;0,\\, bd&gt;0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400482,
+   "question_id": 152077,
+   "label": "C",
+   "text": "$bd\\lt 0,\\,ad&gt;0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400483,
+   "question_id": 152077,
+   "label": "D",
+   "text": "$ab\\lt 0,\\, cd\\lt 0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400484,
+   "question_id": 152078,
+   "label": "A",
+   "text": "$y=3$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400485,
+   "question_id": 152078,
+   "label": "B",
+   "text": "$y=0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400486,
+   "question_id": 152078,
+   "label": "C",
+   "text": "$x=1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400487,
+   "question_id": 152078,
+   "label": "D",
+   "text": "$x=0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400488,
+   "question_id": 152079,
+   "label": "A",
+   "text": "$\\overrightarrow{AB}+\\overrightarrow{AC}+\\overrightarrow{AD}=3\\overrightarrow{AG}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400489,
+   "question_id": 152079,
+   "label": "B",
+   "text": "$\\overrightarrow{GB}+\\overrightarrow{GC}+\\overrightarrow{GD}=\\overrightarrow{0}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400490,
+   "question_id": 152079,
+   "label": "C",
+   "text": "$\\overrightarrow{AG}-\\overrightarrow{AB}=\\overrightarrow{GC}+\\overrightarrow{GD}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400491,
+   "question_id": 152079,
+   "label": "D",
+   "text": "$\\overrightarrow{AB}+\\overrightarrow{AC}+\\overrightarrow{AD}=4\\overrightarrow{AG}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400492,
+   "question_id": 152080,
+   "label": "A",
+   "text": "$\\dfrac{a}{2}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400493,
+   "question_id": 152080,
+   "label": "B",
+   "text": "$a$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400494,
+   "question_id": 152080,
+   "label": "C",
+   "text": "$\\dfrac{a\\sqrt3}{2}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400495,
+   "question_id": 152080,
+   "label": "D",
+   "text": "$2a$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400496,
+   "question_id": 152081,
+   "label": "A",
+   "text": "$\\dfrac{a^3}{24}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400497,
+   "question_id": 152081,
+   "label": "B",
+   "text": "$\\dfrac{a^3}{6}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400498,
+   "question_id": 152081,
+   "label": "C",
+   "text": "$\\dfrac{a^3}{12}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400499,
+   "question_id": 152081,
+   "label": "D",
+   "text": "$\\dfrac{a^3}{3}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400500,
+   "question_id": 152082,
+   "label": "A",
+   "text": "$150$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400501,
+   "question_id": 152082,
+   "label": "B",
+   "text": "$100$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400502,
+   "question_id": 152082,
+   "label": "C",
+   "text": "$0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400503,
+   "question_id": 152082,
+   "label": "D",
+   "text": "$250$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400504,
+   "question_id": 152083,
+   "label": "A",
+   "text": "$120°$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400505,
+   "question_id": 152083,
+   "label": "B",
+   "text": "$90°$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400506,
+   "question_id": 152083,
+   "label": "C",
+   "text": "$30°$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400507,
+   "question_id": 152083,
+   "label": "D",
+   "text": "$60°$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400508,
+   "question_id": 152084,
+   "label": "a",
+   "text": "Hàm số $y=f(x)$ có hai điểm cực trị.",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400509,
+   "question_id": 152084,
+   "label": "b",
+   "text": "Hàm số $y=f(x)$ đồng biến trên khoảng $(0;+∞)$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400510,
+   "question_id": 152084,
+   "label": "c",
+   "text": "Đường thẳng đi qua hai điểm cực trị của đồ thị $(C)$ có phương trình là $\\Delta: \\, y=2x+1$",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400511,
+   "question_id": 152084,
+   "label": "d",
+   "text": "Đường thẳng $d: \\, y=(2~m-1)x+m+3$ song song với đường thẳng đi qua hai điểm cực trị của đồ thị $(C)$ khi $m=2$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400512,
+   "question_id": 152085,
+   "label": "a",
+   "text": "$f(0)=c$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400513,
+   "question_id": 152085,
+   "label": "b",
+   "text": "${f}'(x)=3x^2 + 2ax+b+c$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400514,
+   "question_id": 152085,
+   "label": "c",
+   "text": "Nếu $f(0)={f}'(0)$ và $f(x) ≥ {f}'(x) \\, \\forall x ≥ -1$ thì $a=2b$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400515,
+   "question_id": 152085,
+   "label": "d",
+   "text": "Nếu $f(0)={f}'(0)$ , $f(x) ≥ {f}'(x) \\forall x≥ -1$ và ${f}'(x)≥ 0\\forall x∈ ℝ$ thì $a∈ \\left[ 4;6 \\right]$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400516,
+   "question_id": 152086,
+   "label": "a",
+   "text": "Tọa độ của điểm $A$ là $(2;-1;5)$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400517,
+   "question_id": 152086,
+   "label": "b",
+   "text": "Gọi $C(a;b;c)$ thỏa mãn $\\Delta ABC$ nhận $G(1;1;1)$ làm trọng tâm. Khi đó $a+b+c=-4$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400518,
+   "question_id": 152086,
+   "label": "c",
+   "text": "Nếu $A,B,M(x;y;1)$ thẳng hàng thì tổng $x+y=3$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400519,
+   "question_id": 152086,
+   "label": "d",
+   "text": "Cho $N∈ (Oxy)$ để $\\Delta ABN$ vuông cân tại $A$ . Tổng hoành độ và tung độ của điểm $N$ bằng $3$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400520,
+   "question_id": 152087,
+   "label": "a",
+   "text": "Thể tích khối chóp $A.A'B'D'$ bằng $28$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400521,
+   "question_id": 152087,
+   "label": "b",
+   "text": "Góc giữa đường thẳng $AC'$ và mặt phẳng $(A'B'C'D')$ là $\\widehat{AC'A'}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400522,
+   "question_id": 152087,
+   "label": "c",
+   "text": "Khoảng cách từ điểm $A$ đến mặt phẳng $(BB'C'C)$ bằng $3$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400523,
+   "question_id": 152087,
+   "label": "d",
+   "text": "Khoảng cách giữa hai đường thẳng $AD'$ và $DC'$ bằng $\\dfrac{28\\sqrt{29}}{87}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400524,
+   "question_id": 152094,
+   "label": "A",
+   "text": "không tiệm cận.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400525,
+   "question_id": 152094,
+   "label": "B",
+   "text": "một tiệm cận.",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400526,
+   "question_id": 152094,
+   "label": "C",
+   "text": "tiệm cận đứng $x=3$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400527,
+   "question_id": 152094,
+   "label": "D",
+   "text": "hai tiệm cận ngang $y=2; \\, y=-2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400528,
+   "question_id": 152095,
+   "label": "A",
+   "text": "$S=\\dfrac{68}{3}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400529,
+   "question_id": 152095,
+   "label": "B",
+   "text": "$S=\\dfrac{56}{3}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400530,
+   "question_id": 152095,
+   "label": "C",
+   "text": "$S=\\dfrac{37}{3}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400531,
+   "question_id": 152095,
+   "label": "D",
+   "text": "$S=\\dfrac{64}{3}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400532,
+   "question_id": 152096,
+   "label": "A",
+   "text": "$\\Big(12;\\,-2;\\,\\dfrac{9}{2} \\Big).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400533,
+   "question_id": 152096,
+   "label": "B",
+   "text": "$\\Big(10;\\,-5;\\,\\dfrac{9}{2} \\Big).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400534,
+   "question_id": 152096,
+   "label": "C",
+   "text": "$(12;\\,-5;\\,9).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400535,
+   "question_id": 152096,
+   "label": "D",
+   "text": "$\\Big(12;\\,-5;\\,\\dfrac{9}{2} \\Big).$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400536,
+   "question_id": 152097,
+   "label": "A",
+   "text": "$\\overrightarrow{n_3}=(2;-5;1)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400537,
+   "question_id": 152097,
+   "label": "B",
+   "text": "$\\overrightarrow{n_1}=(2;5;1)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400538,
+   "question_id": 152097,
+   "label": "C",
+   "text": "$\\overrightarrow{n_2}=(-2;5;1)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400539,
+   "question_id": 152097,
+   "label": "D",
+   "text": "$\\overrightarrow{n_4}=(2;5;-1)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400540,
+   "question_id": 152098,
+   "label": "A",
+   "text": "$(0;0;2)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400541,
+   "question_id": 152098,
+   "label": "B",
+   "text": "$(8;0;0)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400542,
+   "question_id": 152098,
+   "label": "C",
+   "text": "$(0;1;2)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400543,
+   "question_id": 152098,
+   "label": "D",
+   "text": "$(0;1;0)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400544,
+   "question_id": 152099,
+   "label": "A",
+   "text": "$\\left\\{ \\begin{aligned} &amp; x=3 + 2~t \\\\ &amp; y=-1 + 4~t \\\\ &amp; z=4 + 5~t \\\\ \\end{aligned} \\right.$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400545,
+   "question_id": 152099,
+   "label": "B",
+   "text": "$\\left\\{ \\begin{aligned} &amp; x=3 - 2~t \\\\ &amp; y=1 + 4~t \\\\ &amp; z=4 + 5~t \\\\ \\end{aligned} \\right.$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400546,
+   "question_id": 152099,
+   "label": "C",
+   "text": "$\\left\\{ \\begin{aligned} &amp; x=-2 + 3~t \\\\ &amp; y=4-t \\\\ &amp; z=5 + 4~t \\\\ \\end{aligned} \\right.$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400547,
+   "question_id": 152099,
+   "label": "D",
+   "text": "$\\left\\{ \\begin{aligned} &amp; x=3 - 2~t \\\\ &amp; y=-1 + 4~t \\\\ &amp; z=4 + 5~t \\\\ \\end{aligned} \\right.$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400548,
+   "question_id": 152100,
+   "label": "A",
+   "text": "$(x+2)^2+(y-1)^2+(z+3)^2=16$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400549,
+   "question_id": 152100,
+   "label": "B",
+   "text": "$(x-2)^2+(y+1)^2+(z-3)^2=16$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400550,
+   "question_id": 152100,
+   "label": "C",
+   "text": "$(x-2)^2+(y+1)^2+(z-3)^2=4$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400551,
+   "question_id": 152100,
+   "label": "D",
+   "text": "$(x+2)^2+(y-1)^2+(z+3)^2=4$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400552,
+   "question_id": 152101,
+   "label": "A",
+   "text": "$\\dfrac{6}{7}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400553,
+   "question_id": 152101,
+   "label": "B",
+   "text": "$\\dfrac{1}{7}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400554,
+   "question_id": 152101,
+   "label": "C",
+   "text": "$\\dfrac{3}{7}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400555,
+   "question_id": 152101,
+   "label": "D",
+   "text": "$\\dfrac{1}{2}$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400556,
+   "question_id": 152102,
+   "label": "A",
+   "text": "$\\ln8 + 1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400557,
+   "question_id": 152102,
+   "label": "B",
+   "text": "$2\\ln3 + 2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400558,
+   "question_id": 152102,
+   "label": "C",
+   "text": "$4\\ln2 + 1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400559,
+   "question_id": 152102,
+   "label": "D",
+   "text": "$2\\ln4$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400560,
+   "question_id": 152103,
+   "label": "A",
+   "text": "$4$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400561,
+   "question_id": 152103,
+   "label": "B",
+   "text": "$3$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400562,
+   "question_id": 152103,
+   "label": "C",
+   "text": "$1$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400563,
+   "question_id": 152103,
+   "label": "D",
+   "text": "$2$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400564,
+   "question_id": 152104,
+   "label": "A",
+   "text": "$x+y+z-6=0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400565,
+   "question_id": 152104,
+   "label": "B",
+   "text": "$2x+y-2z+5=0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400566,
+   "question_id": 152104,
+   "label": "C",
+   "text": "$x+3y-z+1=0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400567,
+   "question_id": 152104,
+   "label": "D",
+   "text": "$x+2y+2z-5=0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400568,
+   "question_id": 152105,
+   "label": "A",
+   "text": "$0,9$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400569,
+   "question_id": 152105,
+   "label": "B",
+   "text": "$0,975$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400570,
+   "question_id": 152105,
+   "label": "C",
+   "text": "$0,575$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400571,
+   "question_id": 152105,
+   "label": "D",
+   "text": "$0,5$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400572,
+   "question_id": 152106,
+   "label": "a",
+   "text": "Điều kiện của $x$ là $0\\lt x\\lt \\dfrac{3}{2}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400573,
+   "question_id": 152106,
+   "label": "b",
+   "text": "Diện tích mặt đáy của chiếc hộp là $(3 - 2x)(5 - 2x)$ dm ² .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400574,
+   "question_id": 152106,
+   "label": "c",
+   "text": "Thể tích của chiếc hộp là $4x^3 - 16x^2 + 15$ dm ³ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400575,
+   "question_id": 152106,
+   "label": "d",
+   "text": "Với $x=\\dfrac{8-\\sqrt{19}}{6}$ thì chiếc hộp có thể tích lớn nhất.",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400576,
+   "question_id": 152107,
+   "label": "a",
+   "text": "Mặt cầu $(S)$ có tâm $I(2;0;-2)$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400577,
+   "question_id": 152107,
+   "label": "b",
+   "text": "Phương trình mặt cầu $(S): \\, (x+2)^2+y^2+(z-2)^2=9$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400578,
+   "question_id": 152107,
+   "label": "c",
+   "text": "Điểm $M(0;1;-5)$ nằm trong mặt cầu $(S)$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400579,
+   "question_id": 152107,
+   "label": "d",
+   "text": "Mặt cầu $(S)$ có cùng bán kính với mặt cầu $(S')$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400580,
+   "question_id": 152108,
+   "label": "a",
+   "text": "Chi phí để làm cả hai phần gần bằng $11\\,\\,445\\,000$ đồng.",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400581,
+   "question_id": 152108,
+   "label": "b",
+   "text": "Diện tích hình chữ nhật $CDEF$ là $6$ m ² .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400582,
+   "question_id": 152108,
+   "label": "c",
+   "text": "Chi phí để làm phần khung hoa sắt là $3$ triệu $600$ nghìn đồng.",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400583,
+   "question_id": 152108,
+   "label": "d",
+   "text": "Diện tích phần khung hoa sắt là $4$ m ² .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400584,
+   "question_id": 152109,
+   "label": "a",
+   "text": "Gọi $A_i$ là biến cố \"vận động viên thứ $i$ ném bóng trúng rổ\" thì $P(A_1)=x; \\, P(A_2)=0,8; \\, P(A_3)=y$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400585,
+   "question_id": 152109,
+   "label": "b",
+   "text": "Xác suất để vận động viên thứ hai ném trúng rổ khi vận động viên thứ nhất ném trúng rổ là $0,8$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400586,
+   "question_id": 152109,
+   "label": "c",
+   "text": "Xác suất để vận động viên thứ hai không ném trúng rổ khi vận động viên thứ ba ném trúng rổ là $0,2$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400587,
+   "question_id": 152109,
+   "label": "d",
+   "text": "Biết xác suất để ít nhất một trong ba vận động viên ném bóng trúng rổ là $0,992$ và xác suất để cả ba vận động viên ném bóng trúng rổ là $0,432$ . Xác suất để có đúng một vận động viên không ném bóng trúng rổ là $0,445$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400588,
+   "question_id": 152116,
+   "label": "A",
+   "text": "$0,1997.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400589,
+   "question_id": 152116,
+   "label": "B",
+   "text": "$0,1972.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400590,
+   "question_id": 152116,
+   "label": "C",
+   "text": "$0,1963.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400591,
+   "question_id": 152116,
+   "label": "D",
+   "text": "$0,1994.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400592,
+   "question_id": 152117,
+   "label": "A",
+   "text": "$7,5$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400593,
+   "question_id": 152117,
+   "label": "B",
+   "text": "$4,5$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400594,
+   "question_id": 152117,
+   "label": "C",
+   "text": "$6$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400595,
+   "question_id": 152117,
+   "label": "D",
+   "text": "$6,25$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400596,
+   "question_id": 152118,
+   "label": "A",
+   "text": "$I(-3;1;-2), \\, R=4.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400597,
+   "question_id": 152118,
+   "label": "B",
+   "text": "$I(-3;1;-2), \\, R=2.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400598,
+   "question_id": 152118,
+   "label": "C",
+   "text": "$I(3;-1;2), \\, R=2.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400599,
+   "question_id": 152118,
+   "label": "D",
+   "text": "$I(3;-1;2), \\, R=4.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400600,
+   "question_id": 152119,
+   "label": "A",
+   "text": "$\\left\\{ \\begin{aligned} &amp; x=2 + 2~t \\\\ &amp; y=-1 \\\\ &amp; z=-1+t \\\\ \\end{aligned} \\right.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400601,
+   "question_id": 152119,
+   "label": "B",
+   "text": "$\\left\\{ \\begin{aligned} &amp; x=2 + 2~t \\\\ &amp; y=-1 \\\\ &amp; z=1-t \\\\ \\end{aligned} \\right.$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400602,
+   "question_id": 152119,
+   "label": "C",
+   "text": "$\\left\\{ \\begin{aligned} &amp; x=2 + 2~t \\\\ &amp; y=-t \\\\ &amp; z=1-t \\\\ \\end{aligned} \\right.$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400603,
+   "question_id": 152119,
+   "label": "D",
+   "text": "$\\left\\{ \\begin{aligned} &amp; x=2 + 2~t \\\\ &amp; y=-t \\\\ &amp; z=-1+t \\\\ \\end{aligned} \\right.$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400604,
+   "question_id": 152120,
+   "label": "A",
+   "text": "$x+3y+4z-26=0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400605,
+   "question_id": 152120,
+   "label": "B",
+   "text": "$x+3y+4z-7=0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400606,
+   "question_id": 152120,
+   "label": "C",
+   "text": "$x+y+2z-3=0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400607,
+   "question_id": 152120,
+   "label": "D",
+   "text": "$x+y+2z-6=0$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400608,
+   "question_id": 152121,
+   "label": "A",
+   "text": "$(0;2;-3)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400609,
+   "question_id": 152121,
+   "label": "B",
+   "text": "$(2;0;3)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400610,
+   "question_id": 152121,
+   "label": "C",
+   "text": "$(2;0;-3)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400611,
+   "question_id": 152121,
+   "label": "D",
+   "text": "$(2;-3;0)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400612,
+   "question_id": 152122,
+   "label": "A",
+   "text": "$(1;5;2)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400613,
+   "question_id": 152122,
+   "label": "B",
+   "text": "$(1;7;2)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400614,
+   "question_id": 152122,
+   "label": "C",
+   "text": "$(1;7;3)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400615,
+   "question_id": 152122,
+   "label": "D",
+   "text": "$(3;7;2)$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400616,
+   "question_id": 152123,
+   "label": "A",
+   "text": "$F(x)=\\dfrac{1}{2}\\ln \\left | 2x+1 \\right | +C$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400617,
+   "question_id": 152123,
+   "label": "B",
+   "text": "$F(x)=2\\ln \\left | 2x+1 \\right | +C$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400618,
+   "question_id": 152123,
+   "label": "C",
+   "text": "$F(x)=\\dfrac{1}{2}\\ln (2x+1)+C$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400619,
+   "question_id": 152123,
+   "label": "D",
+   "text": "$F(x)=\\ln \\left | 2x+1 \\right | +C$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400620,
+   "question_id": 152124,
+   "label": "A",
+   "text": "$28$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400621,
+   "question_id": 152124,
+   "label": "B",
+   "text": "$22$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400622,
+   "question_id": 152124,
+   "label": "C",
+   "text": "$26$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400623,
+   "question_id": 152124,
+   "label": "D",
+   "text": "$20$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400624,
+   "question_id": 152125,
+   "label": "A",
+   "text": "$0,3$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400625,
+   "question_id": 152125,
+   "label": "B",
+   "text": "$0,5$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400626,
+   "question_id": 152125,
+   "label": "C",
+   "text": "$0,4$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400627,
+   "question_id": 152125,
+   "label": "D",
+   "text": "$0,24$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400628,
+   "question_id": 152126,
+   "label": "A",
+   "text": "$\\dfrac{1}{2}.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400629,
+   "question_id": 152126,
+   "label": "B",
+   "text": "$-\\dfrac{1}{2}.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400630,
+   "question_id": 152126,
+   "label": "C",
+   "text": "$1.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400631,
+   "question_id": 152126,
+   "label": "D",
+   "text": "$0.$",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400632,
+   "question_id": 152127,
+   "label": "A",
+   "text": "$S=-\\displaystyle\\int\\limits_{-1}^{1} f(x)\\mathrm{d}x+\\displaystyle\\int\\limits_{1}^{5} f(x)\\mathrm{d}x$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400633,
+   "question_id": 152127,
+   "label": "B",
+   "text": "$S=\\displaystyle\\int\\limits_{-1}^{1} f(x)\\mathrm{d}x-\\displaystyle\\int\\limits_{1}^{5} f(x)\\mathrm{d}x$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400634,
+   "question_id": 152127,
+   "label": "C",
+   "text": "$S=-\\displaystyle\\int\\limits_{-1}^{1} f(x)\\mathrm{d}x-\\displaystyle\\int\\limits_{1}^{5} f(x)\\mathrm{d}x$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400635,
+   "question_id": 152127,
+   "label": "D",
+   "text": "$S=\\displaystyle\\int\\limits_{-1}^{1} f(x)\\mathrm{d}x+\\displaystyle\\int\\limits_{1}^{5} f(x)\\mathrm{d}x$ .",
+   "is_correct": 0,
+   "image_path": null
+  },
+  {
+   "id": 400636,
+   "question_id": 152128,
+   "label": "a",
+   "text": "Xác suất để vận động viên này thuộc đội $I$ là $0,8$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400637,
+   "question_id": 152128,
+   "label": "b",
+   "text": "Xác suất để vận động viên được chọn đạt huy chương đồng là $\\dfrac{5}{7}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400638,
+   "question_id": 152128,
+   "label": "c",
+   "text": "Biết vận động viên được chọn đạt huy chương đồng, xác suất để người này thuộc đội $II$ là $0,48$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400639,
+   "question_id": 152128,
+   "label": "d",
+   "text": "Biết vận động viên được chọn đạt huy chương đồng, xác suất để người này thuộc đội $I$ là $\\dfrac{12}{25}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400640,
+   "question_id": 152129,
+   "label": "a",
+   "text": "Tứ phân vị thứ hai của dãy số liệu là: ${{Q}_{2}}=14.$",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400641,
+   "question_id": 152129,
+   "label": "b",
+   "text": "Tứ phân vị thứ ba của dãy số liệu là ${{Q}_{3}}=11,5.$",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400642,
+   "question_id": 152129,
+   "label": "c",
+   "text": "Tổng hợp lại dãy số liệu trên vào bảng tần số ghép nhóm ta có: Điểm số | $[6;11)$ | $[11;16)$ | $[16;21)$ | $[21;26)$",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400643,
+   "question_id": 152129,
+   "label": "d",
+   "text": "Ước lượng tứ phân vị của số liệu ở bảng tần số ghép nhóm trên ta được tứ phân vị thứ hai của mẫu số liệu là ${{Q}_{2}}=8,25$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400644,
+   "question_id": 152130,
+   "label": "a",
+   "text": "Phương trình đường thẳng $(OA):\\dfrac{x}{1}=\\dfrac{y}{2}=\\dfrac{z}{2}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400645,
+   "question_id": 152130,
+   "label": "b",
+   "text": "Vectơ $\\overrightarrow{n}=(2;-1;1)$ là vectơ pháp tuyến của mặt phẳng $(MNK)$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400646,
+   "question_id": 152130,
+   "label": "c",
+   "text": "Khoảng cách điểm $O$ đến mặt phẳng $(MNK)$ bằng $\\dfrac{\\sqrt{6}}{3}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400647,
+   "question_id": 152130,
+   "label": "d",
+   "text": "Mặt phẳng $(P): \\, ax+by+cz-1=0$ là mặt phẳng đi qua điểm $A$ sao cho $d(O,(P))$ lớn nhất. Khi đó giá trị $a+b+c$ bằng $9$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400648,
+   "question_id": 152131,
+   "label": "a",
+   "text": "$f(x)$ là một nguyên hàm của hàm số $g(x)=2x-5$ trên $ℝ$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400649,
+   "question_id": 152131,
+   "label": "b",
+   "text": "${{S}_{1}}=\\dfrac{11}{6}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400650,
+   "question_id": 152131,
+   "label": "c",
+   "text": "${{S}_{1}}=\\displaystyle\\int\\limits_0^{4}f(x)\\mathrm{d}x-{{S}_{2}}$ .",
+   "is_correct": null,
+   "image_path": null
+  },
+  {
+   "id": 400651,
+   "question_id": 152131,
+   "label": "d",
+   "text": "Biết đường thẳng $d: \\, y=x+m$ , ( $m$ là tham số) cắt đồ thị $y=f(x)$ tại hai điểm phân biệt và diện tích hình phẳng giới hạn bởi $d$ và $(P)$ bằng $\\dfrac{4}{3}$ . Khi đó tổng các giá trị của tham số $m$ bằng $-4$ .",
+   "is_correct": null,
+   "image_path": null
   }
  ],
  "question_topics": [],
