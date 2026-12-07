@@ -99,9 +99,11 @@ input[type=checkbox], input[type=radio]{cursor:pointer}
    * không còn ngưỡng bề ngang — cửa sổ hẹp vẫn dính mép, chỉ thu gọn thành hai ô mũi tên;
    * không dán nút vào dải "Câu N" (`--pager-mid`) nữa: tâm dải thường sát đỉnh, còn người
      dùng muốn tâm vùng đọc. Tâm = giữa khối dính đỉnh và đáy cửa sổ, `--fixed-top` +
-     `--site-top-h` do static/js/common.js đo (mặc định 108 + 120 ở common.css);
-   * `+60px` sàn chắn: nút "Lên đầu trang" cũng đứng ở `top:50%` mép phải (common.css), hai
-     tâm phải cách nhau hơn nửa chiều cao cộng lại (22 + 26 = 48px) mọi lúc.
+     `--site-top-h` do static/js/common.js đo (mặc định 206 + 0 ở common.css, :root);
+   * `+60px` sàn chắn: mũi tên luôn thấp hơn tâm cửa sổ, nhường nửa trên cho dải "Câu N";
+     nút "Lên đầu trang" cũng ghim mép phải nên chỗ đứng của nó KHÔNG cố định —
+     `anchor()` trong question_pager.js giải khoảng trống còn lại và ghi `--pager-top`
+     (hai tâm phải cách nhau hơn nửa chiều cao cộng lại: 22 + 26 + 8 = 56px).
    `fixed` chứ không `absolute`: khối có vị trí gần nhất là chính trang nên `absolute` trôi khi
    cuộn; không tổ tiên nào đặt transform/filter/will-change nên `fixed` neo theo cửa sổ.
    z-index 4: trên `.exam-chrome` (3), vẫn dưới overlay/modal (>= 2000). */

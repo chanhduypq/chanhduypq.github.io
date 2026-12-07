@@ -23,6 +23,7 @@
     var span = document.createElement("span");
     span.className = "ps-bubble";
     span.textContent = text;
+    mathIn(span);
     wrap.appendChild(span);
     var time = document.createElement("span");
     time.className = "ps-time";
@@ -34,12 +35,24 @@
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
 
+  /* Bóng nói và danh sách câu hỏi dựng chữ bằng `textContent`, nên `$...$` chưa ai render:
+     KaTeX chỉ quét một lần lúc tải trang (`renderPageMath(document.body)` ở common.js), còn
+     nút JS vừa gắn vào thì xuất hiện SAU lượt quét đó. Gọi lại theo từng nút —
+     `renderPageMath` thay text node bằng span KaTeX chứ không nạp HTML người dùng gõ, nên quy
+     tắc "không dựng HTML từ chữ người dùng" ở đầu tệp vẫn nguyên. */
+  function mathIn(node) {
+    if (node && window.renderPageMath) window.renderPageMath(node);
+    return node;
+  }
+
   /* Cùng khuôn `utils.TIME_FMT` ("%H:%M:%S %d/%m/%Y"): trang in lịch sử bằng Python còn bóng
-     nói vừa gửi bằng JS — hai định dạng giờ trên cùng một màn hình là lỗi người dùng thấy ngay. */
+     nói vừa gửi bằng JS — hai định dạng giờ trên cùng một màn hình là lỗi người dùng thấy ngay.
+     Lấy giờ Việt Nam trực tiếp (dồn +7 rồi đọc ô UTC) chứ không dùng múi máy: mốc DB đã kẹp
+     +07:00 ở tầng nối, mà `getHours()` theo múi máy khách thì máy đặt UTC in mốc sớm 7 giờ. */
   function nowText() {
-    var d = new Date();
-    return pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()) +
-           " " + pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear();
+    var d = new Date(Date.now() + 7 * 3600 * 1000);
+    return pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds()) +
+           " " + pad(d.getUTCDate()) + "/" + pad(d.getUTCMonth() + 1) + "/" + d.getUTCFullYear();
   }
 
   function clearEmpty() {
@@ -96,6 +109,7 @@
       var target = pending.querySelector(".ps-bubble");
       target.classList.remove("text-muted");
       target.textContent = answer;
+      mathIn(target);
       if (data && data.refused) pending.classList.add("ps-msg-refused");
       var stamp = pending.querySelector(".ps-time");
       if (stamp) stamp.textContent = nowText() +
@@ -139,7 +153,7 @@
       note.textContent = "Có lời giải";
       block.appendChild(note);
     }
-    return block;
+    return mathIn(block);
   }
 
   function viewSet(id) {

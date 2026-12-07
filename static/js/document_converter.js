@@ -6,7 +6,7 @@
   form.setAttribute("data-converter-bound", "1");
 
   /* Ô "Chiều chuyển đổi" (select2 do feature_select2.js sơn): chỉ bật/tắt hướng dẫn tương
-     ứng. Máy chủ tự nhận diện định dạng theo nội dung tệp nên ô không có name — biểu mẫu
+     ứng. Máy chủ tự nhận diện định dạng theo nội dung File/Tập tin nên ô không có name — biểu mẫu
      gửi đúng những trường như trước. */
   var direction = document.getElementById("document-converter-direction");
   var hintWord = document.getElementById("converter-hint-word-pdf");
@@ -85,9 +85,9 @@
     var ext = fileExtension(file.name);
     var expected = expectedExtension(direction.value);
     if (ext === expected) return true;
-    var message = "Tệp bạn chọn là tệp " + (ext === "docx" ? "Word" : ext === "pdf" ? "PDF" : "." + ext)
+    var message = "File/Tập tin bạn chọn là File/Tập tin " + (ext === "docx" ? "Word" : ext === "pdf" ? "PDF" : "." + ext)
       + " (." + ext + "). Chiều chuyển đổi đang là " + directionLabel(direction.value)
-      + ", hãy chọn tệp " + (expected === "pdf" ? "PDF" : "Word .docx")
+      + ", hãy chọn File/Tập tin " + (expected === "pdf" ? "PDF" : "Word .docx")
       + " hoặc đổi chiều chuyển đổi.";
     fileInput.value = "";
     showMismatchModal(message);
@@ -152,12 +152,12 @@
 
     var file = fileInput && fileInput.files && fileInput.files[0];
     if (!file) {
-      showStatus("Hãy chọn một tệp PDF hoặc Word trước khi chuyển đổi.", "warning");
+      showStatus("Hãy chọn một File/Tập tin PDF hoặc Word trước khi chuyển đổi.", "warning");
       return;
     }
 
     /* Bản demo (GitHub Pages) không có máy chủ của hệ thống nên chẳng có gì chuyển đổi
-       được. Nói ngay lý do thay vì gửi tệp đi rồi nhận một lỗi không hiểu nổi. */
+       được. Nói ngay lý do thay vì gửi File/Tập tin đi rồi nhận một lỗi không hiểu nổi. */
     var demoText = window.AIWait ? window.AIWait.demoText() : "";
     if (demoText) {
       showStatus(demoText, "info");
@@ -187,14 +187,14 @@
           var message = payload && payload.message;
           if (!message) {
             message = response.status === 413
-              ? "Tệp vượt quá giới hạn 12 MiB."
-              : "Không thể chuyển đổi tài liệu. Vui lòng kiểm tra tệp và thử lại.";
+              ? "File/Tập tin vượt quá giới hạn 12 MiB."
+              : "Không thể chuyển đổi tài liệu. Vui lòng kiểm tra File/Tập tin và thử lại.";
           }
           throw new Error(message);
         });
       }
       if (!response.ok) {
-        throw new Error("Máy chủ không thể tạo tệp kết quả. Vui lòng thử lại sau.");
+        throw new Error("Máy chủ không thể tạo File/Tập tin kết quả. Vui lòng thử lại sau.");
       }
       var validPdf = contentType.toLowerCase().indexOf("application/pdf") !== -1;
       var validDocx = contentType.toLowerCase().indexOf("wordprocessingml") !== -1;
@@ -208,7 +208,7 @@
           response.headers.get("Content-Disposition"), originalName, pdf
         );
         downloadBlob(blob, filename);
-        showStatus("Đã tạo tệp " + filename + ".", "success");
+        showStatus("Đã tạo File/Tập tin " + filename + ".", "success");
       });
     }).catch(function (error) {
       showStatus(

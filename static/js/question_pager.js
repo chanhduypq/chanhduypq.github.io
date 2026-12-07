@@ -97,9 +97,10 @@
   }
 
   /* Hai nút Trước/Sau LUÔN `position:fixed` ở CHÍNH GIỮA chiều đứng, hình học thuần CSS trong
-     modules/hoc_toan/static/practice.css — không cần JS đo nữa. Cái JS vẫn phải đo là tâm dải
-     "Câu N" (`mid`) vì biến `--pager-gap` dưới đây giữ nút "Lên đầu trang" không chồng xuống
-     vùng câu hỏi; câu nào chưa có dòng `.q-number` thì lấy tâm vùng đọc.
+     modules/hoc_toan/static/practice.css — không cần JS đo nữa. Cái JS vẫn phải đo là chỗ đứng
+     cho nút "Lên đầu trang" (`--pager-top`): nó cũng ghim MÉP PHẢI nên ngồi cùng làn với mũi
+     tên "Sau", và phải tránh cả hai thứ đang che làn đó — dòng "Câu N" của câu đang làm (kẻo
+     mất chữ) lẫn mũi tên (kẻo đè lên nút). Câu nào chưa có dòng `.q-number` thì lấy tâm vùng đọc.
      Toạ độ ghi theo TÀI LIỆU (trừ lại phần cửa sổ đang cuộn): `fixed` đứng yên khi cuộn, lấy
      nguyên `rect.top` thì chỉ cần cuộn xuống footer là số đã lệch khỏi giữa.
      Có KHUNG CHẶN: dưới là khối đỉnh — thiếu thì nút chui mất dưới menu; 40px trên là trần để
@@ -119,6 +120,51 @@
     return px('--fixed-top') + px('--site-top-h');
   }
 
+  /* Nửa chiều cao thật của ba thứ đang tranh nhau LÀN MÉP PHẢI (đo Chromium thật trên đề
+     8840, xem ui_tests/test_pager_geometry.py): nút "Lên đầu trang" 52px, mũi tên Trước/Sau
+     44px, dải "Câu N" 30px. KHE 8px để hai nút kề nhau vẫn đọc ra hai cái riêng. */
+  var TOP_BTN_HALF = 26, ARROW_HALF = 22, BAND_HALF = 15, LANE_GAP = 8;
+
+  /* Tâm mũi tên "Sau" = ĐÚNG công thức `clamp` của practice.css, không đọc `getBoundingClientRect`
+     của nút (lúc `anchor()` chạy thì bố cục của lượt mới có thể chưa xong). Hai bên buộc khớp:
+     ui_tests/test_pager_geometry.py đo tâm nút THẬT rồi so với chính công thức này. */
+  function arrowCenter(tall, keep) {
+    return Math.max(keep + 30,
+                    Math.min(Math.max(0.5 * tall + keep / 2, 0.5 * tall + 60), tall - 30));
+  }
+
+  function laneHit(y, boxes) {
+    for (var i = 0; i < boxes.length; i++) {
+      if (y + TOP_BTN_HALF + LANE_GAP > boxes[i].top &&
+          y - TOP_BTN_HALF - LANE_GAP < boxes[i].bottom) return i;
+    }
+    return -1;
+  }
+
+  /* Đích là 90% chiều cao cửa sổ — luật "cách trên 90%, cách dưới 10%" mà mọi trang đang theo
+     (static/css/common.css). Trúng hộp nào thì nhích LÊN khỏi hộp đó, lặp theo số hộp; dải câu
+     với mũi tên chồng nhau nên vòng sau có thể lại trúng hộp kia. Hết chỗ phía trên thì thử khe
+     DƯỚI hộp cuối; cũng không vừa thì trả -1 (CSS giữ 90%).
+     Mọi ứng viên đều là SỐ NGUYÊN được THỬ lại bằng `laneHit` trước khi nhận, không tin phép làm
+     tròn: đo mock cửa sổ 301px cho thấy `Math.round(154.5)` = 155 đảy tâm vượt mép hộp 0,5px,
+     hở mũi tên "Sau" còn 55.5px thay vì 56px. */
+  function laneTop(tall, keep, boxes) {
+    var floor = keep + TOP_BTN_HALF, ceil = tall - TOP_BTN_HALF;
+    var y = Math.round(Math.min(tall * 0.9, ceil));
+    for (var i = 0; i <= boxes.length && y >= floor; i++) {
+      var hit = laneHit(y, boxes);
+      if (hit < 0) return y;
+      y = Math.floor(boxes[hit].top - LANE_GAP - TOP_BTN_HALF);
+    }
+    var low = 0;
+    for (var j = 0; j < boxes.length; j++) {
+      low = Math.max(low, boxes[j].bottom + LANE_GAP + TOP_BTN_HALF);
+    }
+    low = Math.ceil(low);
+    if (low >= floor && low <= ceil && laneHit(low, boxes) < 0) return low;
+    return -1;
+  }
+
   function anchor(block, area) {
     var de = document.documentElement;
     if (!de || !de.style || !de.style.setProperty) return;
@@ -126,14 +172,22 @@
     if (!src || !src.getBoundingClientRect) return;
     var r = src.getBoundingClientRect();
     if (!r.height) return;   // chua bo cuc thi con so do khong phai chieu cao that
-    var mid = r.top + (window.pageYOffset || 0) + r.height / 2;
     var tall = de.clientHeight || window.innerHeight || 0;
+    if (!tall) return;       // chua do duoc cua so thi khong co nen de tinh
     var keep = topChromeHeight(de) || 90;
-    if (tall) mid = Math.max(keep, Math.min(tall - 40, mid));
-    /* Nút "Lên đầu trang" cao tối đa 52px (nửa 26px), hai nút Trước/Sau cao tối đa 44px (nửa
-       22px). CSS lấy khoảng cách từ tâm dải tới đáy làm sàn, nên khi dải câu nằm sát đáy phải
-       tính theo TÂM ĐÃ KẸP, không theo rect còn ngoài cửa sổ. */
-    de.style.setProperty('--pager-gap', Math.max(80, tall - mid + 49) + 'px');
+    /* Toan bo toa do o day la he CUA SO (khong cong `pageYOffset` nhu ban cu): `--pager-top`
+       neo mot phan tu `fixed`, dung he tai lieu thi cuon trang la nut troi theo, con hai hop
+       can tranh (mui ten + dai cau) cua `fixed` thi dung yen. Trang thi `overflow:hidden` nen
+       hai he giong nhau; trang khac van dung luat 90% cua common.css.
+       Khung chan: `keep` duoi (day nut xuong duoi khoi dinh), `tall - 40` tren (cau dai phai
+       cuon van con duong doi cau). */
+    var mid = Math.max(keep, Math.min(tall - 40, r.top + r.height / 2));
+    var c = arrowCenter(tall, keep);
+    var top = laneTop(tall, keep, [
+      {top: mid - BAND_HALF, bottom: mid + BAND_HALF},
+      {top: c - ARROW_HALF, bottom: c + ARROW_HALF}
+    ]);
+    de.style.setProperty('--pager-top', (top < 0 ? Math.round(tall * 0.9) : top) + 'px');
   }
 
   function fitCurrent(bar) {

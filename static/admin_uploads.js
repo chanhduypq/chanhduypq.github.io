@@ -59,7 +59,7 @@ function syncPrompts() {
 
 function parseUpload() {
   var input = document.getElementById('up-file');
-  if (!input || !input.files || !input.files[0]) { upToast('Hãy chọn file trước'); return; }
+  if (!input || !input.files || !input.files[0]) { upToast('Hãy chọn File/Tập tin trước'); return; }
   var fd = new FormData();
   fd.append('file', input.files[0]);
   var ocr = document.getElementById('up-ocr');

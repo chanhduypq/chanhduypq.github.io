@@ -376,6 +376,17 @@ function withLinksMasked(s, fn) {
   return fn(masked).replace(/\x00VI(\d+)\x00/g, function (m, i) { return keep[parseInt(i)]; });
 }
 
+/* Luật HÀNG NGHÌN chỉ chạy trên ba trang nội dung số ("Học tập", "Bài tập", "Học tập
+   cá nhân"). <body> mang data-vi-thousands="1" do Jinja in ra từ
+   math_symbols.thousands_enabled — hai tầng server/trình duyệt dùng chung một điều kiện
+   để "1.000" không bị một bên đổi, một bên giữ. Ngoài trình duyệt (unit test chạy common.js
+   bằng node, không có DOM) thì giữ nguyên luật cũ. */
+function viThousandsAllowed() {
+  var body = (typeof document !== "undefined" && document.body) || null;
+  if (!body) return true;
+  return body.getAttribute("data-vi-thousands") === "1";
+}
+
 /* Một lượt đổi dấu trên chuỗi KHÔNG chứa công thức/liên kết (đã che sẵn).
    decSep/thouSep khác nhau giữa văn bản thường và LaTeX: trong công thức phải
    bọc dấu bằng {} — "1,5" trần bị KaTeX coi phẩy là dấu câu nên chèn khoảng
@@ -383,15 +394,19 @@ function withLinksMasked(s, fn) {
    hàng nghìn trong công thức dùng "~" (khoảng trắng buộc, bản JS của
    gapUnitsInMath đã dùng ký hiệu này cho số ↔ đơn vị). */
 function viNumbersCore(s, decSep, thouSep) {
-  s = s.replace(VI_DOT_GROUP_RE, function (m) {
-    if (/^0\.\d{3}$/.test(m)) return m;
-    return m.replace(/\./g, thouSep);
-  });
+  var grouped = viThousandsAllowed();
+  if (grouped) {
+    s = s.replace(VI_DOT_GROUP_RE, function (m) {
+      if (/^0\.\d{3}$/.test(m)) return m;
+      return m.replace(/\./g, thouSep);
+    });
+  }
   s = s.replace(VI_DECIMAL_RE, function (m) {
     var parts = m.split('.');
     if (parts[1].length === 3 && parts[0] !== '0') return m;
     return parts[0] + decSep + parts[1];
   });
+  if (!grouped) return s;
   return s.replace(VI_GROUP_RE, function (m, digits, offset, str) {
     var rest = str.slice(offset + digits.length);
     if (VI_SPACED_DIGIT_BEFORE_RE.test(str.slice(0, offset))) return m;
@@ -1187,6 +1202,33 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 var __seCKPromise = null;
+
+/* Ô nạp File/Tập tin. Chrome/Edge tự vẽ nút "Chọn tệp"/"Choose File" trong shadow DOM và KHÔNG
+   cho CSS đổi chữ đó — đo Chromium thật 07-12: `content` đặt trên `::file-selector-button` có
+   vào computed style nhưng ảnh chụp nút vẫn nguyên chữ của trình duyệt. Nên các trang dùng lớp
+   `.file-pick` (static/css/common.css) tự làm nút bằng `<label class="btn">`, còn
+   `input[type=file]` thì ẩn kiểu vẫn-focus-được để bàn phím và trình đọc màn hình không mất nó;
+   `input.files` mà JS của từng trang đọc vì thế không đổi. Việc còn lại — in tên File/Tập tin vừa
+   chọn — do hàm này lo, dùng chung cho mọi module thay vì viết lại ba lần. */
+function filePickLabel(input) {
+  var lane = input.parentNode;
+  var out = lane && lane.querySelector ? lane.querySelector('.file-name') : null;
+  if (!out) return;
+  var files = input.files || [];
+  if (!files.length) {
+    out.textContent = out.getAttribute('data-empty') || 'Chưa chọn File/Tập tin';
+    return;
+  }
+  var names = [];
+  for (var i = 0; i < files.length; i++) names.push(files[i].name);
+  out.textContent = names.length > 1 ? names.length + ' File/Tập tin: ' + names.join(', ')
+                                     : names[0];
+}
+
+document.addEventListener('change', function (e) {
+  var t = e.target;
+  if (t && t.type === 'file' && t.closest && t.closest('.file-pick')) filePickLabel(t);
+});
 
 
 function algoNoteHtml(meta) {

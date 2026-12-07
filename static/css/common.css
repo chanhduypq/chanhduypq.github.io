@@ -398,6 +398,24 @@ a { color: #0a58ca; }
 a:hover { color: #084298; }
 .btn-outline-secondary { color: #475569; }
 
+/* Nút "Chọn tệp"/"Choose File" của Chrome là chữ do CHÍNH TRÌNH DUYỆT vẽ trong shadow DOM:
+   đo Chromium thật (D:\tmp\filebtn, 07-12) cho thấy `content` trên `::file-selector-button`
+   có vào computed style nhưng KHÔNG đổi chữ vẽ ra, còn `::before` bên trong nó thì không được
+   render. Nên muốn giữ đúng chữ "Chọn File/Tập tin" phải KHÔNG dùng nút gốc: các ô nạp tệp
+   của hệ thống dùng nhãn `<label class="btn">` làm nút bấm (pattern sẵn có của module Video AI)
+   và giữ `input[type=file]` ẩn mà vẫn focus được — `input.files` của JS không đổi gì.
+   `.file-name` do static/js/file_pick.js điền tên File/Tập tin đã chọn. */
+.file-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.file-pick > input[type="file"] {
+  position: absolute; width: 1px; height: 1px; padding: 0; border: 0;
+  clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+}
+.file-pick > .btn { cursor: pointer; }
+.file-pick:has(> input[type="file"]:focus-visible) > .btn {
+  outline: 2px solid #0a58ca; outline-offset: 2px;
+}
+.file-pick > .file-name { color: #475569; font-size: .875rem; overflow-wrap: anywhere; }
+
 /* Chữ <code> (tên bảng, tên mô hình) Bootstrap 5.0 đặt hồng #d63384 cứng trong rules
    (không có biến --bs-code-color ở bản này): 4.42:1 trên nền trắng nhưng chỉ 3.35:1
    trên panel. Lấy hồng đậm hơn cùng tông nên mọi mặt nền đều đủ đọc
@@ -534,8 +552,9 @@ code { color: #9b1c5c; }
    dưới 10%"; cùng ngày từng dời từ 80% xuống 25%). `top` + `translateY(-50%)` đặt TÂM nút đúng
    vạch đó nên khoảng trống trên/dưới giữ đúng tỉ lệ ở mọi cỡ cửa sổ; con số px sẽ đẩy nút sát
    mép khi màn thấp. Bút 52 px nên ở vạch 90% vẫn còn ≥24 px phía dưới trên cửa sổ 400 px.
-   Trang thi có override riêng trong learning.css (neo theo dải điều hướng câu) — ở đó phủ lên
-   nút cuộn là lỗi thật. */
+   Trang thi có override riêng trong learning.css: `anchor()` của question_pager.js đo dải
+   "Câu N" + ô mũi tên rồi ghi tâm (px) vào `--pager-top`, nên vạch 90% được giữ bao lâu còn
+   trống và chỉ nhích lên khi thật sự bị che — ở đó phủ lên nút đổi câu là lỗi thật. */
 .back-to-top {
   position: fixed; right: 12px; top: 90%; z-index: 1029;
   transform: translateY(-50%);

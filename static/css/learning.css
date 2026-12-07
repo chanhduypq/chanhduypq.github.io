@@ -146,9 +146,16 @@
   .actions-fixed .btn { min-height: 44px; font-size: 1rem; }
 }
 
+/* Trang làm đề thi: nút "Lên đầu trang" ghim CÙNG làn mép phải với mũi tên "Sau" nên chỗ đứng
+   của nó phải trừ cả hai hộp — dải "Câu N" (kẻo mất chữ) và ô mũi tên (kẻo đè lên nút).
+   `--pager-top` (tâm, đơn vị px) do `anchor()` trong question_pager.js giải; thiếu biến — chưa
+   chạy JS, trang xuất tĩnh — thì về đúng vạch 90% của mọi trang (static/css/common.css).
+   Bản cũ tự suy `top` từ tâm dải nên ở cửa sổ thấp nút bị kéo lên giữa màn hình và úp lên nút
+   "Sau": đo Chromium thật 1000x500 cho hai tâm cách nhau 18px, vùng chồng 30px. */
+body:has(#exam-form) .back-to-top { top: var(--pager-top, 90%); }
+
 @media (min-width: 900px) {
   body:has(#exam-form) .back-to-top {
-    top: calc(100% - max(80px, var(--pager-gap, 66px)));
     background: #991b1b; border-color: #b91c1c;
   }
   body:has(#exam-form) .back-to-top:hover { background: #7f1d1d; }

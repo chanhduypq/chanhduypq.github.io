@@ -300,7 +300,7 @@
         showReferences(r.data.references, r.data.references_notice);
         var frameWrap = doc.getElementById('document-draft-preview-wrap');
         if (frameWrap) frameWrap.hidden = true;
-        setStatus(r.data.warning || 'Đã tạo bản nháp. Hãy kiểm tra rồi xem trước hoặc tải tệp.',
+        setStatus(r.data.warning || 'Đã tạo bản nháp. Hãy kiểm tra rồi xem trước hoặc tải File/Tập tin.',
           'success');
       } else {
         setStatus((r.data && r.data.message) || 'Chưa tạo được bản nháp. Thử lại sau.',
@@ -351,16 +351,16 @@
     if (demoText) { setStatus(demoText, 'info'); return; }
     if (!guard()) return;
     setBusy(true);
-    setStatus(format === 'pdf' ? 'Đang tạo tệp PDF…' : 'Đang tạo tệp Word…', 'info');
+    setStatus(format === 'pdf' ? 'Đang tạo File/Tập tin PDF…' : 'Đang tạo File/Tập tin Word…', 'info');
     post('/document_draft/export', {key: selectedKey(), values: collectValues(), format: format})
       .then(function (r) {
         if (!r.ok) {
           return r.json().then(function (d) {
             setBusy(false);
-            setStatus((d && d.message) || 'Chưa tạo được tệp. Thử lại sau.', 'danger');
+            setStatus((d && d.message) || 'Chưa tạo được File/Tập tin. Thử lại sau.', 'danger');
           }, function () {
             setBusy(false);
-            setStatus('Chưa tạo được tệp. Thử lại sau.', 'danger');
+            setStatus('Chưa tạo được File/Tập tin. Thử lại sau.', 'danger');
           });
         }
         return r.blob().then(function (blob) {
@@ -373,7 +373,7 @@
           doc.body.removeChild(a);
           window.setTimeout(function () { window.URL.revokeObjectURL(url); }, 1000);
           setBusy(false);
-          setStatus('Đã tạo tệp. Kiểm tra thư mục tải về của trình duyệt.', 'success');
+          setStatus('Đã tạo File/Tập tin. Kiểm tra thư mục tải về của trình duyệt.', 'success');
         });
       }).catch(function () {
         setBusy(false);
