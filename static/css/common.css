@@ -404,7 +404,7 @@ a:hover { color: #084298; }
    render. Nên muốn giữ đúng chữ "Chọn File/Tập tin" phải KHÔNG dùng nút gốc: các ô nạp tệp
    của hệ thống dùng nhãn `<label class="btn">` làm nút bấm (pattern sẵn có của module Video AI)
    và giữ `input[type=file]` ẩn mà vẫn focus được — `input.files` của JS không đổi gì.
-   `.file-name` do static/js/file_pick.js điền tên File/Tập tin đã chọn. */
+   `.file-name` do `filePickLabel` trong static/js/common.js điền tên File/Tập tin đã chọn. */
 .file-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .file-pick > input[type="file"] {
   position: absolute; width: 1px; height: 1px; padding: 0; border: 0;
