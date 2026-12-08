@@ -73,8 +73,10 @@
     form.elements.email.value = customer.email || '';
     form.elements.address.value = customer.address || '';
     text(modal.querySelector('[data-activation-customer-serial]'), data.serial);
+    // `state` là định danh trong DB (bound/free/revoked/locked): chỉ hiển thị nhãn Việt
+    // từ `state_label`, in non định danh ra là để lộ tiếng Anh giữa câu tiếng Việt.
     text(modal.querySelector('[data-activation-customer-state]'),
-      (activation.state_label || '') + (activation.state ? ' (' + activation.state + ')' : ''));
+      activation.state_label || '—');
     text(modal.querySelector('[data-activation-customer-activated]'),
       activation.activated_at || '—');
     text(modal.querySelector('[data-activation-customer-seen]'),

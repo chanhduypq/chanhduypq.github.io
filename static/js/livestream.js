@@ -163,7 +163,7 @@
     if (keyPage) keyPage = guardHref(keyPage);
     if (keyPage) window.open(keyPage, '_blank', 'noopener');
     if (key) key.focus();
-    setStatus('Đã tự điền máy chủ RTMP và mở trang lấy khóa phát. Dán khóa vào ô khóa rồi bấm Thêm đích.', 'info');
+    setStatus('Đã tự điền máy chủ nhận video và mở trang lấy khóa phát. Dán khóa vào ô khóa rồi bấm Thêm đích.', 'info');
   }
 
   function applySession(session) {

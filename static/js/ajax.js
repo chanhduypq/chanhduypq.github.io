@@ -491,6 +491,10 @@
     if (isBusy()) { ev.preventDefault(); return; }
     if (demoPage()) {
       ev.preventDefault();
+      /* Gửi biểu mẫu trên bản demo là một việc đụng tới dữ liệu, nên hỏi danh tính khách
+         TRƯỚC khi nói "chưa chạy trên demo". `ask` luôn trả về ngay khi khách bấm Bỏ qua và
+         không giữ biểu mẫu lại — trang demo vốn đã chặn việc này rồi. */
+      if (global.SoftMathIdentityGate) { global.SoftMathIdentityGate.ask('database'); }
       demoNote(form);
       return;
     }

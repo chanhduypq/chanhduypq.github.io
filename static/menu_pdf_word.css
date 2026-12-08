@@ -7,3 +7,18 @@
 .converter-display { background: #000; color: #fff; }
 .converter-display .form-label, .converter-display .form-text { color: #fff; }
 .converter-display .text-muted { color: #ccc; }
+
+/* bug_0c3900bd — ô chọn File/Tập tin nằm TRONG vùng đen mà vẫn ăn chữ xám của common.css
+   (`.btn-outline-secondary { color: #475569 }` và `.file-pick > .file-name` cùng màu):
+   #475569 trên #000 chỉ 2,77:1 — nhãn "Chọn File/Tập tin" lẫn "Chưa chọn File/Tập tin" gần
+   như không thấy. Đảo sang đúng thang slate sẵn có của hệ thống, sáng hơn, giữ nguyên hình
+   dạng ô: #e2e8f0 = 17,03:1 và #cbd5e1 = 14,14:1 trên đen. Viền Bootstrap #6c757d (4,48:1)
+   và vòng focus #0a58ca (3,26:1) là vật phi-văn-bản, trần 3:1 nên để nguyên.
+   Ba trạng thái sau phải viết lại: rule (0,3,0) ở đây đè `:hover`/`:active` (0,2,0) của
+   Bootstrap, mà #e2e8f0 trên nền đảo #6c757d chỉ còn 3,80:1 — nên lúc rê/bấm trả về chữ
+   trắng trên nền xám (4,69:1), còn `:focus` không đổi nền thì trắng trên đen (21:1). */
+.converter-display .file-pick > .btn { color: #e2e8f0; }
+.converter-display .file-pick > .btn:hover,
+.converter-display .file-pick > .btn:focus,
+.converter-display .file-pick > .btn:active { color: #fff; }
+.converter-display .file-pick > .file-name { color: #cbd5e1; }

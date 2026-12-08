@@ -91,7 +91,7 @@
     badge.hidden = text === '';
     if (bell) {
       bell.setAttribute('aria-label',
-        text === '' ? 'Thông báo' : 'Thông báo: ' + text + ' tin chưa đọc');
+        text === '' ? 'Góp ý' : 'Góp ý: ' + text + ' tin chưa đọc');
     }
   }
 

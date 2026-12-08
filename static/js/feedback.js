@@ -13,8 +13,12 @@
   if (window.Feedback) return;
 
   var MAX_CONTENT = 2000;   // khop MAX_CONTENT_CHARS cua services/feedback_service.py
+  var THREAD_URL = '/notifications_thread';
+  var READ_URL = '/notifications_read';
 
   var busy = false;
+  var threadAsked = false;   // một lượt hỏi máy chủ cho một lượt tải trang
+  var drawn = {};            // bản tin đã vẽ: mở panel lần hai không vẽ lại lần hai
 
   function el(tag, cls, text) {
     var node = document.createElement(tag);
@@ -70,6 +74,48 @@
   (document.getElementById('fb-slot') || document.body).appendChild(root);
 
   // --- hanh vi --------------------------------------------------------------
+  /* Bản tin người phát hành gửi cho máy này (trả lời góp ý, chức năng mới, ngân hàng mới)
+     hiện NGAY TRONG sợi Góp ý: khách không phải tìm chỗ thứ hai để đọc phản hồi, còn chuông
+     góc trên chỉ việc giữ cái badge. `/notifications_thread` trả cả tin đã đọc nên mở panel
+     hôm sau vẫn thấy lời trả lời hôm qua. */
+  function inboundText(item) {
+    var title = String(item.title || '').trim();
+    var body = String(item.body || '').trim();
+    if (title && body && title !== body) return title + '\n\n' + body;
+    return title || body;
+  }
+
+  function loadThread() {
+    /* Trang demo là HTML tĩnh: chẳng có máy chủ nào để hỏi, mà hỏi thì nhận về trang 404. */
+    if (threadAsked || window.DEMO_TRACKING_URL || typeof fetch !== 'function') return;
+    threadAsked = true;
+    fetch(THREAD_URL, {
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'fetch' }
+    }).then(function (r) {
+      return r.status === 200 ? r.json().catch(function () { return null; }) : null;
+    }).then(function (data) {
+      var items = (data && data.items) || [];
+      var fresh = [];
+      items.forEach(function (item) {
+        var id = String((item && item.id) || '');
+        var text = item ? inboundText(item) : '';
+        if (!id || !text || drawn[id]) return;
+        drawn[id] = 1;
+        fresh.push(id);
+        bubble('bot', text, 'fb-team');
+      });
+      if (!fresh.length) return null;
+      /* Xem sợi Góp ý là ĐÃ đọc: đóng đúng những tin vừa vẽ để badge trên chuông giảm xuống. */
+      return fetch(READ_URL, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch' },
+        body: JSON.stringify({ ids: fresh })
+      }).catch(function () { return null; });
+    }).catch(function () { return null; });
+  }
+
   function setOpen(open) {
     root.classList.toggle('open', open);
     if (open) {
@@ -77,6 +123,7 @@
         note('Góp ý của bạn được lưu lại để người phát triển phần mềm đọc. '
           + 'Phần mềm không trả lời tự động.');
       }
+      loadThread();
       input.focus();
     }
   }

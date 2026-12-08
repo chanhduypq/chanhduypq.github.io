@@ -1,0 +1,116 @@
+/* Hộp thoại xin thông tin liên hệ — static/js/identity_gate.js vẽ, không dùng modal của
+   Bootstrap: trang demo là HTML tĩnh nạp từ nhiều nguồn, một widget tự vẽ ít phụ thuộc hơn.
+   Chữ đen trên nền trắng (tương phản 16:1) vì hộp thoại này yêu cầu khách gõ chữ, không phải
+   chỗ trang trí. */
+.sm-idgate {
+  position: fixed;
+  inset: 0;
+  z-index: 1080;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, .62);
+}
+
+.sm-idgate-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 14px;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, .32);
+  padding: 20px 20px 18px;
+  font-size: .9375rem;
+  line-height: 1.5;
+}
+
+.sm-idgate-title {
+  margin: 0 0 6px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.sm-idgate-lead {
+  margin: 0 0 12px;
+  color: #334155;
+}
+
+.sm-idgate-why {
+  margin: 0 0 12px;
+  font-size: .8125rem;
+  color: #475569;
+}
+
+.sm-idgate-field {
+  display: block;
+  margin: 0 0 10px;
+}
+
+.sm-idgate-field span {
+  display: block;
+  font-size: .8125rem;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 3px;
+}
+
+.sm-idgate-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  border: 1px solid #94a3b8;
+  border-radius: 9px;
+  font-size: .9375rem;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.sm-idgate-field input:focus {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 1px;
+  border-color: #1d4ed8;
+}
+
+.sm-idgate-note {
+  margin: 2px 0 10px;
+  font-size: .8125rem;
+  color: #b91c1c;
+}
+
+.sm-idgate-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.sm-idgate-send,
+.sm-idgate-skip {
+  border-radius: 9px;
+  padding: 9px 16px;
+  font-size: .9375rem;
+  cursor: pointer;
+}
+
+.sm-idgate-send {
+  border: 1px solid #1d4ed8;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.sm-idgate-skip {
+  border: 1px solid #94a3b8;
+  background: #ffffff;
+  color: #334155;
+}
+
+.sm-idgate-send:hover {
+  background: #1e40af;
+}
+
+.sm-idgate-skip:hover {
+  background: #f1f5f9;
+}

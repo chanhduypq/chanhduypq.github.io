@@ -102,6 +102,25 @@
   function pct(r) {
     return ((Number(r) || 0) * 100).toFixed(1).replace('.', ',') + '%';
   }
+  /* Một số theo chuẩn Việt Nam: thập phân dấu phẩy, hàng nghìn dấu cách ("1 234,5").
+     Chỉ số lấy trực tuyến về dạng số thô, in thẳng ra sẽ là "4.57" — vừa lệch luật số
+     của ứng dụng vừa khác với đoạn văn ngay phía trên ("4,57"). Chuỗi đã biên soạn
+     sẵn ("+4,57% so cùng kỳ") không phải số thuần nên giữ nguyên văn. */
+  function viNumber(value) {
+    if (value === null || value === undefined || value === '') return '';
+    var n = (typeof value === 'number') ? value
+          : Number(String(value).trim().replace(/\s/g, '').replace(',', '.'));
+    if (!isFinite(n)) return String(value);
+    var parts = String(Math.round(n * 100) / 100).split('.');
+    return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') +
+      (parts.length > 1 ? ',' + parts[1] : '');
+  }
+  /* Ngày hiển thị dd/mm/yyyy, cùng luật với ô chọn ngày (static/js/date_vn.js);
+     giá trị gửi/nhận vẫn là ISO YYYY-MM-DD. */
+  function viDate(iso) {
+    var s = String(iso === null || iso === undefined ? '' : iso);
+    return (window.DateVI && window.DateVI.isoToView(s)) || s;
+  }
   function val(id) {
     var n = doc.getElementById(id);
     return n ? n.value.replace(/^\s+|\s+$/g, '') : '';
@@ -458,8 +477,7 @@
     if (!box || !ctx) return;
     clear(box);
     if (badge) {
-      badge.textContent = ctx.live ? 'Live + nền ' + (ctx.as_of || '')
-                                   : 'Nền ' + (ctx.as_of || '');
+      badge.textContent = (ctx.live ? 'Trực tiếp + nền ' : 'Nền ') + viDate(ctx.as_of);
       badge.className = 'badge ' + (ctx.live ? 'bg-success' : 'bg-secondary');
     }
     box.appendChild(el('p', 'small', ctx.narrative || ''));
@@ -470,7 +488,7 @@
       var extra = ind.year ? ' (năm ' + ind.year + ', ' + (ind.source || '') + ')'
                            : (ind.source ? ' (' + ind.source + ')' : '');
       ul.appendChild(el('li', '', (ind.label || k) + ': ' +
-        (ind.value === undefined ? '' : ind.value) + extra));
+        viNumber(ind.value) + extra));
     });
     box.appendChild(ul);
     var src = el('div', 'small text-muted');

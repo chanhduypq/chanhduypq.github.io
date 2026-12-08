@@ -13,7 +13,7 @@
       var buildAfterChoose = autostart;
       autostart = false;
       choose.disabled = true;
-      browseMessage.textContent = 'Đang mở hộp thoại trên máy chủ...';
+      browseMessage.textContent = 'Đang mở hộp thoại chọn thư mục trên máy chủ...';
       var body = new FormData();
       body.append('csrf_token', form.dataset.csrf);
       body.append('action', 'choose-directory');
@@ -29,7 +29,7 @@
         if (data.path) {
           output.value = data.path;
           browseMessage.textContent = buildAfterChoose
-            ? 'Đã chọn thư mục. Đang bắt đầu build...' : 'Đã chọn thư mục.';
+            ? 'Đã chọn thư mục. Đang bắt đầu đóng gói...' : 'Đã chọn thư mục.';
           if (buildAfterChoose) form.requestSubmit();
         } else {
           browseMessage.textContent = 'Đã hủy chọn thư mục.';
@@ -41,14 +41,13 @@
       });
     }
     choose.addEventListener('click', chooseFolder);
-    if (autostart) chooseFolder();
   }
 
   var submit = document.getElementById('build-submit');
   if (submit) {
     form.addEventListener('submit', function () {
       submit.disabled = true;
-      submit.textContent = 'Đang bắt đầu build...';
+      submit.textContent = 'Đang bắt đầu đóng gói...';
     });
   }
 
@@ -78,9 +77,9 @@
   function poll() {
     fetch(statusUrl + '?format=json', {headers: {'Accept': 'application/json'}})
       .then(function (response) {
-        return response.json().catch(function () { throw new Error('Không đọc được trạng thái build.'); });
+        return response.json().catch(function () { throw new Error('Không đọc được trạng thái đóng gói.'); });
       }).then(function (data) {
-        if (!data.ok) throw new Error(data.message || 'Không đọc được trạng thái build.');
+        if (!data.ok) throw new Error(data.message || 'Không đọc được trạng thái đóng gói.');
         render(data.job);
       }).catch(function (error) {
         stop();

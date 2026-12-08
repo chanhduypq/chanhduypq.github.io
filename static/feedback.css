@@ -47,6 +47,15 @@
 
 #fb-root.open #fb-panel { display: flex; }
 
+/* bug_5f8ccedf — bảng tin của chuông PHẢI là lớp trên khi nó đang mở. Nó nằm TRONG
+   .site-top (fixed, z-index 1030 ở common.css) nên khối đó là mặt nạ xếp chồng: mọi con số
+   của .notif-panel đều không thoát lên trên một panel 1049 đặt ở gốc tài liệu, vì vậy chịu
+   ở đây là đúng. Ở 390x844 panel Góp ý cao 446px và phủ trọn danh sách tin (đo Chromium
+   08-12: điểm giữa vùng giao (199,309) trả về .fb-msg của panel Góp ý, không phải hàng tin).
+   Chỉ nhường 1029 lúc #notif-panel đang hiện — chuông là thứ người dùng vừa bấm; đóng
+   chuông thì panel lại về 1049 nên thứ tự cũ với nút Trợ giúp (1049) và mic (1050) không đổi. */
+body:has(#notif-panel:not([hidden])) #fb-panel { z-index: 1029; }
+
 #fb-head {
   display: flex;
   align-items: center;
@@ -113,10 +122,22 @@
    hơn một bậc — 5,28:1 trên nền trắng, 5,04:1 trên #f8fafc. */
 .fb-msg.bot .fb-bubble { background: #fff; border: 1px solid #e2e8f0; text-align: left; color: #0b6fb8; }
 
+/* Bản tin người phát hành gửi cho máy này (lời trả lời, bản mới, ngân hàng mới): vẫn là chữ
+   xanh của phần mềm nhưng có vạch trái nhận diện, để khách phân biệt với lời xác nhận tự động
+   vừa in ra ngay sau khi bấm Gửi. */
+.fb-msg.fb-team .fb-bubble { border-left: 3px solid #0b6fb8; }
+
 /* .fb-tip chứ không phải .fb-note: common.css đã dùng .fb-note cho khối "Phân tích lỗi"
    ở trang kết quả (chữ màu lỗi). Trùng tên thì panel này ăn theo màu đỏ và chỉ đúng nhờ
-   thứ tự nạp CSS — đặt tên khác đi để hai bên không dính nhau. */
-.fb-tip { font-size: .78rem; color: #6c757d; margin-top: 4px; }
+   thứ tự nạp CSS — đặt tên khác đi để hai bên không dính nhau.
+   white-space: normal là BẮT BUỘC: #fb-root đặt nowrap ở trên (để nhãn nút "💡 Góp ý" khỏi
+   đứt dòng) và tính kế thừa đẩy nó xuống cả lời dẫn. Một câu dài hơn bề ngang panel thì
+   chạy một hàng rồi bị `overflow: hidden` của #fb-panel cắt mất đuôi — máy 390px chỉ còn
+   thấy tới "...phát triển phần mềm đọc.". Bong bóng .fb-bubble đã có pre-wrap nên không
+   dính, riêng lời dẫn thì không.
+   #667079 thay #6c757d: xám Bootstrap chỉ đạt 4,48:1 trên nền #f8fafc của #fb-log — dưới
+   luật 4,5:1 của repo. Cùng tông, đậm hơn một bậc: 4,83:1 trên #f8fafc, 5,05:1 trên trắng. */
+.fb-tip { font-size: .78rem; color: #667079; margin-top: 4px; white-space: normal; overflow-wrap: anywhere; }
 .fb-error .fb-bubble { background: #fdecea; border: 1px solid #f5c2c7; color: #842029; }
 
 #fb-form {

@@ -103,6 +103,27 @@
   function pctStr(p) {
     return (Number(p) || 0).toFixed(2).replace('.', ',') + '%';
   }
+  /* Một con số in ra màn hình theo chuẩn Việt Nam: thập phân DẤU PHẨY, hàng nghìn DẤU
+     CÁCH ("1 234,5"). Chỉ số lấy trực tuyến (World Bank) về dạng số thô nên in thẳng sẽ là
+     "4.57" — lệch luật số của ứng dụng và lệch với đoạn văn biên soạn ngay phía trên
+     ("4,57"). Chuỗi đã kèm đơn vị ("+4,57% so cùng kỳ") không phải số thuần nên giữ nguyên.
+     Không đi qua `fmt`: bản đó dùng `toLocaleString('vi-VN')` nên phân cách hàng nghìn là
+     dấu chấm, trái luật "1 000,5". */
+  function viNumber(value) {
+    if (value === null || value === undefined || value === '') return '';
+    var s = String(value).trim().replace(/\s/g, '').replace(',', '.');
+    var n = (typeof value === 'number') ? value : Number(s);
+    if (!isFinite(n)) return String(value);
+    var parts = String(Math.round(n * 100) / 100).split('.');
+    return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') +
+      (parts.length > 1 ? ',' + parts[1] : '');
+  }
+  /* Ngày hiển thị dd/mm/yyyy, cùng luật với ô chọn ngày (static/js/date_vn.js);
+     giá trị ISO YYYY-MM-DD chỉ nằm trong dữ liệu gửi/nhận. */
+  function viDate(iso) {
+    var s = String(iso === null || iso === undefined ? '' : iso);
+    return (window.DateVI && window.DateVI.isoToView(s)) || s;
+  }
   function gainClass(v) {
     v = Number(v) || 0;
     return v > 0 ? 'text-success' : (v < 0 ? 'text-danger' : 'text-muted');
@@ -111,11 +132,44 @@
     var n = doc.getElementById(id);
     return n ? n.value.replace(/^\s+|\s+$/g, '') : '';
   }
-  function numOrNull(id) {
-    var s = val(id);
+  /* Số người dùng gõ theo quy ước Việt Nam: DẤU PHẨY là phần thập phân ("12,5" = 12.5), dấu
+     chấm hoặc dấu cách ngăn mỗi nhóm ba chữ số là phân cách hàng nghìn ("80.000" = 80000,
+     "80.000,5" = 80000.5); chấm đứng một mình vẫn là thập phân ("12.5"). Trước đây ba ô số
+     của form "Thêm khoản" là `type=number` nên trình duyệt BỎ HẲN dấu phẩy khi gõ — đo trên
+     máy thật 08-12: "12,5" thành "125", "80000,5" thành "800005", còn `validity.badInput` vẫn
+     `false` nên không có lời báo nào (bug_5e5a4d38). Ô giờ là `type=text` và máy chủ đọc đúng
+     cùng luật ở `investment_service._vn_number`. Trả về null khi ô trống, NaN khi không ra số. */
+  function parseVN(text) {
+    var s = String(text === null || text === undefined ? '' : text)
+      .replace(/[\s\u00a0\u202f]/g, '');
     if (!s) return null;
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(?:\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return NaN;
     var v = Number(s);
-    return isFinite(v) ? v : null;
+    return isFinite(v) ? v : NaN;
+  }
+  function focusField(id) {
+    var n = doc.getElementById(id);
+    if (n) n.focus();
+  }
+  /* Một ô số + lời báo tại chỗ: `false` nghĩa là chữ không đọc được (đã hiện chữ và trỏ ô),
+     `null` nghĩa là ô trống, còn lại là số thật — không đường nào âm thầm thành 0. */
+  function readNumber(id, label, required) {
+    var v = parseVN(val(id));
+    if (v === null) {
+      if (!required) return null;
+      setStatus('Hãy nhập ' + label + ', ví dụ 12,5.', 'warning');
+      focusField(id);
+      return false;
+    }
+    if (!isFinite(v)) {
+      setStatus('Chưa đọc được ' + label + '. Dấu phẩy là phần thập phân, ví dụ 12,5.',
+                'warning');
+      focusField(id);
+      return false;
+    }
+    return v;
   }
   function checked(id) {
     var n = doc.getElementById(id);
@@ -210,8 +264,17 @@
       ' (theo đơn vị ' + (h.currency || 'VND') + '):',
       h.marked ? String(h.current_price) : '');
     if (input === null) return;
-    var v = Number(String(input).replace(/\s/g, '').replace(',', '.'));
-    if (!isFinite(v) || v < 0) {
+    /* Cùng một luật với ô "Thêm khoản" và `_vn_number` của máy chủ: "80.000,5" là tám mươi
+       nghìn rưỡi. Số tự điển hình của ô giá toàn có dấu chấm hàng nghìn, nên con đường cũ
+       (`Number` sau khi đổi dấu phẩy thành dấu chấm) đọc "80.000" thành 80 rồi gửi lên máy chủ
+       — mất sạch ba chữ số mà không có lời báo nào. */
+    var v = parseVN(input);
+    if (v === null || !isFinite(v)) {
+      setStatus('Giá hiện tại không hợp lệ. Dấu phẩy là phần thập phân, ví dụ 90.000,5.',
+                'warning');
+      return;
+    }
+    if (v < 0) {
       setStatus('Giá hiện tại không hợp lệ (phải là số ≥ 0).', 'warning');
       return;
     }
@@ -311,8 +374,7 @@
     if (!box || !ctx) return;
     clear(box);
     if (badge) {
-      badge.textContent = ctx.live ? 'Live + nền ' + (ctx.as_of || '')
-                                   : 'Nền ' + (ctx.as_of || '');
+      badge.textContent = (ctx.live ? 'Trực tiếp + nền ' : 'Nền ') + viDate(ctx.as_of);
       badge.className = 'badge ' + (ctx.live ? 'bg-success' : 'bg-secondary');
     }
     box.appendChild(el('p', 'small', ctx.narrative || ''));
@@ -323,7 +385,7 @@
       var extra = ind.year ? ' (năm ' + ind.year + ', ' + (ind.source || '') + ')'
                            : (ind.source ? ' (' + ind.source + ')' : '');
       ul.appendChild(el('li', '', (ind.label || k) + ': ' +
-        (ind.value === undefined ? '' : ind.value) + extra));
+        viNumber(ind.value) + extra));
     });
     box.appendChild(ul);
     var src = el('div', 'small text-muted');
@@ -356,13 +418,17 @@
         ev.preventDefault();
         var symbol = val('investment-symbol');
         if (!symbol) { setStatus('Hãy nhập mã/tên tài sản.', 'warning'); return; }
-        var qty = numOrNull('investment-quantity');
-        var buy = numOrNull('investment-buy-price');
+        var qty = readNumber('investment-quantity', 'số lượng', true);
+        if (qty === false) return;
         if (!(qty > 0)) { setStatus('Số lượng phải lớn hơn 0.', 'warning'); return; }
-        if (buy === null || buy < 0) {
+        var buy = readNumber('investment-buy-price', 'giá mua (đơn vị)', true);
+        if (buy === false) return;
+        if (buy < 0) {
           setStatus('Giá mua không hợp lệ (phải là số ≥ 0).', 'warning');
           return;
         }
+        var mark = readNumber('investment-current-price', 'giá hiện tại', false);
+        if (mark === false) return;
         var klass = doc.getElementById('investment-asset-class');
         post(BASE + '/holding', {
           owner_name: val('investment-owner'),
@@ -370,7 +436,7 @@
           symbol: symbol,
           quantity: qty,
           buy_price: buy,
-          current_price: numOrNull('investment-current-price'),
+          current_price: mark,
           buy_date: val('investment-buy-date') || null,
           currency: val('investment-currency') || 'VND',
           note: val('investment-note')

@@ -88,6 +88,9 @@
     var demo = demoMessage();
     setText(demo || label || WAITING);
     if (demo) {
+      /* Mọi chức năng gọi mô hình đều mở lớp phủ chờ ở đây, nên đây là chỗ duy nhất cần hỏi
+         danh tính: bản demo không có tài khoản, admin chỉ còn dấu máy khách để phân biệt ai. */
+      if (global.SoftMathIdentityGate) { global.SoftMathIdentityGate.ask('ai'); }
       clearTimers();
       unlockTimer = setTimeout(function () {
         document.documentElement.classList.remove('chat-disabled');

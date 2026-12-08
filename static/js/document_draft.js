@@ -135,7 +135,8 @@
       label.setAttribute('for', 'document-draft-field-' + field.key);
       label.textContent = field.label + (field.required ? ' *' : '');
       wrap.appendChild(label);
-      var input;
+      var input;      // thẻ mang `id` + `name` — thứ `collectValues()` và máy chủ đọc
+      var control;    // thẻ gắn vào khối trường (trùng `input`, trừ khuôn ngày)
       if (field.type === 'select') {
         input = doc.createElement('select');
         input.className = 'form-select';
@@ -145,20 +146,58 @@
           item.textContent = option.label;
           input.appendChild(item);
         });
+        control = input;
       } else if (field.type === 'textarea') {
         input = doc.createElement('textarea');
         input.className = 'form-control';
         input.rows = 4;
+        control = input;
+      } else if (field.type === 'date') {
+        /* KHÔNG để trình duyệt tự vẽ ô ngày: Chromium xếp thứ tự nhập theo NGÔN NGỮ TRÌNH
+           DUYỆT chứ không theo trang (đo thật 08-12, `static/js/date_vn.js`), nên người Việt
+           thấy "08/12/2026" đọc là 8/12 — sai ngay trên văn bản hành chính. Đây là đúng khuôn
+           dd/mm/yyyy mà `investment.html` và `admin_activity.html` dùng: ô nhìn là văn bản,
+           nút 📅 mở lịch native của ô ISO. Ô ISO giữ `id` + `name` nên chữ gửi lên máy chủ
+           vẫn là YYYY-MM-DD (`_format_ngay` không đổi), còn `date_vn.js` tự quét lấy khuôn
+           nhờ MutationObserver — trang dựng form bằng JS không phải gọi hộ.
+           `required` KHÔNG đặt lên ô ISO: trình duyệt sẽ chặn nộp trên một ô đang ẩn
+           (`opacity-0`), người dùng không thấy lời báo ở đâu; `missingRequired()` đã chặn
+           bằng chữ Việt và `fieldsReady()` vẫn tìm ô theo đúng `id` này. */
+        control = doc.createElement('span');
+        control.className = 'input-group position-relative';
+        control.setAttribute('data-date-vi', '');
+        var view = doc.createElement('input');
+        view.type = 'text';
+        view.className = 'form-control';
+        view.placeholder = 'dd/mm/yyyy';
+        view.autocomplete = 'off';
+        view.setAttribute('data-date-view', '');
+        var opener = doc.createElement('button');
+        opener.type = 'button';
+        opener.className = 'btn btn-outline-secondary';
+        opener.textContent = '📅';
+        opener.title = 'Chọn ngày';
+        opener.setAttribute('aria-label', 'Chọn ngày');
+        opener.setAttribute('data-date-open', '');
+        input = doc.createElement('input');
+        input.type = 'date';
+        input.className = 'form-control position-absolute opacity-0 border-0';
+        input.tabIndex = -1;
+        input.setAttribute('data-date-iso', '');
+        control.appendChild(view);
+        control.appendChild(opener);
+        control.appendChild(input);
       } else {
         input = doc.createElement('input');
         input.className = 'form-control';
-        input.type = field.type === 'date' ? 'date' : 'text';
+        input.type = 'text';
+        control = input;
       }
       input.id = 'document-draft-field-' + field.key;
       input.name = field.key;
-      if (field.placeholder) input.placeholder = field.placeholder;
-      if (field.required) input.required = true;
-      wrap.appendChild(input);
+      if (field.placeholder && field.type !== 'date') input.placeholder = field.placeholder;
+      if (field.required && field.type !== 'date') input.required = true;
+      wrap.appendChild(control);
       box.appendChild(wrap);
     });
   }

@@ -139,7 +139,47 @@
     if (form.parentNode) form.parentNode.insertBefore(note, form.nextSibling);
   }
 
+  /* Máy chủ tự đánh dấu tab đang mở (`active_tab`) nên sau một lượt lọc người dùng thấy đúng
+     danh sách đã lọc thay vì bị trả về tab "Thị trường". Pane đầu giữ nguyên văn bộ lớp
+     "tab-pane fade show active" (tests/test_feature_tabs.py dò đúng chuỗi đó trong tệp) và bị
+     ẩn bằng thuộc tính `hidden` lúc tab khác mở. Hai thứ đó làm Bootstrap 5.0.2 nhầm: `show()`
+     lấy pane `.active` ĐẦU TIÊN trong khung làm pane đang đóng, nên nếu pane "Thị trường" còn
+     giữ lớp `active` thì tab vừa lọc không bao giờ gập lại (đo bằng Chromium: sau một lượt lọc,
+     bấm sang tab khác thấy HAI vùng cùng hiện). Vì vậy về đúng một pane mở theo nút đang chọn. */
+  function targetOfActiveTab() {
+    var tabs = doc.getElementById('re-tabs');
+    var btn = tabs ? tabs.querySelector('.nav-link.active') : null;
+    var target = btn ? (btn.getAttribute('data-bs-target') || '') : '';
+    return /^#[A-Za-z0-9_-]+$/.test(target) ? target : '';
+  }
+  function singleOpenPane() {
+    var box = doc.getElementById('re-tabs-content');
+    var target = targetOfActiveTab();
+    if (!box || !target) return;
+    Array.prototype.forEach.call(box.querySelectorAll('.tab-pane'), function (pane) {
+      var open = '#' + pane.id === target;
+      pane.classList.toggle('active', open);
+      pane.classList.toggle('show', open);
+      if (open) pane.removeAttribute('hidden');
+    });
+  }
+  /* Bootstrap chỉ đổi LỚP khi bấm tab, không xoá thuộc tính `hidden` mà máy chủ đặt ở trên —
+     gỡ để tab "Thị trường" không đóng vĩnh viễn sau lượt lọc đầu tiên. */
+  function releaseHiddenPane(ev) {
+    var btn = ev && ev.target;
+    var target = btn && btn.getAttribute ? (btn.getAttribute('data-bs-target') || '') : '';
+    if (!/^#[A-Za-z0-9_-]+$/.test(target)) return;
+    var pane = doc.querySelector(target);
+    if (pane) pane.removeAttribute('hidden');
+  }
+
   function start() {
+    /* Listener gắn trên document nên sống qua mọi lượt nạp mảnh trang: một lượt AJAX khác đưa
+       fragment mới vào là `singleOpenPane()` chạy lại trên DOM mới (script module chỉ chạy
+       một lần vì cờ `__realEstateWired`). */
+    doc.addEventListener('shown.bs.tab', releaseHiddenPane);
+    doc.addEventListener('ajax:swapped', singleOpenPane);
+    singleOpenPane();
     if (demo()) wireDemoListingFilter();
     var btn = doc.getElementById('real-estate-refresh-btn');
     if (!btn) return;

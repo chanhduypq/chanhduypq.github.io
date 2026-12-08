@@ -866,6 +866,26 @@ option, .dropdown-item {
   font-size: 1rem; font-style: italic; font-weight: 600; text-decoration: underline;
 }
 
+/* Mục "Cài đặt" của bản .exe (đóng/mở Facebook, TikTok) đứng cùng dải với "Hướng dẫn sử
+   dụng" vì nó cũng là cổng của phần mềm chứ không phải một trang chức năng. Xám xanh chứ
+   không lấy cam của trợ giúp: hai nút cạnh nhau phải đọc ra hai việc khác nhau. */
+.navbar-middle .nav-settings {
+  border-color: #334155; color: #fff;
+  background: linear-gradient(#475569, #334155);
+  box-shadow: 0 1px 2px rgba(30, 41, 59, .35);
+  margin-left: 0;
+}
+.navbar-middle .nav-settings:hover, .navbar-middle .nav-settings:focus {
+  background: linear-gradient(#3f4c60, #1e293b); color: #fff;
+}
+.site-top[data-nav-active="app_settings"] [data-nav="app_settings"] {
+  background: #0b3d91; border-color: #0b3d91; color: #fff; font-weight: 700;
+}
+.site-top[data-nav-active="app_settings"] .navbar-middle .nav-settings:hover,
+.site-top[data-nav-active="app_settings"] .navbar-middle .nav-settings:focus {
+  background: #0b3d91;
+}
+
 @media (max-width: 768px) {
   .navbar-main { gap: 4px; padding: 6px 8px; }
   .navbar-middle { gap: 4px; padding: 5px 8px; }

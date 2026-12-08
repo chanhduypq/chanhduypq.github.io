@@ -313,4 +313,15 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) flush();
   });
+
+  /* Đầu mối cho các tệp demo khác ghi một sự kiện CÓ MANG DỮ LIỆU RIÊNG. Hộp thoại nhận diện
+     máy khách (static/js/identity_gate.js) cần chở theo `identity`, thứ mà một cú click thông
+     thường không có. Chỉ trỏ vào hai hàm sẵn có — không dựng hàng đợi thứ hai, vì hai hàng đợi
+     là hai lần gửi trùng cho cùng một lượt xem. */
+  window.DemoTracking = {
+    event: function (element, extra) {
+      enqueue(makeEvent(element, extra));
+    },
+    flush: flush
+  };
 })();

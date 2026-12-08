@@ -70,7 +70,7 @@
   
 <div class="notif-shell" id="notif-shell">
   <button type="button" class="corner-icon notif-bell" id="notif-bell"
-          title="Thông báo" aria-label="Thông báo" aria-haspopup="true"
+          title="Góp ý" aria-label="Góp ý" aria-haspopup="true"
           aria-expanded="false" aria-controls="notif-panel">
     
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
@@ -83,14 +83,14 @@
   </button>
 
   
-  <div class="notif-panel" id="notif-panel" role="dialog" aria-label="Thông báo" hidden>
+  <div class="notif-panel" id="notif-panel" role="dialog" aria-label="Góp ý" hidden>
     <div class="notif-head">
-      <span class="notif-heading">Thông báo</span>
+      <span class="notif-heading">Góp ý</span>
       <button type="button" class="notif-mark-all" id="notif-mark-all" hidden
               title="Đánh dấu tất cả đã đọc">Đánh dấu tất cả đã đọc</button>
     </div>
     <div class="notif-list" id="notif-list"></div>
-    <p class="notif-empty" id="notif-empty" hidden>Không có thông báo nào chưa đọc.</p>
+    <p class="notif-empty" id="notif-empty" hidden>Chưa có gì mới.</p>
   </div>
 </div>
   </div>
@@ -145,7 +145,7 @@
 
     
     
-    <div class="btn-group" id="nav-track" style="display:none">
+    <div class="btn-group" id="nav-track">
       <a href="#" class="btn btn-warning btn-sm dropdown-toggle" role="button"
          data-nav-group="track"
          data-bs-toggle="dropdown" aria-expanded="false"
@@ -153,9 +153,15 @@
       <ul class="dropdown-menu" id="nav-track-menu">
         <li>
 
+
+<a href="/history.html" class="btn btn-warning btn-sm nav-sub nav-sub-orange"
+   data-nav="history">Lịch sử</a>
 </li>
         <li>
 
+
+<a href="/capability.html" class="btn btn-outline-primary btn-sm nav-sub nav-sub-teal"
+   data-nav="capability">Năng lực</a>
 </li>
         
         
@@ -209,6 +215,8 @@
     
     
     <a href="/help.html" class="btn btn-sm nav-help" data-nav="help">Hướng dẫn sử dụng</a>
+    
+    
     
   </div>
   
@@ -290,7 +298,7 @@
 </nav>
 
 
-<script type="application/json" id="nav-path-map">{"baby_care":["/me-va-be","/me-va-be.html"],"capability":["/capability","/capability.html"],"document_converter":["/document-converter","/document-converter.html"],"document_draft":["/document_draft","/document_draft.html"],"exams":["/exams","/exam","/exam_ability","/exam_de-8797.html","/exam_de-8798.html","/exam_de-8799.html","/exam_de-8800.html","/exam_de-8801.html","/exam_de-8802.html","/exam_de-8803.html","/exam_de-8804.html","/exam_de-8805.html","/exam_de-8806.html","/exam_de-8807.html","/exam_de-8808.html","/exam_de-8809.html","/exam_de-8810.html","/exam_de-8811.html","/exam_de-8812.html","/exam_de-8813.html","/exam_de-8814.html","/exam_de-8815.html","/exam_de-8816.html","/exam_de-8817.html","/exam_de-8818.html","/exam_de-8819.html","/exam_de-8820.html","/exam_de-8821.html","/exam_de-8822.html","/exam_de-8823.html","/exam_de-8824.html","/exam_de-8825.html","/exam_de-8826.html","/exam_de-8827.html","/exam_de-8828.html","/exam_de-8829.html","/exam_de-8830.html","/exam_de-8831.html","/exam_de-8832.html","/exam_de-8833.html","/exam_de-8834.html","/exam_de-8835.html","/exam_de-8836.html","/exam_de-8837.html","/exam_de-8838.html","/exam_de-8841.html","/exam_de-8927.html","/exam_de-8929.html","/exams.html"],"facebook_post":["/tao-bai-dang-facebook","/tao-bai-dang-facebook.html"],"finance":["/quan-ly-tai-chinh","/quan-ly-tai-chinh.html"],"help":["/help","/help.html"],"history":["/history","/history.html"],"history_materials":["/tu-lieu-lich-su","/tu-lieu-lich-su.html"],"human_assessment":["/human-assessment","/human-assessment.html"],"investment":["/dau-tu-tai-chinh","/dau-tu-tai-chinh.html"],"legal":["/luat-su","/luat-su.html"],"livestream":["/livestream","/livestream.html"],"outreach":["/tiep-can-khach-hang","/tiep-can-khach-hang.html"],"personal_study":["/hoc-tap-ca-nhan","/hoc-tap-ca-nhan.html"],"real_estate":["/bat-dong-san","/bat-dong-san.html"],"study":["/study","/study.html"],"symbols":["/symbols","/symbols.html"],"today":["/today","/today.html"],"trang_chu":["/trang-chu","/index.html","/trang-chu.html"],"video":["/video","/video.html"],"weekly_report":["/weekly_report","/weekly_report.html"]}</script>
+<script type="application/json" id="nav-path-map">{"app_settings":["/cai-dat","/cai-dat.html"],"baby_care":["/me-va-be","/me-va-be.html"],"capability":["/capability","/capability.html"],"document_converter":["/document-converter","/document-converter.html"],"document_draft":["/document_draft","/document_draft.html"],"exams":["/exams","/exam","/exam_ability","/exam_de-8797.html","/exam_de-8798.html","/exam_de-8799.html","/exam_de-8800.html","/exam_de-8801.html","/exam_de-8802.html","/exam_de-8803.html","/exam_de-8804.html","/exam_de-8805.html","/exam_de-8806.html","/exam_de-8807.html","/exam_de-8808.html","/exam_de-8809.html","/exam_de-8810.html","/exam_de-8811.html","/exam_de-8812.html","/exam_de-8813.html","/exam_de-8814.html","/exam_de-8815.html","/exam_de-8816.html","/exam_de-8817.html","/exam_de-8818.html","/exam_de-8819.html","/exam_de-8820.html","/exam_de-8821.html","/exam_de-8822.html","/exam_de-8823.html","/exam_de-8824.html","/exam_de-8825.html","/exam_de-8826.html","/exam_de-8827.html","/exam_de-8828.html","/exam_de-8829.html","/exam_de-8830.html","/exam_de-8831.html","/exam_de-8832.html","/exam_de-8833.html","/exam_de-8834.html","/exam_de-8835.html","/exam_de-8836.html","/exam_de-8837.html","/exam_de-8838.html","/exam_de-8841.html","/exam_de-8927.html","/exam_de-8929.html","/exams.html"],"facebook_post":["/tao-bai-dang-facebook","/tao-bai-dang-facebook.html"],"finance":["/quan-ly-tai-chinh","/quan-ly-tai-chinh.html"],"help":["/help","/help.html"],"history":["/history","/history.html"],"history_materials":["/tu-lieu-lich-su","/tu-lieu-lich-su.html"],"human_assessment":["/human-assessment","/human-assessment.html"],"investment":["/dau-tu-tai-chinh","/dau-tu-tai-chinh.html"],"legal":["/luat-su","/luat-su.html"],"livestream":["/livestream","/livestream.html"],"outreach":["/tiep-can-khach-hang","/tiep-can-khach-hang.html"],"personal_study":["/hoc-tap-ca-nhan","/hoc-tap-ca-nhan.html"],"real_estate":["/bat-dong-san","/bat-dong-san.html"],"study":["/study","/study.html"],"symbols":["/symbols","/symbols.html"],"today":["/today","/today.html"],"trang_chu":["/trang-chu","/index.html","/trang-chu.html"],"video":["/video","/video.html"],"weekly_report":["/weekly_report","/weekly_report.html"]}</script>
   </div>
   
   
@@ -338,7 +346,7 @@
   
   <div class="feature-theme" id="feature-theme" hidden>
   </div>
-  <script type="application/json" id="feature-theme-map">{"baby_care": {"accent": "#8b2357", "icon": "fa fa-child", "key": "baby_care", "label": "M\u1eb9 v\u00e0 b\u00e9", "note": "Theo d\u00f5i ch\u0103m s\u00f3c m\u1eb9 v\u00e0 b\u00e9 t\u1eeb 0 \u0111\u1ebfn 12 th\u00e1ng", "path": "feature_theme/baby_care.svg", "url": "/static/feature_theme/baby_care.svg"}, "document_converter": {"accent": "#2b5b82", "icon": "fa fa-exchange", "key": "document_converter", "label": "PDF \u2194 Word", "note": "", "path": "feature_theme/document_converter.svg", "url": "/static/feature_theme/document_converter.svg"}, "document_draft": {"accent": "#3f2786", "icon": "fa fa-pencil-square-o", "key": "document_draft", "label": "So\u1ea1n v\u0103n b\u1ea3n", "note": "So\u1ea1n v\u0103n b\u1ea3n theo m\u1eabu c\u00f3 s\u1eb5n", "path": "feature_theme/document_draft.svg", "url": "/static/feature_theme/document_draft.svg"}, "facebook_post": {"accent": "#23478b", "icon": "fa fa-facebook-square", "key": "facebook_post", "label": "T\u1ea1o b\u00e0i \u0111\u0103ng Facebook", "note": "So\u1ea1n b\u00e0i \u0111\u0103ng Facebook theo ch\u1ee7 \u0111\u1ec1", "path": "feature_theme/facebook_post.svg", "url": "/static/feature_theme/facebook_post.svg"}, "finance": {"accent": "#21734a", "icon": "fa fa-money", "key": "finance", "label": "Qu\u1ea3n l\u00fd t\u00e0i ch\u00ednh", "note": "H\u1ed3 s\u01a1 thu chi h\u1ed9 gia \u0111\u00ecnh v\u00e0 k\u1ebf ho\u1ea1ch chi ti\u00eau", "path": "feature_theme/finance.svg", "url": "/static/feature_theme/finance.svg"}, "history_materials": {"accent": "#784e36", "icon": "fa fa-history", "key": "history_materials", "label": "T\u01b0 li\u1ec7u l\u1ecbch s\u1eed", "note": "T\u01b0 li\u1ec7u l\u1ecbch s\u1eed Vi\u1ec7t Nam", "path": "feature_theme/history_materials.svg", "url": "/static/feature_theme/history_materials.svg"}, "human_assessment": {"accent": "#24657b", "icon": "fa fa-user", "key": "human_assessment", "label": "\u0110\u00e1nh gi\u00e1 con ng\u01b0\u1eddi", "note": "Quan s\u00e1t n\u0103ng l\u1ef1c v\u00e0 h\u00e0nh vi theo ti\u00eau ch\u00ed", "path": "feature_theme/human_assessment.svg", "url": "/static/feature_theme/human_assessment.svg"}, "investment": {"accent": "#1f6b61", "icon": "fa fa-line-chart", "key": "investment", "label": "\u0110\u1ea7u t\u01b0 t\u00e0i ch\u00ednh", "note": "K\u1ebf ho\u1ea1ch \u0111\u1ea7u t\u01b0, l\u00e3i su\u1ea5t v\u00e0 d\u00f2ng ti\u1ec1n", "path": "feature_theme/investment.svg", "url": "/static/feature_theme/investment.svg"}, "legal": {"accent": "#273486", "icon": "fa fa-gavel", "key": "legal", "label": "Lu\u1eadt S\u01b0", "note": "Kho v\u0103n b\u1ea3n ph\u00e1p lu\u1eadt v\u00e0 so\u1ea1n th\u1ea3o h\u1ed3 s\u01a1", "path": "feature_theme/legal.svg", "url": "/static/feature_theme/legal.svg"}, "livestream": {"accent": "#8b2323", "icon": "fa fa-video-camera", "key": "livestream", "label": "Livestream", "note": "Ph\u00e1t tr\u1ef1c ti\u1ebfp t\u1edbi nhi\u1ec1u n\u1ec1n t\u1ea3ng c\u00f9ng l\u00fac", "path": "feature_theme/livestream.svg", "url": "/static/feature_theme/livestream.svg"}, "outreach": {"accent": "#8c5c21", "icon": "fa fa-bullhorn", "key": "outreach", "label": "Ti\u1ebfp c\u1eadn kh\u00e1ch h\u00e0ng", "note": "L\u00ean danh s\u00e1ch v\u00e0 li\u00ean h\u1ec7 kh\u00e1ch h\u00e0ng", "path": "feature_theme/outreach.svg", "url": "/static/feature_theme/outreach.svg"}, "real_estate": {"accent": "#7a631f", "icon": "fa fa-home", "key": "real_estate", "label": "B\u1ea5t \u0111\u1ed9ng s\u1ea3n", "note": "S\u1ed5 tay nh\u00e0 \u0111\u1ea5t: di\u1ec7n t\u00edch, chi ph\u00ed, gi\u1ea5y t\u1edd", "path": "feature_theme/real_estate.svg", "url": "/static/feature_theme/real_estate.svg"}, "video": {"accent": "#632786", "icon": "fa fa-film", "key": "video", "label": "Video AI", "note": "D\u1ef1ng video thuy\u1ebft minh ngay tr\u00ean m\u00e1y", "path": "feature_theme/video.svg", "url": "/static/feature_theme/video.svg"}}</script>
+  <script type="application/json" id="feature-theme-map">{"baby_care": {"accent": "#8b2357", "icon": "fa fa-child", "key": "baby_care", "label": "M\u1eb9 v\u00e0 b\u00e9", "note": "Theo d\u00f5i ch\u0103m s\u00f3c m\u1eb9 v\u00e0 b\u00e9 t\u1eeb 0 \u0111\u1ebfn 18 tu\u1ed5i theo t\u1eebng nh\u00f3m tu\u1ed5i", "path": "feature_theme/baby_care.svg", "url": "/static/feature_theme/baby_care.svg"}, "document_converter": {"accent": "#2b5b82", "icon": "fa fa-exchange", "key": "document_converter", "label": "PDF \u2194 Word", "note": "", "path": "feature_theme/document_converter.svg", "url": "/static/feature_theme/document_converter.svg"}, "document_draft": {"accent": "#3f2786", "icon": "fa fa-pencil-square-o", "key": "document_draft", "label": "So\u1ea1n v\u0103n b\u1ea3n", "note": "So\u1ea1n v\u0103n b\u1ea3n theo m\u1eabu c\u00f3 s\u1eb5n", "path": "feature_theme/document_draft.svg", "url": "/static/feature_theme/document_draft.svg"}, "facebook_post": {"accent": "#23478b", "icon": "fa fa-facebook-square", "key": "facebook_post", "label": "T\u1ea1o b\u00e0i \u0111\u0103ng Facebook", "note": "So\u1ea1n b\u00e0i \u0111\u0103ng Facebook theo ch\u1ee7 \u0111\u1ec1", "path": "feature_theme/facebook_post.svg", "url": "/static/feature_theme/facebook_post.svg"}, "finance": {"accent": "#21734a", "icon": "fa fa-money", "key": "finance", "label": "Qu\u1ea3n l\u00fd t\u00e0i ch\u00ednh", "note": "H\u1ed3 s\u01a1 thu chi h\u1ed9 gia \u0111\u00ecnh v\u00e0 k\u1ebf ho\u1ea1ch chi ti\u00eau", "path": "feature_theme/finance.svg", "url": "/static/feature_theme/finance.svg"}, "history_materials": {"accent": "#784e36", "icon": "fa fa-history", "key": "history_materials", "label": "T\u01b0 li\u1ec7u l\u1ecbch s\u1eed", "note": "T\u01b0 li\u1ec7u l\u1ecbch s\u1eed Vi\u1ec7t Nam", "path": "feature_theme/history_materials.svg", "url": "/static/feature_theme/history_materials.svg"}, "human_assessment": {"accent": "#24657b", "icon": "fa fa-user", "key": "human_assessment", "label": "\u0110\u00e1nh gi\u00e1 con ng\u01b0\u1eddi", "note": "Quan s\u00e1t n\u0103ng l\u1ef1c v\u00e0 h\u00e0nh vi theo ti\u00eau ch\u00ed", "path": "feature_theme/human_assessment.svg", "url": "/static/feature_theme/human_assessment.svg"}, "investment": {"accent": "#1f6b61", "icon": "fa fa-line-chart", "key": "investment", "label": "\u0110\u1ea7u t\u01b0 t\u00e0i ch\u00ednh", "note": "K\u1ebf ho\u1ea1ch \u0111\u1ea7u t\u01b0, l\u00e3i su\u1ea5t v\u00e0 d\u00f2ng ti\u1ec1n", "path": "feature_theme/investment.svg", "url": "/static/feature_theme/investment.svg"}, "legal": {"accent": "#273486", "icon": "fa fa-gavel", "key": "legal", "label": "Lu\u1eadt S\u01b0", "note": "Kho v\u0103n b\u1ea3n ph\u00e1p lu\u1eadt v\u00e0 so\u1ea1n th\u1ea3o h\u1ed3 s\u01a1", "path": "feature_theme/legal.svg", "url": "/static/feature_theme/legal.svg"}, "livestream": {"accent": "#8b2323", "icon": "fa fa-video-camera", "key": "livestream", "label": "Livestream", "note": "Ph\u00e1t tr\u1ef1c ti\u1ebfp t\u1edbi nhi\u1ec1u n\u1ec1n t\u1ea3ng c\u00f9ng l\u00fac", "path": "feature_theme/livestream.svg", "url": "/static/feature_theme/livestream.svg"}, "outreach": {"accent": "#8c5c21", "icon": "fa fa-bullhorn", "key": "outreach", "label": "Ti\u1ebfp c\u1eadn kh\u00e1ch h\u00e0ng", "note": "L\u00ean danh s\u00e1ch v\u00e0 li\u00ean h\u1ec7 kh\u00e1ch h\u00e0ng", "path": "feature_theme/outreach.svg", "url": "/static/feature_theme/outreach.svg"}, "real_estate": {"accent": "#7a631f", "icon": "fa fa-home", "key": "real_estate", "label": "B\u1ea5t \u0111\u1ed9ng s\u1ea3n", "note": "S\u1ed5 tay nh\u00e0 \u0111\u1ea5t: di\u1ec7n t\u00edch, chi ph\u00ed, gi\u1ea5y t\u1edd", "path": "feature_theme/real_estate.svg", "url": "/static/feature_theme/real_estate.svg"}, "video": {"accent": "#632786", "icon": "fa fa-film", "key": "video", "label": "Video AI", "note": "D\u1ef1ng video thuy\u1ebft minh ngay tr\u00ean m\u00e1y", "path": "feature_theme/video.svg", "url": "/static/feature_theme/video.svg"}}</script>
   <script type="application/json" id="feature-keys">["human_assessment", "document_converter", "document_draft", "baby_care", "finance", "outreach", "investment", "facebook_post", "history_materials", "legal", "real_estate", "video", "livestream"]</script>
   <div id="page-body">
   
@@ -482,28 +490,32 @@
         <div class="sub-info">
           <div style="font-weight:600">Giữa học kì 1 · Toán lớp 7</div>
           
-          <div class="sub-grade">
-            12 câu · thang 10 điểm ·
-            90 phút
-          </div>
+
+          
+          
+          <div class="sub-grade">Mỗi đề trong kho có 21–22 câu · thang 10 điểm · 90 phút</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>Phần I — Trắc nghiệm chọn một phương án: 8 câu, 2 điểm</li><li>Phần II — Tự luận: 4 câu, 8 điểm</li>
+            <li>Trắc nghiệm chọn một phương án: 12 câu</li><li>Trắc nghiệm đúng hoặc sai: 1–2 câu</li><li>Trắc nghiệm trả lời ngắn: 2–4 câu</li><li>Tự luận: 4–6 câu</li>
           </ul>
           
 
           
           
           <form method="post" action="/exam_ability"
-               style="margin-top:8px">
+                style="margin-top:8px">
             <input type="hidden" name="grade" value="7">
             <input type="hidden" name="kind" value="ghk1">
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <button type="submit" class="btn btn-outline-primary btn-sm">
                 Đề ôn theo bài học SGK yếu</button>
               <span class="sub-grade">
-                Máy bốc đủ 12 câu theo đúng cấu trúc trên, ưu
-                tiên bài học SGK bạn chưa vững ở lớp 7.</span>
+                Máy dựng đề 12 câu · thang 10 điểm ·
+                90 phút, ưu tiên bài học SGK bạn chưa vững ở lớp
+                7.</span>
             </div>
+            <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
+              <li>Phần I — Trắc nghiệm chọn một phương án: 8 câu, 2 điểm</li><li>Phần II — Tự luận: 4 câu, 8 điểm</li>
+            </ul>
           </form>
           
 
@@ -512,7 +524,7 @@
             <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
               <div class="sub-grade">
                 
-                Trong kho có <strong>3 đề</strong> theo mẫu này
+                Trong kho có <strong>3 đề</strong> loại này
                 · đã làm 0 · còn 3 chưa làm
                 
               </div>
@@ -536,28 +548,32 @@
         <div class="sub-info">
           <div style="font-weight:600">Cuối học kì 1 · Toán lớp 7</div>
           
-          <div class="sub-grade">
-            15 câu · thang 10 điểm ·
-            90 phút
-          </div>
+
+          
+          
+          <div class="sub-grade">Mỗi đề trong kho có 20 câu · thang 10 điểm · 90 phút</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>Phần I — Trắc nghiệm chọn một phương án: 12 câu, 3 điểm</li><li>Phần II — Tự luận: 3 câu, 7 điểm</li>
+            <li>Trắc nghiệm chọn một phương án: 12 câu</li><li>Trắc nghiệm đúng hoặc sai: 2 câu</li><li>Trắc nghiệm trả lời ngắn: 4 câu</li><li>Tự luận: 2 câu</li>
           </ul>
           
 
           
           
           <form method="post" action="/exam_ability"
-               style="margin-top:8px">
+                style="margin-top:8px">
             <input type="hidden" name="grade" value="7">
             <input type="hidden" name="kind" value="ck1">
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <button type="submit" class="btn btn-outline-primary btn-sm">
                 Đề ôn theo bài học SGK yếu</button>
               <span class="sub-grade">
-                Máy bốc đủ 15 câu theo đúng cấu trúc trên, ưu
-                tiên bài học SGK bạn chưa vững ở lớp 7.</span>
+                Máy dựng đề 15 câu · thang 10 điểm ·
+                90 phút, ưu tiên bài học SGK bạn chưa vững ở lớp
+                7.</span>
             </div>
+            <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
+              <li>Phần I — Trắc nghiệm chọn một phương án: 12 câu, 3 điểm</li><li>Phần II — Tự luận: 3 câu, 7 điểm</li>
+            </ul>
           </form>
           
 
@@ -566,7 +582,7 @@
             <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
               <div class="sub-grade">
                 
-                Trong kho có <strong>3 đề</strong> theo mẫu này
+                Trong kho có <strong>3 đề</strong> loại này
                 · đã làm 0 · còn 3 chưa làm
                 
               </div>
@@ -590,28 +606,32 @@
         <div class="sub-info">
           <div style="font-weight:600">Giữa học kì 2 · Toán lớp 7</div>
           
-          <div class="sub-grade">
-            12 câu · thang 10 điểm ·
-            90 phút
-          </div>
+
+          
+          
+          <div class="sub-grade">Mỗi đề trong kho có 12–21 câu · thang 10 điểm · 90 phút</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>Phần I — Trắc nghiệm chọn một phương án: 8 câu, 2 điểm</li><li>Phần II — Tự luận: 4 câu, 8 điểm</li>
+            <li>Trắc nghiệm chọn một phương án: 12 câu</li><li>Trắc nghiệm đúng hoặc sai: 2 câu</li><li>Trắc nghiệm trả lời ngắn: 4 câu</li><li>Tự luận: 3 câu</li>
           </ul>
           
 
           
           
           <form method="post" action="/exam_ability"
-               style="margin-top:8px">
+                style="margin-top:8px">
             <input type="hidden" name="grade" value="7">
             <input type="hidden" name="kind" value="ghk2">
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <button type="submit" class="btn btn-outline-primary btn-sm">
                 Đề ôn theo bài học SGK yếu</button>
               <span class="sub-grade">
-                Máy bốc đủ 12 câu theo đúng cấu trúc trên, ưu
-                tiên bài học SGK bạn chưa vững ở lớp 7.</span>
+                Máy dựng đề 12 câu · thang 10 điểm ·
+                90 phút, ưu tiên bài học SGK bạn chưa vững ở lớp
+                7.</span>
             </div>
+            <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
+              <li>Phần I — Trắc nghiệm chọn một phương án: 8 câu, 2 điểm</li><li>Phần II — Tự luận: 4 câu, 8 điểm</li>
+            </ul>
           </form>
           
 
@@ -620,7 +640,7 @@
             <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
               <div class="sub-grade">
                 
-                Trong kho có <strong>3 đề</strong> theo mẫu này
+                Trong kho có <strong>3 đề</strong> loại này
                 · đã làm 0 · còn 3 chưa làm
                 
               </div>
@@ -644,28 +664,32 @@
         <div class="sub-info">
           <div style="font-weight:600">Cuối học kì 2 · Toán lớp 7</div>
           
-          <div class="sub-grade">
-            15 câu · thang 10 điểm ·
-            90 phút
-          </div>
+
+          
+          
+          <div class="sub-grade">Mỗi đề trong kho có 17–19 câu · thang 10 điểm · 90 phút</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>Phần I — Trắc nghiệm chọn một phương án: 12 câu, 3 điểm</li><li>Phần II — Tự luận: 3 câu, 7 điểm</li>
+            <li>Trắc nghiệm chọn một phương án: 12 câu</li><li>Trắc nghiệm đúng hoặc sai: 1 câu</li><li>Trắc nghiệm trả lời ngắn: 3–4 câu</li><li>Tự luận: 2 câu</li>
           </ul>
           
 
           
           
           <form method="post" action="/exam_ability"
-               style="margin-top:8px">
+                style="margin-top:8px">
             <input type="hidden" name="grade" value="7">
             <input type="hidden" name="kind" value="ck2">
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <button type="submit" class="btn btn-outline-primary btn-sm">
                 Đề ôn theo bài học SGK yếu</button>
               <span class="sub-grade">
-                Máy bốc đủ 15 câu theo đúng cấu trúc trên, ưu
-                tiên bài học SGK bạn chưa vững ở lớp 7.</span>
+                Máy dựng đề 15 câu · thang 10 điểm ·
+                90 phút, ưu tiên bài học SGK bạn chưa vững ở lớp
+                7.</span>
             </div>
+            <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
+              <li>Phần I — Trắc nghiệm chọn một phương án: 12 câu, 3 điểm</li><li>Phần II — Tự luận: 3 câu, 7 điểm</li>
+            </ul>
           </form>
           
 
@@ -674,7 +698,7 @@
             <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
               <div class="sub-grade">
                 
-                Trong kho có <strong>3 đề</strong> theo mẫu này
+                Trong kho có <strong>3 đề</strong> loại này
                 · đã làm 0 · còn 3 chưa làm
                 
               </div>
@@ -698,28 +722,26 @@
         <div class="sub-info">
           <div style="font-weight:600">Cuối năm · Toán lớp 7</div>
           
-          <div class="sub-grade">
-            15 câu · thang 10 điểm ·
-            90 phút
-          </div>
-          <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>Phần I — Trắc nghiệm chọn một phương án: 12 câu, 3 điểm</li><li>Phần II — Tự luận: 3 câu, 7 điểm</li>
-          </ul>
+
           
 
           
           
           <form method="post" action="/exam_ability"
-               style="margin-top:8px">
+                style="margin-top:8px">
             <input type="hidden" name="grade" value="7">
             <input type="hidden" name="kind" value="cuoi_nam">
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <button type="submit" class="btn btn-outline-primary btn-sm">
                 Đề ôn theo bài học SGK yếu</button>
               <span class="sub-grade">
-                Máy bốc đủ 15 câu theo đúng cấu trúc trên, ưu
-                tiên bài học SGK bạn chưa vững ở lớp 7.</span>
+                Máy dựng đề 15 câu · thang 10 điểm ·
+                90 phút, ưu tiên bài học SGK bạn chưa vững ở lớp
+                7.</span>
             </div>
+            <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
+              <li>Phần I — Trắc nghiệm chọn một phương án: 12 câu, 3 điểm</li><li>Phần II — Tự luận: 3 câu, 7 điểm</li>
+            </ul>
           </form>
           
 
@@ -738,8 +760,8 @@
           </div>
           
           <div class="sub-grade" style="margin-top:8px">
-            Cấu trúc ở trên áp dụng cho lớp 7; đề làm được sẽ
-            xuất hiện khi kho có đủ câu cho từng phần như vậy.
+            Lớp 7 chưa có đề soạn sẵn cho loại này; đề làm được sẽ xuất hiện khi
+            kho có đủ câu cho từng phần như cấu trúc trên.
           </div>
           
         </div>
@@ -753,28 +775,26 @@
         <div class="sub-info">
           <div style="font-weight:600">Tự luyện · Toán lớp 7</div>
           
-          <div class="sub-grade">
-            15 câu · thang 10 điểm ·
-            90 phút
-          </div>
-          <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>Phần I — Trắc nghiệm chọn một phương án: 12 câu, 3 điểm</li><li>Phần II — Tự luận: 3 câu, 7 điểm</li>
-          </ul>
+
           
 
           
           
           <form method="post" action="/exam_ability"
-               style="margin-top:8px">
+                style="margin-top:8px">
             <input type="hidden" name="grade" value="7">
             <input type="hidden" name="kind" value="tu_luyen">
             <div class="d-flex align-items-center gap-2 flex-wrap">
               <button type="submit" class="btn btn-outline-primary btn-sm">
                 Đề ôn theo bài học SGK yếu</button>
               <span class="sub-grade">
-                Máy bốc đủ 15 câu theo đúng cấu trúc trên, ưu
-                tiên bài học SGK bạn chưa vững ở lớp 7.</span>
+                Máy dựng đề 15 câu · thang 10 điểm ·
+                90 phút, ưu tiên bài học SGK bạn chưa vững ở lớp
+                7.</span>
             </div>
+            <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
+              <li>Phần I — Trắc nghiệm chọn một phương án: 12 câu, 3 điểm</li><li>Phần II — Tự luận: 3 câu, 7 điểm</li>
+            </ul>
           </form>
           
 
@@ -793,8 +813,8 @@
           </div>
           
           <div class="sub-grade" style="margin-top:8px">
-            Cấu trúc ở trên áp dụng cho lớp 7; đề làm được sẽ
-            xuất hiện khi kho có đủ câu cho từng phần như vậy.
+            Lớp 7 chưa có đề soạn sẵn cho loại này; đề làm được sẽ xuất hiện khi
+            kho có đủ câu cho từng phần như cấu trúc trên.
           </div>
           
         </div>
@@ -935,8 +955,19 @@
   <script src="/static/js/feedback.js"></script>
   
   
+  <link rel="stylesheet" href="/static/identity_gate.css">
+  
+  <script src="/static/js/device_identity.js"></script>
+  <script src="/static/js/identity_gate.js"></script>
+  
+  
   <link rel="stylesheet" href="/static/notifications.css">
   <script src="/static/js/notifications.js"></script>
+  
+  <script type="application/json" id="social-block-hosts">[]</script>
+  <script src="/static/js/social_guard.js"></script>
+  
+  <script src="/static/js/date_vn.js"></script>
   
 </body>
 </html>
