@@ -357,6 +357,21 @@
   .ps-msg-refused .ps-bubble { background: #fef3c7 }
   .ps-time { font-size: .7rem; color: #6b7280; display: block }
   .ps-empty { color: #6b7280; font-size: .85rem }
+
+  /* Luật của người dùng (08-12): ô hỏi đáp phải là TEXTAREA — nhiều dòng, cao theo bài gõ — chứ
+     không phải một dòng textbox. Đo trên trình duyệt cùng ngày: CKEditor thay <textarea> bằng
+     khối contenteditable cao đúng 54 px, min-height 0, nên hai dòng đầu đã thành cuộn. Mở
+     min-height theo `rows="2"` và cho nó tự phình tới trần rồi mới cuộn. */
+  #ps-chat .ck-editor__editable { min-height: 4.5rem; max-height: 14rem; overflow-y: auto;
+                                  white-space: pre-wrap; padding: .45rem .6rem;
+                                  border-radius: .5rem }
+  #ps-chat .ck-editor__editable:focus { outline: 2px solid #a5b4fc; outline-offset: -1px }
+  /* Mỗi bước giải là MỘT link (yêu cầu của người dùng): bấm lên bóng nói, không lên dòng chữ. */
+  .ps-step-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px }
+  .ps-step-link { font-size: .8rem; text-decoration: underline; background: none; border: 0;
+                  padding: 0; color: #4338ca; text-align: left; cursor: pointer }
+  #ps-step-text { white-space: pre-wrap; background: #f9fafb; border-left: 3px solid #a5b4fc;
+                  padding: .45rem .6rem; border-radius: .35rem; font-size: .9rem; margin-bottom: .6rem }
 </style>
 
 

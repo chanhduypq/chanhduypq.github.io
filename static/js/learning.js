@@ -1,3 +1,21 @@
+/* Nút "Xem lời giải" bấm lần thứ hai chỉ ẩn/hiện lại khối đã tải, không gọi model lại.
+   Luật này chỉ ba hàm aiExplain* dưới đây dùng nên về từ common.js (06-12): common.js
+   không còn ai gọi nó nữa. `doneLabel` là chữ in sẵn trên nút, khôi phục khi thu gọn. */
+function toggleBox(btn, box, doneLabel) {
+  if (box.dataset.loaded) {
+    box.classList.toggle('visible');
+    var showing = box.classList.contains('visible');
+    btn.innerHTML = doneLabel + (showing ? ' (ẩn/hiện)' : '');
+    return true;
+  }
+  return false;
+}
+
+/* -----------------------------------------------------------------------
+   AI explain: ba kiểu nút trên trang kết quả làm bài (submission_detail,
+   submit_result). Trắc nghiệm gửi phương án đã chọn, tự luận để server đọc
+   nguyên văn bài trong student_essays.
+----------------------------------------------------------------------- */
 function aiExplainBoth(btn, qid, selected) {
   var box = document.getElementById('ai-' + qid);
   if (!box) return;
@@ -9,6 +27,31 @@ function aiExplainBoth(btn, qid, selected) {
     ? '/ai/explain_stream?question_id=' + qid + '&selected=' + encodeURIComponent(selected)
     : '/ai/explain_essay_stream?question_id=' + qid;
   startSSE(url, box, btn, label);
+}
+
+function aiExplainMC(btn, qid, selected) {
+  var box = document.getElementById('ai-' + qid);
+  if (!box) return;
+  var label = '🤖 Giải thích lời giải';
+  if (toggleBox(btn, box, label)) return;
+  btn.disabled = true;
+  btn.innerHTML = '⏳ Đang phân tích…';
+  var url = '/ai/explain_stream?question_id=' + qid
+          + (selected ? '&selected=' + encodeURIComponent(selected) : '');
+  startSSE(url, box, btn, label);
+}
+
+/* Bài tự luận không còn đi qua URL: lượt nộp đã lưu nguyên văn vào student_essays, nên
+   server đọc lại từ DB theo question_id (bài dài hàng nghìn chữ, đưa vào query string là
+   bị cắt và bị log lại). selected/bài viết đều để server tự lấy. */
+function aiExplainEssay(btn, qid) {
+  var box = document.getElementById('ai-' + qid);
+  if (!box) return;
+  var label = '🤖 Xem lời giải AI';
+  if (toggleBox(btn, box, label)) return;
+  btn.disabled = true;
+  btn.innerHTML = '⏳ Đang phân tích…';
+  startSSE('/ai/explain_essay_stream?question_id=' + qid, box, btn, label);
 }
 
 /* -----------------------------------------------------------------------
@@ -106,6 +149,10 @@ function openLessonModal(url, btn, doneLabel, title, onDone, topicId) {
   box.innerHTML = '';
   lessonClearImage();
   var modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+  /* startSSE khoá trang bằng window.AIWait trong lúc chờ chữ về. Lớp phủ đó có
+     z-index 2100, CAO HƠN modal-lesson (1075), nên nếu không đánh dấu thì nút Đóng
+     của popup bấm không được đúng lúc người dùng muốn đợi. */
+  modalEl.setAttribute('data-ai-wait-keep', '');
   modal.show();
   btn.disabled = true;
   btn.innerHTML = '⏳ Đang mở lý thuyết…';

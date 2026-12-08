@@ -26,7 +26,6 @@
   var submit = document.getElementById("document-converter-submit");
   var status = document.getElementById("document-converter-status");
   var csrfInput = form.querySelector('input[name="csrf_token"]');
-  var idleLabel = submit ? submit.textContent : "Chuyển đổi và tải về";
 
   function showStatus(message, kind) {
     if (!status) return;
@@ -156,8 +155,14 @@
       return;
     }
 
+    /* Một lượt chuyển đổi là một lượt chờ máy AI trên máy: luồng PDF sang Word đọc từng
+       trang quét, luồng Word sang PDF in bằng trình duyệt của máy chủ. Máy chủ tự nhận
+       diện định dạng theo nội dung File/Tập tin nên client không biết trước đường nào —
+       vì thế mọi lượt đều dùng đúng kiểu chờ của "Trợ giúp" (static/js/ai_wait.js) thay
+       vì đổi chữ trên nút như trước. */
     /* Bản demo (GitHub Pages) không có máy chủ của hệ thống nên chẳng có gì chuyển đổi
-       được. Nói ngay lý do thay vì gửi File/Tập tin đi rồi nhận một lỗi không hiểu nổi. */
+       được. Nói ngay lý do thay vì gửi File/Tập tin đi rồi nhận một lỗi không hiểu nổi;
+       lớp phủ vẽ SAU cổng này nên trang demo không bao giờ bị khoá chờ. */
     var demoText = window.AIWait ? window.AIWait.demoText() : "";
     if (demoText) {
       showStatus(demoText, "info");
@@ -166,12 +171,10 @@
 
     var headers = {};
     if (csrfInput && csrfInput.value) headers["X-CSRF-Token"] = csrfInput.value;
-    if (submit) {
-      submit.disabled = true;
-      submit.textContent = "Đang chuyển đổi…";
-    }
+    if (submit) submit.disabled = true;
     form.setAttribute("aria-busy", "true");
     if (status) status.hidden = true;
+    if (window.AIWait) window.AIWait.show();   // chữ chờ chuẩn, không đặt câu riêng
 
     fetch(form.action, {
       method: "POST",
@@ -211,6 +214,7 @@
         showStatus("Đã tạo File/Tập tin " + filename + ".", "success");
       });
     }).catch(function (error) {
+      if (window.AIWait) window.AIWait.hide();
       showStatus(
         error && error.message
           ? error.message
@@ -218,9 +222,11 @@
         "danger"
       );
     }).then(function () {
+      /* Đường ra duy nhất của mọi lượt (thành công lẫn lỗi): gỡ lớp phủ để trang không
+         bao giờ bị khoá treo. */
+      if (window.AIWait) window.AIWait.hide();
       if (submit) {
         submit.disabled = false;
-        submit.textContent = idleLabel;
       }
       form.removeAttribute("aria-busy");
     });

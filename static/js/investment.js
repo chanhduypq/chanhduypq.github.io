@@ -7,6 +7,12 @@
   if (window.__investmentWired) return;
   window.__investmentWired = true;
 
+  /* common.js nap TRƯỚC mọi script module (base/head.html) và đưa hàm chung `safeHref`;
+     nhánh dự phòng chỉ nhận http/https, dùng cho trường hợp tệp cache cũ chưa có hàm. */
+  var guardHref = (typeof window !== 'undefined' && window.safeHref) || function (u) {
+    return /^https?:\/\//i.test(String(u === null || u === undefined ? '' : u).trim())
+      ? String(u).trim() : '';
+  };
   var doc = window.document;
   var BASE = '/dau-tu-tai-chinh';
   var ASSET_LABELS = {
@@ -325,7 +331,8 @@
     (ctx.sources || []).forEach(function (s, i) {
       if (i) src.appendChild(el('span', '', ' · '));
       var a = el('a', '', s.label || s.url || '');
-      a.href = s.url || '#';
+      /* URL nguồn do server trả: qua cổng scheme của common.js, scheme lạ -> '#'. */
+      a.href = guardHref(s.url) || '#';
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
       src.appendChild(a);
@@ -396,24 +403,27 @@
       if (busy) return;
       busy = true;
       analyzeBtn.disabled = true;
-      analyzeBtn.textContent = 'Đang phân tích…';
-      setStatus('Đang tính danh mục và hỏi trợ lý AI…', 'info');
+      /* Chữ chờ không còn tự vẽ trên nút hay dưới ô trạng thái: dùng đúng lớp phủ
+         khoá trang của "Trợ giúp" (static/js/ai_wait.js). Ô trạng thái giữ lại cho
+         thông báo thành công/thất bại. Bản demo không có máy chủ nên khỏi khoá trang. */
+      clearStatus();
+      if (window.AIWait && !demo()) window.AIWait.show();
       post(BASE + '/analyze', {
         owner_name: currentOwner || null,
         use_ai: checked('investment-use-ai'),
         live: checked('investment-live')
       }).then(function (r) {
+        if (window.AIWait) window.AIWait.hide();
         busy = false;
         analyzeBtn.disabled = false;
-        analyzeBtn.textContent = 'Phân tích AI';
         if (r.data && r.data.ok && r.data.analysis) {
           clearStatus();
           renderAnalysis(r.data.analysis);
         } else fail(r);
       }).catch(function () {
+        if (window.AIWait) window.AIWait.hide();
         busy = false;
         analyzeBtn.disabled = false;
-        analyzeBtn.textContent = 'Phân tích AI';
         fail(null, 'Không phân tích được. Thử lại sau.');
       });
     });

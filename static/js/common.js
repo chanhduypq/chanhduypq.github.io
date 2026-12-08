@@ -291,6 +291,36 @@ function escapeHtml(s) {
 window.escapeHtml = escapeHtml;
 
 /* -----------------------------------------------------------------------
+   safeHref(url) — cổng duy nhất cho mọi href/src lấy từ dữ liệu (server, DB,
+   người dùng nhập). Mặc định PHỦ ĐỊNH: một chuỗi chỉ đi qua khi hoặc không có
+   scheme (đường dẫn nội bộ "/uploads/x.png", "#bang", "?q=1") hoặc scheme nằm
+   trong danh sách cho phép. Vì vậy mọi biến thể của "javascript:" — khoảng trắng
+   đầu chuỗi, tab/xuống dòng CHEN giữa chữ ("java\tscript:"), ký tự điều khiển,
+   viết hoa, "vbscript:", "data:text/html;base64,…", "file:", scheme lạ — đều bị
+   chặn mà không cần liệt kê hết từng cái.
+   Trả về '' khi chuỗi không an toàn: chỗ gọi ẩn liên kết/ảnh thay vì mở một URL
+   mà trình duyệt sẽ chạy. Trả về chuỗi đã cắt khoảng thừa ở hai đầu khi an toàn.
+   common.js nap ở base/head.html TRƯỚC mọi script module nên window.safeHref
+   dùng được cho cả trang core lẫn "Chức năng khác".
+----------------------------------------------------------------------- */
+var SAFE_HREF_SCHEMES = ['http', 'https', 'mailto', 'tel'];
+
+function safeHref(url) {
+  var raw = (url === null || url === undefined) ? '' : String(url);
+  /* Bỏ MỌI khoảng trắng + ký tự điều khiển (U+0000–U+0020, U+007F–U+009F) rồi mới
+     xét scheme: đó đúng là những ký tự trình duyệt bỏ qua khi đọc thuộc tính. */
+  var flat = raw.replace(/[\s\x00-\x20\x7f-\x9f]+/g, '').toLowerCase();
+  if (!flat) return '';
+  /* Gạch chéo ngược đứng trước gạch chéo ngược: "//host" và "\\host" cùng nghĩa. */
+  if (flat.slice(0, 2) === '//' || flat.slice(0, 2) === '\\\\') return '';
+  var m = /^([a-z0-9+.\-]+):/.exec(flat);
+  if (m) return SAFE_HREF_SCHEMES.indexOf(m[1]) >= 0 ? raw.trim() : '';
+  if (flat.charAt(0) === ':') return '';        // ":javascript…" — scheme rỗng vẫn hỏng
+  return raw.trim();
+}
+window.safeHref = safeHref;
+
+/* -----------------------------------------------------------------------
    SỐ THEO CHUẨN VIỆT NAM: phần thập phân dùng DẤU PHẨY, hàng nghìn dùng
    DẤU CÁCH ("1 234,5"). Trước đây hàng nghìn viết bằng dấu chấm ("1.000") nên
    luật này luôn ĐỔI dấu chấm thành dấu cách chứ không giữ: chữ trong DB (kho
@@ -693,7 +723,16 @@ function renderPageKatex(root) {
   });
   var nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
-  var re = new RegExp('\\$([^$\\n]+?)\\$|∠\\s*([A-Za-zÀ-ỹ][A-Za-z0-9À-ỹ]{0,5})|' + RADICAL_SRC, 'g');
+  /* `$$…$$` là công thức HIỂN THỊ và thường nằm trọn trên nhiều dòng, nên phải bắt
+     TRƯỚC nhánh `$…$`: nhánh một dòng cấm `\n` trong ngoặc, vì vậy khối
+     "$$\n\\frac{a + b}{2} ≥ \\sqrt{ab}\n$$" trượt hết — chỉ `\\sqrt{ab}` được RADICAL_SRC
+     nhặt, trang in nguyên `\frac` cùng hai dấu `$$` (lỗi user báo ở hộp chat
+     "Học tập cá nhân", 07-12). */
+  var re = new RegExp('\\$\\$([\\s\\S]+?)\\$\\$|\\$([^$\\n]+?)\\$|' +
+                      '∠\\s*([A-Za-zÀ-ỹ][A-Za-z0-9À-ỹ]{0,5})|' + RADICAL_SRC, 'g');
+  var inMath = function (s) {
+    return formatViNumbersInMath(gapUnitsInMath(fixLimitNotation(fixArrayPreamble(fixEnvRows(fixAngleMath(fixRadicals(s))))))).trim();
+  };
   nodes.forEach(function(node) {
     var text = node.nodeValue;
     var frag = document.createDocumentFragment();
@@ -701,12 +740,13 @@ function renderPageKatex(root) {
     re.lastIndex = 0;
     while ((m = re.exec(text))) {
       frag.appendChild(document.createTextNode(text.slice(last, m.index)));
-      var expr;
-      if (m[1] !== undefined) expr = formatViNumbersInMath(gapUnitsInMath(fixLimitNotation(fixArrayPreamble(fixEnvRows(fixAngleMath(fixRadicals(m[1])))))));
-      else if (m[2] !== undefined) expr = '\\widehat{' + m[2] + '}';
-      else expr = '\\sqrt{' + (m[3] !== undefined ? m[3] : (m[4] !== undefined ? m[4] : m[5])) + '}';
+      var expr, display = false;
+      if (m[1] !== undefined) { display = true; expr = inMath(m[1]); }
+      else if (m[2] !== undefined) expr = inMath(m[2]);
+      else if (m[3] !== undefined) expr = '\\widehat{' + m[3] + '}';
+      else expr = '\\sqrt{' + (m[4] !== undefined ? m[4] : (m[5] !== undefined ? m[5] : m[6])) + '}';
       var html = null;
-      try { html = katex.renderToString(expr, { displayMode: false, throwOnError: false }); } catch (e) {}
+      try { html = katex.renderToString(expr, { displayMode: display, throwOnError: false }); } catch (e) {}
       if (html) {
         var tmp = document.createElement('span');
         tmp.innerHTML = html;
@@ -749,10 +789,12 @@ function insertAiFigure(box, meta) {
     var strip = document.createElement('div');
     strip.className = 'q-figure-imgs';
     imgs.forEach(function (src) {
+      var url = safeHref(src);
+      if (!url) return;   /* ảnh không rõ nguồn (scheme lạ) -> bỏ thẻ, đừng vẽ hỏng */
       var im = document.createElement('img');
       im.className = 'q-figure-img';
       im.alt = 'Hình vẽ bài tập';
-      im.src = src;
+      im.src = url;
       strip.appendChild(im);
     });
     wrap.appendChild(strip);
@@ -794,6 +836,10 @@ function startSSE(url, box, btn, doneLabel, doneSuffix, onDone, onMeta) {
   var buffer = '';
   var meta = null;
   var note = '';
+  /* Chữ về từng mảnh qua SSE nhưng người dùng vẫn phải CHỜ những gì máy viết ra, nên
+     lượt chờ này dùng đúng kiểu của "Soạn văn bản": lớp phủ tiến trình window.AIWait
+     (static/js/ai_wait.js). Chữ `⏳` trong hộp giữ lại vì nó nói hộp nào đang nạp. */
+  if (window.AIWait) window.AIWait.show();
   box.classList.add('visible');
   box.innerHTML = '<span style="color:var(--meta-fg);font-size:.85rem">⏳ Đang phân tích…</span>';
 
@@ -812,6 +858,7 @@ function startSSE(url, box, btn, doneLabel, doneSuffix, onDone, onMeta) {
   es.onmessage = function(e) {
     if (e.data === '[DONE]') {
       es.close();
+      if (window.AIWait) window.AIWait.hide();
       btn.disabled = false;
       btn.innerHTML = doneLabel + suffix;
       box.dataset.loaded = '1';
@@ -829,6 +876,7 @@ function startSSE(url, box, btn, doneLabel, doneSuffix, onDone, onMeta) {
 
   es.onerror = function() {
     es.close();
+    if (window.AIWait) window.AIWait.hide();
     btn.disabled = false;
     btn.innerHTML = doneLabel;
     if (!buffer) {
@@ -837,23 +885,21 @@ function startSSE(url, box, btn, doneLabel, doneSuffix, onDone, onMeta) {
                          window.location.hostname.includes('githubusercontent.com');
       var errorMsg = isStaticSite 
         ? '❌ Tính năng AI không khả dụng trên trang demo tĩnh. Vui lòng sử dụng ứng dụng đầy đủ để trải nghiệm đầy đủ các tính năng AI.'
-        : '❌ Không kết nối được AI. Chắc chắn Ollama đang chạy (<code>ollama serve</code>).';
-      box.innerHTML = '<span style="color:#9f1239">' + errorMsg + '</span>';
+        : '❌ ' + (window.AIWait ? window.AIWait.OFFLINE_TEXT
+                                 : 'Hệ thống trợ giúp đang tạm nghỉ. Bạn thử lại sau vài phút nhé.');
+      /* textContent chứ không innerHTML: errorMsg là chuỗi nối, nên nếu một nhánh
+         lỗi nào đó mang ký tự HTML thì innerHTML biến nó thành thẻ đang chạy.
+         Màu đỏ giữ nguyên bằng style của thẻ span tạo tay. */
+      var errSpan = document.createElement('span');
+      errSpan.style.color = '#9f1239';
+      errSpan.textContent = errorMsg;
+      box.textContent = '';
+      box.appendChild(errSpan);
       box.dataset.loaded = '1';
     }
     if (onDone) onDone(!!buffer.trim(), buffer, meta);
   };
   return es;
-}
-
-function toggleBox(btn, box, doneLabel) {
-  if (box.dataset.loaded) {
-    box.classList.toggle('visible');
-    var showing = box.classList.contains('visible');
-    btn.innerHTML = doneLabel + (showing ? ' (ẩn/hiện)' : '');
-    return true;
-  }
-  return false;
 }
 
 /* -----------------------------------------------------------------------
@@ -974,36 +1020,6 @@ function showBoxNote(box) {
   div.textContent = '⚠️ ' + text;
   box.appendChild(div);
 }
-
-/* -----------------------------------------------------------------------
-   AI explain cho từng loại câu hỏi
------------------------------------------------------------------------ */
-function aiExplainMC(btn, qid, selected) {
-  var box = document.getElementById('ai-' + qid);
-  if (!box) return;
-  var label = '🤖 Giải thích lời giải';
-  if (toggleBox(btn, box, label)) return;
-  btn.disabled = true;
-  btn.innerHTML = '⏳ Đang phân tích…';
-  var url = '/ai/explain_stream?question_id=' + qid
-          + (selected ? '&selected=' + encodeURIComponent(selected) : '');
-  startSSE(url, box, btn, label);
-}
-
-
-/* Bài tự luận không còn đi qua URL: lượt nộp đã lưu nguyên văn vào student_essays, nên
-   server đọc lại từ DB theo question_id (bài dài hàng nghìn chữ, đưa vào query string là
-   bị cắt và bị log lại). selected/bài viết đều để server tự lấy. */
-function aiExplainEssay(btn, qid) {
-  var box = document.getElementById('ai-' + qid);
-  if (!box) return;
-  var label = '🤖 Xem lời giải AI';
-  if (toggleBox(btn, box, label)) return;
-  btn.disabled = true;
-  btn.innerHTML = '⏳ Đang phân tích…';
-  startSSE('/ai/explain_essay_stream?question_id=' + qid, box, btn, label);
-}
-
 
 /* Tên gọi cũ, dùng chung đúng một mạch escape với escapeHtml ở trên — chỉ khác là
    chịu được giá trị rỗng/None (nhiều nơi gọi escHtml(x) với x có thể undefined). */

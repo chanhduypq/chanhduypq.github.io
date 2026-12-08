@@ -19,6 +19,17 @@
   var SLOW_S = 15;       // nhịp hỏi khi đã đợi lâu hoặc bài hỏng
   var STUCK_S = 300;     // giây coi là đợi lâu: đổi lời nhắn, không đổi trạng thái bài
 
+  /* common.js nap TRƯỚC mọi script module (base/head.html) và đưa hàm chung `safeHref`;
+     nhánh dự phòng giữ đường dẫn nội bộ (bắt đầu bằng MỘT dấu "/") và http/https —
+     đúng hai dạng mà `/grading_status` trả về. */
+  var guardHref = (typeof window !== 'undefined' && window.safeHref) || function (u) {
+    var s = String(u === null || u === undefined ? '' : u).replace(/[\s\x00-\x20\x7f-\x9f]+/g, '');
+    var low = s.toLowerCase();
+    if (/^https?:/.test(low)) return s;
+    if (s.charAt(0) === '/' && s.slice(0, 2) !== '//') return s;
+    return '';
+  };
+
   function secs(ms) {
     return Math.max(0, Math.round(ms / 1000));
   }
@@ -77,7 +88,10 @@
             if (spin) spin.style.display = 'none';
             show(finished, true);
             setTimeout(function () {
-              window.location.href = d.url || ('/history/detail/' + sid);
+              /* `d.url` do server trả: nếu mang scheme lạ thì bỏ, ở lại trang lịch sử
+                 của chính bài vừa chấm thay vì nhảy tới nơi dữ liệu chọn. */
+              var destination = guardHref(d.url) || ('/history/detail/' + sid);
+              window.location.href = destination;
             }, 500);
             return;
           }

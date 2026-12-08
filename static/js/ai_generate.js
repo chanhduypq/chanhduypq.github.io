@@ -74,6 +74,9 @@ function doGenerate() {
   lastGrade = grade;
 
   setLoading(true, 'Đang sinh câu hỏi…');
+  /* Cùng một luật với "Soạn văn bản" (06-12): mọi lượt chờ model phải mở lớp phủ AIWait.
+     Con quay riêng của trang chỉ nói "đang chạy" chứ không chặn được mấy cú bấm lặp. */
+  if (window.AIWait) window.AIWait.show('Đang chờ máy soạn câu hỏi…');
   document.getElementById('results-section').style.display = 'none';
 
   fetch(URL_GENERATE, {
@@ -91,6 +94,7 @@ function doGenerate() {
   .then(function(r){ return r.json(); })
   .then(function(data) {
     setLoading(false, '');
+    if (window.AIWait) window.AIWait.hide();
     if (!data.ok) { showNotice('Lỗi: ' + (data.error || 'Không xác định')); return; }
     lastQuestions = data.questions || [];
     renderResults(lastQuestions);
@@ -110,6 +114,7 @@ function doGenerate() {
   })
   .catch(function(e) {
     setLoading(false, '');
+    if (window.AIWait) window.AIWait.hide();
     showNotice('Lỗi kết nối: ' + e.message);
   });
 }
@@ -190,6 +195,13 @@ function saveAll() {
 }
 
 function saveQuestions(questions, cb) {
+  /* Trước khi lưu, server phải chạy lại lời giải từng câu để xác nhận đáp án — hàng chục
+     giây/câu mà trang trước 07-12 không báo gì, nên người soạn bấm thêm là việc nhân đôi.
+     `visible()` chặn luôn cú bấm thứ hai trong cùng một lượt. */
+  if (window.AIWait) {
+    if (window.AIWait.visible()) return;
+    window.AIWait.show('Đang kiểm tra lời giải trước khi lưu…');
+  }
   fetch(URL_GENERATE, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -204,8 +216,8 @@ function saveQuestions(questions, cb) {
     })
   })
   .then(function(r){ return r.json(); })
-  .then(function(data) { if (cb) cb(data || {}); })
-  .catch(function() { if (cb) cb({}); });
+  .then(function(data) { if (window.AIWait) window.AIWait.hide(); if (cb) cb(data || {}); })
+  .catch(function() { if (window.AIWait) window.AIWait.hide(); if (cb) cb({}); });
 }
 
 function setLoading(on, msg) {

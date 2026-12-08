@@ -23,7 +23,11 @@
   // Tên field mà JS thật đặt cho hai loại ô: essay_<qid> (tự luận), short_<qid> (ngắn).
   var FIELD = /^(?:essay|short)_(\d+)$/;
 
+  /* Ngoài phòng thi không có tên field `essay_<qid>`: ô "Hỏi đáp" của trang Học tập cá nhân
+     tự khai khoá bằng `data-editor-key`. Nhờ vậy cùng một bộ luật soạn thảo, không phải nhân
+     bản tệp; bảng "Gợi ý ∑" cũng nhận đúng host này vì nó tra theo khoá (S.hosts). */
   function qidOf(ta) {
+    if (ta && ta.dataset && ta.dataset.editorKey) return ta.dataset.editorKey;
     var m = FIELD.exec((ta && ta.name) || '');
     return m ? m[1] : '';
   }
@@ -204,6 +208,11 @@
       });
       // Nút "Gợi ý" chỉ gắn được SAU khi editor đã dựng xong thanh công cụ của nó.
       if (window.mathSuggestMount) window.mathSuggestMount(editor, qid);
+      /* Trang chủ của ô cần biết editor đã dựng xong: hộp "Hỏi đáp" gắn phím Enter và
+         chế độ khoá lúc chờ câu trả lời vào chính view của editor. */
+      ta.dispatchEvent(new CustomEvent('essay-editor', {
+        bubbles: true, detail: { key: qid, editor: editor }
+      }));
       /* Ô tự luận dựng MUỘN hơn lượt vẽ đầu nên câu cao lên sau khi pager đã đo: báo một
          lần `resize` để question_pager.js đo lại và co câu cho vừa vùng đọc. */
       window.dispatchEvent(new Event('resize'));
@@ -211,17 +220,21 @@
       if (window.console) console.warn('CKEditor tu luan khong san sang:', err);
       // Bài vẫn làm được bằng textarea thường, nên ô chèn ký hiệu cũng phải có.
       if (window.mathSuggestMount) window.mathSuggestMount(ta, qid);
+      ta.dispatchEvent(new CustomEvent('essay-editor', {
+        bubbles: true, detail: { key: qid, editor: null }
+      }));
     });
   }
 
   function init() {
-    [].slice.call(document.querySelectorAll('textarea.essay-box')).forEach(function (ta) {
-      var m = FIELD.exec(ta.name || '');
-      if (!m || ta.dataset.essayEditor) {
-        return;
-      }
-      mount(ta, m[1]);
-    });
+    [].slice.call(document.querySelectorAll('textarea.essay-box, textarea[data-editor-key]'))
+      .forEach(function (ta) {
+        var key = qidOf(ta);
+        if (!key || ta.dataset.essayEditor) {
+          return;
+        }
+        mount(ta, key);
+      });
   }
 
   if (document.readyState === 'loading') {

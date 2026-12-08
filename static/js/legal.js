@@ -7,6 +7,12 @@
   if (window.__legalWired) return;
   window.__legalWired = true;
 
+  /* common.js nap TRƯỚC mọi script module (base/head.html) và đưa hàm chung `safeHref`;
+     nhánh dự phòng chỉ nhận http/https, dùng cho trường hợp tệp cache cũ chưa có hàm. */
+  var guardHref = (typeof window !== 'undefined' && window.safeHref) || function (u) {
+    return /^https?:\/\//i.test(String(u === null || u === undefined ? '' : u).trim())
+      ? String(u).trim() : '';
+  };
   var doc = window.document;
   var BASE = '/luat-su';
   var PAGE_SIZE = 12;
@@ -323,8 +329,11 @@
       if (trich) { trich.textContent = m.trich_yeu || ''; trich.hidden = !m.trich_yeu; }
       if (keys) { clear(keys); keys.appendChild(linhVucBadges(m.linh_vuc, chipLabels())); }
       if (source) {
-        source.hidden = !m.nguon_url;
-        if (m.nguon_url) source.href = m.nguon_url;
+        /* "Nguồn" tới từ dữ liệu đã tải: chỉ hiện khi URL qua được cổng scheme của
+           common.js; scheme lạ thì ẩn hẳn nút, để trống href sẽ thành link về trang này. */
+        var nguonUrl = guardHref(m.nguon_url);
+        source.hidden = !nguonUrl;
+        if (nguonUrl) source.href = nguonUrl;
       }
       content.textContent = m.noi_dung || '';
       box.hidden = false;

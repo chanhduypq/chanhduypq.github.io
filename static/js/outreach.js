@@ -7,6 +7,12 @@
   if (window.__outreachWired) return;
   window.__outreachWired = true;
 
+  /* common.js nap TRƯỚC mọi script module (base/head.html) và đưa hàm chung `safeHref`;
+     nhánh dự phòng chỉ nhận http/https, dùng cho trường hợp tệp cache cũ chưa có hàm. */
+  var guardHref = (typeof window !== 'undefined' && window.safeHref) || function (u) {
+    return /^https?:\/\//i.test(String(u === null || u === undefined ? '' : u).trim())
+      ? String(u).trim() : '';
+  };
   var doc = window.document;
   var BASE = '/tiep-can-khach-hang';
   var CHANNEL_LABELS = {facebook: 'Facebook', zalo: 'Zalo', email: 'Email',
@@ -163,16 +169,21 @@
         actions.appendChild(btn('Soạn tin', 'btn-outline-primary', function () {
           var product = val('outreach-campaign-product') || c.product_interest;
           if (!product) { setStatus('Hãy nhập sản phẩm/dịch vụ (ô ở mục Chiến dịch) trước khi soạn tin.', 'warning'); return; }
-          setStatus('Đang soạn nháp cho một người…', 'info');
+          /* Chờ AI soạn nháp dùng ĐÚNG kiểu chờ của "Trợ giúp": khoá trang + lớp phủ tiến
+             trình (static/js/ai_wait.js). Dòng chữ "Đang soạn…" dưới nút nhường cho lớp phủ;
+             #outreach-status vẫn dành cho lời báo thành công/thất bại. Bản demo không gọi
+             được máy chủ nên khỏi vẽ lớp phủ, tránh khoá rồi mở trong một nhịp. */
+          if (!demo()) window.AIWait.show('Đang soạn nháp cho một người.');
           post(BASE + '/draft', {contact_id: c.id, product: product})
             .then(function (r) {
+              window.AIWait.hide();
               if (r.data && r.data.ok) {
                 clearStatus();
                 renderMessages([r.data.message]);
                 revealTab('outreach-tab-messages');
               }
               else fail(r);
-            }).catch(function () { fail(null); });
+            }).catch(function () { window.AIWait.hide(); fail(null); });
         }));
       }
       actions.appendChild(btn('Xóa', 'btn-outline-secondary', function () {
@@ -251,16 +262,19 @@
       card.appendChild(head);
       var actions = el('div', 'mt-2 d-flex flex-wrap gap-2');
       actions.appendChild(btn('Soạn tin cho nhóm', 'btn-primary', function () {
-        setStatus('Đang soạn nháp cho từng người đã đồng ý… (không gửi gì cả)', 'info');
+        /* Cả nhóm chờ AI lâu hơn một người: vẫn đúng lớp phủ của "Trợ giúp", chữ trên lớp
+           phủ nói tiếp việc đang chạy và nhắc hệ thống không tự gửi gì. */
+        if (!demo()) window.AIWait.show('Đang soạn nháp cho từng người đã đồng ý. Không gửi tin nào.');
         post(BASE + '/campaign/' + c.id + '/prepare', {use_ai: true})
           .then(function (r) {
+            window.AIWait.hide();
             if (r.data && r.data.ok) {
               clearStatus();
               lastMessagesUrl = BASE + '/campaign/' + c.id + '/messages';
               renderMessages(r.data.messages);
               revealTab('outreach-tab-messages');
             } else fail(r);
-          }).catch(function () { fail(null); });
+          }).catch(function () { window.AIWait.hide(); fail(null); });
       }));
       actions.appendChild(btn('Xem tin', 'btn-outline-primary', function () {
         lastMessagesUrl = BASE + '/campaign/' + c.id + '/messages';
@@ -329,7 +343,10 @@
       card.appendChild(body);
       var actions = el('div', 'mt-2 d-flex flex-wrap gap-2');
       actions.appendChild(btn('Mở kênh', 'btn-primary', function () {
-        if (m.deep_link) window.open(m.deep_link, '_blank', 'noopener');
+        /* deep_link tới từ dữ liệu tin: scheme lạ (javascript:, data:) phải bị chặn
+           trước khi window.open kịp chạy nó. */
+        var channelUrl = guardHref(m.deep_link);
+        if (channelUrl) window.open(channelUrl, '_blank', 'noopener');
       }));
       actions.appendChild(btn('Sao chép tin', 'btn-outline-primary', function () {
         copyText(m.body || '').then(function () {

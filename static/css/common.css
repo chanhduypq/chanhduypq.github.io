@@ -29,6 +29,11 @@
    đầu tiên có thể tràn qua body rồi sụp thành khoảng trống sai, padding thì không. */
 body { background: #f1f5f9; padding-top: var(--fixed-top); }
 
+/* Cuộn tới neo hay tới phần tử được trỏ phải ĐỠ DƯỚI dải menu dính đỉnh, không đỗ sát
+   mép trên rồi bị đè: thiếu luật này thì bấm chuột thật vào tab "Nhân vật" của Tư liệu
+   lịch sử báo "Element is covered", kể cả khi body đã chừa đủ --fixed-top. */
+html, #page-body { scroll-padding-top: calc(var(--fixed-top) + 12px); }
+
 /* Mặt nền thứ tư: "sân khấu" của vùng nội dung dài (danh sách bài học SGK, danh sách
    đề, bảng câu hỏi). Trước đây vùng này cùng xám với nền trang nên không phân biệt
    được với tiêu đề/tab/khung lọc bên trên. Xanh nhạt đủ xa cả nền trang (dE 11.9)
@@ -968,13 +973,14 @@ option, .dropdown-item {
   }
   .navbar-main > *, .navbar-middle > *, .navbar-other > * { flex-shrink: 0; }
   .nav-bar-label { display: none; }
-  /* Dấu "đang đứng" trên mobile = nền trắng, chữ đỏ (luật 06-12), thay cho phóng to 1,5 lần.
+  /* Dấu "đang đứng" trên mobile = nền trắng, chữ đỏ NGHIÊNG (luật 06-12, thêm nghiêng 07-12),
+     thay cho phóng to 1,5 lần.
      `!important` là bắt buộc chứ không phải thói quen: màu navy riêng của từng mục nằm ở
      `menu_*.css` của module — tệp ấy nạp TRONG thanh menu nên đến SAU common.css, và selector
      `.site-top[data-nav-active="…"] [data-nav="…"]` đặc biệt (0,3,0) hơn rule ở đây (0,2,0). */
   .site-top [aria-current="page"], .site-top [data-nav-child="active"] {
     zoom: 1; background: #fff !important; border-color: #dc2626 !important;
-    color: #b42318 !important; font-weight: 700;
+    color: #b42318 !important; font-weight: 700; font-style: italic;
   }
   .navbar-main .btn-sm, .navbar-middle .btn-sm, .navbar-other .btn-sm {
     display: inline-flex; align-items: center; justify-content: center; min-height: 2.8em;

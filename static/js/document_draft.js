@@ -282,18 +282,21 @@
     wrap.hidden = false;
   }
 
+  /* Chỉ việc chờ máy AI trả lời mới dùng lớp phủ chung: /document_draft/generate gọi
+     `generate_ai_draft` → máy AI cục bộ, còn /preview và /export chỉ dựng HTML/in tệp
+     bằng trình duyệt trên máy chủ nên giữ nguyên chữ trạng thái riêng của chúng. */
   function generateDraft() {
     var demoText = demoAiText();
     if (demoText) { setStatus(demoText, 'info'); return; }
     if (!guard()) return;
     setBusy(true);
-    setStatus('Đang tạo bản nháp bằng AI cục bộ…', 'info');
+    window.AIWait.show();
     post('/document_draft/generate', {
       key: selectedKey(), values: collectValues()
     }).then(function (r) {
       return r.json().then(function (d) { return {status: r.status, data: d}; });
     }).then(function (r) {
-      setBusy(false);
+      setBusy(false); window.AIWait.hide();
       if (r.data && r.data.ok && r.data.draft) {
         var content = doc.getElementById('document-draft-field-noi_dung_ban_nhap');
         if (content) content.value = r.data.draft;
@@ -307,7 +310,7 @@
           r.status === 409 ? 'warning' : 'danger');
       }
     }).catch(function () {
-      setBusy(false);
+      setBusy(false); window.AIWait.hide();
       setStatus('Không gửi được yêu cầu. Thử lại sau.', 'danger');
     });
   }

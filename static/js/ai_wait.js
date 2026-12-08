@@ -24,6 +24,11 @@
 
   var WAITING = 'Hệ thống đang suy nghĩ để trả lời bạn. Vui lòng đợi trong giây lát.';
   var PLACEHOLDER = WAITING + ' Xin cảm ơn';
+  /* Câu nói khi máy trợ giúp không trả lời được. Trước đây mỗi nơi tự viết một câu,
+     trong đó common.js và "Trợ giúp" kể tên phần mềm và lệnh chạy máy — luật chung của
+     hệ thống là không đưa chi tiết kỹ thuật lên màn hình người dùng (kể cả trang quản trị),
+     nên gom về một câu không lộ internals và dùng chung để hai nơi khỏi trôi chữ. */
+  var OFFLINE = 'Hệ thống trợ giúp đang tạm nghỉ. Bạn thử lại sau vài phút nhé.';
 
   /* Trang demo công khai (GitHub Pages) chưa chạy được AI. `DEMO_AI_MESSAGE` do
      tools/deploy_github_pages.py châm vào từng trang: có thì lớp phủ nói câu đó và tự
@@ -112,6 +117,7 @@
     demoText: demoMessage,
     demoBlocked: function () { return !!demoMessage(); },
     WAITING_TEXT: WAITING,
-    PLACEHOLDER_TEXT: PLACEHOLDER
+    PLACEHOLDER_TEXT: PLACEHOLDER,
+    OFFLINE_TEXT: OFFLINE
   };
 })(window);

@@ -7,6 +7,12 @@
   if (window.__financeWired) return;
   window.__financeWired = true;
 
+  /* common.js nap TRƯỚC mọi script module (base/head.html) và đưa hàm chung `safeHref`;
+     nhánh dự phòng chỉ nhận http/https, dùng cho trường hợp tệp cache cũ chưa có hàm. */
+  var guardHref = (typeof window !== 'undefined' && window.safeHref) || function (u) {
+    return /^https?:\/\//i.test(String(u === null || u === undefined ? '' : u).trim())
+      ? String(u).trim() : '';
+  };
   var doc = window.document;
   var BASE = '/quan-ly-tai-chinh';
   var BUCKET_LABELS = {
@@ -472,7 +478,8 @@
     (ctx.sources || []).forEach(function (s, i) {
       if (i) src.appendChild(el('span', '', ' · '));
       var a = el('a', '', s.label || s.url || '');
-      a.href = s.url || '#';
+      /* URL nguồn do server trả: qua cổng scheme của common.js, scheme lạ -> '#'. */
+      a.href = guardHref(s.url) || '#';
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
       src.appendChild(a);

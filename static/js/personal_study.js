@@ -16,7 +16,33 @@
     return input && input.value ? input.value : "";
   }
 
-  function bubble(role, text, refused, branch) {
+  /* Một bước giải = một NÚT (không phải <a href="#"> để không nhảy cuối trang). Chữ bước đi qua
+     textContent/setAttribute nên quy tắc "không dựng HTML từ chữ người dùng" ở đầu tệp vẫn nguyên;
+     `data-step-text` giữ ruột đầy đủ cho hộp thoại vì nhãn trên bóng nói đã bị cắt ngắn.
+     Nhãn lấy từ server (`step_label`): cắt theo ranh giới công thức nên `$...$` không bao giờ bị
+     chẻ đôi — cắt cùn 46 ký tự ở đây chính là lỗi ký hiệu toán học user báo ngày 08-12. */
+  function stepLink(step) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ps-step-link";
+    btn.setAttribute("data-step-text", step.text || "");
+    var label = "Bước " + step.n;
+    var preview = String(step.label || step.text || "").replace(/\s+/g, " ").trim();
+    btn.textContent = preview ? label + " · " + preview : label;
+    return btn;
+  }
+
+  function appendSteps(wrap, steps) {
+    if (!wrap || !steps || !steps.length) return wrap;
+    var row = document.createElement("span");
+    row.className = "ps-step-links";
+    steps.forEach(function (st) { row.appendChild(stepLink(st)); });
+    wrap.appendChild(row);
+    // Link dựng SAU lượt quét KaTeX lúc tải trang, nên tự typeset lấy nhãn của mình.
+    return mathIn(row);
+  }
+
+  function bubble(role, text, refused, branch, steps) {
     var wrap = document.createElement("div");
     wrap.className = "ps-msg ps-msg-" + (role === "user" ? "user" : "bot") +
                      (refused ? " ps-msg-refused" : "");
@@ -25,6 +51,7 @@
     span.textContent = text;
     mathIn(span);
     wrap.appendChild(span);
+    if (role !== "user") appendSteps(wrap, steps);
     var time = document.createElement("span");
     time.className = "ps-time";
     var label = role === "user" ? "" : (urls.branches || {})[branch || ""] || "";
@@ -60,47 +87,87 @@
     if (p) p.remove();
   }
 
+  /* Ô hỏi đáp dùng chung bộ soạn thảo với phòng thi, nên chữ nằm trong model của CKEditor
+     chứ không còn trong `value`: đọc/ghi phải đi qua essayText/essayWrite. Không tải được
+     CKEditor thì hai hàm này nghỉ và textarea trần vẫn là chỗ gõ. */
+  function chatText(area) {
+    return window.essayText ? String(window.essayText(area) || "") : String(area.value || "");
+  }
+
+  function chatClear(area) {
+    if (window.essayWrite) { window.essayWrite(area, ""); return; }
+    area.value = "";
+  }
+
+  /* `area.disabled` chỉ khoá được <textarea>, còn khối soạn thảo thì không: khoá luôn editor
+     để người dùng không gõ tiếp lúc máy đang trả lời. */
+  function chatLocked(area, locked) {
+    var ed = (window.__essayEditors || {})[area.getAttribute("data-editor-key")];
+    if (!ed || !ed.enableReadOnlyMode) return;
+    try {
+      if (locked) ed.enableReadOnlyMode("ps-wait"); else ed.disableReadOnlyMode("ps-wait");
+    } catch (e) { /* chế độ đọc không có thật: textarea đã bị khoá ở trên */ }
+  }
+
   function scrollDown() { if (log) log.scrollTop = log.scrollHeight; }
 
   function send(event) {
-    if (event) event.preventDefault();
+    if (event && event.preventDefault) event.preventDefault();
     var area = byId("ps-chat-text");
     var btnSend = byId("ps-chat-send");
-    var text = area ? area.value.trim() : "";
+    var text = area ? chatText(area).trim() : "";
     if (!text || !box || !log) return;
     var demoText = demoNote();
     if (demoText) {
-      /* Bản demo: trả lời ngay tại khung thay vì gửi rồi để bóng nói "Đang suy nghĩ…" mãi. */
+      /* Bản demo: trả lời ngay tại khung, đừng vẽ bóng nói chờ rồi khoá trang đợi mãi. */
       clearEmpty();
       log.appendChild(bubble("user", text, false));
       log.appendChild(bubble("bot", demoText, false));
       scrollDown();
-      if (area) area.value = "";
+      if (area) chatClear(area);
       return;
     }
 
     clearEmpty();
-    log.appendChild(bubble("user", text, false));
+    var mine = bubble("user", text, false);
+    log.appendChild(mine);
     scrollDown();
-    if (area) area.value = "";
+    if (area) { chatClear(area); area.disabled = true; chatLocked(area, true); }
     if (btnSend) btnSend.disabled = true;
 
-    var pending = bubble("bot", "Đang suy nghĩ…", false);
+    /* Kiểu chờ của MỌI chatbox (static/js/ai_wait.js) — bóng nói lấy câu chờ từ
+       AIWait.PLACEHOLDER_TEXT thay vì chép tay "Đang suy nghĩ…", cộng lớp phủ tiến trình
+       khoá trang đúng như "Trợ giúp" và "Soạn văn bản". */
+    var pending = bubble("bot", window.AIWait.PLACEHOLDER_TEXT, false);
     pending.querySelector(".ps-bubble").classList.add("text-muted");
     log.appendChild(pending);
     scrollDown();
 
+    postAsk({ text: text }, pending, mine, function () {
+      if (btnSend) btnSend.disabled = false;
+      if (area) { area.disabled = false; chatLocked(area, false); area.focus(); }
+    });
+  }
+
+  /* MỘT lượt tới /hoi rồi điền bóng nói chờ. Ô gõ và hộp thoại bước giải đi chung lối này:
+     server trả `question` (câu hỏi thật sự đã cất, do hệ thống soạn khi người dùng chỉ bấm link)
+     nên JS không chép lại bất kỳ nhãn nào — hai bản cùng một chữ thế nào cũng lệch. */
+  function postAsk(payload, pending, mine, restore) {
+    payload.chat_id = parseInt(box.getAttribute("data-chat") || "0", 10) || 0;
+    window.AIWait.show();
     fetch(box.getAttribute("data-url"), {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
       credentials: "same-origin",
-      body: JSON.stringify({
-        text: text,
-        chat_id: parseInt(box.getAttribute("data-chat") || "0", 10) || 0
-      })
+      body: JSON.stringify(payload)
     }).then(function (resp) {
       return resp.json().catch(function () { return { ok: false }; });
     }).then(function (data) {
+      window.AIWait.hide();
+      if (mine && data && data.question) {
+        var asked = mine.querySelector(".ps-bubble");
+        if (asked) { asked.textContent = data.question; mathIn(asked); }
+      }
       // `answer` là chữ của thầy; `message` là chữ hệ thống nói vì sao chưa trả lời được
       // (bị chặn lạc đề, hỏi nhanh quá) — cả hai đều là tiếng Việt in ra bóng nói.
       var answer = data && (data.answer || data.message)
@@ -115,15 +182,76 @@
       if (stamp) stamp.textContent = nowText() +
         " · " + ((urls.branches || {})[(data && data.branch) || ""] || "Toán");
       if (data && data.chat_id) box.setAttribute("data-chat", String(data.chat_id));
+      // Luật người dùng 08-12: mỗi bước của bài giải phải có link hỏi tiếp.
+      appendSteps(pending, data && data.steps);
       scrollDown();
     }).catch(function () {
+      window.AIWait.hide();
       pending.querySelector(".ps-bubble").textContent =
         "Không gửi được câu hỏi. Kiểm tra kết nối rồi thử lại.";
     }).then(function () {
-      if (btnSend) btnSend.disabled = false;
-      if (area) area.focus();
+      if (restore) restore();
     });
   }
+
+  /* ---- Hộp thoại "Hỏi thêm về bước này" ----
+     Người dùng bấm link ở một bước → chọn "Giải thích kỹ hơn" hay "Cho một bài tập về bước
+     này…" → OK. Không có request riêng: thao tác được dịch thành MỘT lượt /hoi, nên lịch sử,
+     cổng lạc đề và khóa soạn thảo cư xử y như lúc học sinh tự gõ. */
+  function stepModal() {
+    var el = document.getElementById("ps-step-modal");
+    if (!el) return null;
+    if (window.bootstrap && window.bootstrap.Modal) {
+      return window.bootstrap.Modal.getOrCreateInstance(el);
+    }
+    return {   // Bootstrap chưa kịp tải: vẫn mở/đóng được, chỉ mất hiệu ứng nền mờ.
+      show: function () { el.style.display = "block"; el.classList.add("show"); },
+      hide: function () { el.style.display = "none"; el.classList.remove("show"); }
+    };
+  }
+
+  var stepCurrent = "";
+
+  /* Hộp thoại mở RA SAU lượt quét KaTeX của trang, và mỗi lần mở lại đổi chữ — nên phải tự
+     typeset lấy ô trích dẫn bước, nếu không học sinh thấy nguyên `$S = \frac{1}{2} × ...$`. */
+  function openStepModal(text) {
+    stepCurrent = text;
+    var holder = document.getElementById("ps-step-text");
+    if (holder) { holder.textContent = text; mathIn(holder); }
+    var modal = stepModal();
+    if (modal) modal.show();
+  }
+
+  function chosenStepAction() {
+    var hit = document.querySelector('input[name="ps-step-action"]:checked');
+    return hit ? hit.value : "giai_thich";
+  }
+
+  function askAboutStep(action, text) {
+    if (!box || !log || !text) return;
+    var demoText = demoNote();
+    clearEmpty();
+    if (demoText) {
+      log.appendChild(bubble("bot", demoText, false));
+      scrollDown();
+      return;
+    }
+    var mine = bubble("user", "…", false);       // server sẽ thay bằng câu hỏi thật
+    log.appendChild(mine);
+    var pending = bubble("bot", window.AIWait.PLACEHOLDER_TEXT, false);
+    pending.querySelector(".ps-bubble").classList.add("text-muted");
+    log.appendChild(pending);
+    scrollDown();
+    postAsk({ step: { action: action, text: text } }, pending, mine, null);
+  }
+
+  document.addEventListener("click", function (event) {
+    var link = event.target && event.target.closest
+      ? event.target.closest(".ps-step-link") : null;
+    if (!link) return;
+    event.preventDefault();
+    openStepModal(link.getAttribute("data-step-text") || "");
+  });
 
   /* Gắn listeners trong boot() — xem cuối tệp. */
 
@@ -269,17 +397,47 @@
     showDemoNote(text);
   });
 
+  /* Enter trong khối soạn thảo: gắn một lần cho mỗi editor (`__psEnter`) để editor dựng lại
+     không khiến một cái nhấn gửi hai câu. Ưu tiên "high" vì lệnh Enter của CKEditor nghe
+     cùng sự kiện ở mức thường — chặn muộn hơn thì câu vẫn bị xuống dòng trước khi gửi. */
+  function bindEnter(area) {
+    var ed = (window.__essayEditors || {})[area.getAttribute("data-editor-key")];
+    var view = ed && ed.editing && ed.editing.view && ed.editing.view.document;
+    if (!view || ed.__psEnter) return;
+    ed.__psEnter = true;
+    view.on("keydown", function (evt, data) {
+      var d = (data && data.domEvent) || data;
+      if (!d) return;
+      if ((d.key === "Enter" || d.keyCode === 13) && !d.shiftKey) {
+        if (evt && evt.stop) evt.stop();
+        if (d.preventDefault) d.preventDefault();
+        send();
+      }
+    }, { priority: "high" });
+  }
+
   function boot() {
     urls = window.PERSONAL_STUDY || {};
     box = byId("personal-study-chat");
     log = byId("personal-study-log");
     var chatForm = byId("ps-chat-form");
     if (chatForm) chatForm.addEventListener("submit", send);
+    var okBtn = byId("ps-step-ok");
+    if (okBtn) okBtn.addEventListener("click", function () {
+      var modal = stepModal();
+      if (modal) modal.hide();
+      askAboutStep(chosenStepAction(), stepCurrent);
+    });
     var area = byId("ps-chat-text");
     if (area) {
       area.addEventListener("keydown", function (event) {
         if (event.key === "Enter" && !event.shiftKey) send(event);
       });
+      /* CKEditor thay textarea bằng khối soạn thảo riêng, phím Enter rơi vào đó chứ không
+         xuống textarea — nên gửi bằng Enter phải gắn vào view của editor lúc nó dựng xong.
+         Shift+Enter vẫn xuống dòng như trong phòng thi. */
+      bindEnter(area);
+      area.addEventListener("essay-editor", function () { bindEnter(area); });
     }
     if (runningJobs().length) timer = window.setInterval(pollJobs, 5000);
   }

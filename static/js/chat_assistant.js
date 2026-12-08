@@ -369,8 +369,7 @@
       source = null;
       setBusy(false);
       box.className = 'ca-bubble';
-      box.innerHTML = rich('Không gọi được trợ lý (máy chủ AI đang bận). '
-        + 'Thử lại sau ít phút.');
+      box.innerHTML = rich(window.AIWait.OFFLINE_TEXT);
       var wrap = box.parentNode;
       wrap.classList.add('ca-error');
     };

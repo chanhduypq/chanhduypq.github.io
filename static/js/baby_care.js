@@ -6,6 +6,12 @@
   if (window.__babyCareWired) return;
   window.__babyCareWired = true;
 
+  /* common.js nap TRƯỚC mọi script module (base/head.html) và đưa hàm chung `safeHref`;
+     nhánh dự phòng chỉ nhận http/https, dùng cho trường hợp tệp cache cũ chưa có hàm. */
+  var guardHref = (typeof window !== 'undefined' && window.safeHref) || function (u) {
+    return /^https?:\/\//i.test(String(u === null || u === undefined ? '' : u).trim())
+      ? String(u).trim() : '';
+  };
   var doc = window.document;
   var busy = false;
   var chatHistory = [];
@@ -352,7 +358,9 @@
       if (topicLabel(a.chu_de)) bits.push('Chủ đề: ' + topicLabel(a.chu_de));
       if (meta) meta.textContent = bits.join(' · ');
       if (linkWrap && link) {
-        if (a.nguon_url) { link.href = a.nguon_url; linkWrap.hidden = false; }
+        /* Link nguồn do dữ liệu mang tới -> chỉ mở khi scheme hợp lệ (common.js). */
+        var nguonUrl = guardHref(a.nguon_url);
+        if (nguonUrl) { link.href = nguonUrl; linkWrap.hidden = false; }
         else { linkWrap.hidden = true; }
       }
       while (body.firstChild) body.removeChild(body.firstChild);

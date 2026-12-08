@@ -354,10 +354,91 @@
 <section class="card card-body" aria-labelledby="history-title">
   <h1 id="history-title" class="h3">Tư liệu lịch sử</h1>
   <p class="text-muted">
-    Chọn một chủ đề để xem các tư liệu lịch sử trích từ sách giáo khoa cũ và Đại Nam
-    thực lục; mỗi tư liệu mở được toàn văn kèm ảnh trang sách.
+    Chọn một chủ đề để xem các tư liệu lịch sử trích từ sách giáo khoa cũ và Đại Nam thực
+    lục; mỗi tư liệu mở được toàn văn kèm ảnh trang sách. Bốn tab bên cạnh tra cứu chính
+    kho chữ ấy theo người có công, người bị tài liệu gán chữ phản quốc, mốc thời gian và
+    sự kiện — mọi dòng đều kèm đoạn chép nguyên văn để đối chiếu.
   </p>
 
+  
+
+  
+  
+  
+  <div id="history-overview" class="small text-muted d-flex flex-wrap gap-2 mb-3"
+       role="status" aria-live="polite">
+    <span id="history-overview-materials">
+      <strong class="text-nowrap">749</strong> tư liệu
+    </span>
+    <span id="history-overview-characters">
+      <strong class="text-nowrap">18 579 614</strong> ký tự toàn văn
+    </span>
+    
+    <span id="history-overview-longest">
+      bài dài nhất <strong class="text-nowrap">101 829</strong> ký tự
+    </span>
+    
+    <span id="history-overview-images">
+      <strong class="text-nowrap">380</strong> tư liệu có ảnh trang
+    </span>
+    <span id="history-overview-topics">
+      <strong class="text-nowrap">403</strong> tư liệu đã gắn chủ đề
+    </span>
+    
+    <span id="history-overview-grades">
+      <strong class="text-nowrap">Lớp 4 →
+      12</strong>
+    </span>
+    
+    
+    <span id="history-overview-years">
+      xuất bản <strong>1951–2007</strong>
+    </span>
+    
+    
+    <span id="history-overview-source-1">
+      <strong>Quốc sử quán triều Nguyễn — Đại Nam thực lục, bản dịch Viện Sử học, NXB Giáo dục (2007 theo giới thiệu của nguồn)</strong>:
+      <span class="text-nowrap">369</span> tư liệu
+      (<span class="text-nowrap">14 387 829</span> ký tự)
+    </span>
+    
+    <span id="history-overview-source-2">
+      <strong>NXB Giáo dục — SGK giai đoạn 1990-2003 (thuongmaitruongxua.vn)</strong>:
+      <span class="text-nowrap">186</span> tư liệu
+      (<span class="text-nowrap">1 812 042</span> ký tự)
+    </span>
+    
+    <span id="history-overview-source-3">
+      <strong>NXB Giáo dục — SGK giai đoạn 1980-1989 (thuongmaitruongxua.vn)</strong>:
+      <span class="text-nowrap">114</span> tư liệu
+      (<span class="text-nowrap">1 361 021</span> ký tự)
+    </span>
+    
+    <span id="history-overview-source-4">
+      <strong>SGK cấp 1 thời VNCH — sách viện trợ (thuongmaitruongxua.vn)</strong>:
+      <span class="text-nowrap">31</span> tư liệu
+      (<span class="text-nowrap">434 794</span> ký tự)
+    </span>
+    
+    <span id="history-overview-source-5">
+      <strong>SGK miền Nam giai đoạn 1950-1975 (thuongmaitruongxua.vn)</strong>:
+      <span class="text-nowrap">25</span> tư liệu
+      (<span class="text-nowrap">178 030</span> ký tự)
+    </span>
+    
+    <span id="history-overview-source-6">
+      <strong>NXB Giáo dục — SGK giai đoạn 1976-1979 (thuongmaitruongxua.vn)</strong>:
+      <span class="text-nowrap">15</span> tư liệu
+      (<span class="text-nowrap">77 936</span> ký tự)
+    </span>
+    
+    <span id="history-overview-source-7">
+      <strong>NXB Giáo dục — SGK giai đoạn 1990-2003 (cm.pek.edu.vn)</strong>:
+      <span class="text-nowrap">9</span> tư liệu
+      (<span class="text-nowrap">327 962</span> ký tự)
+    </span>
+    
+  </div>
   
 
   <form id="history-filter-form" method="get" action="/tu-lieu-lich-su.html">
@@ -369,6 +450,12 @@
           <button class="nav-link active" id="history-tab-topic" data-bs-toggle="tab"
                   data-bs-target="#history-pane-topic" type="button" role="tab"
                   aria-controls="history-pane-topic" aria-selected="true">Chủ đề</button>
+        </li>
+        
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="history-tab-figure" data-bs-toggle="tab"
+                  data-bs-target="#history-pane-figure" type="button" role="tab"
+                  aria-controls="history-pane-figure" aria-selected="false">Nhân vật</button>
         </li>
         <li class="nav-item" role="presentation">
           <button class="nav-link" id="history-tab-merit" data-bs-toggle="tab"
@@ -411,204 +498,220 @@
                 
                 <optgroup label="Nhà Nguyễn qua Đại Nam thực lục">
                   
-                  <option value="nha_nguyen" data-count="6" data-label="Về nhà Nguyễn">
-                    Về nhà Nguyễn (6 tư liệu)
+                  <option value="nha_nguyen" data-count="28" data-label="Về nhà Nguyễn">
+                    Về nhà Nguyễn (28 tư liệu)
                   </option>
                   
-                  <option value="gia_long" data-count="2" data-label="Về vua Gia Long">
-                    Về vua Gia Long (2 tư liệu)
+                  <option value="gia_long" data-count="6" data-label="Về vua Gia Long">
+                    Về vua Gia Long (6 tư liệu)
                   </option>
                   
-                  <option value="tu_duc" data-count="1" data-label="Về vua Tự Đức">
-                    Về vua Tự Đức (1 tư liệu)
+                  <option value="minh_mang" data-count="5" data-label="Về vua Minh Mạng">
+                    Về vua Minh Mạng (5 tư liệu)
                   </option>
                   
-                  <option value="trinh_nguyen_phan_tranh" data-count="2" data-label="Về cuộc Trịnh – Nguyễn phân tranh">
-                    Về cuộc Trịnh – Nguyễn phân tranh (2 tư liệu)
+                  <option value="thieu_tri" data-count="3" data-label="Về vua Thiệu Trị">
+                    Về vua Thiệu Trị (3 tư liệu)
                   </option>
                   
-                  <option value="kinh_thanh_hue" data-count="6" data-label="Về kinh thành Huế – Phú Xuân">
-                    Về kinh thành Huế – Phú Xuân (6 tư liệu)
+                  <option value="tu_duc" data-count="4" data-label="Về vua Tự Đức">
+                    Về vua Tự Đức (4 tư liệu)
+                  </option>
+                  
+                  <option value="trinh_nguyen_phan_tranh" data-count="19" data-label="Về cuộc Trịnh – Nguyễn phân tranh">
+                    Về cuộc Trịnh – Nguyễn phân tranh (19 tư liệu)
+                  </option>
+                  
+                  <option value="kinh_thanh_hue" data-count="17" data-label="Về kinh thành Huế – Phú Xuân">
+                    Về kinh thành Huế – Phú Xuân (17 tư liệu)
+                  </option>
+                  
+                  <option value="quoc_su_quan" data-count="1" data-label="Về Quốc sử quán và lối chép sử triều Nguyễn">
+                    Về Quốc sử quán và lối chép sử triều Nguyễn (1 tư liệu)
                   </option>
                   
                 </optgroup>
                 
                 <optgroup label="Thời phong kiến trước đó">
                   
-                  <option value="van_lang_au_lac" data-count="8" data-label="Về nước Văn Lang – Âu Lạc">
-                    Về nước Văn Lang – Âu Lạc (8 tư liệu)
+                  <option value="van_lang_au_lac" data-count="29" data-label="Về nước Văn Lang – Âu Lạc">
+                    Về nước Văn Lang – Âu Lạc (29 tư liệu)
                   </option>
                   
-                  <option value="hai_ba_trung" data-count="6" data-label="Về khởi nghĩa Hai Bà Trưng">
-                    Về khởi nghĩa Hai Bà Trưng (6 tư liệu)
+                  <option value="hai_ba_trung" data-count="23" data-label="Về khởi nghĩa Hai Bà Trưng">
+                    Về khởi nghĩa Hai Bà Trưng (23 tư liệu)
                   </option>
                   
-                  <option value="bac_thuoc_va_van_xuan" data-count="8" data-label="Về thời Bắc thuộc và nước Vạn Xuân">
-                    Về thời Bắc thuộc và nước Vạn Xuân (8 tư liệu)
+                  <option value="bac_thuoc_va_van_xuan" data-count="35" data-label="Về thời Bắc thuộc và nước Vạn Xuân">
+                    Về thời Bắc thuộc và nước Vạn Xuân (35 tư liệu)
                   </option>
                   
-                  <option value="ngo_quyen_bach_dang" data-count="5" data-label="Về Ngô Quyền và chiến thắng Bạch Đằng">
-                    Về Ngô Quyền và chiến thắng Bạch Đằng (5 tư liệu)
+                  <option value="ngo_quyen_bach_dang" data-count="18" data-label="Về Ngô Quyền và chiến thắng Bạch Đằng">
+                    Về Ngô Quyền và chiến thắng Bạch Đằng (18 tư liệu)
                   </option>
                   
-                  <option value="nha_dinh_tien_le" data-count="3" data-label="Về nhà Đinh – Tiền Lê">
-                    Về nhà Đinh – Tiền Lê (3 tư liệu)
+                  <option value="nha_dinh_tien_le" data-count="14" data-label="Về nhà Đinh – Tiền Lê">
+                    Về nhà Đinh – Tiền Lê (14 tư liệu)
                   </option>
                   
-                  <option value="nha_ly" data-count="3" data-label="Về nhà Lý">
-                    Về nhà Lý (3 tư liệu)
+                  <option value="nha_ly" data-count="10" data-label="Về nhà Lý">
+                    Về nhà Lý (10 tư liệu)
                   </option>
                   
-                  <option value="nha_tran" data-count="4" data-label="Về nhà Trần">
-                    Về nhà Trần (4 tư liệu)
+                  <option value="nha_tran" data-count="24" data-label="Về nhà Trần">
+                    Về nhà Trần (24 tư liệu)
                   </option>
                   
-                  <option value="nha_ho" data-count="2" data-label="Về nhà Hồ">
-                    Về nhà Hồ (2 tư liệu)
+                  <option value="nha_ho" data-count="8" data-label="Về nhà Hồ">
+                    Về nhà Hồ (8 tư liệu)
                   </option>
                   
-                  <option value="nha_le" data-count="7" data-label="Về nhà Lê">
-                    Về nhà Lê (7 tư liệu)
+                  <option value="nha_le" data-count="31" data-label="Về nhà Lê">
+                    Về nhà Lê (31 tư liệu)
                   </option>
                   
-                  <option value="tay_son" data-count="2" data-label="Về phong trào Tây Sơn">
-                    Về phong trào Tây Sơn (2 tư liệu)
+                  <option value="tay_son" data-count="9" data-label="Về phong trào Tây Sơn">
+                    Về phong trào Tây Sơn (9 tư liệu)
                   </option>
                   
-                  <option value="quang_trung" data-count="4" data-label="Về vua Quang Trung – Nguyễn Huệ">
-                    Về vua Quang Trung – Nguyễn Huệ (4 tư liệu)
+                  <option value="quang_trung" data-count="12" data-label="Về vua Quang Trung – Nguyễn Huệ">
+                    Về vua Quang Trung – Nguyễn Huệ (12 tư liệu)
                   </option>
                   
                 </optgroup>
                 
                 <optgroup label="Kháng chiến chống Pháp (1858–1954)">
                   
-                  <option value="khang_chien_chong_phap" data-count="16" data-label="Về kháng chiến chống Pháp">
-                    Về kháng chiến chống Pháp (16 tư liệu)
+                  <option value="khang_chien_chong_phap" data-count="38" data-label="Về kháng chiến chống Pháp">
+                    Về kháng chiến chống Pháp (38 tư liệu)
                   </option>
                   
-                  <option value="cam_tu_quan" data-count="18" data-label="Về cảm tử quân">
-                    Về cảm tử quân (18 tư liệu)
+                  <option value="cam_tu_quan" data-count="20" data-label="Về cảm tử quân">
+                    Về cảm tử quân (20 tư liệu)
                   </option>
                   
-                  <option value="dien_bien_phu" data-count="11" data-label="Về Chiến dịch Điện Biên Phủ">
-                    Về Chiến dịch Điện Biên Phủ (11 tư liệu)
+                  <option value="dien_bien_phu" data-count="20" data-label="Về Chiến dịch Điện Biên Phủ">
+                    Về Chiến dịch Điện Biên Phủ (20 tư liệu)
                   </option>
                   
-                  <option value="phap_chiem_dong_duong" data-count="20" data-label="Về Pháp xâm lược và chế độ Đông Dương">
-                    Về Pháp xâm lược và chế độ Đông Dương (20 tư liệu)
+                  <option value="phap_chiem_dong_duong" data-count="67" data-label="Về Pháp xâm lược và chế độ Đông Dương">
+                    Về Pháp xâm lược và chế độ Đông Dương (67 tư liệu)
                   </option>
                   
-                  <option value="viet_minh" data-count="4" data-label="Về Mặt trận Việt Minh">
-                    Về Mặt trận Việt Minh (4 tư liệu)
+                  <option value="viet_minh" data-count="17" data-label="Về Mặt trận Việt Minh">
+                    Về Mặt trận Việt Minh (17 tư liệu)
                   </option>
                   
-                  <option value="chien_dich_viet_bac" data-count="2" data-label="Về Chiến dịch Việt Bắc 1947">
-                    Về Chiến dịch Việt Bắc 1947 (2 tư liệu)
+                  <option value="chien_dich_viet_bac" data-count="17" data-label="Về Chiến dịch Việt Bắc 1947">
+                    Về Chiến dịch Việt Bắc 1947 (17 tư liệu)
                   </option>
                   
-                  <option value="chien_dich_bien_gioi_1950" data-count="1" data-label="Về Chiến dịch Biên giới 1950">
-                    Về Chiến dịch Biên giới 1950 (1 tư liệu)
+                  <option value="chien_dich_bien_gioi_1950" data-count="12" data-label="Về Chiến dịch Biên giới 1950">
+                    Về Chiến dịch Biên giới 1950 (12 tư liệu)
                   </option>
                   
-                  <option value="hiep_dinh_gieneva" data-count="2" data-label="Về Hiệp định Giơnevơ 1954">
-                    Về Hiệp định Giơnevơ 1954 (2 tư liệu)
+                  <option value="hiep_dinh_gieneva" data-count="15" data-label="Về Hiệp định Giơnevơ 1954">
+                    Về Hiệp định Giơnevơ 1954 (15 tư liệu)
                   </option>
                   
                 </optgroup>
                 
                 <optgroup label="Kháng chiến chống Mỹ (1954–1975)">
                   
-                  <option value="khang_chien_chong_my" data-count="8" data-label="Về kháng chiến chống Mỹ">
-                    Về kháng chiến chống Mỹ (8 tư liệu)
+                  <option value="khang_chien_chong_my" data-count="17" data-label="Về kháng chiến chống Mỹ">
+                    Về kháng chiến chống Mỹ (17 tư liệu)
                   </option>
                   
-                  <option value="mau_than" data-count="34" data-label="Về Chiến dịch Mậu Thân">
-                    Về Chiến dịch Mậu Thân (34 tư liệu)
+                  <option value="mau_than" data-count="35" data-label="Về Chiến dịch Mậu Thân">
+                    Về Chiến dịch Mậu Thân (35 tư liệu)
                   </option>
                   
-                  <option value="hiep_dinh_pari" data-count="5" data-label="Về Hiệp định Pari">
-                    Về Hiệp định Pari (5 tư liệu)
+                  <option value="hiep_dinh_pari" data-count="12" data-label="Về Hiệp định Pari">
+                    Về Hiệp định Pari (12 tư liệu)
                   </option>
                   
-                  <option value="tong_tien_cong_1975" data-count="8" data-label="Về Tổng tiến công và nổi dậy Xuân 1975">
-                    Về Tổng tiến công và nổi dậy Xuân 1975 (8 tư liệu)
+                  <option value="tong_tien_cong_1975" data-count="15" data-label="Về Tổng tiến công và nổi dậy Xuân 1975">
+                    Về Tổng tiến công và nổi dậy Xuân 1975 (15 tư liệu)
                   </option>
                   
-                  <option value="chien_tranh_dac_biet" data-count="3" data-label="Về chiến tranh đặc biệt và ấp chiến lược">
-                    Về chiến tranh đặc biệt và ấp chiến lược (3 tư liệu)
+                  <option value="chien_tranh_dac_biet" data-count="13" data-label="Về chiến tranh đặc biệt và ấp chiến lược">
+                    Về chiến tranh đặc biệt và ấp chiến lược (13 tư liệu)
                   </option>
                   
-                  <option value="chien_tranh_pha_hoai_mien_bac" data-count="5" data-label="Về chiến tranh phá hoại ở miền Bắc">
-                    Về chiến tranh phá hoại ở miền Bắc (5 tư liệu)
+                  <option value="chien_tranh_pha_hoai_mien_bac" data-count="14" data-label="Về chiến tranh phá hoại ở miền Bắc">
+                    Về chiến tranh phá hoại ở miền Bắc (14 tư liệu)
                   </option>
                   
-                  <option value="duong_truong_son" data-count="4" data-label="Về Đường Trường Sơn – Hồ Chí Minh">
-                    Về Đường Trường Sơn – Hồ Chí Minh (4 tư liệu)
+                  <option value="duong_truong_son" data-count="9" data-label="Về Đường Trường Sơn – Hồ Chí Minh">
+                    Về Đường Trường Sơn – Hồ Chí Minh (9 tư liệu)
                   </option>
                   
                 </optgroup>
                 
                 <optgroup label="Cách mạng và xây dựng đất nước">
                   
-                  <option value="cach_mang_thang_tam" data-count="11" data-label="Về Cách mạng tháng Tám">
-                    Về Cách mạng tháng Tám (11 tư liệu)
+                  <option value="cach_mang_thang_tam" data-count="27" data-label="Về Cách mạng tháng Tám">
+                    Về Cách mạng tháng Tám (27 tư liệu)
                   </option>
                   
-                  <option value="xo_viet_nghe_tinh" data-count="3" data-label="Về Xô viết Nghệ Tĩnh">
-                    Về Xô viết Nghệ Tĩnh (3 tư liệu)
+                  <option value="xo_viet_nghe_tinh" data-count="6" data-label="Về Xô viết Nghệ Tĩnh">
+                    Về Xô viết Nghệ Tĩnh (6 tư liệu)
                   </option>
                   
-                  <option value="phong_trao_can_vuong" data-count="12" data-label="Về phong trào Cần Vương">
-                    Về phong trào Cần Vương (12 tư liệu)
+                  <option value="phong_trao_can_vuong" data-count="14" data-label="Về phong trào Cần Vương">
+                    Về phong trào Cần Vương (14 tư liệu)
                   </option>
                   
-                  <option value="phong_trao_dong_du" data-count="11" data-label="Về phong trào Đông Du">
-                    Về phong trào Đông Du (11 tư liệu)
+                  <option value="phong_trao_dong_du" data-count="16" data-label="Về phong trào Đông Du">
+                    Về phong trào Đông Du (16 tư liệu)
                   </option>
                   
-                  <option value="thanh_lap_dang" data-count="9" data-label="Về việc thành lập Đảng">
-                    Về việc thành lập Đảng (9 tư liệu)
+                  <option value="thanh_lap_dang" data-count="23" data-label="Về việc thành lập Đảng">
+                    Về việc thành lập Đảng (23 tư liệu)
                   </option>
                   
-                  <option value="tuyen_ngon_doc_lap" data-count="10" data-label="Về Tuyên ngôn Độc lập và Nhà nước mới">
-                    Về Tuyên ngôn Độc lập và Nhà nước mới (10 tư liệu)
+                  <option value="tuyen_ngon_doc_lap" data-count="35" data-label="Về Tuyên ngôn Độc lập và Nhà nước mới">
+                    Về Tuyên ngôn Độc lập và Nhà nước mới (35 tư liệu)
                   </option>
                   
-                  <option value="quoc_hoi_va_hien_phap" data-count="10" data-label="Về Quốc hội và Hiến pháp">
-                    Về Quốc hội và Hiến pháp (10 tư liệu)
+                  <option value="quoc_hoi_va_hien_phap" data-count="26" data-label="Về Quốc hội và Hiến pháp">
+                    Về Quốc hội và Hiến pháp (26 tư liệu)
                   </option>
                   
-                  <option value="xay_dung_cnxh" data-count="42" data-label="Về xây dựng chủ nghĩa xã hội">
-                    Về xây dựng chủ nghĩa xã hội (42 tư liệu)
+                  <option value="xay_dung_cnxh" data-count="71" data-label="Về xây dựng chủ nghĩa xã hội">
+                    Về xây dựng chủ nghĩa xã hội (71 tư liệu)
                   </option>
                   
-                  <option value="hop_tac_xa_va_nong_nghiep" data-count="18" data-label="Về nông nghiệp và hợp tác xã">
-                    Về nông nghiệp và hợp tác xã (18 tư liệu)
+                  <option value="hop_tac_xa_va_nong_nghiep" data-count="62" data-label="Về nông nghiệp và hợp tác xã">
+                    Về nông nghiệp và hợp tác xã (62 tư liệu)
                   </option>
                   
-                  <option value="doi_moi" data-count="93" data-label="Về công cuộc Đổi mới">
-                    Về công cuộc Đổi mới (93 tư liệu)
+                  <option value="doi_moi" data-count="96" data-label="Về công cuộc Đổi mới">
+                    Về công cuộc Đổi mới (96 tư liệu)
                   </option>
                   
-                  <option value="bao_ve_bien_gioi_tay_nam" data-count="3" data-label="Về bảo vệ biên giới Tây Nam">
-                    Về bảo vệ biên giới Tây Nam (3 tư liệu)
+                  <option value="bao_ve_bien_gioi_tay_nam" data-count="6" data-label="Về bảo vệ biên giới Tây Nam">
+                    Về bảo vệ biên giới Tây Nam (6 tư liệu)
                   </option>
                   
                 </optgroup>
                 
                 <optgroup label="Danh nhân">
                   
-                  <option value="bac_ho" data-count="41" data-label="Về Bác Hồ">
-                    Về Bác Hồ (41 tư liệu)
+                  <option value="bac_ho" data-count="71" data-label="Về Bác Hồ">
+                    Về Bác Hồ (71 tư liệu)
                   </option>
                   
-                  <option value="anh_hung_liet_si" data-count="5" data-label="Về anh hùng liệt sĩ">
-                    Về anh hùng liệt sĩ (5 tư liệu)
+                  <option value="anh_hung_liet_si" data-count="6" data-label="Về anh hùng liệt sĩ">
+                    Về anh hùng liệt sĩ (6 tư liệu)
                   </option>
                   
-                  <option value="anh_hung_llvtnd" data-count="1" data-label="Về anh hùng lực lượng vũ trang nhân dân">
-                    Về anh hùng lực lượng vũ trang nhân dân (1 tư liệu)
+                  <option value="anh_hung_llvtnd" data-count="4" data-label="Về anh hùng lực lượng vũ trang nhân dân">
+                    Về anh hùng lực lượng vũ trang nhân dân (4 tư liệu)
+                  </option>
+                  
+                  <option value="truong_dang_que" data-count="1" data-label="Về Trương Đăng Quế">
+                    Về Trương Đăng Quế (1 tư liệu)
                   </option>
                   
                   <option value="nguyen_cong_tru" data-count="1" data-label="Về Nguyễn Công Trứ">
@@ -619,84 +722,88 @@
                     Về Lê Văn Khôi (1 tư liệu)
                   </option>
                   
+                  <option value="phan_thanh_gian" data-count="2" data-label="Về Phan Thanh Giản">
+                    Về Phan Thanh Giản (2 tư liệu)
+                  </option>
+                  
                 </optgroup>
                 
                 <optgroup label="Lịch sử thế giới">
                   
-                  <option value="chien_tranh_the_gioi_thu_nhat" data-count="8" data-label="Về Chiến tranh thế giới thứ nhất">
-                    Về Chiến tranh thế giới thứ nhất (8 tư liệu)
+                  <option value="chien_tranh_the_gioi_thu_nhat" data-count="20" data-label="Về Chiến tranh thế giới thứ nhất">
+                    Về Chiến tranh thế giới thứ nhất (20 tư liệu)
                   </option>
                   
-                  <option value="chien_tranh_the_gioi_thu_hai" data-count="12" data-label="Về Chiến tranh thế giới thứ hai">
-                    Về Chiến tranh thế giới thứ hai (12 tư liệu)
+                  <option value="chien_tranh_the_gioi_thu_hai" data-count="25" data-label="Về Chiến tranh thế giới thứ hai">
+                    Về Chiến tranh thế giới thứ hai (25 tư liệu)
                   </option>
                   
-                  <option value="cach_mang_thang_muoi_nga" data-count="16" data-label="Về Cách mạng tháng Mười Nga">
-                    Về Cách mạng tháng Mười Nga (16 tư liệu)
+                  <option value="cach_mang_thang_muoi_nga" data-count="31" data-label="Về Cách mạng tháng Mười Nga">
+                    Về Cách mạng tháng Mười Nga (31 tư liệu)
                   </option>
                   
-                  <option value="lien_xo_va_dong_au" data-count="19" data-label="Về Liên Xô và Đông Âu">
-                    Về Liên Xô và Đông Âu (19 tư liệu)
+                  <option value="lien_xo_va_dong_au" data-count="52" data-label="Về Liên Xô và Đông Âu">
+                    Về Liên Xô và Đông Âu (52 tư liệu)
                   </option>
                   
-                  <option value="cong_xa_pa_ri" data-count="7" data-label="Về Công xã Paris">
-                    Về Công xã Paris (7 tư liệu)
+                  <option value="cong_xa_pa_ri" data-count="16" data-label="Về Công xã Paris">
+                    Về Công xã Paris (16 tư liệu)
                   </option>
                   
-                  <option value="cach_mang_tu_san" data-count="6" data-label="Về các cuộc cách mạng tư sản">
-                    Về các cuộc cách mạng tư sản (6 tư liệu)
+                  <option value="cach_mang_tu_san" data-count="22" data-label="Về các cuộc cách mạng tư sản">
+                    Về các cuộc cách mạng tư sản (22 tư liệu)
                   </option>
                   
                 </optgroup>
                 
                 <optgroup label="Đời sống – văn hóa – giáo dục">
                   
-                  <option value="khoa_cu_va_hoc_quan" data-count="5" data-label="Về khoa cử và học quan">
-                    Về khoa cử và học quan (5 tư liệu)
+                  <option value="khoa_cu_va_hoc_quan" data-count="12" data-label="Về khoa cử và học quan">
+                    Về khoa cử và học quan (12 tư liệu)
                   </option>
                   
-                  <option value="nho_giao_va_chu_nho" data-count="4" data-label="Về Nho giáo và chữ Nho">
-                    Về Nho giáo và chữ Nho (4 tư liệu)
+                  <option value="nho_giao_va_chu_nho" data-count="17" data-label="Về Nho giáo và chữ Nho">
+                    Về Nho giáo và chữ Nho (17 tư liệu)
                   </option>
                   
-                  <option value="te_le_va_ton_that" data-count="1" data-label="Về tế lễ, tôn hiệu và tông miếu">
-                    Về tế lễ, tôn hiệu và tông miếu (1 tư liệu)
+                  <option value="te_le_va_ton_that" data-count="5" data-label="Về tế lễ, tôn hiệu và tông miếu">
+                    Về tế lễ, tôn hiệu và tông miếu (5 tư liệu)
                   </option>
                   
-                  <option value="phat_giao_va_chua_chien" data-count="3" data-label="Về Phật giáo và đình chùa">
-                    Về Phật giáo và đình chùa (3 tư liệu)
+                  <option value="phat_giao_va_chua_chien" data-count="15" data-label="Về Phật giáo và đình chùa">
+                    Về Phật giáo và đình chùa (15 tư liệu)
                   </option>
                   
-                  <option value="thuong_nghiep_giao_thong" data-count="19" data-label="Về buôn bán và giao thông">
-                    Về buôn bán và giao thông (19 tư liệu)
+                  <option value="thuong_nghiep_giao_thong" data-count="56" data-label="Về buôn bán và giao thông">
+                    Về buôn bán và giao thông (56 tư liệu)
                   </option>
                   
                 </optgroup>
                 
                 <optgroup label="Lãnh thổ và bang giao">
                   
-                  <option value="trung_quoc_va_bang_giao" data-count="10" data-label="Về Trung Quốc, người Hoa và bang giao phương Bắc">
-                    Về Trung Quốc, người Hoa và bang giao phương Bắc (10 tư liệu)
+                  <option value="trung_quoc_va_bang_giao" data-count="71" data-label="Về Trung Quốc, người Hoa và bang giao phương Bắc">
+                    Về Trung Quốc, người Hoa và bang giao phương Bắc (71 tư liệu)
                   </option>
                   
-                  <option value="chan_lap_va_cam_puchia" data-count="7" data-label="Về Chân Lạp, Campuchia và Ai Lao">
-                    Về Chân Lạp, Campuchia và Ai Lao (7 tư liệu)
+                  <option value="chan_lap_va_cam_puchia" data-count="17" data-label="Về Chân Lạp, Campuchia và Ai Lao">
+                    Về Chân Lạp, Campuchia và Ai Lao (17 tư liệu)
                   </option>
                   
-                  <option value="xiem_la" data-count="3" data-label="Về nước Xiêm và Miến Điện">
-                    Về nước Xiêm và Miến Điện (3 tư liệu)
+                  <option value="xiem_la" data-count="12" data-label="Về nước Xiêm và Miến Điện">
+                    Về nước Xiêm và Miến Điện (12 tư liệu)
                   </option>
                   
-                  <option value="cham_pa" data-count="1" data-label="Về Chiêm Thành – Champa">
-                    Về Chiêm Thành – Champa (1 tư liệu)
+                  <option value="cham_pa" data-count="10" data-label="Về Chiêm Thành – Champa">
+                    Về Chiêm Thành – Champa (10 tư liệu)
                   </option>
                   
-                  <option value="chu_quyen_bien_dao" data-count="2" data-label="Về chủ quyền biển đảo">
-                    Về chủ quyền biển đảo (2 tư liệu)
+                  <option value="chu_quyen_bien_dao" data-count="4" data-label="Về chủ quyền biển đảo">
+                    Về chủ quyền biển đảo (4 tư liệu)
                   </option>
                   
-                  <option value="nam_tien_va_khai_khan" data-count="13" data-label="Về khai khẩn, đồn điền và đất phương Nam">
-                    Về khai khẩn, đồn điền và đất phương Nam (13 tư liệu)
+                  <option value="nam_tien_va_khai_khan" data-count="34" data-label="Về khai khẩn, đồn điền và đất phương Nam">
+                    Về khai khẩn, đồn điền và đất phương Nam (34 tư liệu)
                   </option>
                   
                 </optgroup>
@@ -714,31 +821,512 @@
         </div>
 
         
-        <div class="tab-pane fade" id="history-pane-merit" role="tabpanel"
-             aria-labelledby="history-tab-merit" tabindex="0">
-          <p class="h4 text-center text-muted py-5 mb-0">Công Tuệ sẽ hoàn thành
-            sớm nhất có thể. Khoảng 1 tuần trở lại</p>
+        
+        <div class="tab-pane fade" id="history-pane-figure" role="tabpanel"
+             aria-labelledby="history-tab-figure" tabindex="0">
+          <h2 class="h5">Tra cứu nhân vật lịch sử</h2>
+          <p class="text-muted small mb-2">
+            Xếp theo số lần được nhắc trong tư liệu. Nhận định giữ góc nhìn trung lập;
+            trích đoạn giúp đối chiếu trực tiếp với nguồn.
+          </p>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="history-figure-select" class="form-label">Chọn nhân vật</label>
+              <select class="form-select" id="history-figure-select">
+                <option value="" data-placeholder>— Chọn nhân vật —</option>
+              </select>
+            </div>
+          </div>
+          <div id="history-figure-detail" class="mt-3" hidden>
+            <h3 class="h6 mb-1" id="history-figure-name"></h3>
+            <p class="mb-1" id="history-figure-note"></p>
+            <p class="text-muted small" id="history-figure-stats"></p>
+            <div id="history-figure-materials" class="d-flex flex-column gap-3"></div>
+          </div>
         </div>
 
         
+        
+        <div class="tab-pane fade" id="history-pane-merit" role="tabpanel"
+             aria-labelledby="history-tab-merit" tabindex="0">
+          <h2 class="h5">Những Vị có công với Tổ Quốc</h2>
+          <p class="text-muted small mb-2">
+            Gồm những người được tài liệu lịch sử gọi là anh hùng, dũng sĩ, liệt sĩ, nhà yêu
+            nước, hoặc chép là có công kháng chiến, cứu nước, được truy tặng, tuyên dương.
+            Chọn một vị để xem đúng đoạn chép nói về người đó, hay bỏ trống ô chọn rồi bấm
+            "Tìm" để xem ai được xưng tụng nhiều nhất. Mỗi thẻ nêu rõ nhóm chữ tài liệu đã
+            dùng kèm đoạn nguyên văn; bấm vào tên bài để mở toàn văn chứa đoạn chép.
+          </p>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="history-merit-figure" class="form-label">Chọn Vị có công với Tổ Quốc</label>
+              <select class="form-select" id="history-merit-figure">
+                <option value="" data-placeholder="1">— Chọn một vị —</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="history-merit-cue" class="form-label">Lời lẽ xưng tụng trong tài liệu</label>
+              <select class="form-select" id="history-merit-cue">
+                <option value="all">Mọi nhóm lời kể trên</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-3 mt-0">
+            <div class="col-md-2">
+              <label for="history-merit-min" class="form-label">Số lần được chép</label>
+              <input type="number" class="form-control" id="history-merit-min"
+                     min="1" max="500" step="1" placeholder="2">
+            </div>
+            <div class="col-md-2">
+              <label for="history-merit-year-min" class="form-label">Thời kỳ từ năm</label>
+              <input type="number" class="form-control" id="history-merit-year-min"
+                     min="1000" max="2100" step="1" placeholder="1000">
+            </div>
+            <div class="col-md-2">
+              <label for="history-merit-year-max" class="form-label">đến năm</label>
+              <input type="number" class="form-control" id="history-merit-year-max"
+                     min="1000" max="2100" step="1" placeholder="2018">
+            </div>
+            <div class="col-md-3">
+              <label for="history-merit-source" class="form-label">Nguồn tài liệu</label>
+              <select class="form-select" id="history-merit-source">
+                <option value="all">Tất cả nguồn</option>
+                <option value="dntl">Đại Nam thực lục</option>
+                <option value="other">Nguồn khác</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label for="history-merit-grade" class="form-label">Lớp</label>
+              <select class="form-select" id="history-merit-grade">
+                <option value="">Tất cả</option>
+                
+                <option value="1">Lớp 1</option>
+                
+                <option value="2">Lớp 2</option>
+                
+                <option value="3">Lớp 3</option>
+                
+                <option value="4">Lớp 4</option>
+                
+                <option value="5">Lớp 5</option>
+                
+                <option value="6">Lớp 6</option>
+                
+                <option value="7">Lớp 7</option>
+                
+                <option value="8">Lớp 8</option>
+                
+                <option value="9">Lớp 9</option>
+                
+                <option value="10">Lớp 10</option>
+                
+                <option value="11">Lớp 11</option>
+                
+                <option value="12">Lớp 12</option>
+                
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label for="history-merit-sort" class="form-label">Thứ tự</label>
+              <select class="form-select" id="history-merit-sort">
+                <option value="score">Nhiều lời xưng tụng trước</option>
+                <option value="mentions">Được nhắc nhiều trước</option>
+                <option value="year">Thời kỳ sớm trước</option>
+                <option value="name">Tên A → Z</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-3 d-flex gap-2">
+            <button type="button" class="btn btn-primary" id="history-merit-btn">Tìm</button>
+            <button type="button" class="btn btn-outline-secondary" id="history-merit-reset">Bỏ lọc</button>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <h3 class="h6 mb-0">Kết quả</h3>
+            <span id="history-merit-count" class="text-muted small" aria-live="polite"></span>
+          </div>
+          <div id="history-merit-list" class="mt-2" aria-live="polite"></div>
+          <div class="mt-3">
+            <button type="button" class="btn btn-outline-primary" id="history-merit-more"
+                    hidden>Xem thêm</button>
+          </div>
+        </div>
+
+        
+        
         <div class="tab-pane fade" id="history-pane-traitor" role="tabpanel"
              aria-labelledby="history-tab-traitor" tabindex="0">
-          <p class="h4 text-center text-muted py-5 mb-0">Công Tuệ sẽ hoàn thành
-            sớm nhất có thể. Khoảng 1 tuần trở lại</p>
+          <h2 class="h5">Những người Phản Quốc</h2>
+          <p class="text-muted small mb-2">
+            Chỉ gồm những người bị chính tài liệu gọi là phản quốc, bán nước, việt gian, tay
+            sai, ngụy, hoặc bị gọi thẳng là giặc. Đó là lời lẽ của người viết sử thời ấy — mỗi
+            dòng dưới đây nêu rõ nhóm chữ kèm đoạn chép nguyên văn và bài chứa đoạn đó, để bạn
+            tự xem quanh câu ấy trước khi kết luận.
+          </p>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="history-traitor-q" class="form-label">Họ tên hoặc cách gọi</label>
+              <input type="search" class="form-control" id="history-traitor-q" maxlength="80"
+                     placeholder="Ví dụ: Lê Chiêu Thống, Nông Văn Vân…">
+            </div>
+            <div class="col-md-4">
+              <label for="history-traitor-cue" class="form-label">Lời lẽ trong tài liệu</label>
+              <select class="form-select" id="history-traitor-cue">
+                <option value="all">Mọi lời lẽ kể trên</option>
+                
+                <option value="ban_nuoc">Bán nước, phản quốc, dâng hoặc cắt đất</option>
+                
+                <option value="phan_nghich">Sử triều Nguyễn chép là phản nghịch, ngụy</option>
+                
+                <option value="goi_la_giac">Bị gọi thẳng là giặc (chữ của người chép sử)</option>
+                
+                <option value="viet_gian">Việt gian, chỉ điểm, mật báo</option>
+                
+                <option value="hang_giac">Đầu hàng, hàng giặc, ra thú</option>
+                
+                <option value="tay_sai">Tay sai, làm quan cho đối phương</option>
+                
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label for="history-traitor-min" class="form-label">Số lần bị chép</label>
+              <input type="number" class="form-control" id="history-traitor-min"
+                     min="1" max="500" step="1" placeholder="2">
+            </div>
+          </div>
+          <div class="row g-3 mt-0">
+            <div class="col-md-2">
+              <label for="history-traitor-year-min" class="form-label">Thời kỳ từ năm</label>
+              <input type="number" class="form-control" id="history-traitor-year-min"
+                     min="1000" max="2100" step="1" placeholder="1000">
+            </div>
+            <div class="col-md-2">
+              <label for="history-traitor-year-max" class="form-label">đến năm</label>
+              <input type="number" class="form-control" id="history-traitor-year-max"
+                     min="1000" max="2100" step="1" placeholder="2018">
+            </div>
+            <div class="col-md-3">
+              <label for="history-traitor-source" class="form-label">Nguồn tài liệu</label>
+              <select class="form-select" id="history-traitor-source">
+                <option value="all">Tất cả nguồn</option>
+                <option value="dntl">Đại Nam thực lục</option>
+                <option value="other">Nguồn khác</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label for="history-traitor-grade" class="form-label">Lớp</label>
+              <select class="form-select" id="history-traitor-grade">
+                <option value="">Tất cả</option>
+                
+                <option value="1">Lớp 1</option>
+                
+                <option value="2">Lớp 2</option>
+                
+                <option value="3">Lớp 3</option>
+                
+                <option value="4">Lớp 4</option>
+                
+                <option value="5">Lớp 5</option>
+                
+                <option value="6">Lớp 6</option>
+                
+                <option value="7">Lớp 7</option>
+                
+                <option value="8">Lớp 8</option>
+                
+                <option value="9">Lớp 9</option>
+                
+                <option value="10">Lớp 10</option>
+                
+                <option value="11">Lớp 11</option>
+                
+                <option value="12">Lớp 12</option>
+                
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label for="history-traitor-sort" class="form-label">Thứ tự</label>
+              <select class="form-select" id="history-traitor-sort">
+                <option value="score">Nhiều lời lẽ nhất trước</option>
+                <option value="mentions">Được nhắc nhiều trước</option>
+                <option value="year">Thời kỳ sớm trước</option>
+                <option value="name">Tên A → Z</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-3 d-flex gap-2">
+            <button type="button" class="btn btn-primary" id="history-traitor-btn">Tìm</button>
+            <button type="button" class="btn btn-outline-secondary" id="history-traitor-reset">Bỏ lọc</button>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <h3 class="h6 mb-0">Kết quả</h3>
+            <span id="history-traitor-count" class="text-muted small" aria-live="polite"></span>
+          </div>
+          <div id="history-traitor-list" class="mt-2" aria-live="polite"></div>
+          <div class="mt-3">
+            <button type="button" class="btn btn-outline-primary" id="history-traitor-more"
+                    hidden>Xem thêm</button>
+          </div>
         </div>
 
         
         <div class="tab-pane fade" id="history-pane-timeline" role="tabpanel"
              aria-labelledby="history-tab-timeline" tabindex="0">
-          <p class="h4 text-center text-muted py-5 mb-0">Công Tuệ sẽ hoàn thành
-            sớm nhất có thể. Khoảng 1 tuần trở lại</p>
+          <h2 class="h5">Mốc thời gian quan trọng của Lịch sử</h2>
+          <p class="text-muted small mb-2">
+            Những ngày, tháng, năm được chép kèm việc nước trong tài liệu, giữ đúng cách ghi
+            của sách: ngày dương lịch (7-2-1931), tháng kèm năm, năm can chi (năm Đinh Mùi) và
+            năm niên hiệu (Gia Long năm thứ 6). Mỗi mốc kèm đoạn chép quanh nó. Lọc theo
+            khoảng năm chỉ áp dụng cho mốc có ghi năm dương lịch, nên đừng ngại bỏ khoảng năm
+            khi tìm chữ.
+          </p>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="history-time-q" class="form-label">Chữ trong đoạn chép</label>
+              <input type="search" class="form-control" id="history-time-q" maxlength="80"
+                     placeholder="Ví dụ: tuyên ngôn, hàng quân, đê vỡ…">
+            </div>
+            <div class="col-md-3">
+              <label for="history-time-kind" class="form-label">Việc liên quan</label>
+              <select class="form-select" id="history-time-kind">
+                <option value="all">Mọi việc</option>
+                
+                <option value="khoi_nghia">Khởi nghĩa, chiến dịch, trận đánh</option>
+                
+                <option value="chieu_chi">Chiếu, dụ, hiệp định, điều ước</option>
+                
+                <option value="to_chuc">Đặt quan chế, chia đặt địa phương</option>
+                
+                <option value="dai_hoi">Đại hội, hội nghị, khoa thi</option>
+                
+                <option value="danhhieu">Tuyên dương, truy tặng, danh hiệu</option>
+                
+                <option value="sinh_mat">Sinh, mất, tang lễ</option>
+                
+                <option value="doi_ngoai">Sứ bộ, thương lượng, viện trợ</option>
+                
+                <option value="dan_sinh">Đói kém, thiên tai, đê điều, khai khẩn</option>
+                
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label for="history-time-precision" class="form-label">Cách ghi thời gian</label>
+              <select class="form-select" id="history-time-precision">
+                <option value="all">Mọi cách ghi</option>
+                
+                <option value="ngay">có ngày</option>
+                
+                <option value="thang">có tháng</option>
+                
+                <option value="nam">theo năm</option>
+                
+                <option value="canchi">can chi</option>
+                
+                <option value="nienhieu">niên hiệu</option>
+                
+              </select>
+            </div>
+          </div>
+          <div class="row g-3 mt-0">
+            <div class="col-md-2">
+              <label for="history-time-year-min" class="form-label">Từ năm</label>
+              <input type="number" class="form-control" id="history-time-year-min"
+                     min="1000" max="2100" step="1" placeholder="1000">
+            </div>
+            <div class="col-md-2">
+              <label for="history-time-year-max" class="form-label">đến năm</label>
+              <input type="number" class="form-control" id="history-time-year-max"
+                     min="1000" max="2100" step="1" placeholder="2018">
+            </div>
+            <div class="col-md-3">
+              <label for="history-time-source" class="form-label">Nguồn tài liệu</label>
+              <select class="form-select" id="history-time-source">
+                <option value="all">Tất cả nguồn</option>
+                <option value="dntl">Đại Nam thực lục</option>
+                <option value="other">Nguồn khác</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label for="history-time-grade" class="form-label">Lớp</label>
+              <select class="form-select" id="history-time-grade">
+                <option value="">Tất cả</option>
+                
+                <option value="1">Lớp 1</option>
+                
+                <option value="2">Lớp 2</option>
+                
+                <option value="3">Lớp 3</option>
+                
+                <option value="4">Lớp 4</option>
+                
+                <option value="5">Lớp 5</option>
+                
+                <option value="6">Lớp 6</option>
+                
+                <option value="7">Lớp 7</option>
+                
+                <option value="8">Lớp 8</option>
+                
+                <option value="9">Lớp 9</option>
+                
+                <option value="10">Lớp 10</option>
+                
+                <option value="11">Lớp 11</option>
+                
+                <option value="12">Lớp 12</option>
+                
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label for="history-time-sort" class="form-label">Thứ tự</label>
+              <select class="form-select" id="history-time-sort">
+                <option value="year_asc">Năm sớm trước</option>
+                <option value="year_desc">Năm muộn trước</option>
+                <option value="material">Theo bài trong sách</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-3 d-flex gap-2">
+            <button type="button" class="btn btn-primary" id="history-time-btn">Tìm</button>
+            <button type="button" class="btn btn-outline-secondary" id="history-time-reset">Bỏ lọc</button>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <h3 class="h6 mb-0">Kết quả</h3>
+            <span id="history-time-count" class="text-muted small" aria-live="polite"></span>
+          </div>
+          <div id="history-time-list" class="mt-2" aria-live="polite"></div>
+          <div class="mt-3">
+            <button type="button" class="btn btn-outline-primary" id="history-time-more"
+                    hidden>Xem thêm</button>
+          </div>
         </div>
 
         
+        
         <div class="tab-pane fade" id="history-pane-event" role="tabpanel"
              aria-labelledby="history-tab-event" tabindex="0">
-          <p class="h4 text-center text-muted py-5 mb-0">Công Tuệ sẽ hoàn thành
-            sớm nhất có thể. Khoảng 1 tuần trở lại</p>
+          <h2 class="h5">Những sự kiện quan trọng của lịch sử</h2>
+          <p class="text-muted small mb-2">
+            Tên sự kiện đúng như sách viết: Khởi nghĩa Bắc Sơn, Chiến dịch Hồ Chí Minh, Hiệp
+            định Genève, Đại hội II… Mỗi sự kiện nêu số lần xuất hiện, số bài chép, những năm
+            và nơi chốn được ghi kèm, cùng đoạn trích để kiểm tra.
+          </p>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label for="history-event-q" class="form-label">Tên sự kiện</label>
+              <input type="search" class="form-control" id="history-event-q" maxlength="80"
+                     placeholder="Ví dụ: Yên Bái, Điện Biên, Mậu Thân…">
+            </div>
+            <div class="col-md-3">
+              <label for="history-event-kind" class="form-label">Loại sự kiện</label>
+              <select class="form-select" id="history-event-kind">
+                <option value="all">Mọi loại</option>
+                
+                <option value="chien_dich">Chiến dịch</option>
+                
+                <option value="khoi_nghia">Khởi nghĩa</option>
+                
+                <option value="tran">Trận đánh, chiến thắng</option>
+                
+                <option value="phong_trao">Phong trào</option>
+                
+                <option value="hoi_nghi">Hội nghị, đại hội</option>
+                
+                <option value="hiep_dinh">Hiệp định, điều ước</option>
+                
+                <option value="cach_mang">Cách mạng</option>
+                
+              </select>
+            </div>
+            
+            <div class="col-md-3">
+              <label for="history-event-figure" class="form-label">Nhân vật liên quan</label>
+              <select class="form-select" id="history-event-figure">
+                <option value="">Mọi nhân vật</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label for="history-event-place" class="form-label">Nơi xảy ra</label>
+              <input type="search" class="form-control" id="history-event-place" maxlength="60"
+                     placeholder="Ví dụ: Nam Kỳ, Huế, Điện Biên…">
+              <div class="form-text">
+                Không phải sự kiện nào cũng được sách ghi nơi chốn, nên lọc nơi chốn có thể
+                cho kết quả trống — hãy bỏ ô này để xem toàn bộ.
+              </div>
+            </div>
+          </div>
+          <div class="row g-3 mt-0">
+            <div class="col-md-2">
+              <label for="history-event-year-min" class="form-label">Từ năm</label>
+              <input type="number" class="form-control" id="history-event-year-min"
+                     min="1000" max="2100" step="1" placeholder="1000">
+            </div>
+            <div class="col-md-2">
+              <label for="history-event-year-max" class="form-label">đến năm</label>
+              <input type="number" class="form-control" id="history-event-year-max"
+                     min="1000" max="2100" step="1" placeholder="2018">
+            </div>
+            <div class="col-md-3">
+              <label for="history-event-source" class="form-label">Nguồn tài liệu</label>
+              <select class="form-select" id="history-event-source">
+                <option value="all">Tất cả nguồn</option>
+                <option value="dntl">Đại Nam thực lục</option>
+                <option value="other">Nguồn khác</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label for="history-event-grade" class="form-label">Lớp</label>
+              <select class="form-select" id="history-event-grade">
+                <option value="">Tất cả</option>
+                
+                <option value="1">Lớp 1</option>
+                
+                <option value="2">Lớp 2</option>
+                
+                <option value="3">Lớp 3</option>
+                
+                <option value="4">Lớp 4</option>
+                
+                <option value="5">Lớp 5</option>
+                
+                <option value="6">Lớp 6</option>
+                
+                <option value="7">Lớp 7</option>
+                
+                <option value="8">Lớp 8</option>
+                
+                <option value="9">Lớp 9</option>
+                
+                <option value="10">Lớp 10</option>
+                
+                <option value="11">Lớp 11</option>
+                
+                <option value="12">Lớp 12</option>
+                
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label for="history-event-sort" class="form-label">Thứ tự</label>
+              <select class="form-select" id="history-event-sort">
+                <option value="mentions">Xuất hiện nhiều trước</option>
+                <option value="year_asc">Năm sớm trước</option>
+                <option value="year_desc">Năm muộn trước</option>
+                <option value="name">Tên A → Z</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-3 d-flex gap-2">
+            <button type="button" class="btn btn-primary" id="history-event-btn">Tìm</button>
+            <button type="button" class="btn btn-outline-secondary" id="history-event-reset">Bỏ lọc</button>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <h3 class="h6 mb-0">Kết quả</h3>
+            <span id="history-event-count" class="text-muted small" aria-live="polite"></span>
+          </div>
+          <div id="history-event-list" class="mt-2" aria-live="polite"></div>
+          <div class="mt-3">
+            <button type="button" class="btn btn-outline-primary" id="history-event-more"
+                    hidden>Xem thêm</button>
+          </div>
         </div>
       </div>
     </fieldset>

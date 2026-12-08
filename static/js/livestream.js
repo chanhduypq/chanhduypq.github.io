@@ -3,6 +3,12 @@
   'use strict';
   if (window.__liveWired) return;
   window.__liveWired = true;
+  /* common.js nap TRƯỚC mọi script module (base/head.html) và đưa hàm chung `safeHref`;
+     nhánh dự phòng chỉ nhận http/https, dùng cho trường hợp tệp cache cũ chưa có hàm. */
+  var guardHref = (typeof window !== 'undefined' && window.safeHref) || function (u) {
+    return /^https?:\/\//i.test(String(u === null || u === undefined ? '' : u).trim())
+      ? String(u).trim() : '';
+  };
   var doc = window.document, POLL_MS = 2500, polling = null, sessionActive = false;
   var platformLabels = {youtube: 'YouTube', facebook: 'Facebook', tiktok: 'TikTok', custom: 'Khác'};
 
@@ -153,6 +159,8 @@
     if (urlCol) urlCol.hidden = false;
     if (keyCol) keyCol.hidden = false;
     var keyPage = opt ? opt.getAttribute('data-key-page') : '';
+    /* Địa chỉ trang lấy khóa do dữ liệu kênh mang tới: chỉ mở khi scheme hợp lệ. */
+    if (keyPage) keyPage = guardHref(keyPage);
     if (keyPage) window.open(keyPage, '_blank', 'noopener');
     if (key) key.focus();
     setStatus('Đã tự điền máy chủ RTMP và mở trang lấy khóa phát. Dán khóa vào ô khóa rồi bấm Thêm đích.', 'info');
@@ -250,11 +258,18 @@
     var scanBtn = doc.getElementById('live-scan-btn');
     if (scanBtn) scanBtn.addEventListener('click', function () {
       scanBtn.disabled = true;
+      /* Quét mất hàng chục giây mà trước đây trang chỉ đổi mỗi trạng thái nút — người dùng
+         thấy như không có gì xảy ra. Nay dùng đúng kiểu chờ AI của "Trợ giúp": khoá trang +
+         lớp phủ tiến trình (static/js/ai_wait.js); nút vẫn disabled như cũ, lớp phủ gỡ ở cả
+         hai đường then + catch. Bản demo không có máy chủ nên khỏi vẽ lớp phủ. */
+      if (!demo()) window.AIWait.show('Đang quét trong các trình duyệt trên máy.');
       post('/livestream/scan-browsers', {}).then(function (r) {
+        window.AIWait.hide();
         scanBtn.disabled = false;
         if (r.data && r.data.ok) { lastScan = r.data.scan; renderScan(lastScan, configured); }
         else setStatus((r.data && r.data.message) || 'Chưa quét được trình duyệt.', 'danger');
       }).catch(function () {
+        window.AIWait.hide();
         scanBtn.disabled = false;
         setStatus('Không kết nối được máy chủ để quét trình duyệt.', 'danger');
       });

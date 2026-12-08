@@ -6,6 +6,12 @@
   if (window.__realEstateWired) return;
   window.__realEstateWired = true;
 
+  /* common.js nap TRƯỚC mọi script module (base/head.html) và đưa hàm chung `safeHref`;
+     nhánh dự phòng chỉ nhận http/https, dùng cho trường hợp tệp cache cũ chưa có hàm. */
+  var guardHref = (typeof window !== 'undefined' && window.safeHref) || function (u) {
+    return /^https?:\/\//i.test(String(u === null || u === undefined ? '' : u).trim())
+      ? String(u).trim() : '';
+  };
   var doc = window.document;
   var BASE = '/bat-dong-san';
   var POLL_MS = 4000;
@@ -205,7 +211,10 @@
     rows.forEach(function (m) {
       var card = doc.createElement('div'); card.className = 'card mb-2';
       var body = doc.createElement('div'); body.className = 'card-body p-2';
-      var a = doc.createElement('a'); a.href = m.url; a.target = '_blank'; a.rel = 'noopener nofollow'; a.textContent = m.title || 'Tin rao';
+      /* URL nguồn do kho dữ liệu mang về -> qua cổng scheme của common.js. */
+      var reUrl = guardHref(m.url);
+      var a = doc.createElement('a'); a.href = reUrl || '#'; a.target = '_blank'; a.rel = 'noopener nofollow'; a.textContent = m.title || 'Tin rao';
+      if (!reUrl) a.setAttribute('aria-disabled', 'true');
       body.appendChild(a);
       var meta = doc.createElement('div'); meta.className = 'small text-muted';
       meta.textContent = (m.price_text || 'Chưa rõ giá') + ' · ' + (m.area_text || 'Chưa rõ diện tích') + ' · ' + (m.province || 'Chưa rõ vị trí') + ' · Điểm ' + m.advisor_score;
@@ -224,11 +233,16 @@
       return;
     }
     var btn = doc.getElementById('re-advisor-search'); if (btn) btn.disabled = true;
+    /* Lượt tìm + xếp hạng đi qua cả kho nên kéo dài: cùng một kiểu chờ AI như "Trợ giúp"
+       (khoá trang + lớp phủ tiến trình, static/js/ai_wait.js) thay vì chỉ tắt nút. Lớp phủ
+       gỡ ở CẢ hai đường then + catch nên khoá không bao giờ dính lại. */
+    window.AIWait.show('Đang tìm và xếp hạng tin phù hợp với nhu cầu của bạn.');
     post(BASE + '/advisor/search', advisorPrefs()).then(function (r) {
+      window.AIWait.hide();
       if (btn) btn.disabled = false;
       if (!r.data || !r.data.ok) { setStatus(r.data.message || 'Không tìm được tin phù hợp.', 'warning'); return; }
       showAdvisorRows(r.data.matches || []);
-    }).catch(function () { if (btn) btn.disabled = false; setStatus('Không tìm được tin phù hợp.', 'danger'); });
+    }).catch(function () { window.AIWait.hide(); if (btn) btn.disabled = false; setStatus('Không tìm được tin phù hợp.', 'danger'); });
   }
   function appendChat(role, text) {
     var box = doc.getElementById('re-advisor-chat'); if (!box) return;

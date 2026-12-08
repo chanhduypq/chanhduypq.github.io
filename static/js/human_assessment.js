@@ -5,6 +5,12 @@
   if (window.__humanAssessmentWired) return;
   window.__humanAssessmentWired = true;
 
+  /* common.js nap TRƯỚC mọi script module (base/head.html) và đưa hàm chung `safeHref`;
+     nhánh dự phòng chỉ nhận http/https, dùng cho trường hợp tệp cache cũ chưa có hàm. */
+  var guardHref = (typeof window !== 'undefined' && window.safeHref) || function (u) {
+    return /^https?:\/\//i.test(String(u === null || u === undefined ? '' : u).trim())
+      ? String(u).trim() : '';
+  };
   var MAX_URL_LENGTH = 2048;
   var MAX_POLLS = 300;
   var POLL_MS = 2000;
@@ -84,11 +90,24 @@
     var percent = Math.max(0, Math.min(100, Math.round(progress.percent)));
     var bar = window.document.getElementById('ha-progress-bar');
     var label = window.document.getElementById('ha-progress-label');
+    var line = (progress.message || 'Đang xử lý…') + ' ' + percent + '%';
     if (bar) {
       bar.style.width = percent + '%';
       bar.setAttribute('aria-valuenow', String(percent));
     }
-    if (label) label.textContent = (progress.message || 'Đang xử lý…') + ' ' + percent + '%';
+    if (label) label.textContent = line;
+    /* Phần trăm vẫn đọc được nhưng bằng ĐÚNG lớp phủ chờ AI của "Trợ giúp"
+       (static/js/ai_wait.js) — trang không tự vẽ kiểu chờ riêng nữa. */
+    if (window.AIWait) window.AIWait.setText(line);
+  }
+
+  /* Lúc đợi thì lớp phủ lo phần chữ, nên khỏi để lại câu "đang…" chết trong ô trạng thái
+     (ô này chỉ dành cho thông báo thành công/thất bại). */
+  function clearStatus() {
+    var status = window.document.getElementById('ha-status');
+    if (status) { status.hidden = true; status.textContent = ''; }
+    var button = window.document.getElementById('ha-retry');
+    if (button) button.hidden = true;
   }
 
   /* Dòng "chưa có kết quả" chỉ hiện khi khung kết quả đang trống. */
@@ -104,10 +123,9 @@
     var form = window.document.getElementById('ha-form');
     var button = window.document.getElementById('ha-submit');
     var input = window.document.getElementById('ha-account-url');
-    if (button) {
-      button.disabled = state;
-      button.textContent = state ? 'Đang đánh giá…' : 'Đánh giá';
-    }
+    /* Nút chỉ bị khoá, không đổi chữ: câu "đang đánh giá" đã có lớp phủ chờ AI dùng chung
+       lo — hai kiểu chờ trên cùng một màn hình là thứ người dùng thấy ngay. */
+    if (button) button.disabled = state;
     if (input) input.disabled = state;
     if (form) {
       Array.prototype.forEach.call(
@@ -121,6 +139,9 @@
   }
 
   function showError(message) {
+    /* Lối thoát lỗi (máy chủ từ chối, hết lượt hỏi, mất kết nối, kết quả hỏng) — gỡ lớp phủ
+       chờ AI để trang không bao giờ còn khoá. */
+    if (window.AIWait) window.AIWait.hide();
     setBusy(false);
     var results = window.document.getElementById('ha-results');
     if (results) {
@@ -288,8 +309,12 @@
         citations.appendChild(el('p', 'ha-evidence-meta small mb-1',
           source.author + ' · ' + formatDate(source.published_at) + ' · ' +
           (source.kind === 'livestream' ? 'Livestream' : 'Bài viết')));
+        /* URL nguồn tới từ dữ liệu đã nạp: chỉ mở thẻ <a> khi scheme đi qua cổng
+           của common.js (http/https/nội bộ), scheme lạ thì bỏ hẳn liên kết. */
+        var sourceUrl = guardHref(source.canonical_url);
+        if (!sourceUrl) return;
         var link = el('a', 'small', 'Xem nguồn công khai');
-        link.href = source.canonical_url;
+        link.href = sourceUrl;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         citations.appendChild(link);
@@ -319,9 +344,9 @@
     }).then(function (response) {
       var data = response.data || {};
       if (response.status === 202 && (data.status === 'queued' || data.status === 'running')) {
+        /* Chữ chờ và phần trăm nằm trên lớp phủ AIWait (showProgress lo hết) — ô trạng thái
+           để trống cho tới khi có kết quả hay lỗi. */
         showProgress(data.progress);
-        setStatus((data.progress && data.progress.message) ||
-          'Đang phân tích dữ liệu công khai. Bạn vui lòng chờ trong giây lát…', 'info', false);
         window.setTimeout(function () { poll(form, jobId, attempts + 1); }, POLL_MS);
         return;
       }
@@ -329,6 +354,7 @@
         showProgress(data.progress);
         try {
           renderResult(data);
+          if (window.AIWait) window.AIWait.hide();
           setBusy(false);
           setStatus('Đã hoàn tất đánh giá. Hãy đọc cùng phần giới hạn và trích dẫn.', 'success', false);
         } catch (err) {
@@ -365,8 +391,12 @@
       syncResultsHint();
     }
     setBusy(true);
-    setStatus('Đang gửi yêu cầu đánh giá…', 'info', false);
+    clearStatus();
 
+    /* Kiểu chờ của mọi nơi có AI: lớp phủ + khoá trang do static/js/ai_wait.js dựng.
+       Bản demo (GitHub Pages) không có máy chủ — `requestJson` trả lời tại chỗ nên đừng
+       khoá trang chờ một thứ sẽ không tới. */
+    if (window.AIWait && !window.AIWait.demoBlocked()) window.AIWait.show();
     requestJson('/human-assessment', {
       method: 'POST',
       credentials: 'same-origin',
@@ -385,6 +415,7 @@
       if (response.status === 200 && data.ok && data.result) {
         try {
           renderResult(data);
+          if (window.AIWait) window.AIWait.hide();
           setBusy(false);
           setStatus('Đã hoàn tất đánh giá. Hãy đọc cùng phần giới hạn và trích dẫn.', 'success', false);
         } catch (err) {
