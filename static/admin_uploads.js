@@ -15,11 +15,25 @@ function upNote(msg) {
   el.style.display = msg ? 'block' : 'none';
 }
 
+/* Token của trang nằm ở <input id="up-csrf"> (admin_uploads.html). Đọc chậm lúc gửi chứ không
+   bắt lúc nạp script: trang có thể được AJAX thay nội dung, khi ấy ô ẩn đã đổi giá trị. */
+function upCsrf() {
+  var el = document.getElementById('up-csrf');
+  return el && el.value ? el.value : '';
+}
+
+/* Bảng nhãn chỉ nhận HAI giá trị phân loại thật; mọi chuỗi khác bị bỏ khỏi thuộc tính
+   class. `branch` sinh từ classify() trên chữ OCR của file người nạp, tức là dữ liệu
+   ngoài biên giới ứng dụng. */
+var BRANCH_OK = { hinh_hoc: 1, dai_so: 1 };
+
 function badgeHtml(it) {
-  if (!it.branch) return '<span class="q-badge">Chưa phân loại</span>';
-  var h = '<span class="q-badge branch-' + it.branch + '">' + (it.branch_label || (it.branch === 'hinh_hoc' ? 'Hình học' : 'Đại số')) + '</span>';
+  if (!BRANCH_OK[it.branch]) return '<span class="q-badge">Chưa phân loại</span>';
+  var h = '<span class="q-badge branch-' + it.branch + '">'
+    + escapeHtml(it.branch_label || (it.branch === 'hinh_hoc' ? 'Hình học' : 'Đại số')) + '</span>';
   if (it.branch === 'hinh_hoc') {
-    h += '<span class="q-badge fig-' + (it.has_figure ? 1 : 0) + '">' + (it.figure_label || (it.has_figure ? 'Có vẽ hình' : 'Không vẽ hình')) + '</span>';
+    h += '<span class="q-badge fig-' + (it.has_figure ? 1 : 0) + '">'
+      + escapeHtml(it.figure_label || (it.has_figure ? 'Có vẽ hình' : 'Không vẽ hình')) + '</span>';
   }
   return h;
 }
@@ -30,15 +44,19 @@ function renderPreview() {
   document.getElementById('up-count').textContent = items.length;
   document.getElementById('up-preview').style.display = items.length ? 'block' : 'none';
   box.innerHTML = items.map(function (it, i) {
-    var fig = it.image_url
+    /* `image_url` đi qua safeHref (cổng duy nhất cho src lấy từ dữ liệu), còn `figure_note`
+       là chữ OCR — phải escape. Thiếu hai bước này thì một file nạp lên dựng được thẻ
+       `<img onerror>` chạy ngay trong phiên quản trị. */
+    var src = it.image_url ? safeHref(it.image_url) : '';
+    var fig = src
       ? '<div class="q-figure"><div class="q-figure-title">Hình của đề bài</div>'
-        + '<img class="q-figure-img" src="' + it.image_url + '" alt="Hình vẽ bài tập"></div>'
-      : (it.figure_note ? '<div class="q-figure-note">' + it.figure_note + '</div>' : '');
+        + '<img class="q-figure-img" src="' + src + '" alt="Hình vẽ bài tập"></div>'
+      : (it.figure_note ? '<div class="q-figure-note">' + escapeHtml(it.figure_note) + '</div>' : '');
     return '<div class="question-block">'
       + '<div class="q-number">Câu ' + (i + 1) + ' ' + badgeHtml(it)
       +   '<button type="button" class="btn btn-outline-danger btn-sm float-end" onclick="removeItem(' + i + ')">Bỏ câu này</button></div>'
       + '<textarea class="essay-box up-prompt" data-index="' + i + '" style="min-height:110px">'
-      +   (it.prompt || '').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</textarea>'
+      +   escapeHtml(it.prompt || '') + '</textarea>'
       + fig + '</div>';
   }).join('');
 }
@@ -93,12 +111,12 @@ function commitUpload() {
   var btn = document.getElementById('up-commit');
   btn.disabled = true; btn.textContent = 'Đang lưu…';
   fetch('/admin_upload_commit', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': upCsrf() },
     body: JSON.stringify({ upload_id: upState.uploadId, grade: grade, items: items })
   })
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      if (!d.ok) { upToast(d.error || 'Không lưu được'); return; }
+      if (!d.ok) { upToast(d.message || d.error || 'Không lưu được'); return; }
       upToast('Đã lưu ' + d.saved + ' câu hỏi' + (d.skipped ? ' (bỏ ' + d.skipped + ' câu trùng/rỗng)' : ''));
       setTimeout(function () { location.reload(); }, 900);
     })

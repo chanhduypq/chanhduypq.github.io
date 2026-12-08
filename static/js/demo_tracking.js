@@ -144,13 +144,34 @@
   // --- Tạo event ---------------------------------------------------------------
   /* Nhãn của nút/chức năng vừa chọn: lấy chữ hiển thị trước để bảng thống kê đọc được
      như người ("Luyện thi", "Gửi Góp ý"), chỉ khi không có chữ mới dùng thuộc tính. */
+  /* Một chữ có dấu = MỘT ký tự. Vietkey/Unikey trên Windows gõ ra ký tự tổ hợp sẵn (`ệ`),
+     còn bàn phím điện thoại gửi chữ thường + dấu thanh tách rời (`e` + U+0302 + U+0323). Hai
+     dạng trông như nhau trên màn hình nhưng `length` khác nhau, nên cắt theo `length` từng lìa
+     dấu khỏi chữ — ô Góp ý trần 2000 ký tự mà người dùng iPhone gõ tới limit là nhận chữ rách.
+     Chuẩn NFC rồi mới cắt; sau NFC mỗi chữ Việt là một mã nên `Array.from` đếm đúng.
+     Trang demo không có máy chủ Flask để sửa hộ, nên luật phải nằm ở đây. */
+  function nfc(text) {
+    var value = String(text == null ? '' : text);
+    try {
+      return value.normalize ? value.normalize('NFC') : value;
+    } catch (_) {
+      return value;
+    }
+  }
+
+  function clip(text, limit) {
+    var value = nfc(text);
+    var chars = Array.from ? Array.from(value) : value.split('');
+    return chars.length > limit ? chars.slice(0, limit).join('') : value;
+  }
+
   function elementLabel(node) {
     if (!node || !node.tagName) return 'không rõ';
     var text = (node.textContent || '').replace(/\s+/g, ' ').trim();
     var label = text || node.getAttribute('aria-label') || node.getAttribute('title')
         || node.value || node.id || node.tagName.toLowerCase();
-    label = String(label).replace(/\s+/g, ' ').trim();
-    return label.length > 60 ? label.slice(0, 60) + '…' : (label || 'không rõ');
+    label = nfc(label).replace(/\s+/g, ' ').trim();
+    return label.length > 60 ? clip(label, 60) + '…' : (label || 'không rõ');
   }
 
   function makeEvent(element, extra) {
@@ -277,9 +298,9 @@
     if (!form || !form.querySelector) return;
     var box = form.querySelector(FEEDBACK_BOX);
     if (!box) return;
-    var content = String(box.value || '').trim();
+    var content = nfc(box.value || '').trim();
     if (!content) return;
-    if (content.length > 2000) content = content.substring(0, 2000) + '...';
+    if (content.length > 2000) content = clip(content, 2000) + '...';
     enqueue(makeEvent('Góp ý', {content: content}));
     flush();
   }, true);

@@ -44,7 +44,7 @@ function populateTopics() {
   var sel = document.getElementById('inp-topic');
   var html = '<option value="">-- Chọn bài học SGK --</option>';
   allTopics.forEach(function(t) {
-    html += '<option value="' + t.id + '">' + escHtml(t.name) + '</option>';
+    html += '<option value="' + escHtml(String(t.id)) + '">' + escHtml(t.name) + '</option>';
   });
   sel.innerHTML = html;
 }

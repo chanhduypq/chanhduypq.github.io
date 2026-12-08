@@ -38,6 +38,8 @@
   <script src="/static/js/feature_select2.js"></script>
   
   <script src="/static/js/upgrade_banner.js"></script>
+<style id="demo-img-guard">img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}</style>
+<script id="demo-img-guard-js">document.addEventListener("contextmenu",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);document.addEventListener("dragstart",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);</script>
 <script>
   window.DEMO_TRACKING_URL = 'https://script.google.com/macros/s/AKfycbzEmwfXAZi4pDl_4qUbMAfEUXGqwnyVeZIpJCyPkiLZR7gtVw7rpOBPFNOkGetRLiJeog/exec';
   window.DEMO_AI_MESSAGE = "Công Tuệ chưa phát hành nên chỉ mới chạy được ở laptop của em thôi, chưa chạy được online, nếu muốn chạy được thì liên hệ với em để em gởi file exe cài đặt hệ thống để có thể chạy thử";
@@ -366,14 +368,13 @@
   .ps-time { font-size: .7rem; color: #6b7280; display: block }
   .ps-empty { color: #6b7280; font-size: .85rem }
 
-  /* Luật của người dùng (08-12): ô hỏi đáp phải là TEXTAREA — nhiều dòng, cao theo bài gõ — chứ
-     không phải một dòng textbox. Đo trên trình duyệt cùng ngày: CKEditor thay <textarea> bằng
-     khối contenteditable cao đúng 54 px, min-height 0, nên hai dòng đầu đã thành cuộn. Mở
-     min-height theo `rows="2"` và cho nó tự phình tới trần rồi mới cuộn. */
-  #ps-chat .ck-editor__editable { min-height: 4.5rem; max-height: 14rem; overflow-y: auto;
-                                  white-space: pre-wrap; padding: .45rem .6rem;
-                                  border-radius: .5rem }
-  #ps-chat .ck-editor__editable:focus { outline: 2px solid #a5b4fc; outline-offset: -1px }
+  /* Luật của người dùng (08-12, đổi lại 09-12): ô hỏi đáp phải là TEXTAREA THẬT — nhiều dòng,
+     cao theo bài gõ — chứ không phải ô một dòng. Lần trước nối CKEditor vào ô này thì khối
+     contenteditable thế chỗ <textarea> và cao đúng 54 px, min-height 0 (đo trên trình duyệt
+     08-12), hai dòng đầu đã thành cuộn. Nay bỏ bộ soạn thảo: ô là <textarea rows="3"> trần,
+     tự phình theo nội dung tới trần 14rem rồi mới cuộn, nên không cần luật cho .ck-editor. */
+  #ps-chat-text { min-height: 4.5rem; max-height: 14rem; overflow-y: auto; resize: none;
+                  white-space: pre-wrap; line-height: 1.45 }
   /* Mỗi bước giải là MỘT link (yêu cầu của người dùng): bấm lên bóng nói, không lên dòng chữ. */
   .ps-step-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px }
   .ps-step-link { font-size: .8rem; text-decoration: underline; background: none; border: 0;

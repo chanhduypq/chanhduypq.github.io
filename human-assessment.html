@@ -38,6 +38,8 @@
   <script src="/static/js/feature_select2.js"></script>
   
   <script src="/static/js/upgrade_banner.js"></script>
+<style id="demo-img-guard">img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}</style>
+<script id="demo-img-guard-js">document.addEventListener("contextmenu",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);document.addEventListener("dragstart",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);</script>
 <script>
   window.DEMO_TRACKING_URL = 'https://script.google.com/macros/s/AKfycbzEmwfXAZi4pDl_4qUbMAfEUXGqwnyVeZIpJCyPkiLZR7gtVw7rpOBPFNOkGetRLiJeog/exec';
   window.DEMO_AI_MESSAGE = "Công Tuệ chưa phát hành nên chỉ mới chạy được ở laptop của em thôi, chưa chạy được online, nếu muốn chạy được thì liên hệ với em để em gởi file exe cài đặt hệ thống để có thể chạy thử";
@@ -560,7 +562,7 @@
                   Thiếu khóa
                 </span>
               </div>
-              <div class="small text-muted ha-setup-detail">Cần: Khóa ứng dụng · Khóa bí mật ứng dụng · Token truy cập tài khoản</div>
+              <div class="small text-muted ha-setup-detail">Cần: Khóa ứng dụng · Khóa bí mật ứng dụng · Mã truy cập tài khoản (token)</div>
             </div>
             
             <a class="btn btn-outline-secondary btn-sm" href="https://developers.tiktok.com/apps" target="_blank"
@@ -570,7 +572,7 @@
                     aria-expanded="false">Cài đặt</button>
           </div>
           <div class="ha-setup-panel mt-2" hidden>
-            <p class="form-text mt-0">Nhập khóa ứng dụng kèm khóa bí mật ứng dụng, HOẶC chỉ token truy cập của chính tài khoản bạn.</p>
+            <p class="form-text mt-0">Nhập khóa ứng dụng kèm khóa bí mật ứng dụng, HOẶC chỉ mã truy cập (token) của chính tài khoản bạn.</p>
             
             <div class="mb-2">
               <label class="form-label small mb-1" for="ha-key-TIKTOK_CLIENT_KEY">
@@ -594,7 +596,7 @@
             
             <div class="mb-2">
               <label class="form-label small mb-1" for="ha-key-TIKTOK_USER_ACCESS_TOKEN">
-                Token truy cập tài khoản
+                Mã truy cập tài khoản (token)
               </label>
               <input class="form-control form-control-sm ha-setup-key" type="password"
                      id="ha-key-TIKTOK_USER_ACCESS_TOKEN" data-name="TIKTOK_USER_ACCESS_TOKEN"

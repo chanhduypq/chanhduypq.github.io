@@ -38,6 +38,8 @@
   <script src="/static/js/feature_select2.js"></script>
   
   <script src="/static/js/upgrade_banner.js"></script>
+<style id="demo-img-guard">img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}</style>
+<script id="demo-img-guard-js">document.addEventListener("contextmenu",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);document.addEventListener("dragstart",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);</script>
 <script>
   window.DEMO_TRACKING_URL = 'https://script.google.com/macros/s/AKfycbzEmwfXAZi4pDl_4qUbMAfEUXGqwnyVeZIpJCyPkiLZR7gtVw7rpOBPFNOkGetRLiJeog/exec';
   window.DEMO_AI_MESSAGE = "Công Tuệ chưa phát hành nên chỉ mới chạy được ở laptop của em thôi, chưa chạy được online, nếu muốn chạy được thì liên hệ với em để em gởi file exe cài đặt hệ thống để có thể chạy thử";
@@ -1121,7 +1123,7 @@ Trong $5$ biến cố trên, có bao nhiêu biến cố là biến cố ngẫu n
         
         
         <div class="q-prompt q-blanks" style="margin-bottom:10px">Cho tam giác nhọn $ABC$ có $AB \lt AC$ . Tia phân giác góc $A$ cắt cạnh $BC$ tại $D$ .
-Điền dấu $(&gt;,\lt ,=)$ vào chỗ trống sau
+Điền dấu $(>,\lt ,=)$ vào chỗ trống sau
 $DB$<input type="text" class="blank-box" id="num_150172"
                  name="num_150172" inputmode="decimal" autocomplete="off"
                  placeholder="?">$DC$ .</div>

@@ -126,8 +126,8 @@ function renderSeTopicsBody(topics) {
     } else {
       exist.innerHTML = '<strong>Thuật toán của bài học SGK</strong>' + cur.algorithms.map(function (a) {
         return '<div class="border-top pt-1 mt-1">' + escHtml(a.title)
-          + ' <span class="text-muted small">#' + a.id + '</span>'
-          + ' <a href="#" class="se-alg-del small ms-2" data-id="' + a.id + '">xóa</a>'
+          + ' <span class="text-muted small">#' + escHtml(String(a.id)) + '</span>'
+          + ' <a href="#" class="se-alg-del small ms-2" data-id="' + escHtml(String(a.id)) + '">xóa</a>'
           + '<div class="text-muted" style="font-size:.75rem">'
           + escHtml((a.steps_text || '').slice(0, 200)) + '</div></div>';
       }).join('');
@@ -156,7 +156,7 @@ function deleteSeAlgorithm(id) {
   if (!id) return;
   postSeJson(URL_TOPIC_ALGORITHM_DELETE, { id: id }).then(function (d) {
     if (d && d.ok) loadSeTopics();
-    else seSetStatus('❌ ' + ((d && d.error) || 'Không xóa được'));
+    else seSetStatus('❌ ' + escHtml((d && d.error) || 'Không xóa được'));
   });
 }
 
@@ -189,7 +189,7 @@ function saveSolutionEdit() {
     title: titleEl ? String(titleEl.value || '').trim() : ''
   }).then(function (d) {
     if (btn) btn.disabled = false;
-    if (!d || !d.ok) { seSetStatus('❌ ' + ((d && d.error) || 'Lỗi khi lưu')); return; }
+    if (!d || !d.ok) { seSetStatus('❌ ' + escHtml((d && d.error) || 'Lỗi khi lưu')); return; }
     seSetStatus('✅ Đã lưu lời giải.' + (d.algorithm ? ' Thuật toán: <strong>'
       + escHtml(d.algorithm.title) + '</strong>' : ''));
     applySavedSolution(d);
@@ -218,7 +218,7 @@ function rebuildSeDigest() {
   postSeJson(URL_TOPIC_ALGORITHM_DIGEST, { topic_id: tid }).then(function (d) {
     if (btn) btn.disabled = false;
     if (!d || !d.ok) {
-      seSetStatus('❌ ' + ((d && d.error) || 'Không gom được — cần từ 2 thuật toán và Ollama đang chạy.'));
+      seSetStatus('❌ ' + escHtml((d && d.error) || 'Không gom được — cần từ 2 thuật toán và Ollama đang chạy.'));
       return;
     }
     seSetStatus('✅ Đã tạo quy trình chuẩn.');

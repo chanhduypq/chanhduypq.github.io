@@ -87,26 +87,25 @@
     if (p) p.remove();
   }
 
-  /* Ô hỏi đáp dùng chung bộ soạn thảo với phòng thi, nên chữ nằm trong model của CKEditor
-     chứ không còn trong `value`: đọc/ghi phải đi qua essayText/essayWrite. Không tải được
-     CKEditor thì hai hàm này nghỉ và textarea trần vẫn là chỗ gõ. */
+  /* Ô hỏi đáp là <textarea> trần, chữ nằm thẳng trong `value` — không qua essayText/essayWrite
+     vì trang này không nạp essay_editor.js nữa (nó sẽ thay ô bằng khối contenteditable). */
   function chatText(area) {
-    return window.essayText ? String(window.essayText(area) || "") : String(area.value || "");
+    return String(area.value || "");
+  }
+
+  /* <textarea> trần không tự lớn: đo scrollHeight mỗi lần gõ và sau khi gửi. Trần khớp
+     `max-height` trong CSS — hết trần thì ô cuộn chứ không kéo dài trang vô hạn. */
+  var CHAT_MAX_H = 224;
+
+  function chatGrow(area) {
+    if (!area) return;
+    area.style.height = "auto";
+    area.style.height = Math.min(area.scrollHeight || 0, CHAT_MAX_H) + "px";
   }
 
   function chatClear(area) {
-    if (window.essayWrite) { window.essayWrite(area, ""); return; }
     area.value = "";
-  }
-
-  /* `area.disabled` chỉ khoá được <textarea>, còn khối soạn thảo thì không: khoá luôn editor
-     để người dùng không gõ tiếp lúc máy đang trả lời. */
-  function chatLocked(area, locked) {
-    var ed = (window.__essayEditors || {})[area.getAttribute("data-editor-key")];
-    if (!ed || !ed.enableReadOnlyMode) return;
-    try {
-      if (locked) ed.enableReadOnlyMode("ps-wait"); else ed.disableReadOnlyMode("ps-wait");
-    } catch (e) { /* chế độ đọc không có thật: textarea đã bị khoá ở trên */ }
+    chatGrow(area);
   }
 
   function scrollDown() { if (log) log.scrollTop = log.scrollHeight; }
@@ -132,7 +131,7 @@
     var mine = bubble("user", text, false);
     log.appendChild(mine);
     scrollDown();
-    if (area) { chatClear(area); area.disabled = true; chatLocked(area, true); }
+    if (area) { chatClear(area); area.disabled = true; }
     if (btnSend) btnSend.disabled = true;
 
     /* Kiểu chờ của MỌI chatbox (static/js/ai_wait.js) — bóng nói lấy câu chờ từ
@@ -145,7 +144,7 @@
 
     postAsk({ text: text }, pending, mine, function () {
       if (btnSend) btnSend.disabled = false;
-      if (area) { area.disabled = false; chatLocked(area, false); area.focus(); }
+      if (area) { area.disabled = false; area.focus(); chatGrow(area); }
     });
   }
 
@@ -397,25 +396,6 @@
     showDemoNote(text);
   });
 
-  /* Enter trong khối soạn thảo: gắn một lần cho mỗi editor (`__psEnter`) để editor dựng lại
-     không khiến một cái nhấn gửi hai câu. Ưu tiên "high" vì lệnh Enter của CKEditor nghe
-     cùng sự kiện ở mức thường — chặn muộn hơn thì câu vẫn bị xuống dòng trước khi gửi. */
-  function bindEnter(area) {
-    var ed = (window.__essayEditors || {})[area.getAttribute("data-editor-key")];
-    var view = ed && ed.editing && ed.editing.view && ed.editing.view.document;
-    if (!view || ed.__psEnter) return;
-    ed.__psEnter = true;
-    view.on("keydown", function (evt, data) {
-      var d = (data && data.domEvent) || data;
-      if (!d) return;
-      if ((d.key === "Enter" || d.keyCode === 13) && !d.shiftKey) {
-        if (evt && evt.stop) evt.stop();
-        if (d.preventDefault) d.preventDefault();
-        send();
-      }
-    }, { priority: "high" });
-  }
-
   function boot() {
     urls = window.PERSONAL_STUDY || {};
     box = byId("personal-study-chat");
@@ -433,11 +413,10 @@
       area.addEventListener("keydown", function (event) {
         if (event.key === "Enter" && !event.shiftKey) send(event);
       });
-      /* CKEditor thay textarea bằng khối soạn thảo riêng, phím Enter rơi vào đó chứ không
-         xuống textarea — nên gửi bằng Enter phải gắn vào view của editor lúc nó dựng xong.
-         Shift+Enter vẫn xuống dòng như trong phòng thi. */
-      bindEnter(area);
-      area.addEventListener("essay-editor", function () { bindEnter(area); });
+      area.addEventListener("input", function () { chatGrow(area); });
+      /* Ô trần thì trình duyệt không tự lớn, cũng không có gì đo trước khi trang mở xong. */
+      chatGrow(area);
+      if (window.mathSuggestMount) window.mathSuggestMount(area, "ps-chat");
     }
     if (runningJobs().length) timer = window.setInterval(pollJobs, 5000);
   }
