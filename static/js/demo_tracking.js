@@ -571,14 +571,17 @@
       fresh.push(id);
       /* Có trang đang chờ lời cho câu hỏi của nó (trang "Học tập cá nhân") thì đưa lời vào đó
          TRƯỚC; trang đó nhận rồi thì khỏi dựng bảng Góp ý — khách xem một cuộc chuyện trò,
-         không phải hai chỗ cùng nói một chữ. */
+         không phải hai chỗ cùng nói một chữ. Mỗi lời nhập vào ĐÚNG MỘT bóng đang chờ: lấy theo
+         thứ tự đăng ký (câu hỏi cũ trước — máy trả lời cũng cữ cũ nhất trước) rồi gỡ nhánh đó
+         khỏi hàng chờ; không gỡ thì lời kế tiếp tràn vào cả những bóng đã có lời. */
       var taken = false;
-      for (var h = 0; h < answerHooks.length; h++) {
+      for (var h = 0; h < answerHooks.length && !taken; h++) {
         try {
-          taken = answerHooks[h](text, item) === true || taken;
+          taken = answerHooks[h](text, item) === true;
         } catch (_) {
           // Một nhánh nghe hỏng không được làm mất lời của các nhánh khác.
         }
+        if (taken) answerHooks.splice(h, 1);
       }
       if (!taken) {
         drawBubble(REPLY_TITLE + '\n\n' + text);

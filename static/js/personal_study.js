@@ -144,7 +144,7 @@
      không có máy chủ thì lớp phủ chờ chỉ giam trang.
      Trả `false` khi trang không phải bản demo có cờ nhận diện (`data-demo-user`) — khi đó mạch cũ
      in lời "chưa phát hành" như mọi chức năng khác. */
-  var DEMO_WAIT = "Em đã nhận được câu hỏi. Em sẽ trả lời ngay khi đọc được.";
+  var DEMO_WAIT = "Em đã nhận được câu hỏi. Em sẽ giải và trả lời trong ít phút — câu khó cần thời gian suy nghĩ kỹ hơn.";
 
   function demoAsk(text) {
     if (!box || box.getAttribute("data-demo-user") !== "1") return false;

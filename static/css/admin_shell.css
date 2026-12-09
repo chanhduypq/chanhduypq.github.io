@@ -34,6 +34,7 @@
 .site-top[data-nav-active="admin_build_exe"] [data-nav="admin_build_exe"],
 .site-top[data-nav-active="admin_activity"] [data-nav="admin_activity"],
 .site-top[data-nav-active="admin_demo_users"] [data-nav="admin_demo_users"],
+.site-top[data-nav-active="admin_user_profiles"] [data-nav="admin_user_profiles"],
 .site-top[data-nav-active="admin_similar_exams"] [data-nav="admin_similar_exams"],
 .site-top[data-nav-active="ai_generate"] [data-nav="ai_generate"],
 .site-top[data-nav-active="settings"] [data-nav="settings"] {
