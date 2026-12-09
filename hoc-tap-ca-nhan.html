@@ -355,6 +355,9 @@
 
 <style>
   #personal-study-chat { display: flex; flex-direction: column; gap: 8px }
+  /* Vùng hỏi đáp nằm trong khối này và bị ẩn cho tới lúc học sinh bấm "Áp dụng" ở hai nút chọn
+     phía trên: chưa chọn cách hỏi thì chưa có gì để gõ. Cùng khuôn cột + gap của khung chat. */
+  #ps-chat-main { display: flex; flex-direction: column; gap: 8px }
   #personal-study-log { max-height: 60vh; overflow-y: auto; border: 1px solid #e5e7eb;
                         border-radius: 8px; padding: 10px; background: #fff }
   .ps-msg { margin-bottom: 8px }
@@ -368,13 +371,13 @@
   .ps-time { font-size: .7rem; color: #6b7280; display: block }
   .ps-empty { color: #6b7280; font-size: .85rem }
 
-  /* Luật của người dùng (08-12, đổi lại 09-12): ô hỏi đáp phải là TEXTAREA THẬT — nhiều dòng,
-     cao theo bài gõ — chứ không phải ô một dòng. Lần trước nối CKEditor vào ô này thì khối
-     contenteditable thế chỗ <textarea> và cao đúng 54 px, min-height 0 (đo trên trình duyệt
-     08-12), hai dòng đầu đã thành cuộn. Nay bỏ bộ soạn thảo: ô là <textarea rows="3"> trần,
-     tự phình theo nội dung tới trần 14rem rồi mới cuộn, nên không cần luật cho .ck-editor. */
-  #ps-chat-text { min-height: 4.5rem; max-height: 14rem; overflow-y: auto; resize: none;
-                  white-space: pre-wrap; line-height: 1.45 }
+  /* Luật của người dùng (09-12, lượt 2): ô hỏi đáp dùng ĐÚNG bộ soạn thảo của câu tự luận
+     trong phòng thi — cùng lớp `essay-box`, cùng CKEditor, cùng nút "Gợi ý ∑", cùng cách lấy
+     chữ.Ô gốc trong đề đo được cao 54 px với min-height 0 (đề 8842, đo 09-12) nên vùng gõ của
+     editor ở đây đặt sàn 90 px — đúng bằng min-height `.essay-box` khai báo — chứ không thấp
+     hơn thế. Mọi thứ khác để nguyên như phòng thi. */
+  .ps-chat-editor { flex: 1 1 auto; min-width: 0 }
+  .ps-chat-editor .ck-editor__editable { min-height: 90px }
   /* Mỗi bước giải là MỘT link (yêu cầu của người dùng): bấm lên bóng nói, không lên dòng chữ. */
   .ps-step-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px }
   .ps-step-link { font-size: .8rem; text-decoration: underline; background: none; border: 0;
@@ -389,7 +392,9 @@
   <p class="text-muted">
     Nạp File/Tập tin bài tập hoặc đề thi của chính bạn (Word .docx, PDF, văn bản .txt): hệ thống
     tách từng câu hỏi, đọc công thức và hình trong File/Tập tin, rồi cất vào bộ RIÊNG của máy này.
-    Cùng trang có ô hỏi đáp Toán — câu trả lời và lịch sử nói chuyện được lưu lại.
+    Cùng trang có ô hỏi đáp Toán — bạn hỏi trước, hoặc chọn để hệ thống hỏi bạn vài câu ngắn
+    (học lớp mấy, thích phần nào, muốn làm bài hay nghe giảng) rồi giảng theo đúng câu trả lời.
+    Câu trả lời và lịch sử nói chuyện được lưu lại.
   </p>
 
   
@@ -397,22 +402,211 @@
   
 
   
-  <div class="border rounded p-3 mb-3">
-    <h2 class="h6">Số seri của máy bạn</h2>
-    <p class="small text-muted mb-2">
-      seri là dấu hiệu cho biết bộ câu hỏi và chuyện trò này là của máy nào.
-      seri in trên nhãn phần mềm hoặc trong mục "Giới thiệu" của ứng dụng.
-    </p>
-    <form method="post" action="/hoc-tap-ca-nhan.html" class="d-flex gap-2">
-      
-      <input type="hidden" name="action" value="seri">
-      <input class="form-control form-control-sm flex-grow-1" name="serial"
-             placeholder="T6QX-9KZP-M3WY" autocomplete="off" aria-label="Số seri">
-      <button class="btn btn-primary btn-sm" type="submit">Nhập seri</button>
-    </form>
+
+  
+  
+  <div class="alert alert-secondary py-2 small mb-3" role="status">
+    Đây là bản chạy thử trên trình duyệt. Máy bạn đã được nhận diện nên bạn hỏi đáp Toán được ngay,
+    không cần nhập số seri. Nạp File/Tập tin chỉ chạy trong ứng dụng cài trên máy.
   </div>
   
 
+  
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active fade show" id="ps-tab-upload" data-bs-toggle="tab"
+              data-bs-target="#ps-upload" type="button" role="tab">Nạp File/Tập tin</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="ps-tab-sets" data-bs-toggle="tab" data-bs-target="#ps-sets"
+              type="button" role="tab">Bộ của tôi (0)</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="ps-tab-chat" data-bs-toggle="tab" data-bs-target="#ps-chat"
+              type="button" role="tab">Hỏi đáp Toán</button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="ps-upload" role="tabpanel"
+         aria-labelledby="ps-tab-upload">
+      <form method="post" action="/hoc-tap-ca-nhan.html"
+            enctype="multipart/form-data" class="border rounded p-3">
+        
+        <input type="hidden" name="action" value="nap">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-5">
+            <div class="form-label small mb-1">File/Tập tin bài tập hoặc đề thi</div>
+            <div class="file-pick">
+              <label class="btn btn-outline-secondary btn-sm" for="ps-file">Chọn File/Tập tin</label>
+              <input type="file" id="ps-file" name="file" required
+                     accept=".docx,.pdf,.txt">
+              <span class="file-name" data-empty="Chưa chọn File/Tập tin">Chưa chọn File/Tập tin</span>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small mb-1" for="ps-kind">Loại</label>
+            <select class="form-select form-select-sm" id="ps-kind" name="kind">
+              <option value="bai_tap">Bài tập</option>
+              <option value="de">Đề thi</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small mb-1" for="ps-title">Tên bộ</label>
+            <input class="form-control form-control-sm" id="ps-title" name="title"
+                   placeholder="Để trống là dùng tên File/Tập tin">
+          </div>
+        </div>
+        <div class="form-check mt-2">
+          <input class="form-check-input" type="checkbox" value="1" id="ps-ocr" name="ocr">
+          <label class="form-check-label small" for="ps-ocr">
+            File/Tập tin này là bản scan, hãy đọc chữ trong ảnh
+          </label>
+        </div>
+        <button class="btn btn-primary btn-sm mt-3" type="submit" id="ps-submit">
+          Nạp File/Tập tin và tách câu hỏi
+        </button>
+        <p class="small text-muted mt-2 mb-0">
+          File/Tập tin tối đa 12 MB. Việc tách câu hỏi chạy ở nền, máy bạn vẫn dùng được
+          trang khác. Đọc chữ trong ảnh mất thêm thời gian, chỉ tích khi File/Tập tin là bản scan.
+        </p>
+      </form>
+
+      
+    </div>
+
+    <div class="tab-pane fade" id="ps-sets" role="tabpanel" aria-labelledby="ps-tab-sets">
+      
+      <p class="ps-empty">Chưa có bộ nào. Sang tab "Nạp File/Tập tin" để thêm File/Tập tin đầu tiên.</p>
+      
+
+      <form method="post" action="/hoc-tap-ca-nhan.html" class="mt-3"
+            hidden>
+        
+        <input type="hidden" name="action" value="doi_seri">
+        <button class="btn btn-link btn-sm p-0" type="submit">Đổi số seri khác</button>
+      </form>
+    </div>
+
+    <div class="tab-pane fade" id="ps-chat" role="tabpanel" aria-labelledby="ps-tab-chat">
+      <div id="personal-study-chat"
+           data-chat=""
+           data-url="/hoc-tap-ca-nhan/hoi"
+           data-ask=""
+           data-demo-user="1"
+           data-history="/hoc-tap-ca-nhan/cuoc/0/lich-su">
+        
+        
+        
+        
+        <div id="ps-chat-main">
+        <div id="personal-study-log" data-ai-wait-keep>
+          
+          
+          <p class="ps-empty mb-0">
+            Hệ thống sẽ hỏi bạn vài câu ngắn để bắt đầu.
+            
+          </p>
+          
+        </div>
+        <form id="ps-chat-form">
+          
+          <div class="d-flex gap-2">
+            
+            <div class="ps-chat-editor">
+              <textarea class="essay-box" id="ps-chat-text" data-editor-key="ps-chat"
+                        rows="3" placeholder="Câu hỏi của bạn" aria-label="Câu hỏi"></textarea>
+            </div>
+            <button class="btn btn-primary btn-sm align-self-end" type="submit"
+                    id="ps-chat-send">Gửi</button>
+          </div>
+        </form>
+        <div class="d-flex flex-wrap gap-3">
+          
+          <form method="post" action="/hoc-tap-ca-nhan.html" class="mt-1">
+            
+            <input type="hidden" name="action" value="cuoc_moi">
+            <button class="btn btn-link btn-sm p-0" type="submit">Cuộc trò chuyện mới</button>
+          </form>
+          
+          <div class="mt-1">
+            <button class="btn btn-link btn-sm p-0" type="button" id="ps-reset-open"
+                    data-bs-toggle="modal" data-bs-target="#ps-reset-modal">Khởi động lại</button>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal fade" id="ps-step-modal" tabindex="-1" role="dialog"
+       aria-labelledby="ps-step-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="ps-step-modal-title">Hỏi thêm về bước này</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body">
+          <p id="ps-step-text" class="mb-2"></p>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="ps-step-action"
+                   id="ps-step-explain" value="giai_thich" checked>
+            <label class="form-check-label" for="ps-step-explain">Giải thích kỹ hơn</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="ps-step-action"
+                   id="ps-step-exercise" value="bai_tap">
+            <label class="form-check-label" for="ps-step-exercise">
+              Cho một bài tập về bước này để tôi có thể hiểu sâu hơn</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+          <button class="btn btn-primary btn-sm" id="ps-step-ok" type="button">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal fade" id="ps-reset-modal" tabindex="-1" role="dialog"
+       aria-labelledby="ps-reset-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form method="post" action="/hoc-tap-ca-nhan.html" id="ps-reset-form">
+          
+          <input type="hidden" name="action" value="khoi_dong_lai">
+          <div class="modal-header">
+            <h5 class="modal-title" id="ps-reset-modal-title">Khởi động lại</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-2">Cuộc trò chuyện hiện tại vẫn được giữ trong lịch sử. Chọn cách hỏi cho
+              cuộc trò chuyện mới:</p>
+            
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="mode" id="ps-reset-ai_hoi"
+                     value="ai_hoi" checked>
+              <label class="form-check-label" for="ps-reset-ai_hoi">AI hỏi trước</label>
+            </div>
+            
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="mode" id="ps-reset-toi_hoi"
+                     value="toi_hoi" >
+              <label class="form-check-label" for="ps-reset-toi_hoi">Tôi hỏi trước</label>
+            </div>
+            
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+            <button class="btn btn-primary btn-sm" id="ps-reset-apply" type="submit">Áp dụng</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
   
 </section>
 

@@ -363,12 +363,6 @@
         <div class="card-body p-4 converter-display">
           <h1 class="h3 mb-3 text-center" id="document-converter-title">Chuyển đổi PDF ↔ Word</h1>
           
-          <div class="alert alert-warning" role="note">
-            Bộ xử lý AI trên máy chưa sẵn sàng. Tài liệu có chữ sẵn vẫn chuyển được
-            bình thường; trang quét (ảnh) sẽ báo tạm thời không khả dụng. Chiều
-            Word sang PDF vẫn hoạt động.
-          </div>
-          
           
           
 
@@ -404,6 +398,18 @@
               <div id="converter-limits" class="form-text">
                 Tối đa 12 MiB mỗi File/Tập tin; PDF tối đa 100 trang.
                 Word chỉ hỗ trợ .docx (không hỗ trợ .doc); định dạng được nhận diện theo nội dung File/Tập tin.
+              </div>
+            </div>
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" value="1" id="document-converter-layout"
+                     name="layout" aria-describedby="converter-layout-hint">
+              <label class="form-check-label" for="document-converter-layout">
+                Giữ nguyên bố cục tài liệu
+              </label>
+              <div id="converter-layout-hint" class="form-text">
+                Cách này đọc ô, bảng, đường viền, màu chữ, màu nền và vị trí từng ảnh rồi dựng lại
+                theo đúng chỗ của chúng, nên chậm hơn. Bo góc ô chỉ giữ được khi in ra PDF; Word
+                không có khái niệm góc bo nên ô bo góc sẽ thành ô vuông.
               </div>
             </div>
             <button class="btn btn-primary" type="submit" id="document-converter-submit">

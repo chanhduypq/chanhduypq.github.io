@@ -180,6 +180,69 @@
 
   var inflight = null;
 
+  /* --- Mã người dùng cho bản demo (không cần hộp thoại, không cần máy chủ) ---------
+   * Trang tĩnh GitHub Pages không có nơi tra số seri, nên người hỏi đáp được nhận diện
+   * bằng đúng DẤU TRÌNH DUYỆT của mình. Vì sao phải TẤT ĐỊNH và vì sao tự cất vào
+   * localStorage:
+   *   - tất định → cùng một máy, mở lại bao nhiêu lần vẫn ra một mã, admin biết hai lượt
+   *     hỏi là một người (mã ngẫu nhiên mỗi lần tải trang thì vô nghĩa);
+   *   - cất xuống đĩa → máy đổi giờ hệ thống hay cài thêm font không kéo theo người mới.
+   * Chỉ dùng phần DẤU rẻ (không vẽ canvas, không đo font): mã này không cần chính xác như
+   * dấu máy thật, nó chỉ cần ĐỦ KHÁC giữa hai trình duyệt và chạy xong trong một vòng lặp. */
+  var USER_KEY = 'sm_demo_user';
+  var USER_RE = /^u-[0-9a-z]{16}$/;
+  var USER_ALPHABET = '0123456789abcdefghjkmnprstuvwxyz';   // base32 bỏ i/l/o/q cho dễ đọc lại
+
+  function fnv1a(text, seed) {
+    var hash = seed >>> 0;
+    for (var i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 0x01000193) >>> 0;
+    }
+    return hash >>> 0;
+  }
+
+  /* Hai vòng FNV với hai hạt giống rồi xen lẫn: 64 bit đủ để hai máy khác cấu hình thật
+   * hiếm khi đụng nhau, mà không phải chờ SHA-256 (crypto.subtle chỉ có trên https). */
+  function userDigest(text) {
+    var a = fnv1a(text, 0x811c9dc5);
+    var b = fnv1a(text + '|sm', 0x9e3779b9);
+    var out = '';
+    for (var i = 0; i < 16; i++) {
+      var word = (i % 2) ? b : a;
+      out += USER_ALPHABET.charAt(word % 32);
+      word = Math.imul(word, 0x01000193) >>> 0;
+      if (i % 2) { b = word; } else { a = word; }
+    }
+    return out;
+  }
+
+  function userSeed() {
+    var tz = '';
+    try { tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').slice(0, 64); } catch (e) {}
+    var depth = '';
+    try { depth = String(screen.colorDepth || ''); } catch (e) {}
+    return [
+      String(navigator.userAgent || '').slice(0, 200),
+      screen.width + 'x' + screen.height + 'x' + depth,
+      tz,
+      String(navigator.language || '').slice(0, 20),
+      String(navigator.platform || '').slice(0, 40),
+      String(navigator.hardwareConcurrency || ''),
+      String(navigator.deviceMemory || ''),
+      String(navigator.maxTouchPoints || '')
+    ].join('|');
+  }
+
+  function userId() {
+    var stored = '';
+    try { stored = String(window.localStorage.getItem(USER_KEY) || ''); } catch (e) { stored = ''; }
+    if (USER_RE.test(stored)) { return stored; }
+    var made = 'u-' + userDigest(userSeed());
+    try { window.localStorage.setItem(USER_KEY, made); } catch (e) { /* chế độ ẩn danh: dùng tạm */ }
+    return made;
+  }
+
   function beacon(extra) {
     if (inflight) { return inflight; }
     inflight = secret().then(function (id) {
@@ -205,6 +268,7 @@
      * với {name, phone, email, skipped} — phần hộp thoại do `identity_gate.js` vẽ. */
     sha256: sha256,
     uuid: uuid,
+    userId: userId,
     version: SHAPE_VERSION
   };
 })();

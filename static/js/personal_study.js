@@ -87,28 +87,94 @@
     if (p) p.remove();
   }
 
-  /* Ô hỏi đáp là <textarea> trần, chữ nằm thẳng trong `value` — không qua essayText/essayWrite
-     vì trang này không nạp essay_editor.js nữa (nó sẽ thay ô bằng khối contenteditable). */
+  /* Chữ của ô hỏi đáp lấy bằng ĐÚNG hàm phòng thi dùng. essay_editor.js đã nâng textarea lên
+     CKEditor, mà CKEditor chỉ ghi nội dung trở lại `value` lúc destroy() và lúc form nộp, nên
+     đọc `value` suông thì mãi thấy rỗng. essayText/essayWrite đi qua editor khi có, về lại
+     `value` khi không có (CKEditor không tải được) — một lối dùng chung cho cả hai cảnh. */
   function chatText(area) {
-    return String(area.value || "");
+    return String(window.essayText ? window.essayText(area) : (area.value || ""));
   }
 
-  /* <textarea> trần không tự lớn: đo scrollHeight mỗi lần gõ và sau khi gửi. Trần khớp
-     `max-height` trong CSS — hết trần thì ô cuộn chứ không kéo dài trang vô hạn. */
+  function chatClear(area) {
+    if (window.essayWrite) window.essayWrite(area, "");
+    else area.value = "";
+    chatGrow(area);
+  }
+
+  /* Editor tự lớn theo bài gõ nên không còn gì để đo; đường này chỉ còn việc khi script editor
+     không tải được và ô vẫn là <textarea> trần. Trần khớp `max-height` trong CSS. */
   var CHAT_MAX_H = 224;
 
   function chatGrow(area) {
-    if (!area) return;
+    if (!area || chatEditor) return;
     area.style.height = "auto";
     area.style.height = Math.min(area.scrollHeight || 0, CHAT_MAX_H) + "px";
   }
 
-  function chatClear(area) {
-    area.value = "";
-    chatGrow(area);
+  function scrollDown() { if (log) log.scrollTop = log.scrollHeight; }
+
+  /* Bộ soạn thảo của ô hỏi đáp, do essay_editor.js báo lên qua sự kiện `essay-editor`. */
+  var chatEditor = null;
+
+  /* Không có phím nào gửi câu hỏi (luật người dùng 09-12): Enter xuống dòng đúng như câu tự
+     luận trong đề thi, chỉ nút "Gửi" mới nộp. Ở ô trần cũng vậy — `<textarea>` không nộp form
+     bằng Enter, và ô này không có `name` nên không có đường nào khác. */
+
+  /* Lúc chờ câu trả lời thì khoá cả ô: `disabled` chỉ chặn được textarea, editor phải chặn
+     bằng isReadOnly — nếu không học sinh gõ tiếp vào chỗ tưởng đã khoá. */
+  function setChatLocked(locked) {
+    var area = byId("ps-chat-text");
+    if (area) area.disabled = locked;
+    if (chatEditor) {
+      try { chatEditor.isReadOnly = locked; } catch (e) { /* editor đã bị gỡ khỏi trang */ }
+    }
   }
 
-  function scrollDown() { if (log) log.scrollTop = log.scrollHeight; }
+  function focusChat() {
+    if (chatEditor) {
+      try { chatEditor.editing.view.focus(); return; } catch (e) { /* view chưa kịp dựng */ }
+    }
+    var area = byId("ps-chat-text");
+    if (area && !area.disabled) area.focus();
+  }
+
+  /* Bản demo vẫn phải HỌC được: khách gõ câu hỏi → câu hỏi đi theo ngả Góp ý (Apps Script ghi
+     vào kho của admin), bóng nói in lời xác nhận tại chỗ, và khi admin trả lời thì lời đó quay về
+     đúng bóng nói này qua hộp thư của máy (demo_tracking.js gọi nhánh nghe). Không dùng `AIWait`:
+     không có máy chủ thì lớp phủ chờ chỉ giam trang.
+     Trả `false` khi trang không phải bản demo có cờ nhận diện (`data-demo-user`) — khi đó mạch cũ
+     in lời "chưa phát hành" như mọi chức năng khác. */
+  var DEMO_WAIT = "Em đã nhận được câu hỏi. Em sẽ trả lời ngay khi đọc được.";
+
+  function demoAsk(text) {
+    if (!box || box.getAttribute("data-demo-user") !== "1") return false;
+    if (!window.DemoUser || typeof window.DemoUser.ask !== "function") return false;
+    clearEmpty();
+    var mine = bubble("user", text, false);
+    log.appendChild(mine);
+    var pending = bubble("bot", DEMO_WAIT, false);
+    pending.querySelector(".ps-bubble").classList.add("text-muted");
+    log.appendChild(pending);
+    scrollDown();
+    var sent = window.DemoUser.ask(text, function (answer) {
+      var target = pending.querySelector(".ps-bubble");
+      target.classList.remove("text-muted");
+      target.textContent = answer;
+      target.parentNode.classList.remove("ps-msg-refused");
+      mathIn(target);
+      var stamp = pending.querySelector(".ps-time");
+      if (stamp) stamp.textContent = nowText();
+      scrollDown();
+      return true;
+    });
+    if (!sent) {
+      pending.querySelector(".ps-bubble").textContent =
+        "Không gửi được câu hỏi. Bạn thử lại sau nhé.";
+    }
+    var area = byId("ps-chat-text");
+    if (area) chatClear(area);
+    return true;
+  }
 
   function send(event) {
     if (event && event.preventDefault) event.preventDefault();
@@ -116,6 +182,7 @@
     var btnSend = byId("ps-chat-send");
     var text = area ? chatText(area).trim() : "";
     if (!text || !box || !log) return;
+    if (demoAsk(text)) return;
     var demoText = demoNote();
     if (demoText) {
       /* Bản demo: trả lời ngay tại khung, đừng vẽ bóng nói chờ rồi khoá trang đợi mãi. */
@@ -131,7 +198,8 @@
     var mine = bubble("user", text, false);
     log.appendChild(mine);
     scrollDown();
-    if (area) { chatClear(area); area.disabled = true; }
+    if (area) chatClear(area);
+    setChatLocked(true);
     if (btnSend) btnSend.disabled = true;
 
     /* Kiểu chờ của MỌI chatbox (static/js/ai_wait.js) — bóng nói lấy câu chờ từ
@@ -144,7 +212,30 @@
 
     postAsk({ text: text }, pending, mine, function () {
       if (btnSend) btnSend.disabled = false;
-      if (area) { area.disabled = false; area.focus(); chatGrow(area); }
+      setChatLocked(false);
+      chatGrow(area);
+      focusChat();
+    });
+  }
+
+  /* "AI hỏi trước": máy mở lời. Chữ câu hỏi do server sinh và ĐÃ được cất vào lịch sử ngay lúc đó,
+     nên JS không tự soạn câu nào — tải lại trang vẫn thấy đúng câu máy đã hỏi, và hỏi tiếp thì
+     server biết đang ở bậc nào. `open: 1` là tín hiệu duy nhất phân lượt này với một câu hỏi thường. */
+  function askOpening() {
+    if (!box || !log) return;
+    var btnSend = byId("ps-chat-send");
+    clearEmpty();
+    var pending = bubble("bot", window.AIWait.PLACEHOLDER_TEXT, false);
+    pending.querySelector(".ps-bubble").classList.add("text-muted");
+    log.appendChild(pending);
+    scrollDown();
+    setChatLocked(true);
+    if (btnSend) btnSend.disabled = true;
+    postAsk({ open: 1 }, pending, null, function () {
+      if (btnSend) btnSend.disabled = false;
+      setChatLocked(false);
+      chatGrow(byId("ps-chat-text"));
+      focusChat();
     });
   }
 
@@ -386,12 +477,30 @@
      chặn tại chỗ. Nghe ở `document` vì sự kiện submit nổi lên tận đây — không phụ thuộc
      form đã có trong DOM lúc tệp chạy hay chưa. Chữ demo phải đọc TRỄ: `DEMO_AI_MESSAGE`
      được châm vào cuối <head>, sau khi tệp này bắt đầu chạy (xưa đã dính ở ai_wait.js). */
+  /* Bản demo không có máy chủ nên form chọn cách hỏi không nộp đi đâu được, mà ẩn mãi vùng hỏi đáp
+     thì khách xem demo không thấy gì để mà thử. Áp dụng tại chỗ: hiện khối, tick đúng nút khách vừa
+     chọn, xoá cờ "máy hỏi trước" (không có AI để hỏi) và với "Khởi động lại" thì gỡ bóng nói cũ.
+     Gỡ lời bằng `removeChild` chứ không gán chuỗi HTML: cả tệp giữ lời không dựng HTML từ chữ. */
+  function applyModeDemo(form) {
+    var hit = form.querySelector('input[name="mode"]:checked');
+    var main = byId("ps-chat-main");
+    if (form.id === "ps-reset-form" && log) {
+      while (log.firstChild) log.removeChild(log.firstChild);
+    }
+    if (main) main.hidden = false;
+    if (box) box.setAttribute("data-ask", "");
+    if (!hit) return;
+    var mirror = document.querySelector('#ps-mode-form input[value="' + hit.value + '"]');
+    if (mirror) mirror.checked = true;
+  }
+
   document.addEventListener("submit", function (ev) {
     var f = ev.target;
     if (!f || !f.closest || !f.closest("section[aria-labelledby='personal-study-title']")) return;
     if (f.id === "ps-chat-form") return;   // form hỏi đáp đã có send() lo
     var text = demoNote();
     if (!text) return;                     // ứng dụng thật: để form nộp bình thường
+    if (f.id === "ps-mode-form" || f.id === "ps-reset-form") applyModeDemo(f);
     ev.preventDefault();
     showDemoNote(text);
   });
@@ -402,6 +511,9 @@
     log = byId("personal-study-log");
     var chatForm = byId("ps-chat-form");
     if (chatForm) chatForm.addEventListener("submit", send);
+    /* Cờ `data-ask` do máy chủ đặt ra: chế độ "AI hỏi trước" ĐÃ áp dụng và cuộc còn trắng.
+       Bản demo không có máy chủ nên không xin câu hỏi mở đầu (chặn luôn ở `demoNote`). */
+    if (box && box.getAttribute("data-ask") === "1" && !demoNote()) askOpening();
     var okBtn = byId("ps-step-ok");
     if (okBtn) okBtn.addEventListener("click", function () {
       var modal = stepModal();
@@ -410,14 +522,21 @@
     });
     var area = byId("ps-chat-text");
     if (area) {
-      area.addEventListener("keydown", function (event) {
-        if (event.key === "Enter" && !event.shiftKey) send(event);
-      });
       area.addEventListener("input", function () { chatGrow(area); });
-      /* Ô trần thì trình duyệt không tự lớn, cũng không có gì đo trước khi trang mở xong. */
       chatGrow(area);
-      if (window.mathSuggestMount) window.mathSuggestMount(area, "ps-chat");
+      /* essay_editor.js tự gắn nút "Gợi ý ∑": lên thanh CKEditor khi editor dựng xong, lên
+         thẳng textarea khi CKEditor không tải được. Chỉ khi script đó vắng mặt (thiếu file)
+         trang này mới phải nối bảng gợi ý lấy. */
+      if (!window.essayText && window.mathSuggestMount) window.mathSuggestMount(area, "ps-chat");
     }
+    /* Editor dựng MUỘN hơn lượt boot (CKEditor nạp bất đồng bộ), mà khoá ô và chiều cao đều
+       phụ thuộc editor — nên chờ sự kiện này chứ không đoán. */
+    document.addEventListener("essay-editor", function (event) {
+      var d = event && event.detail;
+      if (!d || d.key !== "ps-chat") return;
+      chatEditor = d.editor || null;
+      chatGrow(byId("ps-chat-text"));
+    });
     if (runningJobs().length) timer = window.setInterval(pollJobs, 5000);
   }
 
