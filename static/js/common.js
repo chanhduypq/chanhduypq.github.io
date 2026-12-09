@@ -1125,8 +1125,8 @@ document.addEventListener('click', function (ev) {
    thường nên chúng cuộn theo tài liệu chứ không che ai.
    - --fixed-top: chỗ body phải chừa ra để khối đỉnh dính màn không đè lên nội dung.
      Bắt buộc đo bằng JS vì dải chữ tự xuống dòng theo bề ngang màn hình.
-   - --site-top-h: phần đỉnh VẪN còn nằm trong dòng chảy — 0 ở trang thường (cả khối đã dính
-     đỉnh) và bằng chiều cao ba thanh menu ở trang thi. Phải trừ nó ở #page-body, thiếu nó thì
+   - --site-top-h: phần đỉnh VẪN còn nằm trong dòng chảy — từ luật 09-12 là chiều cao ba thanh
+     menu (0 nếu trang nào đó ghim cả khối trở lại). Phải trừ nó ở #page-body, thiếu nó thì
      trang ngắn cao hơn màn hình đúng bằng chừng đó px và tự sinh một thanh cuộn thua.
    - --fixed-bottom: không còn để trừ vào khung cố định nữa, mà là SÀN chiều cao
      của #page-body (trang ngắn vẫn đẩy footer xuống sát đáy trình duyệt).
@@ -1139,10 +1139,11 @@ function syncFixedLayout() {
     var el = document.querySelector(sel);
     return el ? Math.round(el.getBoundingClientRect().height) : 0;
   }
-  /* Đọc computed style chứ không tự lặp lại điều kiện `:has(#exam-form)` của CSS: thêm một
-     chỗ đoán luật là thêm chỗ quên cập nhật khi AJAX đổi trang. `stuck` = cả khối đỉnh
-     (banner + ba thanh menu) đang dính màn; trang thi thì chỉ dải chữ dính, menu nằm lại
-     trong dòng chảy và chiều cao của nó dồn sang --site-top-h. */
+  /* Đọc computed style chứ không tự lặp lại điều kiện của CSS: thêm một chỗ đoán luật là thêm
+     chỗ quên cập nhật khi AJAX đổi trang. `stuck` = cả khối đỉnh (banner + ba thanh menu) đang
+     dính màn — không trang nào ở luật 09-12 nữa, nhưng JS vẫn tra chứ không giả định: trang thi
+     từng sống bằng đúng nhánh này. Mặc định: chỉ dải chữ dính, menu nằm trong dòng chảy và
+     chiều cao của nó (kể cả hàng nút Menu trên mobile) dồn sang --site-top-h. */
   var siteTop = document.querySelector('.site-top');
   var stuck = !!siteTop && getComputedStyle(siteTop).position === 'fixed';
   root.style.setProperty('--fixed-top', heightOf(stuck ? '.site-top' : '.site-top-fixed') + 'px');

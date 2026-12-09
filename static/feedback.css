@@ -48,7 +48,8 @@
 #fb-root.open #fb-panel { display: flex; }
 
 /* bug_5f8ccedf — bảng tin của chuông PHẢI là lớp trên khi nó đang mở. Nó nằm TRONG
-   .site-top (fixed, z-index 1030 ở common.css) nên khối đó là mặt nạ xếp chồng: mọi con số
+   .site-top-fixed (khối dính đỉnh, z-index 1030 ở common.css — từ luật 09-12 chỉ dải chữ +
+   hai ảnh còn fixed, ba thanh menu cuộn theo tài liệu) nên khối đó là mặt nạ xếp chồng: mọi con số
    của .notif-panel đều không thoát lên trên một panel 1049 đặt ở gốc tài liệu, vì vậy chịu
    ở đây là đúng. Ở 390x844 panel Góp ý cao 446px và phủ trọn danh sách tin (đo Chromium
    08-12: điểm giữa vùng giao (199,309) trả về .fb-msg của panel Góp ý, không phải hàng tin).

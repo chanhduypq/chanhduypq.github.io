@@ -182,30 +182,21 @@ html, #page-body { scroll-padding-top: calc(var(--fixed-top) + 12px); }
    liệt kê từng khối, để khối chữ thêm sau này không phải nhớ. */
 img, video, audio { max-width: 100%; }
 
-/* Khối đỉnh dính màn: banner chữ tri ân + hai ảnh trang trí + BA THANH MENU (luật 06-12).
-   Nó cũng là khối chứa để dấu "đang ở đây" phủ cả phần dính đỉnh lẫn ba thanh menu, nên mọi
-   selector tô sáng không đổi. common.js đọc lại computed style của chính phần tử này nên
-   không có hằng số nào phải sửa khi luật đổi. */
-.site-top {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 1030;
-  background: #fff;
-}
+/* Khối đỉnh dính màn: CHỈ banner chữ tri ân + hai ảnh trang trí (luật 09-12).
+   Ba thanh menu về lại dòng chảy thường nên cuộn theo tài liệu — luật 06-12 giữ cả menu dính
+   đỉnh, ăn gần nửa cửa sổ điện thoại, và trang thi `/exam/<id>` đã phải xin ngoại lệ riêng cho
+   đúng lý do ấy. Nay luật chung chính là luật ngoại lệ cũ, nên cặp `html:has(#exam-form)`
+   không còn chỗ dựa và đã gỡ.
+   `.site-top` chỉ còn là chỗ chứa: dấu "đang ở đây" phủ cả dải đỉnh lẫn ba thanh menu, và
+   common.js đọc computed style của chính nó nên không có hằng số nào phải sửa khi luật đổi. */
+.site-top { background: #fff; }
 
-/* Dải chữ tri ân + hai ảnh: nằm TRONG khối fixed nên chỉ còn là hàng của lưới.
-   `position: relative` để mọi `position:absolute` bên trong (ô chuông) vẫn bám vào nó. */
+/* Dải chữ tri ân + hai ảnh: đây mới là khối dính đỉnh. `background: #fff` để nó CHE chữ khi
+   tài liệu cuộn xuống dưới nó — không có nền thì chữ xuyên qua banner, đọc thành hai_layer.
+   `position: fixed` cũng là neo cho mọi `position:absolute` bên trong (ô chuông). */
 .site-top-fixed {
-  position: relative;
-  background: #fff;
-}
-
-/* NGOẠI LỆ DUY NHẤT — trang thi `/exam/<id>`. `bd58a9c` (12-05) từng gỡ fixed cả khối vì
-   phần dính màn ~280px ăn gần nửa cửa sổ 768px, nhưng chỗ cần rộng chỉ là vùng đọc bài của
-   một lượt thi, nên luật thu về đúng trang có `#exam-form`: menu cuộn theo tài liệu, chỉ
-   dải chữ còn dính đỉnh. Tổng chỗ chừa ở đỉnh (fixed + dòng chảy) bằng nhau ở cả hai kiểu,
-   nên chiều cao cột nội dung không đổi — khác nhau mỗi chỗ phần nào dính màn. */
-html:has(#exam-form) .site-top { position: static; }
-html:has(#exam-form) .site-top-fixed {
   position: fixed; top: 0; left: 0; right: 0; z-index: 1030;
+  background: #fff;
 }
 
 /* Cột nội dung nằm trong dòng chảy bình thường: nội dung dài thì ĐẨY CẢ TRANG cuộn,
@@ -823,6 +814,13 @@ option, .dropdown-item {
   background: #eef6ff; border-top: 1px solid #dbeafe;
 }
 .navbar-main .btn-sm { padding: 4px 8px; font-size: 0.82rem; }
+/* "Học tập cá nhân" do module khác đóng góp nên nằm cuối thanh toán học, tức bên PHẢI
+   "Theo dõi quá trình". Ba dòng `order` đưa nó sang đứng ngay trước mục đó mà không phải
+   lồng markup của module này vào partial của module khác; mọi mục sau nó (kể cả mục quản trị
+   nối vào cùng thanh) giữ nguyên thứ tự tương đối nhờ `~ *`. */
+.navbar-main > a[data-nav="personal_study"] { order: 1; }
+.navbar-main > #nav-track { order: 2; }
+.navbar-main > a[data-nav="personal_study"] ~ * { order: 3; }
 
 /* Thanh giữa chỉ chứa hai lối vào giới thiệu/hướng dẫn và luôn căn giữa. */
 .navbar-middle {
@@ -960,39 +958,78 @@ option, .dropdown-item {
   .nav-bar-label { font-size: 0.8rem; }
 }
 
-/* ---- Mobile: MỖI thanh menu là một dải lướt, đúng 3 menu mỗi màn (luật 06-12) ----------
-   "nếu màn hình là mobile thì mỗi thanh menu chỉ chứa tối đa 3 menu". Ba thanh vốn
-   `flex-wrap: wrap`, nên thanh "Chức năng khác" (13 mục) trải thành 4-5 hàng và khối đỉnh cố
-   định ăn gần phân nửa màn điện thoại. Ở đây mỗi thanh thành ĐÚNG MỘT hàng lướt:
-   `flex-wrap: nowrap` + `overflow-x: auto`, còn `flex-basis: calc((100% - 8px) / 3)` (8px = hai
-   khe `gap: 4px` mà block ≤768px đặt cho cả ba thanh) ép mỗi menu chiếm 1/3 bề rộng thanh — tại
-   bất kỳ lúc nào cũng không thấy quá 3 menu, muốn tới menu thứ 4 thì vuốt.
+/* ---- Mobile: menu truyền thống — một nút gạch ngang, bấm là xổ (luật 09-12) -----------
+   Thay luật 06-12 ("mỗi thanh là một dải lướt, đúng 3 menu mỗi màn"). Dải lướt bắt người dùng
+   đoán còn gì bên phải mép màn hình và không hề báo là vuốt được; trên màn điện thoại ba thanh
+   (thanh toán học + thanh hướng dẫn + 13 mục "Chức năng khác") nằm kín trong khối đỉnh dính màn
+   nên chỗ đọc bài bị ăn gần phân nửa. Hai việc gom một lượt: menu thôi dính đỉnh (xem
+   `.site-top` ở trên) và menu xếp lại thành danh sách dọc sau một nút bấm.
 
-   Hai hệ quả phải xử lý kèm, không phải chuyện trang trí:
-   1) Nhãn thanh `.nav-bar-label` bị ẩn. Nó không phải một menu nhưng chiếm chỗ thật trong
-      hàng: giữ lại thì chỉ còn chỗ cho 2 menu, trái đúng luật vừa chốt. Ba thanh vẫn phân
-      biệt được bằng màu nền riêng (xanh dương / tím / xanh lá).
-   2) Dấu "đang ở đây" phóng to nút 1,5 lần (`zoom` ở trên) phải về 1: một nút bằng nửa màn thì
-      hàng lướt không còn ra 3 menu. Màu tô sáng vẫn nguyên.
+   Nút nằm TRONG `.navbar-shell` chứ không TRONG `.site-top-fixed`: vùng trên cùng (chữ tri ân +
+   hai ảnh) mới là phần cố định, còn menu trôi theo tài liệu. Đặt nút vào dải cố định là đè lên
+   chữ tri ân — đúng điều luật vừa cấm.
 
-   Menu xổ xuống KHÔNG còn là lớp phủ nửa màn: `overflow-x: auto` cắt mọi thứ absolut ra ngoài
-   hàng, nên trên mobile các mục con được kéo thẳng VÀO DẢI (`.dropdown-menu` bỏ định vị,
-   `display: flex` chiếm phần hàng còn lại). Bấm "Học tập ▾" là thấy ngay hai chip
-   "/study" và "/symbols" bên cạnh, vuốt tiếp thì thấy hết — thứ mà bản ≤480px cũ làm ảnh
-   chìm hẳn dưới mép thanh. */
+   `collapse` là lớp Bootstrap TỰ thêm khi bấm, không phải lớp ta viết sẵn trong template. Vì vậy
+   màn rộng phải giữ `#nav-bars` hiển thị bằng mọi giá: thiếu ba selector `.collapse`/`.collapsing`
+   dưới đây thì `.collapse:not(.show) { display: none }` của bootstrap.css (nạp trước common.css
+   nhưng đặc hiệu 0,1,0) giấu sạch menu trên máy tính ngay sau lần bấm đầu tiên ở điện thoại. */
+.navbar-toggle-row { display: none; }
+.nav-menu-lines { display: none; }
+
+@media (min-width: 769px) {
+  .navbar-shell .nav-bars, .navbar-shell .nav-bars.collapse,
+  .navbar-shell .nav-bars.collapsing { display: block; height: auto !important; }
+}
+
 @media (max-width: 768px) {
+  /* Hàng nút: nền TỐI, vì gạch ngang phải MÀU TRẮNG mà thanh menu lại trắng — trắng trên
+     trắng là vô hình. #1e293b với chữ trắng đo được 12,6:1 (công thức WCAG trong
+     tests/test_ui_visibility.py), vượt xa sàn 4,5:1. */
+  .navbar-toggle-row {
+    display: flex; align-items: center;
+    width: min(var(--page-width), 100%); margin: 0 auto; padding: 7px 8px;
+    background: #1e293b;
+  }
+  .nav-menu-btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 6px 12px; min-height: 2.2em;
+    background: transparent; color: #fff;
+    border: 1px solid rgba(255, 255, 255, .65); border-radius: 6px;
+    font: inherit; font-size: 0.95rem; font-weight: 700; line-height: 1; cursor: pointer;
+  }
+  /* Nút đang mở đảo sang nền trắng chữ tối: trên danh sách đang xổ ra, phải đọc được là
+     bấm lần nữa sẽ thu lại. */
+  .nav-menu-btn[aria-expanded="true"] { background: #fff; color: #1e293b; border-color: #fff; }
+  /* Ba vạch ngang: một vạch thật + hai vạch giả, lấy `currentColor` nên đổi màu theo nút. */
+  .nav-menu-lines {
+    display: inline-block; position: relative; width: 20px; height: 2px;
+    background: currentColor; border-radius: 1px;
+  }
+  .nav-menu-lines::before, .nav-menu-lines::after {
+    content: ""; position: absolute; left: 0; width: 20px; height: 2px;
+    background: currentColor; border-radius: 1px;
+  }
+  .nav-menu-lines::before { top: -6px; }
+  .nav-menu-lines::after { top: 6px; }
+
+  /* Danh sách xổ ra: mỗi thanh một khối, mỗi mục MỘT HÀNG đầy bề rộng. Không còn
+     `overflow-x: auto`, nên lớp phủ absolut không bị cắt nữa — nhưng mục con vẫn được kéo vào
+     dòng chảy (xem `.dropdown-menu` dưới) để nó nằm ĐÚNG DƯỚI nút cha trong danh sách dọc. */
+  .navbar-shell { border-bottom: 0; }
+  .nav-bars { background: #fff; }
   .navbar-main, .navbar-middle, .navbar-other {
-    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
-    -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
-    scrollbar-width: none; scroll-snap-type: x proximity;
+    flex-direction: column; align-items: stretch; flex-wrap: nowrap;
+    overflow: visible; gap: 5px;
   }
-  .navbar-main::-webkit-scrollbar, .navbar-middle::-webkit-scrollbar,
-  .navbar-other::-webkit-scrollbar { width: 0; height: 0; display: none; }
-  .navbar-main > a, .navbar-main > .btn-group, .navbar-middle > a, .navbar-other > a {
-    flex: 0 0 calc((100% - 8px) / 3); min-width: 0; scroll-snap-align: start;
+  .navbar-main > *, .navbar-middle > *, .navbar-other > * {
+    flex: 0 0 auto; width: 100%; min-width: 0;
   }
-  .navbar-main > *, .navbar-middle > *, .navbar-other > * { flex-shrink: 0; }
-  .nav-bar-label { display: none; }
+  .navbar-main .btn-group { display: block; width: 100%; }
+  /* Nhãn thanh thành đề mục nhóm của danh sách dọc: ở đây nó còn chỗ thật (luật cũ ẩn nó vì
+     hàng lướt chỉ dung nạp đúng 3 ô). Tắt animation chạy chữ + vạch gạch: đề mục đứng yên
+     thì vạch `::after` phóng to theo chữ sẽ đè lên hàng nút ngay dưới. */
+  .nav-bar-label { display: block; font-size: 0.8rem; animation: none; }
+  .nav-bar-label::after { display: none; }
   /* Dấu "đang đứng" trên mobile = nền trắng, chữ đỏ NGHIÊNG (luật 06-12, thêm nghiêng 07-12),
      thay cho phóng to 1,5 lần.
      `!important` là bắt buộc chứ không phải thói quen: màu navy riêng của từng mục nằm ở
@@ -1006,26 +1043,26 @@ option, .dropdown-item {
     display: inline-flex; align-items: center; justify-content: center; min-height: 2.8em;
     white-space: normal; text-align: center; line-height: 1.15;
   }
-  .navbar-main .btn-group { display: inline-flex; align-items: center; gap: 4px; }
-  .navbar-main .dropdown-menu {
+  .navbar-main .btn-group > .dropdown-toggle { width: 100%; }
+  /* Mục con đứng NGAY DƯỚI nút cha trong danh sách dọc. `!important` cho `position` và
+     `transform` vẫn bắt buộc: Popper ghi style nội tuyến lên chính `.dropdown-menu` khi mở,
+     mà style nội tuyến thắng mọi selector không có `!important`. */
+  .navbar-main .dropdown-menu, .navbar-other .dropdown-menu {
     position: static !important; inset: auto !important; transform: none !important;
-    margin: 0 !important; min-width: 0; padding: 0; border: 0; border-radius: 0;
-    background: none; box-shadow: none; list-style: none;
+    margin: 5px 0 0 !important; min-width: 0; width: 100%; padding: 0; border: 0;
+    border-radius: 0; background: none; box-shadow: none; list-style: none;
   }
-  .navbar-main .dropdown-menu.show { display: flex; flex: 1 1 0; gap: 4px; min-width: 0; }
-  /* Nhóm đang mở chiếm cả hàng: nhét menu con vào cột 1/3 thì chữ dồn dọc không đọc được.
-     Mục con xếp thành chip rộng đúng 1/3 màn, vẫn giữ luật "tối đa 3 menu mỗi màn". */
-  .navbar-main .btn-group:has(.dropdown-menu.show) {
-    flex: 0 0 100%; flex-wrap: wrap; align-items: stretch;
+  .navbar-main .dropdown-menu.show, .navbar-other .dropdown-menu.show {
+    display: block; width: 100%;
   }
-  .navbar-main .btn-group:has(.dropdown-menu.show) > .dropdown-toggle {
-    flex: 0 0 calc((100% - 4px) / 3);
-  }
-  .navbar-main .dropdown-item {
-    flex: 0 0 calc((100% - 4px) / 2); min-width: 0;
-    white-space: normal; font-size: 0.72rem; padding: 3px 6px; min-height: 2.8em;
+  .navbar-main .dropdown-item, .navbar-other .dropdown-item {
+    width: 100%; min-width: 0;
+    white-space: normal; font-size: 0.85rem; padding: 8px 10px; min-height: 2.6em;
     display: flex; align-items: center;
+    background: #f1f5f9; border-radius: 6px;
   }
+  .navbar-main .dropdown-item + .dropdown-item,
+  .navbar-other .dropdown-item + .dropdown-item { margin-top: 4px; }
 }
 
 

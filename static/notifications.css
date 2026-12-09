@@ -1,7 +1,8 @@
 /* ==========================================================================
    notifications.css — chuông thông báo + bảng tin kiểu Facebook ở dải trên cùng
 
-   Bảng tin nằm trong .site-top (position:fixed, z-index 1030 trong common.css) nên nó
+   Bảng tin nằm trong .site-top-fixed (khối dính đỉnh, z-index 1030 trong common.css — từ luật
+   09-12 chỉ còn dải chữ + hai ảnh fixed, ba thanh menu cuộn theo tài liệu) nên nó
    tự nổi trên cột nội dung; không cần z-index riêng cho chuông, chỉ cần .notif-shell là
    `position: relative` để bảng Absolute theo đúng ô chuông.
 
