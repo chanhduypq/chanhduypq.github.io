@@ -163,11 +163,19 @@ function deleteSeAlgorithm(id) {
 /* Lưu lời giải của câu hỏi, đặt lời giải chính, xóa cách giải là hành động trên câu hỏi
    ở trang "Quản lý câu hỏi" nên phải có loading như mọi trang khác. Bộ bọc sống ở
    ajax.js (AJAX.busyFetch); thiếu nó (trang mở một mình) thì rơi về fetch cũ. */
+/* Token cho cổng CSRF của các route ghi /ai/solution_* và /ai/topic_algorithm_*: ô ẩn
+   #se-csrf nằm cạnh modal sửa lời giải (chrome_quan_tri.html). Đọc chậm lúc gửi chứ không
+   bắt lúc nạp script — trang được AJAX thay nội dung thì ô ẩn đã đổi giá trị. */
+function seCsrf() {
+  var el = document.getElementById('se-csrf');
+  return el && el.value ? el.value : '';
+}
+
 function postSeJson(url, payload) {
   var send = (window.AJAX && window.AJAX.busyFetch) || fetch;
   return send(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': seCsrf() },
     credentials: 'same-origin',
     body: JSON.stringify(payload)
   }).then(function (r) { return r.json(); }).catch(function (e) { return { ok: false, error: String(e) }; });

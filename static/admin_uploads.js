@@ -80,6 +80,9 @@ function parseUpload() {
   if (!input || !input.files || !input.files[0]) { upToast('Hãy chọn File/Tập tin trước'); return; }
   var fd = new FormData();
   fd.append('file', input.files[0]);
+  /* /admin_upload_parse cũng đòi token như lượt lưu: route ấy ghi file vào uploads/ và
+     tạo dòng ở bảng uploads. Gửi kèm một field của FormData nên không cần header tùy biến. */
+  fd.append('csrf_token', upCsrf());
   var ocr = document.getElementById('up-ocr');
   var useOcr = !!(ocr && ocr.checked);
   if (useOcr) fd.append('ocr', '1');

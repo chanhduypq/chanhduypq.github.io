@@ -187,7 +187,10 @@
         bubble('bot', data.reply || 'Đã ghi nhận góp ý.');
         return;
       }
-      bubble('bot', data.detail || 'Gửi không được, bạn thử lại sau ít phút.', 'fb-error');
+      // `detail` là chữ của các lỗi cũ (tính năng tắt, thiếu số seri); trần đếm lượt gửi
+      // `message` — người bị chặn phải thấy lý do thật, không phải lời "thử lại sau ít phút".
+      bubble('bot', data.detail || data.message || 'Gửi không được, bạn thử lại sau ít phút.',
+             'fb-error');
     }).catch(function () {
       setBusy(false);
       bubble('bot', 'Không nối được tới máy chủ. Kiểm tra lại rồi gửi giúp mình.', 'fb-error');

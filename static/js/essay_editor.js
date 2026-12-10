@@ -83,6 +83,37 @@
      config là THAY cả danh sách plugin gốc (builtinPlugins), gắn vào đó là mất sạch thanh
      công cụ. Vì thế đây là bước tuỳ chọn chạy sau create(): lỗi ở đây chỉ làm mất phần
      render, ô soạn thảo vẫn nguyên vẹn như trước. */
+  /* Thẻ tạm chỉ sống bên trong pipeline dữ liệu của CKEditor: `getData()` đổi nó thành $...$
+     trước khi ai kịp nhìn, nên server và trang kết quả không bao giờ thấy thẻ này. */
+  var MATH_TAG = 'math-tex-src';
+  var MATH_TAG_RE = new RegExp('<' + MATH_TAG + ' data-tex="([^"]*)">(?:&nbsp;|\\s*)?</' + MATH_TAG + '>', 'g');
+  function unescapeTex(s) {
+    return String(s || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  }
+  function dollarize(html) {
+    return String(html == null ? '' : html).replace(MATH_TAG_RE, function (m, tex) {
+      return '$' + unescapeTex(tex) + '$';
+    });
+  }
+
+  /* Chặn ngay cửa đọc dữ liệu: CKEditor 43 bắn sự kiện `data.get` nhưng KHÔNG dùng lại chuỗi đã
+     sửa ở payload (đo trực tiếp: `data.data` trong listener là undefined), nên thẻ tạm phải được
+     đổi ngay lúc người khác lấy bài ra. Ghi đè chính hàm đó cho từng editor, giữ bản gốc để gọi. */
+  function dollarizeAtTheDoor(editor) {
+    var data = editor.data;
+    if (data && typeof data.get === 'function' && !data.__mathDollarized) {
+      var rawGet = data.get;
+      data.get = function () { return dollarize(rawGet.apply(data, arguments)); };
+      data.__mathDollarized = 1;
+    }
+    if (typeof editor.getData === 'function' && !editor.__mathDollarized) {
+      var rawGetData = editor.getData;
+      editor.getData = function () { return dollarize(rawGetData.apply(editor, arguments)); };
+      editor.__mathDollarized = 1;
+    }
+  }
+
   function installMathRender(editor) {
     var model = editor.model, conv = editor.conversion;
     if (!model || !conv) return false;
@@ -93,24 +124,26 @@
       allowWhere: '$text', allowAttributes: ['tex']
     });
 
-    // Dữ liệu ghi ra (getData -> textarea -> server): vẫn là $...$ để trang kết quả render.
-    conv.for('dataDowncast').add(function (d) {
-      d.on('insert:mathTex', function (evt, data, api) {
-        if (!api.consumable.consume(data.item, evt.name)) return;
-        var tex = data.item.getAttribute('tex') || '';
-        api.writer.insert(api.mapper.toViewPosition(data.range.start),
-                          api.writer.createText('$' + tex + '$'));
-      });
+    /* Dữ liệu ghi ra (getData -> textarea -> server): vẫn là $...$ để trang kết quả render.
+       `elementToElement` chứ KHÔNG phải tự bắt `insert:mathTex` rồi `mapper.toViewPosition`:
+       cách tự viết đặt vật thể vào vị trí mapper chưa kịp ánh xạ, nên công thức đứng cạnh chữ
+       bị đứt đôi — "A $x^2$ cuối" cho ra "A $ cuốix^2$". Đo trên trình duyệt thật 10-12:
+       8/8 trường hợp trộn sai, chỉ công thức đứng một mình là còn đúng. */
+    conv.for('dataDowncast').elementToElement({
+      model: 'mathTex',
+      view: function (item, api) {
+        return api.writer.createEmptyElement(MATH_TAG, { 'data-tex': item.getAttribute('tex') || '' });
+      }
     });
+    dollarizeAtTheDoor(editor);
 
-    // Trong ô soạn thảo: KaTeX vẽ công thức vào một <span> nằm trong khối bao (khối bao
-    // là phần được ánh xạ với model, còn ruột do CKEditor vẽ thô nên không sửa được).
-    conv.for('editingDowncast').add(function (d) {
-      d.on('insert:mathTex', function (evt, data, api) {
-        if (!api.consumable.consume(data.item, evt.name)) return;
-        var tex = data.item.getAttribute('tex') || '';
-        var box = api.writer.createContainerElement('span', { class: 'math-tex' });
-        var draw = api.writer.createRawElement('span', { class: 'math-tex-draw' },
+    // Trong ô soạn thảo: KaTeX vẽ công thức thành một raw element — CKEditor tự đặt đúng chỗ,
+    // học sinh không sửa được ruột mà xoá cả cụm như một vật thể.
+    conv.for('editingDowncast').elementToElement({
+      model: 'mathTex',
+      view: function (item, api) {
+        var tex = item.getAttribute('tex') || '';
+        return api.writer.createRawElement('span', { class: 'math-tex', 'data-tex': tex },
           function (dom) {
             try {
               if (window.katex) {
@@ -121,10 +154,7 @@
             } catch (e) { dom.textContent = '$' + tex + '$'; }   // KaTeX hỏng: hiện mã thô
             return dom;
           });
-        api.writer.insert(api.writer.createPositionAt(box, 0), draw);
-        api.mapper.bindElements(data.item, box);
-        api.writer.insert(api.mapper.toViewPosition(data.range.start), box);
-      });
+      }
     });
 
     editor.__mathTexReady = true;

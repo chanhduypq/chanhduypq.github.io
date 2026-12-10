@@ -172,6 +172,9 @@
     }
 
     var form = document.createElement('form');
+    // Luật 10-12: mọi form nộp bằng POST. Form này submit bằng fetch (preventDefault bên dưới)
+    // nhưng khai báo method để không còn lối nào gửi dữ liệu khách lên URL.
+    form.method = 'post';
     form.className = CLASS + '-form';
     var nameBox = field('name', TEXT.name);
     var phoneBox = field('phone', TEXT.phone, 'tel');

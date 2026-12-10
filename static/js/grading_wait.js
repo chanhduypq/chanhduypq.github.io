@@ -47,6 +47,10 @@
     if (!marker) return;
     var statusUrl = marker.getAttribute('data-grading-status');
     var retryUrl = marker.getAttribute('data-grading-retry');
+    /* `/grading_retry` xin một lượt chấm trên máy chủ — cổng CSRF của route đọc header này,
+       nên trang "Đang chấm" đưa token xuống đúng chỗ nó đã đưa sid. Trang tĩnh không có server
+       thì chuỗi rỗng: chẳng có cổng nào để qua. */
+    var csrf = marker.getAttribute('data-grading-csrf') || '';
     var sid = marker.getAttribute('data-grading-sid');
     var wait = doc.getElementById('gw-seconds');
     var finished = doc.getElementById('gw-finished');
@@ -125,7 +129,7 @@
         fetch(retryUrl, {
           method: 'POST',
           credentials: 'same-origin',
-          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': csrf},
           body: 'submission_id=' + encodeURIComponent(sid) + '&format=json'
         }).then(function (r) { return r.json(); })
           .then(function () {

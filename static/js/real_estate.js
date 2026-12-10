@@ -88,10 +88,10 @@
     });
   }
 
-  /* Bản demo (GitHub Pages) không chạy máy chủ: form "Nguồn / Giao dịch / Tỉnh thành" là
-     `<form method="get">` nên bấm lọc chỉ tải lại đúng trang đó, như thể không có gì xảy ra.
-     Ba ô vẫn lọc được — ngay trong số dòng máy chủ đã vẽ — nhờ mỗi `<tr>` mang data-re-*.
-     Trang thật không có cờ `DEMO_TRACKING_URL` nên form vẫn GET và máy chủ lọc trong cả kho. */
+  /* Bản demo (GitHub Pages) không chạy máy chủ: form "Nguồn / Giao dịch / Tỉnh thành" nộp
+     bằng POST (luật 10-12) nên bấm lọc ở trang tĩnh chỉ tải lại đúng trang đó, như thể không có
+     gì xảy ra. Ba ô vẫn lọc được — ngay trong số dòng máy chủ đã vẽ — nhờ mỗi `<tr>` mang
+     data-re-*. Trang thật không có cờ `DEMO_TRACKING_URL` nên bộ lọc đi lên server. */
   function demoFilterValue(id) {
     var node = doc.getElementById(id);
     return node ? String(node.value || '') : '';

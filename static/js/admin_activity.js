@@ -63,12 +63,17 @@
     });
   }
 
-  function loadModal(url) {
+  function loadModal(url, body) {
     var host = document.getElementById('activity-modal-content');
     if (!host) return Promise.resolve(false);
     currentModalUrl = url;
     loading(host);
-    return global.fetch(url, { credentials: 'same-origin', headers: { 'X-AJAX': '1' } }).then(function (res) {
+    var init = { credentials: 'same-origin', headers: { 'X-AJAX': '1' } };
+    if (body) {
+      init.method = 'POST';
+      init.body = body;
+    }
+    return global.fetch(url, init).then(function (res) {
       if (!res.ok) return responseMessage(res).then(function (message) {
         modalError(host, message);
         return false;
@@ -210,8 +215,14 @@
     if (!form || !form.matches) return;
     if (form.matches('[data-activity-filter]')) {
       event.preventDefault();
-      var params = new global.URLSearchParams(new global.FormData(form));
-      loadModal(form.action + '?' + params.toString());
+      /* Luật 10-12: bộ lọc đi trong body của một lượt POST, không còn nộp bằng GET. Mã CSRF
+         ở lại body — nó không bao giờ được xuất hiện trên địa chỉ. Tham số lọc vẫn được chép
+         lên URL (chứ không chỉ dựa vào body) vì `currentModalUrl` và nút Quay lui cần đúng
+         địa chỉ đã vẽ hộp modal. */
+      var fd = new global.FormData(form);
+      var params = new global.URLSearchParams(fd);
+      params.delete('csrf_token');
+      loadModal(form.action + (params.toString() ? '?' + params.toString() : ''), fd);
       return;
     }
     if (form.matches('[data-activity-sync]') && global.fetch) {

@@ -8,7 +8,7 @@
 
    Cách dùng (khai báo ở template, không sửa JS từng trang):
      <form method="post" action="/history" data-ajax>Nộp bộ lọc giữ nguyên trang</form>
-     <form method="get" action="/exams" data-ajax>Chọn lớp, ghi ?grade= lên URL</form>
+     <form method="post" action="/exams" data-ajax>Chọn lớp: nộp bằng POST, ?grade= vẫn lên URL</form>
      <a href="/capability" data-ajax data-ajax-target="#box">
      <div data-ajax-get="/topics_by_grade?grade=6" data-ajax-target="#box">
 
@@ -30,6 +30,13 @@
 
   var HEADER = 'X-AJAX';
   var DEFAULT_TARGET = '#page-body';
+  /* Nhom truong khong bao gio duoc phep xuat hien tren chuoi truy van: ma form, token,
+     so seri, mat khau. Chung van di trong body nhu binh thuong. */
+  var SECRET_FIELD_RE = /(csrf|token|secret|password)/i;
+  /* Token chống CSRF đọc từ <meta name="csrf-token"> mà base/head.html in ra, rồi đính vào
+     mọi lượt không-GET đi qua `request`. Một route ghi mới vì thế chỉ cần `csrf_valid()` ở
+     server — không phải sửa JS từng nơi như các module cũ. */
+  var CSRF_HEADER = 'X-CSRF-Token';
   var TIMEOUT_MS = 20000;   // mặc định; data-ajax-timeout ghi đè cho từng form/link
 
   function supported() {
@@ -77,6 +84,12 @@
     return url + (url.indexOf('?') >= 0 ? '&' : '?') + q;
   }
 
+  /* Trang tĩnh xuất ra Pages không có server: thiếu thẻ meta thì trả chuỗi rỗng, bỏ qua. */
+  function csrfToken() {
+    var node = global.document && global.document.querySelector('meta[name="csrf-token"]');
+    return node ? (node.getAttribute('content') || '') : '';
+  }
+
   /* Goi server, tra ve ket qua da chuan hoa:
      {ok:true, html, url, status} | {ok:false, native, status} | {ok:false, error} */
   function request(url, init, timeoutMs) {
@@ -84,6 +97,11 @@
     init.headers = init.headers || {};
     init.headers[HEADER] = '1';
     init.credentials = 'same-origin';
+    var verb = String(init.method || 'GET').toUpperCase();
+    if (verb !== 'GET' && verb !== 'HEAD' && !init.headers[CSRF_HEADER]) {
+      var token = csrfToken();
+      if (token) init.headers[CSRF_HEADER] = token;
+    }
     var ctrl = typeof global.AbortController === 'function' ? new global.AbortController() : null;
     var timer = null;
     if (ctrl) {
@@ -388,7 +406,21 @@
     if (method === 'GET') {
       return load(withParams(url, formToParams(form)), Object.assign({ history: 'replace' }, opts));
     }
-    return load(url, Object.assign({ method: 'POST', body: new global.FormData(form), button: button }, opts));
+    /* LUAT 10-12: MỌI form của app nộp bằng POST. But the real world still needs the filter
+       visible in the address bar (paste a link, Quay lui, Trang lai must not lose the choice),
+       so the non-secret fields are mirrored onto the query string and the body carries them
+       again. A token never belongs in a URL, so `SECRET_FIELD_RE` keeps it in the body only. */
+    return load(withParams(url, urlParams(form)), Object.assign(
+      { method: 'POST', body: new global.FormData(form), button: button }, opts));
+  }
+
+  function urlParams(form) {
+    var all = formToParams(form), keep = {};
+    Object.keys(all).forEach(function (key) {
+      if (SECRET_FIELD_RE.test(key)) return;
+      keep[key] = all[key];
+    });
+    return keep;
   }
 
   function formToParams(form) {

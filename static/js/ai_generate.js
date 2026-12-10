@@ -11,6 +11,15 @@ var selectedTopicName = '';
 var URL_CURRICULUM_TOPICS = '/curriculum_topics';
 var URL_GENERATE = '/ai/generate_questions';
 
+/* Token của trang nằm ở <input id="gen-csrf"> (ai_generate.html) — /ai/generate_questions
+   chạy Ollama rồi mới ghi DB nên cả hai lượt (sinh và lưu) đều phải gửi kèm header
+   X-CSRF-Token. Đọc chậm lúc gửi chứ không bắt lúc nạp script: trang có thể được AJAX thay
+   nội dung, khi ấy ô ẩn đã đổi giá trị. */
+function genCsrf() {
+  var el = document.getElementById('gen-csrf');
+  return el && el.value ? el.value : '';
+}
+
 // Khởi tạo: trang này còn được nạp bằng AJAX (không reload) nên DOMContentLoaded có
 // thể đã chạy xong trước khi script được chèn — khi đó chạy ngay, và chạy lại mỗi lượt
 // đổi trang để danh sách bài học SGK khớp DOM mới.
@@ -81,7 +90,7 @@ function doGenerate() {
 
   fetch(URL_GENERATE, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': genCsrf() },
     body: JSON.stringify({
       topic_id: selectedTopicId,
       topic: selectedTopicName,
@@ -204,7 +213,7 @@ function saveQuestions(questions, cb) {
   }
   fetch(URL_GENERATE, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': genCsrf() },
     body: JSON.stringify({
       topic_id: selectedTopicId,
       topic: selectedTopicName,

@@ -152,11 +152,18 @@
       .then(function (res) { return res.json(); });
   }
 
+  function csrfToken() {
+    var node = global.document && global.document.querySelector('meta[name="csrf-token"]');
+    return node ? (node.getAttribute('content') || '') : '';
+  }
+
   function postJSON(url, data) {
     if (global.AJAX && global.AJAX.postJSON) return global.AJAX.postJSON(url, data);
+    /* Nhánh dự phòng chỉ chạy khi thiếu ajax.js — vẫn phải mang token chống CSRF như đường chính,
+       nếu không `/notifications_read` trả 400 và chuông đứng yên. */
     return global.fetch(url, {
       method: 'POST', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken() },
       body: JSON.stringify(data || {})
     }).then(function (res) { return res.json(); });
   }

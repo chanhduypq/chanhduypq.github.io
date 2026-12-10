@@ -98,6 +98,8 @@
   function chatClear(area) {
     if (window.essayWrite) window.essayWrite(area, "");
     else area.value = "";
+    var q = quickBox();
+    if (q) q.value = "";     // hai ô là MỘT câu hỏi: gửi xong thì xoá cả hai
     chatGrow(area);
   }
 
@@ -125,6 +127,8 @@
   function setChatLocked(locked) {
     var area = byId("ps-chat-text");
     if (area) area.disabled = locked;
+    var q = quickBox();
+    if (q) q.disabled = locked;   // ô nhanh cũng là ô gõ: khoá một chỗ thì phải khoá cả hai
     if (chatEditor) {
       try { chatEditor.isReadOnly = locked; } catch (e) { /* editor đã bị gỡ khỏi trang */ }
     }
@@ -136,6 +140,194 @@
     }
     var area = byId("ps-chat-text");
     if (area && !area.disabled) area.focus();
+  }
+
+  /* ---- Dán công thức: ký hiệu toán trong clipboard hiện thành công thức, không thành chữ ----
+
+     Học sinh copy biểu thức từ SGK, từ trang web hay từ bóng nói rồi dán vào ô này. Mặc định
+     CKEditor coi đó là ký tự thường nên ô hiện nguyên "∫₀¹ (x² + 1) dx" hay "\frac{a+b}{2}".
+     Bảng "Gợi ý ∑" không bị vậy vì chữ nó chèn đã nằm trong cặp $...$ và đi qua
+     window.essayInsertMath (essay_editor.js dựng phần tử model `mathTex`, KaTeX vẽ tại chỗ, lúc
+     ghi dữ liệu vẫn trả về đúng chuỗi $...$ nên bóng nói và máy chủ không đổi luật). Việc ở đây
+     chỉ là nhận diện ký hiệu mà clipboard mang tới rồi bọc lại — gắn RIÊNG ô hỏi đáp, câu tự luận
+     trong đề thi giữ nguyên lối dán cũ. */
+
+  var SUPER = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6",
+                "⁷": "7", "⁸": "8", "⁹": "9", "ⁿ": "n" };
+  var SUB = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6",
+              "₇": "7", "₈": "8", "₉": "9" };
+  var FRAC = { "½": "\\frac{1}{2}", "⅓": "\\frac{1}{3}", "⅔": "\\frac{2}{3}", "¼": "\\frac{1}{4}",
+               "¾": "\\frac{3}{4}", "⅕": "\\frac{1}{5}", "⅙": "\\frac{1}{6}", "⅛": "\\frac{1}{8}" };
+  var SYM = {
+    "∫": "\\int", "∬": "\\iint", "∭": "\\iiint", "∑": "\\sum", "∏": "\\prod", "∞": "\\infty",
+    "√": "\\sqrt", "∛": "\\sqrt[3]", "≤": "\\le", "≥": "\\ge", "≠": "\\ne", "±": "\\pm",
+    "∓": "\\mp", "×": "\\times", "÷": "\\div", "≈": "\\approx", "≡": "\\equiv", "∝": "\\propto",
+    "⇒": "\\Rightarrow", "⇔": "\\Leftrightarrow", "→": "\\to", "←": "\\leftarrow",
+    "↔": "\\leftrightarrow", "∈": "\\in", "∉": "\\notin", "⊂": "\\subset", "⊆": "\\subseteq",
+    "⊃": "\\supset", "⊇": "\\supseteq", "∪": "\\cup", "∩": "\\cap", "∅": "\\varnothing",
+    "∠": "\\angle", "⊥": "\\perp", "∥": "\\parallel", "△": "\\triangle", "∴": "\\therefore",
+    "∵": "\\because", "⋅": "\\cdot", "π": "\\pi", "θ": "\\theta", "φ": "\\phi", "ϕ": "\\varphi",
+    "λ": "\\lambda", "μ": "\\mu", "σ": "\\sigma", "ω": "\\omega", "Ω": "\\Omega", "α": "\\alpha",
+    "β": "\\beta", "γ": "\\gamma", "δ": "\\delta", "Δ": "\\Delta", "Σ": "\\Sigma", "Π": "\\Pi",
+    "Γ": "\\Gamma", "°": "^{\\circ}", "′": "'", "″": "''", "−": "-", "…": "\\ldots"
+  };
+  /* Ký hiệu mở đầu một cụm toán: chỉ cần clipboard có một ký tự này là đáng bọc công thức.
+     Lấy thẳng phím của các bảng trên — tự viết dải trong regexp là sót, vì ¹²³ nằm ở Latin-1
+     (U+00B9/B2/B3) chứ không cùng dải U+2070 với ⁰⁴-⁹ (lỗi người dùng thấy ngay: "x²" để nguyên). */
+  function markClass(table) {
+    return Object.keys(table).join("").replace(/[\\\]^-]/g, "\\$&");
+  }
+  var MATH_MARK = new RegExp("[" + markClass(SUPER) + markClass(SUB) + markClass(FRAC) + markClass(SYM) + "]");
+  var LATEX_CMD = /\\[A-Za-z]+|[{}]/;
+  var EXPR = /^[0-9A-Za-z_{}\[\]()^*\/.,;:=<>|+\- ]+$/;
+  var SHORT = /^[A-Za-z]{1,3}$|^[+\-*\/=<>(),.\[\]^_|;:]+$|^-?[0-9]+([.,][0-9]+)?%?$|^-?[0-9]+[a-zA-Z]{1,2}$/;
+  /* Mảnh mang HÌNH THỨC biểu thức (chữ ASCII kèm ngoặc/mũ/phân số): "sin(x)/x", "f'(x)" —
+     không có ký hiệu toán nào nên không tự mở cụm, nhưng đứng cạnh cụm thì phải theo. */
+  var SHAPE = /^[A-Za-z][A-Za-z0-9_()^*\/.'\-]{0,9}$/;
+
+  /* Tên hàm viết chữ thường trong clipboard ("log2 8", "sin(x)") phải thành hàm LaTeX nghiêng
+     đứng, nếu không KaTeX tô nghiêng từng chữ cái như biến số. */
+  var TEX_FN = /(^|[^A-Za-z\\])(arcsin|arccos|arctan|log|ln|sin|cos|tan|cot|deg|max|min|lim|exp|det)(?![A-Za-z])/g;
+
+  /* `{}` sau `^ _ } ]` hay sau chữ cái là NHÓM của lệnh LaTeX (phải giữ); `{}` đứng một mình
+     giữa câu ("A = {1; 2; 3}", "hệ { x + y = 5 }") là dấu tập hợp — KaTeX ăn mất nếu không thoát. */
+  function braceGroups(s) {
+    return s.replace(/\{([^{}]*)\}/g, function (m, inner, off) {
+      var before = off > 0 ? s.charAt(off - 1) : "";
+      return before === "" || /[\s=;,(\[]/.test(before) ? "\\{" + inner + "\\}" : m;
+    });
+  }
+
+  function texify(raw) {
+    var s = braceGroups(raw)
+      .replace(/√\s*\(([^()]*)\)/g, "\\sqrt{$1}")            // căn QUANH NGOẶC phải gói trước khi √ thành chữ
+      .replace(/√\s*([A-Za-z0-9]+)/g, "\\sqrt{$1}")          // √x, √12
+      .replace(/([A-Za-z0-9])\^(?!\{)([-+]?[A-Za-z0-9])(?![A-Za-z0-9])/g, "$1^{$2}")
+      .replace(/([A-Za-z0-9])_(?!\{)([-+]?[A-Za-z0-9])(?![A-Za-z0-9])/g, "$1_{$2}");
+    var out = "", i = 0, ch, table;
+    while (i < s.length) {
+      ch = s.charAt(i);
+      table = SUPER[ch] ? SUPER : (SUB[ch] ? SUB : null);
+      if (table) {
+        var run = "";
+        while (i < s.length && table[s.charAt(i)]) { run += table[s.charAt(i)]; i++; }
+        out += (table === SUPER ? "^" : "_") + "{" + run + "}";
+        continue;
+      }
+      if (FRAC[ch]) { out += FRAC[ch]; i++; continue; }
+      if (SYM[ch]) { out += SYM[ch] + " "; i++; continue; }   // space: "\int" không nuốt ký tự sau
+      out += ch;
+      i++;
+    }
+    s = out.replace(/\s+/g, " ").replace(TEX_FN, "$1\\$2");
+    return s.trim();
+  }
+
+  function isAnchor(w) {
+    return MATH_MARK.test(w) || LATEX_CMD.test(w) || (/\^|_/.test(w) && EXPR.test(w));
+  }
+  function isExt(w) {
+    // "Cho", "Nha" là TIẾNG (viết hoa đầu + chữ thường), không phải tên biến — để nó vào công
+    // thức thì KaTeX in nghiêng cả từ, học sinh thấy chữ lạ trong ô.
+    if (/^[A-Z][a-z]{1,2}$/.test(w)) return false;
+    return SHORT.test(w) || (SHAPE.test(w) && /[()^*\/_']/.test(w));
+  }
+
+  /* Bọc các cụm toán trong một dòng dán thành $...$, chữ thường giữ nguyên. Trả về "" khi
+     không có gì là toán (mặc định dán tiếp) hoặc khi nhiều dòng — dán nhiều dòng mà gộp về một
+     đoạn thì mất ngắt đoạn, thà để CKEditor xử lý như trước. */
+  function mathify(text) {
+    var src = String(text == null ? "" : text).replace(/\r/g, "").trim();
+    if (!src || /\n/.test(src)) return "";
+    if (/\$[^$\n]+\$/.test(src)) return src;                  // clipboard đã mang $...$ sẵn
+    var words = src.split(/\s+/), kind = [], i, j, w;
+    for (i = 0; i < words.length; i++) {
+      w = words[i];
+      // Dấu câu dính mép ("3,14)" hay "(a)") không được ngăn mảnh đó nối theo cụm toán.
+      var core = w.replace(/^[\(\[\{"'`]+/, "").replace(/[\).,;:!?\]"'`]+$/, "");
+      kind.push(isAnchor(w) ? 2 : (isExt(w) || isExt(core) ? 1 : 0));
+    }
+    var moved = true;                                         // mảnh ngắn chỉ THEO cụm, không tự mở cụm
+    while (moved) {
+      moved = false;
+      for (i = 0; i < kind.length; i++) {
+        if (kind[i] === 1 && (kind[i - 1] === 2 || kind[i + 1] === 2)) { kind[i] = 2; moved = true; }
+      }
+    }
+    /* Ngoặc mở trong cụm toán phải ôm trọn tới ngoặc đóng, không "{1; 2; 3}" bị dấu ";" chặt
+       thành ba mảnh. Không đóng được trong dòng thì bỏ — đừng nuốt cả câu chữ thường. */
+    for (i = 0; i < kind.length; i++) {
+      if (kind[i] !== 2) continue;
+      var depth = countBrackets(words[i]);
+      if (depth <= 0) continue;
+      var closed = -1;
+      for (j = i + 1; j < kind.length && j - i <= 40; j++) {
+        depth += countBrackets(words[j]);
+        if (depth <= 0) { closed = j; break; }
+      }
+      if (closed < 0) continue;                               // không đóng ngoặc trong 40 mảnh tới
+      for (j = i + 1; j <= closed; j++) kind[j] = 2;
+      i = closed;
+    }
+    var parts = [], run = [];
+    function flush() {
+      if (!run.length) return;
+      var chunk = run.join(" ");
+      var lead = chunk.match(/^[-+*=,;<>\s]+/);
+      if (lead) { parts.push(lead[0].trim()); chunk = chunk.slice(lead[0].length); }
+      var tail = chunk.match(/[-+*=<>.,;:\s]+$/);
+      var tailText = tail ? tail[0].trim() : "";
+      if (tail) chunk = chunk.slice(0, chunk.length - tail[0].length);
+      // Dấu chấm câu cuối dính thẳng vào sau "$"; dấu phép toán thì vẫn là chữ tách rời.
+      var glue = tailText && /^[.,;:]$/.test(tailText) ? tailText : (tailText ? " " + tailText : "");
+      var tex = texify(chunk);
+      // Cụm hở đầu ("^{\circ}" đơn độc) làm KaTeX báo lỗi đỏ; cụm rỗng sau khi gọt thì để chữ.
+      parts.push(tex && !/^[\^_|]/.test(tex) ? "$" + tex + "$" + glue : run.join(" "));
+      run = [];
+    }
+    for (i = 0; i < kind.length; i++) {
+      if (kind[i] === 2) run.push(words[i]);
+      else { flush(); parts.push(words[i]); }
+    }
+    flush();
+    var out = parts.join(" ");
+    return out.indexOf("$") < 0 ? "" : out;
+  }
+
+  function countBrackets(w) {
+    return (w.match(/[\({\[]/g) || []).length - (w.match(/[\)}\]]/g) || []).length;
+  }
+
+  function flatHtml(html) {
+    if (!html) return "";
+    return String(html).replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ")
+      .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&")
+      .replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(+d); });
+  }
+
+  function attachMathPaste(editor) {
+    var root = null;
+    try { root = editor.editing.view.getDomRoot(); } catch (e) { return; }
+    if (!root || root.__mathPasteBound) return;
+    root.__mathPasteBound = 1;
+    /* Capture trên ô soạn thảo: listener này chạy TRƯỚC pipeline dán của CKEditor (đăng ở pha
+       nổi bọt), nên stopImmediatePropagation chặn được nó chèn chữ thô. Không chặn
+       clipboardInput — plugin đó còn lo ảnh kéo-thả mà trang này không đụng tới. */
+    root.addEventListener("paste", function (event) {
+      if (editor.isReadOnly || !event.clipboardData) return;
+      var text = event.clipboardData.getData("text/plain") ||
+                 flatHtml(event.clipboardData.getData("text/html"));   // Word: plain rỗng khi dán công thức
+      var wrapped = mathify(text);
+      if (!wrapped) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (window.essayInsertMath && window.essayInsertMath(editor, wrapped)) return;
+      // Schema `mathTex` chưa kịp cài (essay_editor.js lỗi bước render): dán chữ, đừng mất nội dung.
+      editor.model.change(function (w) {
+        var pos = editor.model.document.selection.getFirstPosition();
+        w.insertText(wrapped, pos);
+      });
+    }, true);
   }
 
   /* Bản demo vẫn phải HỌC được: khách gõ câu hỏi → câu hỏi đi theo ngả Góp ý (Apps Script ghi
@@ -180,7 +372,7 @@
     if (event && event.preventDefault) event.preventDefault();
     var area = byId("ps-chat-text");
     var btnSend = byId("ps-chat-send");
-    var text = area ? chatText(area).trim() : "";
+    var text = questionText(area);
     if (!text || !box || !log) return;
     if (demoAsk(text)) return;
     var demoText = demoNote();
@@ -505,12 +697,218 @@
     showDemoNote(text);
   });
 
+  /* ---- Ba nút đổi cách hỏi / đổi cuộc: làm tại chỗ, không tải lại trang ----
+
+     Trước đây "Áp dụng", "Cuộc trò chuyện mới" và "Khởi động lại" là form POST nên trình duyệt
+     nạp lại CẢ trang: đang đứng ở tab "Hỏi đáp Toán" thì nhảy về tab "Nạp File/Tập tin", mất chỗ
+     đang cuộn, loá màn hình giữa câu chuyện (yêu cầu người dùng 10-12). Form POST vẫn nằm nguyên
+     trong HTML cho máy tắt JS; ở đây chỉ chặn lúc nộp rồi gọi ba đường JSON của module
+     (`/che-do`, `/cuoc-moi`, `/khoi-dong-lai` — cùng một hàm dịch vụ với nhánh POST trong routes,
+     nên không hai lối nói khác nhau), rồi sửa đúng vài chỗ trên màn hình.
+
+     KHÔNG dùng `AIWait`: ba việc này chỉ ghi DB, không có lượt model nào nên không có gì để chờ. */
+  function chatNotice(text, isError) {
+    var slot = byId("ps-chat-notice");
+    if (!slot) return;
+    slot.textContent = text || "";
+    slot.className = "alert py-2 small " + (isError ? "alert-danger" : "alert-success");
+    slot.hidden = !text;
+  }
+
+  function revealChatMain() {
+    var main = byId("ps-chat-main");
+    if (main) main.hidden = false;
+  }
+
+  /* Khung chuyện trò về MỘT cuộc trắng: xoá bóng nói bằng `remove()` chứ không gán chuỗi HTML —
+     cả tệp giữ quy tắc không dựng HTML từ chữ. Lời gợi ý do máy chủ gửi về (`empty`), JS không
+     tự dịch lại, nếu không hai màn hình sẽ nói hai câu khác nhau cho cùng một chế độ. */
+  function resetLog(hint) {
+    if (!log) return;
+    [].slice.call(log.querySelectorAll(".ps-msg")).forEach(function (node) { node.remove(); });
+    var p = log.querySelector(".ps-empty");
+    if (!p) {
+      p = document.createElement("p");
+      p.className = "ps-empty mb-0";
+      log.appendChild(p);
+    }
+    p.textContent = hint || "";
+  }
+
+  function pickedMode(form) {
+    var hit = form && form.querySelector('input[name="mode"]:checked');
+    return hit ? hit.value : "";
+  }
+
+  /* Hai nơi chọn cách hỏi (bộ radio trên đầu và bộ trong hộp thoại "Khởi động lại") phải tick
+     cùng một giá trị sau khi máy chủ đã chốt — máy chủ trả `mode` thật sự nó lưu. */
+  function syncMode(mode) {
+    if (!mode) return;
+    ['#ps-mode-form input[name="mode"]', '#ps-reset-form input[name="mode"]']
+      .forEach(function (sel) {
+        [].slice.call(document.querySelectorAll(sel)).forEach(function (input) {
+          input.checked = input.value === mode;
+        });
+      });
+  }
+
+  function chatAction(url, body, done) {
+    if (!url || !box) return false;                 // thiếu đường nối: để form POST gốc lo
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
+      credentials: "same-origin",
+      body: JSON.stringify(body || {})
+    }).then(function (resp) { return resp.json().catch(function () { return { ok: false }; }); })
+      .then(function (data) {
+        if (!data || !data.ok) {
+          chatNotice((data && data.message) || "Hệ thống chưa lưu được lựa chọn.", true);
+          return;
+        }
+        box.setAttribute("data-chat", String(data.chat_id || 0));
+        revealChatMain();
+        chatNotice(data.notice || "", false);
+        if (done) done(data);
+      })
+      .catch(function () {
+        chatNotice("Không lưu được lựa chọn. Kiểm tra kết nối rồi thử lại.", true);
+      });
+    return true;
+  }
+
+  /* Máy có phải mở lời không thì máy chủ quyết (`ask_opening`): nó biết cuộc còn trắng hay đã
+     có lời, JS chỉ nhìn cờ mà gọi lại `askOpening()` — đừng đoán bằng chuỗi "ai_hoi". */
+  function afterChatAction(data, whiteLog) {
+    syncMode(data.mode);
+    if (whiteLog || !log || !log.querySelector(".ps-msg")) resetLog(data.empty);
+    if (data.ask_opening) { askOpening(); return; }
+    focusChat();
+  }
+
+  function bindChatActions() {
+    /* Bản demo Pages không có máy chủ: ba đường JSON ở đây chỉ tổ báo lỗi mạng, mà chữ demo lại
+       được châm vào CUỐI <head> nên phải đọc lúc BẤM chứ không đọc lúc gắn listener (ngay đầu tệp
+       đã cảnh báo chỗ này). Mạch xử lý riêng của bản demo (`applyModeDemo` ở listener cấp
+       document) vẫn còn nguyên: thả cho sự kiện nổi lên đó. */
+    var modeForm = byId("ps-mode-form");
+    if (modeForm) modeForm.addEventListener("submit", function (ev) {
+      if (demoNote()) return;
+      ev.preventDefault();
+      if (chatAction(urls.setMode, { mode: pickedMode(modeForm) }, function (data) {
+        afterChatAction(data, false);
+      })) return;
+      modeForm.submit();          // JS không nối được đường JSON: nộp form như cũ
+    });
+
+    var newForm = byId("ps-new-form");
+    if (newForm) newForm.addEventListener("submit", function (ev) {
+      if (demoNote()) return;
+      ev.preventDefault();
+      if (chatAction(urls.newChat, {}, function (data) { afterChatAction(data, true); })) return;
+      newForm.submit();
+    });
+
+    var resetForm = byId("ps-reset-form");
+    if (resetForm) resetForm.addEventListener("submit", function (ev) {
+      if (demoNote()) return;
+      ev.preventDefault();
+      if (!chatAction(urls.restart, { mode: pickedMode(resetForm) }, function (data) {
+        afterChatAction(data, true);
+        var modal = modalOf("ps-reset-modal");
+        if (modal) modal.hide();          // bản cũ: tải lại trang nên hộp thoại tự biến mất
+      })) resetForm.submit();
+    });
+  }
+
+  /* Hộp thoại Bootstrap theo cùng khuôn `stepModal()`: có Bootstrap thì dùng hiệu ứng, không có
+     vẫn mở/đóng được bằng style. */
+  function modalOf(id) {
+    var el = document.getElementById(id);
+    if (!el) return null;
+    if (window.bootstrap && window.bootstrap.Modal) {
+      return window.bootstrap.Modal.getOrCreateInstance(el);
+    }
+    return {
+      show: function () { el.style.display = "block"; el.classList.add("show"); },
+      hide: function () { el.style.display = "none"; el.classList.remove("show"); }
+    };
+  }
+
+  /* ---- Ô gõ nhanh: Enter là nộp, khỏi đụng vào ô công thức ----
+
+     Yêu cầu người dùng 10-12: thêm MỘT textbox phía trên vùng CKEditor, gõ xong Enter là gửi.
+     Enter trong CKEditor VẪN xuống dòng như lúc viết bài tự luận trong đề thi (luật 09-12 còn
+     hiệu lực) — cái thay đổi là ô mới này có phím Enter riêng, nên phải gắn tay chứ không trông
+     vào "nộp form ẩn" của trình duyệt: khi nút "Gửi" đã sang thanh công cụ thì trong form không
+     còn nút nộp nào nhìn thấy được. */
+  function quickBox() { return byId("ps-chat-quick"); }
+
+  function quickText() {
+    var q = quickBox();
+    return q ? String(q.value || "").trim() : "";
+  }
+
+  /* Ưu tiên ô nhanh: nó là thứ học sinh vừa gõ và vừa nhấn Enter. Hai ô cùng có chữ mà gửi cả
+     hai thì câu hỏi thành một đoạn lộn xộn, còn bỏ ô nhanh thì đúng ý "gõ tắt" hơn. */
+  function questionText(area) {
+    var fast = quickText();
+    if (fast) return fast;
+    return area ? chatText(area).trim() : "";
+  }
+
+  function bindQuickBox() {
+    var q = quickBox();
+    if (!q) return;
+    q.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter" || ev.shiftKey) return;
+      ev.preventDefault();
+      send(ev);
+    });
+  }
+
+  /* Nút "Gửi" vào THANH CÔNG CỤ của CKEditor, bên phải nút "Gợi ý ∑" (yêu cầu 10-12). essay_editor.js
+     gắn nút "Gợi ý" TRƯỚC khi báo sự kiện `essay-editor`, nên append ở đây tự động rơi về phía
+     phải; `margin: 0 6px` trong CSS giữ khoảng hai bên. Khi CKEditor không tải được thì nút "Gửi"
+     trần trong form vẫn còn đó (CSS ẩn nó đi đúng lúc có editor). */
+  function toolbarOf(editor) {
+    try {
+      var tv = editor.ui && editor.ui.view && editor.ui.view.toolbar;
+      if (tv && tv.element) return tv.element;
+    } catch (e) { /* editor chưa render xong */ }
+    var root = null;
+    try { root = editor.editing.view.getDomRoot(); } catch (e2) { return null; }
+    var host = root && root.closest ? root.closest(".ck-editor") : null;
+    return host ? host.querySelector(".ck-toolbar") : null;
+  }
+
+  function mountSendButton(editor) {
+    var bar = toolbarOf(editor);
+    if (!bar || bar.querySelector(".ps-ck-send")) return;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ck ck-button ck-button_with-text ps-ck-send";
+    btn.tabIndex = -1;
+    btn.setAttribute("title", "Gửi câu hỏi này");
+    var label = document.createElement("span");
+    label.className = "ck-button__label";
+    label.textContent = "Gửi";
+    btn.appendChild(label);
+    // Giữ con trỏ ở nguyên ô soạn thảo khi bấm bằng chuột (cùng lý do với nút "Gợi ý ∑").
+    btn.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
+    btn.addEventListener("click", function (ev) { ev.preventDefault(); send(ev); });
+    bar.appendChild(btn);
+    var form = byId("ps-chat-form");
+    if (form) form.classList.add("ps-has-editor");
+  }
+
   function boot() {
     urls = window.PERSONAL_STUDY || {};
     box = byId("personal-study-chat");
     log = byId("personal-study-log");
     var chatForm = byId("ps-chat-form");
     if (chatForm) chatForm.addEventListener("submit", send);
+    bindQuickBox();
+    bindChatActions();
     /* Cờ `data-ask` do máy chủ đặt ra: chế độ "AI hỏi trước" ĐÃ áp dụng và cuộc còn trắng.
        Bản demo không có máy chủ nên không xin câu hỏi mở đầu (chặn luôn ở `demoNote`). */
     if (box && box.getAttribute("data-ask") === "1" && !demoNote()) askOpening();
@@ -535,6 +933,8 @@
       var d = event && event.detail;
       if (!d || d.key !== "ps-chat") return;
       chatEditor = d.editor || null;
+      if (chatEditor) attachMathPaste(chatEditor);
+      if (chatEditor) mountSendButton(chatEditor);
       chatGrow(byId("ps-chat-text"));
     });
     if (runningJobs().length) timer = window.setInterval(pollJobs, 5000);
