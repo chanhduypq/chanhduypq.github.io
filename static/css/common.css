@@ -986,7 +986,7 @@ option, .dropdown-item {
      trắng là vô hình. #1e293b với chữ trắng đo được 12,6:1 (công thức WCAG trong
      tests/test_ui_visibility.py), vượt xa sàn 4,5:1. */
   .navbar-toggle-row {
-    display: flex; align-items: center;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
     width: min(var(--page-width), 100%); margin: 0 auto; padding: 7px 8px;
     background: #1e293b;
   }
@@ -1012,6 +1012,16 @@ option, .dropdown-item {
   .nav-menu-lines::before { top: -6px; }
   .nav-menu-lines::after { top: 6px; }
 
+  /* Màn hẹp thật (≤480px): hai nút cùng hàng, mỗi nút chỉ còn ~một nửa bề rộng. Để nguyên cỡ
+     chữ 0.95rem thì cả hai nhãn xuống hai dòng ở 390px (đo trên trình duyệt: nút cao 44px),
+     trông như hai khối chữ chứ không phải hai nút. Hạ chữ xuống 0.8rem và bớt đệm ngang: 360–480px
+     mỗi nhãn về MỘT dòng, 320px vẫn xuống dòng nhưng không tràn ngang (đo: tràn hàng 0, tràn
+     tài liệu 0). */
+  @media (max-width: 480px) {
+    .nav-menu-btn { padding-left: 6px; padding-right: 6px; }
+    .nav-menu-word { font-size: 0.8rem; }
+  }
+
   /* Danh sách xổ ra: mỗi thanh một khối, mỗi mục MỘT HÀNG đầy bề rộng. Không còn
      `overflow-x: auto`, nên lớp phủ absolut không bị cắt nữa — nhưng mục con vẫn được kéo vào
      dòng chảy (xem `.dropdown-menu` dưới) để nó nằm ĐÚNG DƯỚI nút cha trong danh sách dọc. */
@@ -1025,19 +1035,20 @@ option, .dropdown-item {
     flex: 0 0 auto; width: 100%; min-width: 0;
   }
   .navbar-main .btn-group { display: block; width: 100%; }
-  /* Nhãn thanh thành đề mục nhóm của danh sách dọc: ở đây nó còn chỗ thật (luật cũ ẩn nó vì
-     hàng lướt chỉ dung nạp đúng 3 ô). Tắt animation chạy chữ + vạch gạch: đề mục đứng yên
-     thì vạch `::after` phóng to theo chữ sẽ đè lên hàng nút ngay dưới. */
-  .nav-bar-label { display: block; font-size: 0.8rem; animation: none; }
-  .nav-bar-label::after { display: none; }
-  /* Dấu "đang đứng" trên mobile = nền trắng, chữ đỏ NGHIÊNG (luật 06-12, thêm nghiêng 07-12),
-     thay cho phóng to 1,5 lần.
-     `!important` là bắt buộc chứ không phải thói quen: màu navy riêng của từng mục nằm ở
-     `menu_*.css` của module — tệp ấy nạp TRONG thanh menu nên đến SAU common.css, và selector
-     `.site-top[data-nav-active="…"] [data-nav="…"]` đặc biệt (0,3,0) hơn rule ở đây (0,2,0). */
-  .site-top [aria-current="page"], .site-top [data-nav-child="active"] {
-    zoom: 1; background: #fff !important; border-color: #dc2626 !important;
-    color: #b42318 !important; font-weight: 700; font-style: italic;
+  /* LUẬT 10-12: nhãn thanh KHÔNG còn trong danh sách xổ ra. Hai nút phía trên đã gọi tên đúng hai
+     nhóm ("Ứng dụng Toán học" / "Chức năng cao cấp") nên dòng đề mục chỉ lặp lại cái tên người đọc
+     vừa bấm; màn rộng vẫn hiện nhãn vì ở đó hai thanh nằm cạnh nhau, không nhãn thì không phân biệt
+     được thanh nào là gì. */
+  .nav-bar-label { display: none; }
+  /* Dấu "đang đứng" trên mobile = ĐÚNG bản desktop: `zoom: 1,5` của rule `.site-top [aria-current]`
+     ở trên, không còn bộ nền trắng/chữ đỏ nghiêng (luật 06-12 + 07-12 nhường chỗ, 10-12). Chỉ một
+     sửa kỹ thuật: hàng mục đang chiếm trọn bề rộng, nhân 1,5 là tràn ngang, nên phần tử được phóng
+     phải thôi chiếm hết hàng. */
+  .navbar-main [aria-current="page"], .navbar-middle [aria-current="page"],
+  .navbar-other [aria-current="page"],
+  .navbar-main [data-nav-child="active"], .navbar-middle [data-nav-child="active"],
+  .navbar-other [data-nav-child="active"] {
+    width: fit-content; max-width: 100%;
   }
   .navbar-main .btn-sm, .navbar-middle .btn-sm, .navbar-other .btn-sm {
     display: inline-flex; align-items: center; justify-content: center; min-height: 2.8em;
@@ -1332,9 +1343,13 @@ html.chat-disabled [data-ai-wait-keep] {
   font-size: .9rem;
   font-weight: 600;
   text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Chữ chờ AI phải RƠI HẾT xuống dòng, không cắt bằng ellipsis: trên điện thoại 390px câu
+     "Đang soạn nội dung, máy có thể mất vài phút…" dài hơn bề ngang hộp nên mất hẳn đuôi,
+     người dùng đọc thành "Đang soạn nội dung, máy có thể mấ…" mà không biết mình chờ gì.
+     `overflow-wrap: anywhere` vì câu chữ Việt không có dấu cách trong cụm số/dấu. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
 }
 @keyframes ca-loading-slide {
   0% { transform: translateX(-110%); }

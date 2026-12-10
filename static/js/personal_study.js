@@ -675,6 +675,8 @@
       if (stamp) stamp.textContent = nowText() +
         " · " + ((urls.branches || {})[(data && data.branch) || ""] || "Toán");
       if (data && data.chat_id) box.setAttribute("data-chat", String(data.chat_id));
+      // Một lượt hỏi = cuộc mới xuất hiện HOẶC số tin của cuộc cũ tăng: bảng lịch sử đã lỗi thời.
+      hsDirty = true;
       // Luật người dùng 08-12: mỗi bước của bài giải phải có link hỏi tiếp.
       appendSteps(pending, data && data.steps);
       scrollDown();
@@ -908,16 +910,20 @@
     showDemoNote(text);
   });
 
-  /* ---- Ba nút đổi cách hỏi / đổi cuộc: làm tại chỗ, không tải lại trang ----
+  /* ---- Đổi cách hỏi / làm lại cuộc chuyện trò: làm tại chỗ, không tải lại trang ----
 
      Trước đây "Áp dụng", "Cuộc trò chuyện mới" và "Khởi động lại" là form POST nên trình duyệt
      nạp lại CẢ trang: đang đứng ở tab "Hỏi đáp Toán" thì nhảy về tab "Nạp File/Tập tin", mất chỗ
      đang cuộn, loá màn hình giữa câu chuyện (yêu cầu người dùng 10-12). Form POST vẫn nằm nguyên
-     trong HTML cho máy tắt JS; ở đây chỉ chặn lúc nộp rồi gọi ba đường JSON của module
-     (`/che-do`, `/cuoc-moi`, `/khoi-dong-lai` — cùng một hàm dịch vụ với nhánh POST trong routes,
-     nên không hai lối nói khác nhau), rồi sửa đúng vài chỗ trên màn hình.
+     trong HTML cho máy tắt JS; ở đây chỉ chặn lúc nộp rồi gọi đường JSON của module (`/che-do`,
+     `/khoi-dong-lai` — cùng một hàm dịch vụ với nhánh POST trong routes, nên không hai lối nói khác
+     nhau), rồi sửa đúng vài chỗ trên màn hình.
 
-     KHÔNG dùng `AIWait`: ba việc này chỉ ghi DB, không có lượt model nào nên không có gì để chờ. */
+     Từ 10-12 hai lối "Cuộc trò chuyện mới" + "Khởi động lại" GỘP thành MỘT nút: nút đó chỉ mở hộp
+     thoại chọn cách hỏi, việc tạo cuộc do /khoi-dong-lai lo — vì tạo cuộc trước khi chọn thì Lịch sử
+     sẽ nhận thêm một cuộc rỗng.
+
+     KHÔNG dùng `AIWait`: những việc này chỉ ghi DB, không có lượt model nào nên không có gì để chờ. */
   function chatNotice(text, isError) {
     var slot = byId("ps-chat-notice");
     if (!slot) return;
@@ -977,6 +983,8 @@
           return;
         }
         box.setAttribute("data-chat", String(data.chat_id || 0));
+        // "Cuộc trò chuyện mới"/"Chơi lại" tạo cuộc ngay lúc bấm — tab Lịch sử phải thấy nó.
+        hsDirty = true;
         revealChatMain();
         chatNotice(data.notice || "", false);
         if (done) done(data);
@@ -1011,12 +1019,18 @@
       modeForm.submit();          // JS không nối được đường JSON: nộp form như cũ
     });
 
+    /* Nút "Cuộc trò chuyện mới" (yêu cầu người dùng 10-12): hai lối cũ gộp thành MỘT nút, nên bấm
+       nút này là MỞ hộp thoại chọn cách hỏi — đúng hộp thoại mà "Khởi động lại" từng mở. Việc tạo
+       cuộc thật nằm ở form `#ps-reset-form` bên dưới: "Áp dụng" gọi /khoi-dong-lai, vừa mở cuộc mới
+       vừa ghi chế độ đã chọn. Không gọi /cuoc-moi ở đây nữa: tạo cuộc trước rồi mới chọn cách hỏi sẽ
+       để lại một cuộc rỗng trong Lịch sử. Máy tắt JavaScript thì form vẫn nộp `action=cuoc_moi` như
+       trước, nên người dùng không mất lối dùng được. */
     var newForm = byId("ps-new-form");
     if (newForm) newForm.addEventListener("submit", function (ev) {
-      if (demoNote()) return;
       ev.preventDefault();
-      if (chatAction(urls.newChat, {}, function (data) { afterChatAction(data, true); })) return;
-      newForm.submit();
+      var modal = modalOf("ps-reset-modal");
+      if (modal && modal.show) { modal.show(); return; }
+      newForm.submit();          // không mở được hộp thoại: mở cuộc thẳng như bản cũ
     });
 
     var resetForm = byId("ps-reset-form");
@@ -1119,6 +1133,12 @@
      trên đúng danh sách đó, nên bản Pages không có máy chủ vẫn lọc được y như trong ứng dụng.
      Tuần tính từ THỨ HAI (lịch Việt Nam), tháng in "Tháng MM/YYYY". Hàng thiếu `data-nc` (DB không
      có mốc) thành nhóm "Chưa rõ ngày" ở cuối danh sách — thà nhóm riêng còn hơn biến mất. */
+
+  /* Bảng lịch sử chỉ được in MỘT lần lúc tải trang, còn cuộc hỏi thì sinh ra ngay sau đó.
+     Cờ này nói "có gì thay đổi, lần tới mở tab là phải xin lại bảng" — xin lúc mở tab chứ không
+     xin sau mỗi lượt trả lời để người hỏi không phải chờ thêm một vòng mạng giữa câu. */
+  var hsDirty = false;
+
   function hsRows() {
     return [].slice.call(document.querySelectorAll("#ps-hs-body tr[data-chat]"));
   }
@@ -1258,13 +1278,62 @@
       });
   }
 
-  function bindHistory() {
-    var modeSel = byId("ps-hs-mode");
-    if (!modeSel) return;
-    var valSel = byId("ps-hs-value");
+  /* Hai ô lọc gắn listener theo PHẦN TỬ nên mỗi lần thay bảng phải gắn lại. Listener cấp
+     `document` ở cuối thì KHÔNG cần gắn lại: nó delegate nên sống qua lượt tráo nội dung. */
+  function bindHsControls() {
+    var modeSel = byId("ps-hs-mode"), valSel = byId("ps-hs-value");
+    if (!modeSel) return false;
     modeSel.addEventListener("change", hsFill);
     if (valSel) valSel.addEventListener("change", hsApply);
+    return true;
+  }
+
+  /* bug_012: hỏi xong là cuộc mới nằm trong DB rồi, nhưng bảng lịch sử vẫn là bản in lúc tải
+     trang — phải F5 mới thấy. Xin lại đúng khối `#ps-history` của cùng trang này rồi dán vào,
+     giữ nguyên bộ lọc đang chọn. Chỉ làm lúc tab VỪA mở và thật sự có thay đổi (`hsDirty`), để
+     người hỏi không phải chờ thêm một vòng mạng giữa câu. */
+  function hsRefresh() {
+    if (!hsDirty || demoNote()) return;      // bản Pages không có máy chủ để hỏi lại
+    hsDirty = false;
+    var live = document.getElementById("ps-history");
+    if (!live) return;
+    var modeSel = byId("ps-hs-mode"), valSel = byId("ps-hs-value");
+    var keepMode = modeSel ? modeSel.value : "";
+    var keepVal = valSel ? valSel.value : "";
+    fetch(urls.page || window.location.pathname, { credentials: "same-origin" })
+      .then(function (resp) { return resp.ok ? resp.text() : ""; })
+      .then(function (html) {
+        if (!html) return;
+        var fresh = new DOMParser().parseFromString(html, "text/html")
+          .getElementById("ps-history");
+        if (!fresh) return;
+        /* Dán bằng CÂY NÚT chứ không chép chuỗi danh sách: luật của tệp này (test
+           `test_bo_loc_cua_tab_khong_dung_html_tu_chu_may_khac`) cấm chữ thô vào DOM bằng chuỗi. */
+        while (live.firstChild) live.removeChild(live.firstChild);
+        while (fresh.firstChild) live.appendChild(fresh.firstChild);
+        if (!bindHsControls()) return;
+        var ms = byId("ps-hs-mode");
+        if (ms && keepMode) ms.value = keepMode;
+        hsFill();                            // dựng lại nhóm theo mốc mới
+        var vs = byId("ps-hs-value");
+        if (vs && keepVal) {
+          for (var i = 0; i < vs.options.length; i += 1) {
+            if (vs.options[i].value === keepVal) { vs.value = keepVal; break; }
+          }
+        }
+        hsApply();
+        hsTabCount();
+      })
+      .catch(function () { /* bảng giữ bản cũ: người dùng tải trang vẫn thấy đủ cuộc */ });
+  }
+
+  function bindHistory() {
+    if (!bindHsControls()) return;
     hsFill();
+    document.addEventListener("shown.bs.tab", function (ev) {
+      var btn = ev.target;
+      if (btn && btn.id === "ps-tab-history") hsRefresh();
+    });
     document.addEventListener("click", function (ev) {
       var t = ev.target;
       if (!t || !t.classList) return;

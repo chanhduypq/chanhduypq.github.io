@@ -296,7 +296,13 @@ body:has(#exam-form) .page-upgrade { display: none; }
 
 /* Màn hẹp: palette là ô điều hướng chứ không phải nội dung cần đọc nên cao quá thì nó tự
    cuộn trong lòng. Trần 22vh để điện thoại thật (844px) vẫn hiện đủ 3 hàng ô câu, còn cửa sổ
-   cao dưới ~500px không bị đẩy câu hỏi và nút nộp ra ngoài màn. */
+   cao dưới ~500px không bị đẩy câu hỏi và nút nộp ra ngoài màn.
+   Hai lane 52px: nút Trước/Sau là `position: fixed` sát mép (x 4..48 và 342..386 trên màn 390px)
+   còn hàng ô câu cuối của palette rơi đúng dải cao ấy — không chừa lane thì mũi tên đè lên số
+   "17" (đo 10-12 bằng ảnh chụp của bản kiểm thử). Cùng con số 52px mà practice.css cấp cho tờ bài. */
 @media (max-width: 699px) {
-  .exam-palette { max-height: 22vh; overflow: auto; }
+  .exam-palette {
+    max-height: 22vh; overflow: auto;
+    padding-left: 52px; padding-right: 52px;
+  }
 }

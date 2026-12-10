@@ -26,6 +26,7 @@
   var ASSET = { css: 'select2/select2.min.css', js: 'select2/select2.full.min.js', i18n: 'select2/i18n/vi.min.js' };
   var DONE = 'data-fs2';
   var promise = null;                     // lời hứa nạp asset, dựng một lần dùng lại mãi
+  var localeOk = false;                   // bảng dịch tiếng Việt đã đăng ký vào select2 chưa
 
   /* Đường dẫn static lấy từ chính thẻ script này: ứng dụng chạy ở gốc, trong .exe và có thể
      dưới tiền tố nào đó, nên nối cứng "/static/" là hỏng lúc đóng gói. */
@@ -65,18 +66,22 @@
     return !!(body && body.classList && body.classList.contains('feature-page'));
   }
 
+  /* `ready` nghĩa là "mount được bằng tiếng Việt", không phải "có $.fn.select2".
+     Register `select2/i18n/vi` chạy SAU mảnh script chính, nên chỉ cần `$.fn.select2` là đủ để
+     ô chọn dựng ra chữ Anh "No results found" và giữ nguyên như vậy mãi (bug_004): select2 lấy
+     bảng dịch một lần lúc khởi tạo, không đổi lại sau. */
   function ready() {
     var $ = global.jQuery;
     if (!($ && $.fn)) return Promise.resolve(false);
-    if ($.fn.select2) return Promise.resolve(true);   // mảnh nào đó đã nạp select2 trước rồi
+    if ($.fn.select2 && localeOk) return Promise.resolve(true);
     if (promise) return promise;
     var base = staticRoot();
     if (!base) return Promise.resolve(false);
     loadCss(base, ASSET.css);
-    promise = loadScript(base, ASSET.js)
+    promise = ($.fn.select2 ? Promise.resolve() : loadScript(base, ASSET.js))
       .then(function () { return loadScript(base, ASSET.i18n); })
-      .then(function () { return true; })
-      .catch(function () { return false; });  // lỗi mạng: ô chọn thường, trang vẫn dùng được
+      .then(function () { localeOk = true; return true; })
+      .catch(function () { promise = null; return false; });  // lỗi mạng: thử lại lượt sau
     return promise;
   }
 
@@ -169,8 +174,14 @@
       if (!added) return;
       later(function () {
         if (!onFeaturePage()) return;
-        for (var j = 0; j < changed.length; j += 1) { refitOne(changed[j]); }
-        scan(body);
+        /* Ô do script module dựng thường xuất hiện TRƯỚC cả bảng dịch (dữ liệu về sớm hơn
+           script), nên đường này cũng phải chờ `ready()` như ba đường kia — chờ xong mới
+           refit/scan, nếu không ô đó mang chữ Anh vĩnh viễn (bug_004). */
+        ready().then(function (ok) {
+          if (!ok || !onFeaturePage()) return;
+          for (var j = 0; j < changed.length; j += 1) { refitOne(changed[j]); }
+          scan(body);
+        });
       });
     }).observe(body, { childList: true, subtree: true });
   }

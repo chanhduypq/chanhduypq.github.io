@@ -139,19 +139,31 @@
   
 
 
+
+
 <nav class="navbar-shell">
   
   
   <div class="navbar-toggle-row">
-    <button type="button" class="nav-menu-btn" data-bs-toggle="collapse" data-bs-target="#nav-bars"
-            aria-expanded="false" aria-controls="nav-bars">
+    
+    <button type="button" class="nav-menu-btn" data-bs-toggle="collapse" data-bs-target="#nav-bars-math"
+            aria-expanded="false" aria-controls="nav-bars-math">
       <span class="nav-menu-lines" aria-hidden="true"></span>
-      <span class="nav-menu-word">Menu</span>
+      <span class="nav-menu-word">Ứng dụng Toán học</span>
     </button>
+    
+    
+    <button type="button" class="nav-menu-btn nav-menu-btn-right" data-bs-toggle="collapse"
+            data-bs-target="#nav-bars-other" aria-expanded="false" aria-controls="nav-bars-other">
+      <span class="nav-menu-word">Chức năng cao cấp</span>
+      <span class="nav-menu-lines" aria-hidden="true"></span>
+    </button>
+    
   </div>
   
   
-  <div class="nav-bars collapse" id="nav-bars">
+  
+  <div class="nav-bars collapse" id="nav-bars-math">
   
   <div class="navbar-main align-items-center">
     
@@ -267,9 +279,13 @@
     
   </div>
   
+  </div>
   
   
+  
+  <div class="nav-bars collapse" id="nav-bars-other">
   <div class="navbar-other align-items-center">
+    
     <span class="nav-bar-label nav-label-other">Chức năng khác</span>
     
     <link rel="stylesheet" href="/static/menu_danh_gia_con_nguoi.css">
@@ -312,8 +328,8 @@
     <a href="/livestream.html" class="btn btn-outline-danger btn-sm" data-nav="livestream"><i class="fa fa-video-camera nav-icon" aria-hidden="true"></i>Livestream</a>
     
   </div>
-  
   </div>
+  
 </nav>
 
 
@@ -573,7 +589,7 @@
           
           <a class="home-card" href="/document-converter.html">
             <b>PDF ↔ Word</b>
-            <small>Chuyển PDF và Word (.docx) hai chiều, file tối đa 12 MiB. PDF → Word dùng model
+            <small>Chuyển PDF và Word (.docx) hai chiều, File/Tập tin tối đa 12 MiB. PDF → Word dùng mô hình
             thị giác (OCR tiếng Việt hỗ trợ nếu có), mỗi trang có thể mất vài phút; Word → PDF
             dựng lại bằng trình duyệt trên máy.</small>
           </a>
@@ -581,14 +597,14 @@
           
           <a class="home-card" href="/human-assessment.html">
             <b>Đánh giá con người</b>
-            <small>Phân tích nội dung công khai từ Facebook/YouTube/TikTok qua kết nối chính thức, chạy nền có tiến độ và trả nhận xét thận trọng kèm trích dẫn. Cần cấu hình connector tương ứng.</small>
+            <small>Phân tích nội dung công khai từ Facebook/YouTube/TikTok qua kết nối chính thức, chạy nền có tiến độ và trả nhận xét thận trọng kèm trích dẫn. Cần thiết lập kết nối cho nền tảng tương ứng.</small>
           </a>
           
           
           <a class="home-card" href="/document_draft.html"><b>Soạn văn bản</b><small>Dùng mẫu có sẵn hoặc AI tạo bản nháp theo yêu cầu; chỉnh sửa, xem trước và tải Word/PDF.</small></a>
           
           
-          <a class="home-card" href="/me-va-be.html"><b>Mẹ và bé</b><small>Cẩm nang chăm sóc mẹ và trẻ từ 0 đến 18 tuổi, bài viết theo độ tuổi và chatbox AI có cảnh báo y khoa.</small></a>
+          <a class="home-card" href="/me-va-be.html"><b>Mẹ và bé</b><small>Cẩm nang chăm sóc mẹ và trẻ từ 0 đến 18 tuổi, bài viết theo độ tuổi và khung hỏi đáp AI có cảnh báo y khoa.</small></a>
           
           
           <a class="home-card" href="/quan-ly-tai-chinh.html"><b>Quản lý tài chính</b><small>Theo dõi thu chi, ngân sách, tiết kiệm, nợ và quỹ dự phòng cùng Chuyên gia quản lý tài chính AI.</small></a>
@@ -626,7 +642,7 @@
           
           <div class="home-card">
             <b>💬 Trợ giúp</b>
-            <small>Nút ở góc phải chân trang: hỏi cách dùng ứng dụng, trả lời kèm link tới đúng trang.</small>
+            <small>Nút ở góc phải chân trang: hỏi cách dùng ứng dụng, trả lời kèm đường dẫn tới đúng trang.</small>
           </div>
           
           
@@ -652,8 +668,8 @@
       <div class="footer-feedback" id="fb-slot"></div>
       
       <div class="footer-info">
-        <div class="footer-line footer-copyright"><span>Copyright © Trần Công Tuệ</span><img class="footer-avatar" src="/static/images/tran-cong-tue.jpg" alt="Trần Công Tuệ" width="48" height="48"></div>
-        <div class="footer-line">Phone &amp; Zalo: <a href="tel:+84961969489">096 196 9489</a></div>
+        <div class="footer-line footer-copyright"><span>Bản quyền © Trần Công Tuệ</span><img class="footer-avatar" src="/static/images/tran-cong-tue.jpg" alt="Trần Công Tuệ" width="48" height="48"></div>
+        <div class="footer-line">Điện thoại &amp; Zalo: <a href="tel:+84961969489">096 196 9489</a></div>
         <div class="footer-line">Email: <a href="mailto:trancongtue0812@gmail.com">trancongtue0812@gmail.com</a></div>
       </div>
       

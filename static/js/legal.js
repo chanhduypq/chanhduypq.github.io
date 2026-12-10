@@ -518,7 +518,11 @@
       if (mode) mode.checked = false;
       ['legal-loai', 'legal-year-from', 'legal-year-to', 'legal-q'].forEach(function (id) {
         var n = doc.getElementById(id);
-        if (n) n.value = '';
+        if (!n) return;
+        n.value = '';
+        /* select2 vẽ lại chữ trong ô khi nhận `change`. Chỉ gán `.value` thì dữ kiện đã trống
+           mà ô vẫn hiển thị "Nghị định", người dùng tưởng bộ lọc còn tác dụng (bug_008). */
+        n.dispatchEvent(new Event('change', { bubbles: true }));
       });
       closeDetail();
       loadDocuments(false, true);

@@ -139,19 +139,31 @@
   
 
 
+
+
 <nav class="navbar-shell">
   
   
   <div class="navbar-toggle-row">
-    <button type="button" class="nav-menu-btn" data-bs-toggle="collapse" data-bs-target="#nav-bars"
-            aria-expanded="false" aria-controls="nav-bars">
+    
+    <button type="button" class="nav-menu-btn" data-bs-toggle="collapse" data-bs-target="#nav-bars-math"
+            aria-expanded="false" aria-controls="nav-bars-math">
       <span class="nav-menu-lines" aria-hidden="true"></span>
-      <span class="nav-menu-word">Menu</span>
+      <span class="nav-menu-word">Ứng dụng Toán học</span>
     </button>
+    
+    
+    <button type="button" class="nav-menu-btn nav-menu-btn-right" data-bs-toggle="collapse"
+            data-bs-target="#nav-bars-other" aria-expanded="false" aria-controls="nav-bars-other">
+      <span class="nav-menu-word">Chức năng cao cấp</span>
+      <span class="nav-menu-lines" aria-hidden="true"></span>
+    </button>
+    
   </div>
   
   
-  <div class="nav-bars collapse" id="nav-bars">
+  
+  <div class="nav-bars collapse" id="nav-bars-math">
   
   <div class="navbar-main align-items-center">
     
@@ -267,9 +279,13 @@
     
   </div>
   
+  </div>
   
   
+  
+  <div class="nav-bars collapse" id="nav-bars-other">
   <div class="navbar-other align-items-center">
+    
     <span class="nav-bar-label nav-label-other">Chức năng khác</span>
     
     <link rel="stylesheet" href="/static/menu_danh_gia_con_nguoi.css">
@@ -312,8 +328,8 @@
     <a href="/livestream.html" class="btn btn-outline-danger btn-sm" data-nav="livestream"><i class="fa fa-video-camera nav-icon" aria-hidden="true"></i>Livestream</a>
     
   </div>
-  
   </div>
+  
 </nav>
 
 
@@ -487,8 +503,17 @@
   .ps-step-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px }
   .ps-step-link { font-size: .8rem; text-decoration: underline; background: none; border: 0;
                   padding: 0; color: #93c5fd; text-align: left; cursor: pointer }
-  #ps-step-text { white-space: pre-wrap; background: #f9fafb; border-left: 3px solid #a5b4fc;
-                  padding: .45rem .6rem; border-radius: .35rem; font-size: .9rem; margin-bottom: .6rem }
+  /* Nút "Cuộc trò chuyện mới" (gộp hai lối làm lại, 10-12). Sắc TEAL `#0e7490` vì mọi màu khác
+     trong khung này đã có chủ: `#78350f` của "Gửi"/"Áp dụng" (sắc của Tab 3), `#16a34a` của nút gửi
+     trong ô soạn, `#dbeafe`/`#1d4ed8` của hai nút bảng kí hiệu, `#dc2626` của nút xoá, `#0d6efd`
+     của chữ liên kết. Chữ trắng trên `#0e7490` đo 5,6:1, trên nền hover `#155e75` đo 7,4:1 — đều qua
+     sàn 4,5:1. Rê chuột dùng `zoom` đúng như người dùng gọi tên (không phải `transform: scale`):
+     zoom chiếm chỗ thật nên nút giãn ra chứ không đè lên chữ bên cạnh. */
+  #personal-study-chat .ps-new-chat { background: #0e7490; border-color: #0e7490; color: #fff;
+                                      font-weight: 600; cursor: pointer }
+  #personal-study-chat .ps-new-chat:hover,
+  #personal-study-chat .ps-new-chat:focus-visible { background: #155e75; border-color: #155e75;
+                                                   color: #fff; zoom: 1.12 }
 </style>
 
 
@@ -643,20 +668,14 @@
                     id="ps-chat-send">Gửi</button>
           </div>
         </form>
-        <div class="d-flex flex-wrap gap-3">
+        
+        <form method="post" action="/hoc-tap-ca-nhan.html" class="mt-1"
+              id="ps-new-form">
           
-          <form method="post" action="/hoc-tap-ca-nhan.html" class="mt-1"
-                id="ps-new-form">
-            
-            <input type="hidden" name="action" value="cuoc_moi">
-            <button class="btn btn-link btn-sm p-0" type="submit">Cuộc trò chuyện mới</button>
-          </form>
-          
-          <div class="mt-1">
-            <button class="btn btn-link btn-sm p-0" type="button" id="ps-reset-open"
-                    data-bs-toggle="modal" data-bs-target="#ps-reset-modal">Khởi động lại</button>
-          </div>
-        </div>
+          <input type="hidden" name="action" value="cuoc_moi">
+          <button class="btn btn-sm ps-new-chat" type="submit" id="ps-new-chat"
+                  aria-haspopup="dialog" aria-controls="ps-reset-modal">Cuộc trò chuyện mới</button>
+        </form>
         </div>
       </div>
     </div>
@@ -709,7 +728,7 @@
           
           <input type="hidden" name="action" value="khoi_dong_lai">
           <div class="modal-header">
-            <h5 class="modal-title" id="ps-reset-modal-title">Khởi động lại</h5>
+            <h5 class="modal-title" id="ps-reset-modal-title">Cuộc trò chuyện mới</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
           </div>
           <div class="modal-body">
@@ -751,7 +770,6 @@
     // Ba nút đổi cách hỏi/cuộc trò chuyện: JS làm tại chỗ bằng đúng các đường này, không
     // tải lại trang (form POST phía trên vẫn còn cho máy tắt JS).
     setMode: "/hoc-tap-ca-nhan/che-do",
-    newChat: "/hoc-tap-ca-nhan/cuoc-moi",
     restart: "/hoc-tap-ca-nhan/khoi-dong-lai",
     // Tab "Lịch sử trò chuyện": mở lại một cuộc cũ và xoá một cuộc (id 0 thay bằng id thật ở JS).
     openChat: "/hoc-tap-ca-nhan/cuoc/0/mo",
@@ -773,8 +791,8 @@
       <div class="footer-feedback" id="fb-slot"></div>
       
       <div class="footer-info">
-        <div class="footer-line footer-copyright"><span>Copyright © Trần Công Tuệ</span><img class="footer-avatar" src="/static/images/tran-cong-tue.jpg" alt="Trần Công Tuệ" width="48" height="48"></div>
-        <div class="footer-line">Phone &amp; Zalo: <a href="tel:+84961969489">096 196 9489</a></div>
+        <div class="footer-line footer-copyright"><span>Bản quyền © Trần Công Tuệ</span><img class="footer-avatar" src="/static/images/tran-cong-tue.jpg" alt="Trần Công Tuệ" width="48" height="48"></div>
+        <div class="footer-line">Điện thoại &amp; Zalo: <a href="tel:+84961969489">096 196 9489</a></div>
         <div class="footer-line">Email: <a href="mailto:trancongtue0812@gmail.com">trancongtue0812@gmail.com</a></div>
       </div>
       

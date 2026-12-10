@@ -256,7 +256,57 @@
     });
   }
 
+  /* CKEditor tự đặt `left` cho bảng "Xem thêm" theo mép PHẢI của nút, không theo mép màn hình:
+     trên điện thoại 390px bảng hơn 200px rộng bị đẩy tới left ≈ -186px, ô chọn kiểu đoạn văn và
+     mấy nút đầu biến mất khỏi màn (bug_010). Style nội tuyến thì CSS không thắng nổi, nên đo lại
+     và kẹp vào trong vùng nhìn thấy ngay sau lượt bấm.
+     Hai khuôn selector là có chủ ý: đo trên /exam/8798 (màn 474px, 2026-12-10) thì toolbar mang
+     lớp `ck-toolbar_grouping` nhưng KHÔNG có `.ck-toolbar__grouped-dropdown` — bảng nằm thẳng
+     dưới `.ck-dropdown`, nên chỉ bắt khuôn grouped thì mã chạy mà không chạm trang thật. */
+  var clampBound = false;
+
+  function clampOverflowPanels(win) {
+    var width = (win && win.innerWidth) || 0;
+    var panels = document.querySelectorAll(
+      '.ck-toolbar__grouped-dropdown .ck-dropdown__panel,'
+      + ' .ck-toolbar__grouped-dropdown .ck-panel,'
+      + ' .ck-toolbar .ck-dropdown__panel, .ck-toolbar .ck-panel');
+    var moved = 0;
+    for (var i = 0; i < panels.length; i += 1) {
+      var p = panels[i];
+      if (!p.getBoundingClientRect) continue;
+      var r = p.getBoundingClientRect();
+      if (!r.width) continue;                       // bảng đang ẩn: chưa có gì để đo
+      var shift = 0;
+      if (r.left < 4) shift = 4 - r.left;
+      else if (width && r.right > width - 4) shift = (width - 4) - r.right;
+      if (!shift) continue;
+      var cur = parseFloat(p.style.left);
+      p.style.left = ((isNaN(cur) ? r.left : cur) + shift) + 'px';
+      moved += 1;
+    }
+    return moved;
+  }
+
+  /* Điểm nối cho test và cho trang đo lại khi cỡ màn đổi: trả số bảng đã phải dịch. */
+  window.essayClampOverflow = clampOverflowPanels;
+
+  function bindOverflowClamp() {
+    if (clampBound) return;      // script có thể chạy lại sau mỗi mảnh AJAX: một listener là đủ
+    clampBound = true;
+    document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var btn = t && t.closest
+        ? t.closest('.ck-toolbar__grouped-dropdown > .ck-dropdown__button,'
+                    + ' .ck-toolbar .ck-dropdown__button') : null;
+      if (!btn) return;
+      // Bảng dựng SAU lượt bấm, nên đo ở lượt vẽ kế tiếp chứ không đo ngay tại đây.
+      window.setTimeout(clampOverflowPanels, 0);
+    });
+  }
+
   function init() {
+    bindOverflowClamp();
     [].slice.call(document.querySelectorAll('textarea.essay-box, textarea[data-editor-key]'))
       .forEach(function (ta) {
         var key = qidOf(ta);
