@@ -96,10 +96,19 @@
   }
 
   function chatClear(area) {
-    if (window.essayWrite) window.essayWrite(area, "");
-    else area.value = "";
+    editorClear(area);
     var q = quickBox();
     if (q) q.value = "";     // hai ô là MỘT câu hỏi: gửi xong thì xoá cả hai
+    syncBoxLock();
+  }
+
+  /* Chỉ dọn ô soạn thảo — ✕ đỏ của từng ô phải xoá ĐÚNG ô của nó, không được nhân tiện xoá luôn
+     ô kia như lượt gửi xong vẫn làm. */
+  function editorClear(area) {
+    area = area || byId("ps-chat-text");
+    if (!area) return;
+    if (window.essayWrite) window.essayWrite(area, "");
+    else area.value = "";
     chatGrow(area);
   }
 
@@ -122,16 +131,98 @@
      luận trong đề thi, chỉ nút "Gửi" mới nộp. Ở ô trần cũng vậy — `<textarea>` không nộp form
      bằng Enter, và ô này không có `name` nên không có đường nào khác. */
 
-  /* Lúc chờ câu trả lời thì khoá cả ô: `disabled` chỉ chặn được textarea, editor phải chặn
-     bằng isReadOnly — nếu không học sinh gõ tiếp vào chỗ tưởng đã khoá. */
+  /* ---- Hai ô là MỘT câu hỏi: ô nào có chữ thì ô kia nghỉ (yêu cầu 10-12) ----
+
+     Khoá theo NỘI DUNG chứ không theo con trỏ: bấm vào ô rồi chưa gõ gì thì ô kia vẫn gõ được,
+     còn khi đã có chữ thì học sinh không thể vô tình soạn dở hai câu cùng lúc. CKEditor thì khoá
+     bằng cặp `enableReadOnlyMode`/`disableReadOnlyMode` (`disabled` không chạm tới ô đã nâng cấp
+     — xem `setEditorReadOnly`), textarea trần và <input> thì bằng `disabled`.
+
+     `waitLock` ghi lại lượt khoá lúc chờ câu trả lời: nếu không, một lần sync sau đó sẽ mở lại
+     cái ô mà máy chủ đang giữ. */
+  var waitLock = false;
+
+  function boxHasText(area) {
+    if (!area) return false;
+    if (chatEditor) return String(chatText(area) || "").trim().length > 0;
+    return String(area.value || "").trim().length > 0;
+  }
+
+  function markBox(inputId, hasText, off) {
+    var el = byId(inputId);
+    var wrap = el && el.closest ? el.closest(".ps-box") : null;
+    if (!wrap) return;
+    wrap.classList.toggle("ps-has-text", !!hasText);
+    wrap.classList.toggle("ps-box-off", !!off);
+  }
+
+  /* CKEditor 5 bản này CẤM gán thẳng: `editor.isReadOnly = false` bắn CKEditorError
+     "editor-isreadonly-has-no-setter" (đo trên máy thật 10-12), nên khoá/mở phải đi qua cặp
+     API `enableReadOnlyMode`/`disableReadOnlyMode`. Mỗi luật giữ MỘT khoá riêng: CKEditor chỉ
+     mở truly khi không còn khoá nào, nên hết chờ câu trả lời không mở nhầm ô mà học sinh
+     đang gõ dở ở ô kia. */
+  var LOCK_QUICK = "ps-khoa-o-tren";        // ô trên có chữ -> khoá ô soạn thảo (yêu cầu 10-12)
+  var LOCK_WAIT = "ps-khoa-cho-tra-loi";    // đang chờ máy trả lời -> khoá cả hai ô
+
+  function setEditorReadOnly(ed, flag, id) {
+    if (!ed) return;
+    try {
+      if (typeof ed.enableReadOnlyMode === "function" && typeof ed.disableReadOnlyMode === "function") {
+        if (flag) { ed.enableReadOnlyMode(id); } else { ed.disableReadOnlyMode(id); }
+        return;
+      }
+      ed.isReadOnly = !!flag;                       // bản CKEditor không có API khoá: gán thẳng
+    } catch (e) { /* editor đã bị gỡ khỏi trang */ }
+  }
+
+  function syncBoxLock() {
+    if (waitLock) return;
+    var q = quickBox();
+    var area = byId("ps-chat-text");
+    var quickHas = !!(q && String(q.value || "").trim());
+    var editHas = boxHasText(area);
+    if (q) q.disabled = editHas;
+    if (area) area.disabled = quickHas;
+    setEditorReadOnly(chatEditor, quickHas, LOCK_QUICK);
+    markBox("ps-chat-quick", quickHas, editHas);
+    markBox("ps-chat-text", editHas, quickHas);
+  }
+
+  /* Nút ✕ đặt NGOÀI ô nhập (con của `.ps-box`, không phải của <input>) nên ô bị khoá vẫn xoá
+     được — đó chính là lối duy nhất để mở khoá lại ô kia. */
+  function bindBoxRules() {
+    var q = quickBox();
+    var area = byId("ps-chat-text");
+    if (q) q.addEventListener("input", syncBoxLock);
+    if (area) {
+      area.addEventListener("change", syncBoxLock);   // essay_editor báo mỗi lần editor đổi chữ
+      area.addEventListener("input", syncBoxLock);
+    }
+    var qc = byId("ps-quick-clear");
+    if (qc) qc.addEventListener("click", function () {
+      if (q) q.value = "";
+      syncBoxLock();
+      if (q && !q.disabled) q.focus();
+    });
+    var ec = byId("ps-editor-clear");
+    if (ec) ec.addEventListener("click", function () {
+      editorClear(area);
+      syncBoxLock();
+      focusChat();
+    });
+    syncBoxLock();
+  }
+
+  /* Lúc chờ câu trả lời thì khoá cả ô: `disabled` chỉ chặn được textarea, editor phải chặn bằng
+     khoá riêng (`LOCK_WAIT`) — nếu không học sinh gõ tiếp vào chỗ tưởng đã khoá. */
   function setChatLocked(locked) {
+    waitLock = !!locked;
     var area = byId("ps-chat-text");
     if (area) area.disabled = locked;
     var q = quickBox();
     if (q) q.disabled = locked;   // ô nhanh cũng là ô gõ: khoá một chỗ thì phải khoá cả hai
-    if (chatEditor) {
-      try { chatEditor.isReadOnly = locked; } catch (e) { /* editor đã bị gỡ khỏi trang */ }
-    }
+    setEditorReadOnly(chatEditor, locked, LOCK_WAIT);
+    if (!locked) syncBoxLock();
   }
 
   function focusChat() {
@@ -305,6 +396,101 @@
       .replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(+d); });
   }
 
+  /* MathML → LaTeX. Đo trên trình duyệt thật 10-12: Chrome **bỏ** `<annotation encoding=
+     "application/x-tex">` khi copy, nên mã LaTeX gốc không nằm trong clipboard nữa — chỉ còn cây
+     MathML (`<msubsup>`, `<mfrac>`, `<msqrt>`...). Đọc cây đó, đủ kết cấu SGK thường dùng. Phần tử
+     lạ thì lấy chữ bên trong: thà thiếu một lệnh còn hơn mất cả công thức. */
+  function mathmlTex(n) {
+    var tag = String(n.tagName || "").toLowerCase();
+    var ch = [].slice.call(n.childNodes);
+    if (!tag) { return String(n.nodeValue == null ? "" : n.nodeValue); }
+    function arg(i) { return ch[i] ? mathmlTex(ch[i]) : ""; }
+    function inner() { return ch.map(mathmlTex).join(""); }
+    if (tag === "msup") { return arg(0) + "^{" + arg(1) + "}"; }
+    if (tag === "msub") { return arg(0) + "_{" + arg(1) + "}"; }
+    if (tag === "msubsup" || tag === "munderover") { return arg(0) + "_{" + arg(1) + "}^{" + arg(2) + "}"; }
+    if (tag === "munder") { return arg(0) + "_{" + arg(1) + "}"; }
+    if (tag === "mfrac") { return "\\frac{" + arg(0) + "}{" + arg(1) + "}"; }
+    if (tag === "msqrt") { return "\\sqrt{" + inner() + "}"; }
+    if (tag === "mroot") { return "\\sqrt[" + arg(1) + "]{" + arg(0) + "}"; }
+    if (tag === "mtext") { return "\\text{" + inner().trim() + "}"; }
+    if (tag === "mtr") { return ch.map(mathmlTex).join(" & "); }
+    if (tag === "mtable") { return ch.map(mathmlTex).join(" \\\\ "); }
+    if (tag === "mover") {
+      /* Mũi tên trên đầu đoạn thẳng (vectơ) và các dấu áo mũ: KaTeX không tự nhận ký tự. */
+      var acc = { "→": "\\overrightarrow", "⇀": "\\overrightarrow", "\u02C6": "\\hat",
+                  "\u00AF": "\\bar", "\u2219": "\\dot" }[arg(1).trim()];
+      return acc ? acc + "{" + arg(0) + "}" : arg(0);
+    }
+    if (tag === "annotation" || tag === "annotation-xml") { return ""; }
+    if (tag === "mpadded" || tag === "mphantom" || tag === "mspace") { return ""; }
+    if (tag === "mrow" || tag === "math" || tag === "semantics" || tag === "mtd" || tag === "mstyle") {
+      return inner();
+    }
+    return String(n.textContent || "");            // mo/mn/mi và mọi thứ lạ: lấy chữ
+  }
+
+  /* Phần tử chỉ để VẼ công thức thành glyph (không chứa mã nào khác): bỏ sạch khi đã có LaTeX. */
+  var VISUAL_LAYER = ".katex-html, .MathJax_Preview, mjx-html, mjx-chtml, mjx-svg, mjx-assistive-mml, .mq-math-mode";
+
+  /* Copy công thức từ trang web (SGK online, blog toán): thứ học sinh NHÌN thấy thì trình duyệt
+     dán ra từng ký tự MỘT DÒNG — "∫\r\n0\r\n1\r\n(" — và lặp lại vì KaTeX giữ cả bản MathML lẫn
+     bản vẽ. `mathify` cố tình bỏ qua đoạn nhiều dòng (giữ ngắt đoạn), nên CKEditor dán nguyên
+     đống chữ vụn: đúng cái người dùng báo "paste vẫn chưa hoạt động" hôm 10-12.
+     Đường đọc, ưu tiên từ chính xác nhất tới suy lại: (1) mã LaTeX gốc trong
+     `<annotation encoding="application/x-tex">` — trang nào giữ được thì dùng ngay;
+     (2) `<math alttext>`; (3) cây MathML qua `mathmlTex`. Trả "" khi mảnh dán không có công thức
+     nào, để đường chữ thường lo tiếp. */
+  function texFromHtml(html) {
+    if (!html || !/<math|annotation|alttext/i.test(String(html))) return "";
+    var doc;
+    try { doc = new DOMParser().parseFromString(String(html), "text/html"); } catch (e) { return ""; }
+    var host = doc && doc.body;
+    if (!host || !host.querySelectorAll) return "";
+    var found = 0;
+
+    function replaceWhole(node, tex) {
+      var clean = String(tex || "").replace(/\s+/g, " ").replace(/\$/g, "").trim();
+      if (!node || !node.parentNode || !clean) return;
+      node.parentNode.replaceChild(doc.createTextNode("\u0001" + clean + "\u0001"), node);
+      found += 1;
+    }
+    /* Thay cả cụm `.katex`/`mjx-container`, KHÔNG phải mỗi `<math>`: để lại cụm vẽ thì chữ vẫn
+       bị nhân đôi ngay sau công thức. `closest` lấy tổ tiên GẦN NHẤT nên phải thử lớp ngoài
+       trước, `<math>` chỉ là phương án cuối cho trang dán thẳng MathML không có wrapper. */
+    [].slice.call(host.querySelectorAll('annotation[encoding="application/x-tex"]')).forEach(function (an) {
+      if (!an.isConnected) return;                       // cụm cha đã bị thay ở vòng trước
+      replaceWhole(an.closest(".katex, mjx-container") || an.closest("math") || an.parentNode,
+                   an.textContent);
+    });
+    [].slice.call(host.querySelectorAll("math[alttext]")).forEach(function (m) {
+      if (!m.isConnected) return;
+      replaceWhole(m.closest(".katex, mjx-container") || m, m.getAttribute("alttext"));
+    });
+    /* Vòng cuối chạy khi hai vòng trên trắng tay (Chrome cắt mất annotation): dựng LaTeX từ cây
+       MathML rồi bỏ `texify` dịch nốt ký tự thường (∫, ≤, ²) — cùng bộ luật chữ mà ô gõ nhanh
+       đang dùng, nên một biểu thức chỉ có MỘT cách dịch trên trang. */
+    [].slice.call(host.querySelectorAll("math")).forEach(function (m) {
+      if (!m.isConnected) return;                       // cụm cha đã bị thay ở vòng trước
+      var tex = "";
+      try { tex = texify(mathmlTex(m)); } catch (e) { return; }
+      if (!tex) return;
+      replaceWhole(m.closest(".katex, mjx-container") || m, tex);
+    });
+    if (!found) return "";
+    /* Dọn lớp vẽ trên TOÀN mảnh dán: Chrome cắt mất span `.katex` cha khi copy nên glyph nằm ở
+       một nhánh anh-em, không nằm trong `<math>` vừa thay — bỏ bước này thì công thức bị lặp lại
+       thành chữ vụn ngay sau "$...$" (đo trên máy thật 10-12). */
+    [].slice.call(host.querySelectorAll(VISUAL_LAYER)).forEach(function (v) {
+      if (v.parentNode) v.parentNode.removeChild(v);
+    });
+    var out = "";
+    String(host.textContent || "").split("\u0001").forEach(function (chunk, i) {
+      out += i % 2 ? " $" + chunk.trim() + "$ " : chunk.replace(/\u00a0/g, " ");
+    });
+    return out.replace(/\s+/g, " ").trim();
+  }
+
   function attachMathPaste(editor) {
     var root = null;
     try { root = editor.editing.view.getDomRoot(); } catch (e) { return; }
@@ -315,9 +501,11 @@
        clipboardInput — plugin đó còn lo ảnh kéo-thả mà trang này không đụng tới. */
     root.addEventListener("paste", function (event) {
       if (editor.isReadOnly || !event.clipboardData) return;
-      var text = event.clipboardData.getData("text/plain") ||
-                 flatHtml(event.clipboardData.getData("text/html"));   // Word: plain rỗng khi dán công thức
-      var wrapped = mathify(text);
+      var html = event.clipboardData.getData("text/html");
+      /* Mã LaTeX gốc (nếu mảnh dán đến từ trang web có KaTeX/MathJax) thắng mọi đường khác; không
+         có thì mới tới chữ thường: plain text, hoặc HTML làm phẳng — Word dán công thức thường
+         trống plain nên phải đọc html. */
+      var wrapped = texFromHtml(html) || mathify(event.clipboardData.getData("text/plain") || flatHtml(html));
       if (!wrapped) return;
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -328,6 +516,27 @@
         w.insertText(wrapped, pos);
       });
     }, true);
+  }
+
+  /* Cùng bộ luật đọc mã LaTeX, nhưng cho ô CHỮ thường: `<input>` gõ nhanh ở trên và textarea
+     dự phòng khi CKEditor không tải được. Hai ô này không có chỗ vẽ công thức nên chỉ ghi
+     nguyên văn `$...$` — bóng nói và server vẫn hiểu đúng khuôn đó. Chỉ can thiệp khi mảnh dán
+     THẬT sự mang công thức, còn lại mặc định trình duyệt dán chữ. */
+  function attachPlainPaste(el) {
+    if (!el || el.__plainPasteBound) return;
+    el.__plainPasteBound = 1;
+    el.addEventListener("paste", function (event) {
+      if (!event.clipboardData) return;
+      var clean = texFromHtml(event.clipboardData.getData("text/html"));
+      if (!clean) return;
+      event.preventDefault();
+      var val = String(el.value || "");
+      var from = el.selectionStart == null ? val.length : el.selectionStart;
+      var to = el.selectionEnd == null ? val.length : el.selectionEnd;
+      el.value = val.slice(0, from) + clean + val.slice(to);
+      try { el.setSelectionRange(from + clean.length, from + clean.length); } catch (e) { /* input number */ }
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
   }
 
   /* Bản demo vẫn phải HỌC được: khách gõ câu hỏi → câu hỏi đi theo ngả Góp ý (Apps Script ghi
@@ -410,7 +619,7 @@
     });
   }
 
-  /* "AI hỏi trước": máy mở lời. Chữ câu hỏi do server sinh và ĐÃ được cất vào lịch sử ngay lúc đó,
+  /* "Giáo viên hỏi trước": máy mở lời. Chữ câu hỏi do server sinh và ĐÃ được cất vào lịch sử ngay lúc đó,
      nên JS không tự soạn câu nào — tải lại trang vẫn thấy đúng câu máy đã hỏi, và hỏi tiếp thì
      server biết đang ở bậc nào. `open: 1` là tín hiệu duy nhất phân lượt này với một câu hỏi thường. */
   function askOpening() {
@@ -859,6 +1068,7 @@
   function bindQuickBox() {
     var q = quickBox();
     if (!q) return;
+    attachPlainPaste(q);
     q.addEventListener("keydown", function (ev) {
       if (ev.key !== "Enter" || ev.shiftKey) return;
       ev.preventDefault();
@@ -908,8 +1118,9 @@
     var chatForm = byId("ps-chat-form");
     if (chatForm) chatForm.addEventListener("submit", send);
     bindQuickBox();
+    bindBoxRules();
     bindChatActions();
-    /* Cờ `data-ask` do máy chủ đặt ra: chế độ "AI hỏi trước" ĐÃ áp dụng và cuộc còn trắng.
+    /* Cờ `data-ask` do máy chủ đặt ra: chế độ "Giáo viên hỏi trước" ĐÃ áp dụng và cuộc còn trắng.
        Bản demo không có máy chủ nên không xin câu hỏi mở đầu (chặn luôn ở `demoNote`). */
     if (box && box.getAttribute("data-ask") === "1" && !demoNote()) askOpening();
     var okBtn = byId("ps-step-ok");
@@ -920,6 +1131,7 @@
     });
     var area = byId("ps-chat-text");
     if (area) {
+      attachPlainPaste(area);
       area.addEventListener("input", function () { chatGrow(area); });
       chatGrow(area);
       /* essay_editor.js tự gắn nút "Gợi ý ∑": lên thanh CKEditor khi editor dựng xong, lên
@@ -935,6 +1147,7 @@
       chatEditor = d.editor || null;
       if (chatEditor) attachMathPaste(chatEditor);
       if (chatEditor) mountSendButton(chatEditor);
+      syncBoxLock();
       chatGrow(byId("ps-chat-text"));
     });
     if (runningJobs().length) timer = window.setInterval(pollJobs, 5000);

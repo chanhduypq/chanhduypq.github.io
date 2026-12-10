@@ -375,18 +375,23 @@
   /* Vùng hỏi đáp nằm trong khối này và bị ẩn cho tới lúc học sinh bấm "Áp dụng" ở hai nút chọn
      phía trên: chưa chọn cách hỏi thì chưa có gì để gõ. Cùng khuôn cột + gap của khung chat. */
   #ps-chat-main { display: flex; flex-direction: column; gap: 8px }
-  #personal-study-log { max-height: 60vh; overflow-y: auto; border: 1px solid #e5e7eb;
-                        border-radius: 8px; padding: 10px; background: #fff }
+  /* Vùng hiển thị chuyện trò: NỀN ĐEN, CHỮ TRẮNG, thời gian XANH DA TRỜI (yêu cầu người dùng
+     10-12). Ba bong bóng giữ ba nền riêng cho còn phân biệt được vai nói, nhưng mọi cặp nền–chữ
+     đều đã đo tương phản ≥ 7:1; `text-muted` phải thắng bằng `!important` vì Bootstrap 5 đánh
+     dấu !important cho nó (#6c757d trên nền tối chỉ ~3:1). */
+  #personal-study-log { max-height: 60vh; overflow-y: auto; border: 1px solid #1f2937;
+                        border-radius: 8px; padding: 10px; background: #0b1220; color: #fff }
   .ps-msg { margin-bottom: 8px }
   .ps-msg-user { text-align: right }
-  .ps-msg-user .ps-bubble { background: #eef2ff; display: inline-block; padding: 6px 10px;
-                            border-radius: 10px 10px 2px 10px; max-width: 85% }
-  .ps-msg-bot .ps-bubble { background: #f3f4f6; display: inline-block; padding: 6px 10px;
-                           border-radius: 10px 10px 10px 2px; max-width: 85%; text-align: left;
-                           white-space: pre-wrap }
-  .ps-msg-refused .ps-bubble { background: #fef3c7 }
-  .ps-time { font-size: .7rem; color: #6b7280; display: block }
-  .ps-empty { color: #6b7280; font-size: .85rem }
+  .ps-msg-user .ps-bubble { background: #1e3a8a; color: #fff; display: inline-block;
+                            padding: 6px 10px; border-radius: 10px 10px 2px 10px; max-width: 85% }
+  .ps-msg-bot .ps-bubble { background: #1f2937; color: #fff; display: inline-block;
+                           padding: 6px 10px; border-radius: 10px 10px 10px 2px; max-width: 85%;
+                           text-align: left; white-space: pre-wrap }
+  .ps-msg-refused .ps-bubble { background: #78350f }
+  #personal-study-log .ps-bubble.text-muted { color: #cbd5e1 !important }
+  .ps-time { font-size: .7rem; color: #7dd3fc; display: block }
+  .ps-empty { color: #9ca3af; font-size: .85rem }
 
   /* Luật của người dùng (09-12, lượt 2): ô hỏi đáp dùng ĐÚNG bộ soạn thảo của câu tự luận
      trong phòng thi — cùng lớp `essay-box`, cùng CKEditor, cùng nút "Gợi ý ∑", cùng cách lấy
@@ -400,6 +405,23 @@
      Enter là nộp, khỏi phải chạm vào ô công thức. Ô này là <input> trần nên Enter giữ đúng nghĩa
      gốc của nó (nộp form) — khác hẳn CKEditor, nơi Enter vẫn chỉ xuống dòng. */
   .ps-chat-quick { margin-bottom: 8px }
+  /* Hai ô là MỘT câu hỏi (yêu cầu 10-12): ô nào đang có chữ thì ô kia bị khoá, kèm nút ✕ đỏ
+     xoá sạch nội dung ô đó thay vì học sinh phải backspace từng ký tự. Khoá theo NỘI DUNG chứ
+     không theo focus: bấm vào ô rồi chưa gõ gì thì ô kia vẫn dùng được bình thường.
+     ✕ của ô soạn thảo đặt ở GÓC DƯỚI-phải chứ không phải góc trên: góc trên đã chặt cứng nút
+     "Gợi ý ∑" và "Gửi" của thanh công cụ CKEditor. */
+  .ps-box { position: relative }
+  .ps-clear { position: absolute; display: none; width: 22px; height: 22px; padding: 0;
+              border: 0; border-radius: 50%; background: #fff; color: #dc2626; font-size: .875rem;
+              line-height: 22px; text-align: center; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.25) }
+  .ps-clear:hover { background: #fee2e2 }
+  .ps-box-quick .ps-clear { top: 5px; right: 6px }
+  .ps-box-editor .ps-clear { bottom: 6px; right: 8px; z-index: 5 }
+  .ps-box.ps-has-text .ps-clear { display: block }
+  .ps-box-quick.ps-has-text .ps-chat-quick { padding-right: 30px }
+  .ps-box.ps-box-off { opacity: .55 }
+  .ps-box.ps-box-off .ps-chat-quick { background: #f3f4f6; cursor: not-allowed }
+  .ps-box.ps-box-off .ck-editor__editable { background: #f3f4f6 }
   /* Nút "Gửi" đã sang thanh công cụ của CKEditor (bên phải "Gợi ý ∑") nên nút trần trong form
      bị ẩn; nó chỉ hiện lại khi CKEditor không tải được, để học sinh vẫn nộp được câu hỏi. */
   .ps-has-editor #ps-chat-send { display: none }
@@ -407,10 +429,32 @@
     `.ck-reset_all :not(.ck-reset_all-excluded *) { margin:0 }` đặc hiệu hơn (0,2,0) nên một lớp
     `.ps-ck-send` trần (0,1,0) thua — khoảng lề không hiện ra dù CSS đã ghi đúng. */
   .ck.ck-toolbar .ps-ck-send { margin: 0 6px }
-  /* Mỗi bước giải là MỘT link (yêu cầu của người dùng): bấm lên bóng nói, không lên dòng chữ. */
+  /* Hai nút trên thanh công cụ phải RA HAI NÚT, không phải hai chữ trần (yêu cầu người dùng
+     10-12): mỗi nút một nền + một chữ riêng, rê chuột thì phóng lên. `#personal-study-chat`
+     đi đầu vì hai lẽ: da của skin đặt `background`/`color` trên `.ck.ck-button` (0,2,0) nên
+     selector có id mới thắng, và bảng ký hiệu ∑ còn chạy ở trang đề thi + trang quản trị —
+     khoá trong phạm vi trang này thì các chỗ khác nguyên như cũ. */
+  /* `flex: 0 0 auto` + `white-space: nowrap`: thanh công cụ CKEditor CHO PHÉP co nút (mặc định
+     `flex-shrink: 1`, nhãn tràn là `.ck-button__label { overflow: hidden; text-overflow: ellipsis }`)
+     nên ở khung chat hẹp, hai nút bị cắt thành "Gợi ý …" (đo 10-12: ô cần 53 px, hộp chỉ 42).
+     Lề ngang giữ 4px chứ không rộng hơn: đo trên khung 380 px, 8px lề làm tràn thanh 18 px. */
+  #personal-study-chat .ck.ck-toolbar .ms-ck-btn { background: #dbeafe; color: #1d4ed8;
+                                                   border-radius: .4rem; padding: .15rem .25rem;
+                                                   flex: 0 0 auto; white-space: nowrap }
+  #personal-study-chat .ck.ck-toolbar .ps-ck-send { background: #16a34a; color: #fff;
+                                                    border-radius: .4rem; padding: .15rem .25rem;
+                                                    flex: 0 0 auto; white-space: nowrap }
+  /* Skin CKEditor tô chữ qua `.ck-button__label { color: … }` nên màu chữ phải ghi lại ở
+     đúng lớp đó, không thì nhãn vẫn xanh đậm của da mặc định đè lên nền nút. */
+  #personal-study-chat .ck.ck-toolbar .ms-ck-btn .ck-button__label { color: #1d4ed8 }
+  #personal-study-chat .ck.ck-toolbar .ps-ck-send .ck-button__label { color: #fff }
+  #personal-study-chat .ck.ck-toolbar .ms-ck-btn:hover { background: #bfdbfe; transform: scale(1.12) }
+  #personal-study-chat .ck.ck-toolbar .ps-ck-send:hover { background: #15803d; transform: scale(1.12) }
+  /* Mỗi bước giải là MỘT link (yêu cầu của người dùng): bấm lên bóng nói, không lên dòng chữ.
+     Chữ xanh nhạt `#93c5fd` vì link nằm TRONG bong bóng tối của vùng chuyện trò. */
   .ps-step-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px }
   .ps-step-link { font-size: .8rem; text-decoration: underline; background: none; border: 0;
-                  padding: 0; color: #4338ca; text-align: left; cursor: pointer }
+                  padding: 0; color: #93c5fd; text-align: left; cursor: pointer }
   #ps-step-text { white-space: pre-wrap; background: #f9fafb; border-left: 3px solid #a5b4fc;
                   padding: .45rem .6rem; border-radius: .35rem; font-size: .9rem; margin-bottom: .6rem }
 </style>
@@ -543,14 +587,20 @@
         <form method="post" id="ps-chat-form">
           
           
-          <label class="visually-hidden" for="ps-chat-quick">Gõ nhanh một câu hỏi rồi nhấn Enter</label>
-          <input class="form-control form-control-sm ps-chat-quick" type="text"
-                 id="ps-chat-quick" placeholder="Gõ nhanh rồi nhấn Enter" autocomplete="off">
+          <div class="ps-box ps-box-quick">
+            <label class="visually-hidden" for="ps-chat-quick">Gõ nhanh một câu hỏi rồi nhấn Enter</label>
+            <input class="form-control form-control-sm ps-chat-quick" type="text"
+                   id="ps-chat-quick" placeholder="Gõ nhanh rồi nhấn Enter" autocomplete="off">
+            <button class="ps-clear" type="button" id="ps-quick-clear"
+                    title="Xoá hết nội dung ô này" aria-label="Xoá hết nội dung ô gõ nhanh">&#10005;</button>
+          </div>
           <div class="d-flex gap-2">
             
-            <div class="ps-chat-editor">
+            <div class="ps-chat-editor ps-box ps-box-editor">
               <textarea class="essay-box" id="ps-chat-text" data-editor-key="ps-chat"
                         rows="3" placeholder="Câu hỏi của bạn" aria-label="Câu hỏi"></textarea>
+              <button class="ps-clear" type="button" id="ps-editor-clear"
+                      title="Xoá hết nội dung ô này" aria-label="Xoá hết nội dung ô soạn thảo">&#10005;</button>
             </div>
             <button class="btn btn-primary btn-sm align-self-end" type="submit"
                     id="ps-chat-send">Gửi</button>
@@ -625,7 +675,7 @@
             <div class="form-check">
               <input class="form-check-input" type="radio" name="mode" id="ps-reset-ai_hoi"
                      value="ai_hoi" checked>
-              <label class="form-check-label" for="ps-reset-ai_hoi">AI hỏi trước</label>
+              <label class="form-check-label" for="ps-reset-ai_hoi">Giáo viên hỏi trước</label>
             </div>
             
             <div class="form-check">
