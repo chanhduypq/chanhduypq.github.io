@@ -378,20 +378,38 @@
   /* Vùng hiển thị chuyện trò: NỀN ĐEN, CHỮ TRẮNG, thời gian XANH DA TRỜI (yêu cầu người dùng
      10-12). Ba bong bóng giữ ba nền riêng cho còn phân biệt được vai nói, nhưng mọi cặp nền–chữ
      đều đã đo tương phản ≥ 7:1; `text-muted` phải thắng bằng `!important` vì Bootstrap 5 đánh
-     dấu !important cho nó (#6c757d trên nền tối chỉ ~3:1). */
-  #personal-study-log { max-height: 60vh; overflow-y: auto; border: 1px solid #1f2937;
+     dấu !important cho nó (#c6757d trên nền tối chỉ ~3:1).
+     `min-height` là phần người dùng đòi ngày 10-12 ("khung chat nhỏ thế kia à?"): `max-height` một
+     mình nó không đặt sàn, nên một lời ngắn co khung lại đúng bằng vài dòng chữ — học sinh không
+     còn chỗ để đọc. 420 px ≈ năm lượt hỏi/đáp. Trần 68 vh (đo 10-12: màn 1080 px cho ~734 px)
+     vẫn chừa chỗ cho ô gõ và thanh nút bên dưới nên trang không phải cuộn hai lần. */
+  #personal-study-log { min-height: 420px; max-height: 68vh; overflow-y: auto;
+                        border: 1px solid #1f2937;
                         border-radius: 8px; padding: 10px; background: #0b1220; color: #fff }
   .ps-msg { margin-bottom: 8px }
   .ps-msg-user { text-align: right }
-  .ps-msg-user .ps-bubble { background: #1e3a8a; color: #fff; display: inline-block;
-                            padding: 6px 10px; border-radius: 10px 10px 2px 10px; max-width: 85% }
-  .ps-msg-bot .ps-bubble { background: #1f2937; color: #fff; display: inline-block;
-                           padding: 6px 10px; border-radius: 10px 10px 10px 2px; max-width: 85%;
+  /* Bong bóng CHIẾM HẾT chiều ngang khung (yêu cầu người dùng 10-12: "các câu phải kéo dài ra hết
+     chiều ngang của khung chat"). `inline-block` kèm cữ 85 phần trăm co theo chữ nên một lời ngắn
+     bỏ lại dải đen trống bên phải và mắt phải nhảy đi tìm dòng tiếp theo. `block` + `width:100%` cho
+     mọi lời cùng một bề ngang; vai nói vẫn phân biệt bằng NỀN và bằng chiều thẳng chữ (user phải,
+     máy trái) nên không cần giữ `max-width` nữa. `box-sizing: border-box` để `padding` không đẩy
+     bong bóng tràn khỏi khung dọc (`overflow-x` của khung mà bật thì dòng thời gian bị cắt). */
+  .ps-msg .ps-bubble { display: block; width: 100%; max-width: 100%; box-sizing: border-box }
+  .ps-msg-user .ps-bubble { background: #1e3a8a; color: #fff;
+                            padding: 6px 10px; border-radius: 10px 10px 2px 10px }
+  .ps-msg-bot .ps-bubble { background: #1f2937; color: #fff;
+                           padding: 6px 10px; border-radius: 10px 10px 10px 2px;
                            text-align: left; white-space: pre-wrap }
   .ps-msg-refused .ps-bubble { background: #78350f }
   #personal-study-log .ps-bubble.text-muted { color: #cbd5e1 !important }
   .ps-time { font-size: .7rem; color: #7dd3fc; display: block }
   .ps-empty { color: #9ca3af; font-size: .85rem }
+  /* Bảng "Lịch sử trò chuyện": `width: 100%` của Bootstrap ép bảng ĐÚNG bằng khung, còn năm cột
+     (hai cột `text-nowrap`) cần ~464 px — nội dung tràn RA MẶT ngoài ô bảng nên nút "Xóa" rơi vào
+     vùng không cuộn tới được (đo 10-12 ở khung 381 px: mép phải nút 501 px, `scrollWidth` của
+     wrapper vẫn 381). Cho bảng co theo nội dung rồi mới nở đầy khung: chỗ thừa nằm TRONG
+     `.table-responsive` và kéo được thật, màn rộng thì `min-width` đẩy bảng ra hết khung như cũ. */
+  #ps-history .table-responsive table { width: max-content; min-width: 100% }
 
   /* Luật của người dùng (09-12, lượt 2): ô hỏi đáp dùng ĐÚNG bộ soạn thảo của câu tự luận
      trong phòng thi — cùng lớp `essay-box`, cùng CKEditor, cùng nút "Gợi ý ∑", cùng cách lấy
@@ -438,12 +456,26 @@
      `flex-shrink: 1`, nhãn tràn là `.ck-button__label { overflow: hidden; text-overflow: ellipsis }`)
      nên ở khung chat hẹp, hai nút bị cắt thành "Gợi ý …" (đo 10-12: ô cần 53 px, hộp chỉ 42).
      Lề ngang giữ 4px chứ không rộng hơn: đo trên khung 380 px, 8px lề làm tràn thanh 18 px. */
+  /* `cursor: pointer` là bắt buộc chứ không phải chữ thừa: da CKEditor đặt `cursor: default`
+     thẳng trên `.ck.ck-button, a.ck.ck-button` (0,2,0), nên hai nút này — đều là `.ck.ck-button`
+     — hiện MŨI TÊN dù bấm được. Hai nút không có trạng thái nào bị tắt, nên con trỏ bàn tay
+     để trần, không cần nhánh `.ck-disabled`.
+     Cỡ chữ + đệm là phần người dùng đòi ngày 10-12 ("nút gửi quá nhỏ"): da CKEditor để 13px với
+     đệm 2.4px 4px, đo được 31×30 px — một chữ "Gửi" bé hơn cả ô gõ. `font-size: .9375rem` (=15 px) +
+     `padding: .45rem .9rem` + `font-weight: 600` đưa nút lên ~52×34 px. Hai nút là CON TRỰC TIẾP
+     của `.ck.ck-toolbar` (essay_editor.js nối vào sau nhóm mặc định), còn bộ đếm "Xem thêm" chỉ
+     quản nhóm `.ck-toolbar__items` — nên phóng to không làm nút bị dồn vào menu tràn, mà nhóm
+     mặc định tự co (`flex: 0 1 auto`, đo 10-12 ở khung 380 px: hai nút 52+66 px vẫn nguyên). */
   #personal-study-chat .ck.ck-toolbar .ms-ck-btn { background: #dbeafe; color: #1d4ed8;
-                                                   border-radius: .4rem; padding: .15rem .25rem;
-                                                   flex: 0 0 auto; white-space: nowrap }
+                                                   border-radius: .45rem; padding: .45rem .9rem;
+                                                   font-size: .9375rem; font-weight: 600;
+                                                   flex: 0 0 auto; white-space: nowrap;
+                                                   cursor: pointer }
   #personal-study-chat .ck.ck-toolbar .ps-ck-send { background: #16a34a; color: #fff;
-                                                    border-radius: .4rem; padding: .15rem .25rem;
-                                                    flex: 0 0 auto; white-space: nowrap }
+                                                    border-radius: .45rem; padding: .45rem .9rem;
+                                                    font-size: .9375rem; font-weight: 600;
+                                                    flex: 0 0 auto; white-space: nowrap;
+                                                    cursor: pointer }
   /* Skin CKEditor tô chữ qua `.ck-button__label { color: … }` nên màu chữ phải ghi lại ở
      đúng lớp đó, không thì nhãn vẫn xanh đậm của da mặc định đè lên nền nút. */
   #personal-study-chat .ck.ck-toolbar .ms-ck-btn .ck-button__label { color: #1d4ed8 }
@@ -497,6 +529,11 @@
     <li class="nav-item" role="presentation">
       <button class="nav-link" id="ps-tab-chat" data-bs-toggle="tab" data-bs-target="#ps-chat"
               type="button" role="tab">Hỏi đáp Toán</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="ps-tab-history" data-bs-toggle="tab"
+              data-bs-target="#ps-history" type="button" role="tab">
+        Lịch sử trò chuyện (0)</button>
     </li>
   </ul>
 
@@ -623,6 +660,13 @@
         </div>
       </div>
     </div>
+
+    
+    <div class="tab-pane fade" id="ps-history" role="tabpanel" aria-labelledby="ps-tab-history">
+      
+      <p class="ps-empty">Chưa có cuộc trò chuyện nào. Sang tab "Hỏi đáp Toán" để hỏi câu đầu tiên.</p>
+      
+    </div>
   </div>
 
   
@@ -709,6 +753,9 @@
     setMode: "/hoc-tap-ca-nhan/che-do",
     newChat: "/hoc-tap-ca-nhan/cuoc-moi",
     restart: "/hoc-tap-ca-nhan/khoi-dong-lai",
+    // Tab "Lịch sử trò chuyện": mở lại một cuộc cũ và xoá một cuộc (id 0 thay bằng id thật ở JS).
+    openChat: "/hoc-tap-ca-nhan/cuoc/0/mo",
+    deleteChat: "/hoc-tap-ca-nhan/cuoc/0/xoa",
     // Nhãn nhánh Toán bằng tiếng Việt cho bóng nói vừa gửi (JS không được tự dịch).
     branches: {"": "", "dai_so": "\u0110\u1ea1i s\u1ed1", "hinh_hoc": "H\u00ecnh h\u1ecdc", "ngoai_toan": "Ngo\u00e0i To\u00e1n"}
   };

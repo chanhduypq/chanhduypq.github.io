@@ -26,7 +26,9 @@
     btn.type = "button";
     btn.className = "ps-step-link";
     btn.setAttribute("data-step-text", step.text || "");
-    var label = "Bước " + step.n;
+    // "Bước" (bài giải) hay "Ý" (lý thuyết) do server quyết theo LUẬT NHÃN MỤC, JS chỉ in lại;
+    // thiếu `prefix` (lời cũ đã cất trong DB) thì về "Bước" đúng như trang Jinja làm.
+    var label = (step.prefix || "Bước") + " " + step.n;
     var preview = String(step.label || step.text || "").replace(/\s+/g, " ").trim();
     btn.textContent = preview ? label + " · " + preview : label;
     return btn;
@@ -1111,6 +1113,187 @@
     if (form) form.classList.add("ps-has-editor");
   }
 
+  /* ---- Tab "Lịch sử trò chuyện" (yêu cầu người dùng 10-12) ----
+
+     Máy chủ in ra MỌI cuộc của máy này; bộ lọc THEO NGÀY / THEO TUẦN / THEO THÁNG chạy bằng JS
+     trên đúng danh sách đó, nên bản Pages không có máy chủ vẫn lọc được y như trong ứng dụng.
+     Tuần tính từ THỨ HAI (lịch Việt Nam), tháng in "Tháng MM/YYYY". Hàng thiếu `data-nc` (DB không
+     có mốc) thành nhóm "Chưa rõ ngày" ở cuối danh sách — thà nhóm riêng còn hơn biến mất. */
+  function hsRows() {
+    return [].slice.call(document.querySelectorAll("#ps-hs-body tr[data-chat]"));
+  }
+
+  function hsDate(iso) {
+    var d = new Date(String(iso || "") + "T00:00:00");
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function hsDmy(d) {
+    return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear();
+  }
+
+  function hsKey(mode, iso) {
+    if (mode === "all") return "all";
+    if (mode === "month") return String(iso || "").slice(0, 7);
+    if (mode !== "week") return String(iso || "");
+    var d = hsDate(iso);
+    if (!d) return "";
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));      // lùi về thứ Hai
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+
+  function hsLabel(mode, key) {
+    if (mode === "all") return "Tất cả";
+    if (!key) return "Chưa rõ ngày";
+    if (mode === "month") return "Tháng " + key.slice(5, 7) + "/" + key.slice(0, 4);
+    var d = hsDate(key);
+    if (!d) return key;
+    if (mode === "day") return "Ngày " + hsDmy(d);
+    var end = new Date(d.getTime());
+    end.setDate(end.getDate() + 6);
+    return "Tuần " + hsDmy(d) + " – " + hsDmy(end);
+  }
+
+  function hsApply() {
+    var modeSel = byId("ps-hs-mode"), valSel = byId("ps-hs-value");
+    if (!modeSel) return;
+    var mode = modeSel.value;
+    var want = valSel ? valSel.value : "";
+    var shown = 0;
+    hsRows().forEach(function (tr) {
+      var hit = mode === "all" || hsKey(mode, tr.getAttribute("data-nc") || "") === want;
+      tr.hidden = !hit;
+      if (hit) shown += 1;
+    });
+    var count = byId("ps-hs-count");
+    if (count) count.textContent = shown + " cuộc";
+    var none = byId("ps-hs-none");
+    if (none) none.hidden = shown > 0;
+    var tbl = byId("ps-hs-body");
+    if (tbl && tbl.closest) tbl.closest("table").hidden = shown === 0;
+  }
+
+  function hsFill() {
+    var modeSel = byId("ps-hs-mode"), valSel = byId("ps-hs-value");
+    if (!modeSel || !valSel) return;
+    var mode = modeSel.value;
+    var counts = {}, order = [];
+    hsRows().forEach(function (tr) {
+      var k = hsKey(mode, tr.getAttribute("data-nc") || "");
+      if (!counts.hasOwnProperty(k)) { counts[k] = 0; order.push(k); }
+      counts[k] += 1;
+    });
+    // Mốc "YYYY..." xếp chữ số đúng thứ tự thời gian; hàng thiếu mốc để xuống cuối chứ không mất.
+    var list = order.filter(Boolean).sort().reverse();
+    if (order.indexOf("") >= 0) list.push("");
+    while (valSel.firstChild) valSel.removeChild(valSel.firstChild);
+    list.forEach(function (k) {
+      var opt = document.createElement("option");
+      opt.value = k;
+      opt.textContent = hsLabel(mode, k) + " (" + counts[k] + ")";
+      valSel.appendChild(opt);
+    });
+    valSel.disabled = list.length < 2;
+    if (list.length) valSel.value = list[0];
+    hsApply();
+  }
+
+  /* Nhãn tab do Jinja in ra một lần lúc tải trang, nên xoá cuộc ngay trên trang thì con số ấy lệch
+     khỏi danh sách. Viết lại đúng bằng số hàng còn lại trong bảng — đếm hàng chứ không trừ một, vì
+     hàng có thể đã bị gỡ bằng tay ở lượt trước. */
+  function hsTabCount() {
+    var tab = byId("ps-tab-history");
+    if (!tab) return;
+    var label = tab.textContent.replace(/\s*\([^)]*\)\s*$/, "").trim();
+    tab.textContent = label + " (" + hsRows().length + ")";
+  }
+
+  /* Mở lại một cuộc cũ: khung chuyện trò vẽ lại từ lịch sử máy chủ gửi về, đúng khuôn bóng nói của
+     lượt vừa gửi — không hai cách trình bày cho cùng một lời. Mốc thời gian do Python `fmt_time`
+     định dạng sẵn trong `/cuoc/<id>/mo`, JS không tự đoán format ngày giờ của máy chủ. */
+  function renderHistory(list) {
+    if (!log) return;
+    [].slice.call(log.querySelectorAll(".ps-msg")).forEach(function (node) { node.remove(); });
+    clearEmpty();
+    var rows = list || [];
+    rows.forEach(function (m) {
+      var node = bubble(m.role, m.content || "", m.refused, m.branch, m.steps);
+      var stamp = node.querySelector(".ps-time");
+      var label = (urls.branches || {})[m.branch || ""] || "";
+      if (stamp && m.time) stamp.textContent = m.time + (label ? " · " + label : "");
+      log.appendChild(node);
+    });
+    if (!rows.length) resetLog("");
+    scrollDown();
+  }
+
+  function showChatTab() {
+    var tab = byId("ps-tab-chat");
+    if (!tab) return;
+    if (window.bootstrap && window.bootstrap.Tab) window.bootstrap.Tab.getOrCreateInstance(tab).show();
+    else tab.click();
+  }
+
+  function hsPost(url, button, done) {
+    var demo = demoNote();
+    if (demo) { showDemoNote(demo); return; }      // bản Pages không có máy chủ để mở/xoá cuộc
+    if (!url || !box) return;
+    button.disabled = true;
+    fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
+      credentials: "same-origin", body: "{}"
+    }).then(function (resp) { return resp.json().catch(function () { return { ok: false }; }); })
+      .then(function (data) {
+        button.disabled = false;
+        if (!data || !data.ok) {
+          chatNotice((data && data.message) || "Hệ thống chưa mở được cuộc này.", true);
+          return;
+        }
+        done(data);
+      })
+      .catch(function () {
+        button.disabled = false;
+        chatNotice("Không mở được cuộc trò chuyện. Kiểm tra kết nối rồi thử lại.", true);
+      });
+  }
+
+  function bindHistory() {
+    var modeSel = byId("ps-hs-mode");
+    if (!modeSel) return;
+    var valSel = byId("ps-hs-value");
+    modeSel.addEventListener("change", hsFill);
+    if (valSel) valSel.addEventListener("change", hsApply);
+    hsFill();
+    document.addEventListener("click", function (ev) {
+      var t = ev.target;
+      if (!t || !t.classList) return;
+      var id = t.getAttribute("data-id");
+      if (!id) return;
+      if (t.classList.contains("ps-hs-open")) {
+        hsPost((urls.openChat || "").replace(/\/0\/mo$/, "/" + id + "/mo"), t, function (data) {
+          box.setAttribute("data-chat", String(data.chat_id || id));
+          renderHistory(data.messages);
+          syncMode(data.mode);
+          showChatTab();
+          chatNotice(data.notice || "", false);
+        });
+      } else if (t.classList.contains("ps-hs-del")) {
+        hsPost((urls.deleteChat || "").replace(/\/0\/xoa$/, "/" + id + "/xoa"), t, function () {
+          var row = document.querySelector('#ps-hs-body tr[data-chat="' + id + '"]');
+          if (row) row.remove();
+          if (box && String(box.getAttribute("data-chat") || "") === String(id)) {
+            box.setAttribute("data-chat", "");
+            resetLog("Cuộc vừa xoá đang mở; bấm \"Cuộc trò chuyện mới\" để hỏi tiếp.");
+          }
+          hsFill();
+          hsTabCount();
+          chatNotice("Đã xoá cuộc trò chuyện.", false);
+        });
+      }
+    });
+  }
+
   function boot() {
     urls = window.PERSONAL_STUDY || {};
     box = byId("personal-study-chat");
@@ -1120,6 +1303,7 @@
     bindQuickBox();
     bindBoxRules();
     bindChatActions();
+    bindHistory();
     /* Cờ `data-ask` do máy chủ đặt ra: chế độ "Giáo viên hỏi trước" ĐÃ áp dụng và cuộc còn trắng.
        Bản demo không có máy chủ nên không xin câu hỏi mở đầu (chặn luôn ở `demoNote`). */
     if (box && box.getAttribute("data-ask") === "1" && !demoNote()) askOpening();
