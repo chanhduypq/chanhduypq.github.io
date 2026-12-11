@@ -382,7 +382,7 @@
             clearStatus();
             return;
           }
-          if (!data.ok) {
+          if (data.ok === false) {
             /* Bài đăng và lịch sử giữ nguyên như lối cũ: chỉ in chữ lỗi, không đụng `renderDraft`. */
             var why = data.message || 'Chưa trả lời được lượt này. Thử lại sau.';
             paint(why);

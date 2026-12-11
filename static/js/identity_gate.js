@@ -33,6 +33,14 @@
     need_one: 'Bạn nhập giúp em số điện thoại HOẶC email nhé.'
   };
 
+  /* Chỗ gọi truyền KHOÁ NỘI BỘ (`'ai'`, `'database'`) để đánh dấu vì sao bị hỏi. Khóa ấy tuyệt đối
+     không được in ra: khách đọc "Bạn vừa chọn: ai" thì chỉ thấy chữ lạ. Tra ở đây một chỗ duy nhất
+     để thêm lối hỏi mới không phải sửa câu chữ ở từng tệp. */
+  var REASONS = {
+    ai: 'một chức năng cần trí tuệ nhân tạo',
+    database: 'một việc đụng tới dữ liệu'
+  };
+
   function demo() {
     return !!global.DEMO_TRACKING_URL;
   }
@@ -167,7 +175,7 @@
     if (reason) {
       var why = document.createElement('p');
       why.className = CLASS + '-why';
-      why.textContent = 'Bạn vừa chọn: ' + reason;
+      why.textContent = 'Bạn vừa chọn: ' + (REASONS[reason] || 'một chức năng trên ứng dụng');
       card.appendChild(why);
     }
 

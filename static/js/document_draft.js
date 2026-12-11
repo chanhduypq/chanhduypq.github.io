@@ -128,13 +128,16 @@
         onDone: function (text, meta) {
           finish();
           var data = meta || {};
-          if (!data.ok) {
+          if (data.ok === false) {
             /* Trả lời hỏng thì đừng để bóng nói treo câu "đang suy nghĩ": in thẳng lời báo lỗi. */
             paint(data.message || 'Chưa nhận được trả lời. Thử lại sau.');
             setStatus(data.message || 'Chưa nhận được trả lời. Thử lại sau.', 'danger');
             return;
           }
-          var answer = data.answer || 'Chưa có câu trả lời.';
+          /* Cầu nối Pages kết thúc bằng khung `done` RỖNG (`ai_stream.js` đặt `meta = {}`), không có
+             `ok`/`answer` như route Flask — lấy `text` của luồng, nếu không thì câu trả lời vừa hiện
+             từng chữ bị đè mất. Route thật vẫn ưu tiên `answer` vì chữ ấy máy chủ đã chuẩn hoá. */
+          var answer = data.answer || text || 'Chưa có câu trả lời.';
           paint(answer);
           chatHistory.push({role: 'user', content: question});
           chatHistory.push({role: 'assistant', content: answer});
