@@ -1,5 +1,5 @@
 /* ==========================================================================
-   feature_select2.js — mọi ô chọn trên trang "Chức năng khác" phải là select2
+   feature_select2.js — mọi ô chọn trên trang "Chức năng cao cấp" phải là select2
 
    Vì sao cần file này: select2 tự host (`static/select2/`) nhưng trước đây chỉ được nạp
    ở hai mảnh riêng (trang làm bài và Quản lý câu hỏi). Trang chức năng không nạp nên

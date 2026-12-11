@@ -301,7 +301,7 @@ window.escapeHtml = escapeHtml;
    Trả về '' khi chuỗi không an toàn: chỗ gọi ẩn liên kết/ảnh thay vì mở một URL
    mà trình duyệt sẽ chạy. Trả về chuỗi đã cắt khoảng thừa ở hai đầu khi an toàn.
    common.js nap ở base/head.html TRƯỚC mọi script module nên window.safeHref
-   dùng được cho cả trang core lẫn "Chức năng khác".
+   dùng được cho cả trang core lẫn "Chức năng cao cấp".
 ----------------------------------------------------------------------- */
 var SAFE_HREF_SCHEMES = ['http', 'https', 'mailto', 'tel'];
 

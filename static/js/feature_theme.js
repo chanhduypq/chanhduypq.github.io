@@ -1,5 +1,5 @@
 /* ==========================================================================
-   feature_theme.js — đổi ảnh nền của dải nhận diện theo trang "Chức năng khác"
+   feature_theme.js — đổi ảnh nền của dải nhận diện theo trang "Chức năng cao cấp"
 
    Vì sao cần: dải nền nằm NGOÀI #page-body (base.html) để một lượt AJAX đổi trang không
    xoá mất nó — nhưng cũng vì đứng ngoài nên nó không tự đổi theo trang mới. Server đã vẽ
@@ -30,7 +30,7 @@
     }
   }
 
-  /* Khóa của 13 trang "Chức năng khác" do base.html in ra từ MANIFEST (bar == 'other').
+  /* Khóa của 13 trang "Chức năng cao cấp" do base.html in ra từ MANIFEST (bar == 'other').
      Thiếu bảng thì coi như không trang nào là trang chức năng -> hue không đổi, an toàn. */
   function readKeys() {
     var node = document.getElementById(KEYS_ID);

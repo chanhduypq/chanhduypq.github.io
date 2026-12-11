@@ -348,7 +348,7 @@ select.stage-3 { background-color: var(--stage-3); }
 .stage-select option.stage-2 { background: var(--stage-2); color: #fff; }
 .stage-select option.stage-3 { background: var(--stage-3); color: #fff; }
 
-/* ---- Dải nhận diện của 13 trang "Chức năng khác" ----
+/* ---- Dải nhận diện của 13 trang "Chức năng cao cấp" ----
    Mỗi trang một ảnh nền SVG vẽ theo đúng biểu tượng nút menu (ô sổ cho tài chính, sóng phát
    cho livestream, hàng cột cho luật sư…), dựng bởi tools/build_feature_themes.py và nằm trong
    static của chính module để đóng gói riêng module vẫn mang theo nền. Cùng khuôn với khối nhận
@@ -894,7 +894,7 @@ option, .dropdown-item {
   .navbar-middle .nav-help, .navbar-middle .nav-home { font-size: 0.9rem; }
 }
 
-/* ---- Thanh menu thứ hai: "Chức năng khác" ----
+/* ---- Thanh menu thứ hai: "Chức năng cao cấp" ----
    Cùng bố cục flex với thanh trên nhưng nền xám nhạt và vạch ngăn ở mép trên để đọc ra
    hai thanh riêng biệt. Nhãn .nav-bar-label đứng đầu mỗi thanh nói rõ thanh đó dành cho
    nhóm chức năng nào. Cả ba thanh đều cuộn theo tài liệu nên common.js đo chung vào
@@ -961,7 +961,7 @@ option, .dropdown-item {
 /* ---- Mobile: menu truyền thống — một nút gạch ngang, bấm là xổ (luật 09-12) -----------
    Thay luật 06-12 ("mỗi thanh là một dải lướt, đúng 3 menu mỗi màn"). Dải lướt bắt người dùng
    đoán còn gì bên phải mép màn hình và không hề báo là vuốt được; trên màn điện thoại ba thanh
-   (thanh toán học + thanh hướng dẫn + 13 mục "Chức năng khác") nằm kín trong khối đỉnh dính màn
+   (thanh toán học + thanh hướng dẫn + 13 mục "Chức năng cao cấp") nằm kín trong khối đỉnh dính màn
    nên chỗ đọc bài bị ăn gần phân nửa. Hai việc gom một lượt: menu thôi dính đỉnh (xem
    `.site-top` ở trên) và menu xếp lại thành danh sách dọc sau một nút bấm.
 
