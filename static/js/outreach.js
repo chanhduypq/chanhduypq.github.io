@@ -43,7 +43,7 @@
   }
   function demoRefused() {
     return {status: 200, data: {ok: false, error: 'demo_static',
-      message: 'Bản demo chỉ hiển thị giao diện; việc lưu dữ liệu chạy trong ứng dụng.'}};
+      message: 'Trang web này chỉ hiển thị giao diện; việc lưu dữ liệu chạy trong ứng dụng.'}};
   }
   function get(url) {
     if (demo()) return Promise.resolve(demoEmpty());
@@ -440,7 +440,7 @@
     });
 
     if (demo()) {
-      setStatus('Bản demo chỉ hiển thị giao diện; dữ liệu và việc lưu chạy trong ứng dụng.', 'info');
+      setStatus('Trang web này chỉ hiển thị giao diện; dữ liệu và việc lưu chạy trong ứng dụng.', 'info');
     }
     loadContacts();
     loadSegments();

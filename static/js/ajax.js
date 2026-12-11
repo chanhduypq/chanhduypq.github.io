@@ -511,7 +511,7 @@
     if (!note) {
       note = document.createElement('p');
       note.className = 'demo-form-note small text-muted mt-2 mb-0';
-      note.textContent = 'Bộ lọc này chưa chạy trên bản demo.';
+      note.textContent = 'Bộ lọc này chưa chạy trên trang web này.';
       form.appendChild(note);
     }
     note.hidden = false;

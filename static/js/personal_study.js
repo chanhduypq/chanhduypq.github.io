@@ -645,8 +645,51 @@
   /* MỘT lượt tới /hoi rồi điền bóng nói chờ. Ô gõ và hộp thoại bước giải đi chung lối này:
      server trả `question` (câu hỏi thật sự đã cất, do hệ thống soạn khi người dùng chỉ bấm link)
      nên JS không chép lại bất kỳ nhãn nào — hai bản cùng một chữ thế nào cũng lệch. */
+  /* Trang web tĩnh hỏi thẳng cầu nối AI (`static/js/demo_ai.js`) thay vì POST `/hoi`: Pages không
+     có máy chủ Flask, còn cầu nối thì chỉ nói chuyện tự do — không cất lịch sử, không gắn link
+     từng bước. Vì vậy lời dẫn lấy từ `ai-prompts.json` (bộ xuất trang chép nguyên chữ của
+     `personal_chat.SYSTEM_TUTOR`), chữ dẫn trên trang web và trong ứng dụng là MỘT bản.
+     `restore` bắt buộc gọi ở MỌI nhánh thoát: nó là chỗ mở khoá ô gõ. */
+  function demoAsk(question, pending, restore) {
+    var target = pending && pending.querySelector(".ps-bubble");
+    if (!target) {
+      if (restore) restore();
+      return;
+    }
+    target.classList.remove("text-muted");
+    window.DemoAI.ask(question, function (full) {
+      target.textContent = full;
+      mathIn(target);
+      scrollDown();
+    }, function (full) {
+      var stamp = pending.querySelector(".ps-time");
+      if (stamp && !full) stamp.textContent = nowText();
+      if (restore) restore();
+    }, function (code, detail) {
+      target.textContent = detail || "Máy chưa trả lời được. Bạn thử lại sau nhé.";
+      mathIn(target);
+      if (restore) restore();
+    });
+  }
+
   function postAsk(payload, pending, mine, restore) {
     payload.chat_id = parseInt(box.getAttribute("data-chat") || "0", 10) || 0;
+    /* Có cầu nối AI thì đi cầu nối; trang tĩnh chưa nối (thiếu window.DEMO_AI_PROXY_URL) thì rơi
+       xuống lối cũ để `AIWait` còn nói đúng sự thật. */
+    if (window.DemoAI && window.DemoAI.online()) {
+      var asked = payload.text || (payload.step && payload.step.text) || "";
+      if (asked) {
+        demoAsk(asked, pending, restore);
+      } else {
+        var only = pending && pending.querySelector(".ps-bubble");
+        if (only) {
+          only.classList.remove("text-muted");
+          only.textContent = "Bạn gõ câu hỏi vào ô bên dưới rồi gửi, em trả lời ngay.";
+        }
+        if (restore) restore();
+      }
+      return;
+    }
     window.AIWait.show();
     fetch(box.getAttribute("data-url"), {
       method: "POST",

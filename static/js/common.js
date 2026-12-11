@@ -884,7 +884,7 @@ function startSSE(url, box, btn, doneLabel, doneSuffix, onDone, onMeta) {
       var isStaticSite = window.location.hostname.includes('github.io') || 
                          window.location.hostname.includes('githubusercontent.com');
       var errorMsg = isStaticSite 
-        ? '❌ Tính năng AI không khả dụng trên trang demo tĩnh. Vui lòng sử dụng ứng dụng đầy đủ để trải nghiệm đầy đủ các tính năng AI.'
+        ? '❌ Tính năng AI chạy trong ứng dụng cài trên máy tính, trang web này không gọi được máy chủ.'
         : '❌ ' + (window.AIWait ? window.AIWait.OFFLINE_TEXT
                                  : 'Hệ thống trợ giúp đang tạm nghỉ. Bạn thử lại sau vài phút nhé.');
       /* textContent chứ không innerHTML: errorMsg là chuỗi nối, nên nếu một nhánh

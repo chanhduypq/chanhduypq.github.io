@@ -286,7 +286,7 @@
           /* Bản demo tĩnh chưa kèm ảnh trang sách (118 MB): vẽ ảnh sẽ thành hàng loạt
              khung vỡ, nên báo rõ một dòng thay thế. */
           images.appendChild(el('p', 'text-muted small mb-0',
-                                 'Bản demo chưa kèm ảnh trang sách, chỉ có toàn văn chữ.'));
+                                 'Trang web này chưa kèm ảnh trang sách, chỉ có toàn văn chữ.'));
         } else {
           m.images.forEach(function (name, i) {
             var img = doc.createElement('img');
@@ -456,7 +456,7 @@
     if (!sel || meritOptionsDone || meritOptionsBusy) return null;
     if (demoStatic()) {
       meritOptionsDone = true;
-      setStatus('Bản demo chưa kèm danh sách Vị có công; toàn văn và ảnh tư liệu vẫn xem ' +
+      setStatus('Trang web này chưa kèm danh sách Vị có công; toàn văn và ảnh tư liệu vẫn xem ' +
                 'được bình thường.', 'warning');
       return null;
     }
@@ -499,7 +499,7 @@
     if (figuresDone || figuresBusy) return null;
     if (demoStatic()) {
       figuresDone = true;
-      setStatus('Bản demo chưa kèm danh sách nhân vật. Toàn văn và ảnh từng tư liệu vẫn xem ' +
+      setStatus('Trang web này chưa kèm danh sách nhân vật. Toàn văn và ảnh từng tư liệu vẫn xem ' +
                 'được ở tab "Chủ đề".', 'warning');
       return null;
     }
@@ -563,7 +563,7 @@
     var box = doc.getElementById('history-figure-detail');
     if (!key) { if (box) box.hidden = true; return; }
     if (demoStatic()) {
-      setStatus('Bản demo chưa kèm hồ sơ từng nhân vật.', 'warning');
+      setStatus('Trang web này chưa kèm hồ sơ từng nhân vật.', 'warning');
       return;
     }
     clearStatus();
@@ -704,7 +704,7 @@
      waitMore: 'Đang nạp thêm những Vị có công với Tổ Quốc.',
      empty: 'Không tìm thấy ai được tài liệu xưng tụng trong bộ lọc này. Thử giảm số lần ' +
             'được chép, bỏ nhóm lời lẽ hoặc đổi khoảng năm.',
-     demo: 'Bản demo chưa kèm bảng tra cứu người có công. Toàn văn và ảnh từng tư liệu vẫn ' +
+     demo: 'Trang web này chưa kèm bảng tra cứu người có công. Toàn văn và ảnh từng tư liệu vẫn ' +
            'xem được ở tab "Chủ đề".',
      fail: 'Không tải được danh sách những Vị có công.',
      fields: [{id: 'history-merit-cue', name: 'cue', def: 'all'},
@@ -720,7 +720,7 @@
      waitMore: 'Đang nạp thêm kết quả.',
      empty: 'Không có người nào bị tài liệu gán chữ ấy trong bộ lọc này. Thử giảm số lần bị ' +
             'chép, đổi nhóm lời lẽ hoặc bỏ khoảng năm.',
-     demo: 'Bản demo chưa kèm bảng tra cứu này. Toàn văn và ảnh từng tư liệu vẫn xem được ở ' +
+     demo: 'Trang web này chưa kèm bảng tra cứu này. Toàn văn và ảnh từng tư liệu vẫn xem được ở ' +
            'tab "Chủ đề".',
      fail: 'Không tải được danh sách người bị tài liệu gán chữ phản quốc.',
      fields: [{id: 'history-traitor-q', name: 'q'},
@@ -737,7 +737,7 @@
      waitMore: 'Đang nạp thêm mốc thời gian.',
      empty: 'Chưa có mốc nào khớp bộ lọc. Khoảng năm chỉ áp dụng cho mốc ghi năm dương lịch ' +
             '— thử bỏ khoảng năm hoặc đổi cách ghi thời gian.',
-     demo: 'Bản demo chưa kèm bảng mốc thời gian. Toàn văn và ảnh từng tư liệu vẫn xem được ' +
+     demo: 'Trang web này chưa kèm bảng mốc thời gian. Toàn văn và ảnh từng tư liệu vẫn xem được ' +
            'ở tab "Chủ đề".',
      fail: 'Không tải được các mốc thời gian.',
      fields: [{id: 'history-time-q', name: 'q'},
@@ -754,7 +754,7 @@
      waitMore: 'Đang nạp thêm sự kiện.',
      empty: 'Chưa tìm thấy sự kiện nào khớp bộ lọc. Hãy thử chữ khác, bỏ ô "Nơi xảy ra" ' +
             '(nhiều sự kiện không được sách ghi nơi chốn) hoặc đổi loại sự kiện.',
-     demo: 'Bản demo chưa kèm bảng sự kiện. Toàn văn và ảnh từng tư liệu vẫn xem được ở ' +
+     demo: 'Trang web này chưa kèm bảng sự kiện. Toàn văn và ảnh từng tư liệu vẫn xem được ở ' +
            'tab "Chủ đề".',
      fail: 'Không tải được danh sách sự kiện.',
      fields: [{id: 'history-event-q', name: 'q'},

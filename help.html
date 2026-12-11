@@ -29,6 +29,8 @@
   <script src="/static/js/ajax.js"></script>
   
   <script src="/static/js/ai_wait.js"></script>
+  
+  <script src="/static/js/demo_ai.js"></script>
   <script src="/static/js/personal_study.js"></script><link rel="stylesheet" href="/static/css/learning.css">
 <script src="/static/js/learning.js"></script>
 <script src="/static/js/nav_activity.js"></script><link rel="stylesheet" href="/static/css/admin_shell.css">
@@ -44,7 +46,8 @@
 <script id="demo-img-guard-js">document.addEventListener("contextmenu",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);document.addEventListener("dragstart",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);</script>
 <script>
   window.DEMO_TRACKING_URL = 'https://script.google.com/macros/s/AKfycbzEmwfXAZi4pDl_4qUbMAfEUXGqwnyVeZIpJCyPkiLZR7gtVw7rpOBPFNOkGetRLiJeog/exec';
-  window.DEMO_AI_MESSAGE = "Công Tuệ chưa phát hành nên chỉ mới chạy được ở laptop của em thôi, chưa chạy được online, nếu muốn chạy được thì liên hệ với em để em gởi file exe cài đặt hệ thống để có thể chạy thử";
+  window.DEMO_AI_PROXY_URL = 'https://softmath-demo-ai.softmath.workers.dev';
+  window.DEMO_AI_MESSAGE = "Trợ lý Toán cần nối máy chủ AI của hệ thống, mà trang web này đang chưa nối được. Quý vị xem giao diện và nội dung đã có sẵn; cần hỗ trợ thì liên hệ em Trần Công Tuệ.";
 </script>
 <script src="/static/js/demo_tracking.js"></script>
 </head>
@@ -141,20 +144,22 @@
 
 
 
-<nav class="navbar-shell">
+<nav class="navbar-shell" id="nav-shell">
+  
   
   
   <div class="navbar-toggle-row">
     
     <button type="button" class="nav-menu-btn" data-bs-toggle="collapse" data-bs-target="#nav-bars-math"
-            aria-expanded="false" aria-controls="nav-bars-math">
+            data-bs-parent="#nav-shell" aria-expanded="false" aria-controls="nav-bars-math">
       <span class="nav-menu-lines" aria-hidden="true"></span>
       <span class="nav-menu-word">Ứng dụng Toán học</span>
     </button>
     
     
     <button type="button" class="nav-menu-btn nav-menu-btn-right" data-bs-toggle="collapse"
-            data-bs-target="#nav-bars-other" aria-expanded="false" aria-controls="nav-bars-other">
+            data-bs-target="#nav-bars-other" data-bs-parent="#nav-shell" aria-expanded="false"
+            aria-controls="nav-bars-other">
       <span class="nav-menu-word">Chức năng cao cấp</span>
       <span class="nav-menu-lines" aria-hidden="true"></span>
     </button>
@@ -163,7 +168,7 @@
   
   
   
-  <div class="nav-bars collapse" id="nav-bars-math">
+  <div class="nav-bars collapse" id="nav-bars-math" data-bs-parent="#nav-shell">
   
   <div class="navbar-main align-items-center">
     
@@ -204,7 +209,7 @@
 
     
     
-    <div class="btn-group" id="nav-track">
+    <div class="btn-group" id="nav-track" style="display:none">
       <a href="#" class="btn btn-warning btn-sm dropdown-toggle" role="button"
          data-nav-group="track"
          data-bs-toggle="dropdown" aria-expanded="false"
@@ -212,24 +217,12 @@
       <ul class="dropdown-menu" id="nav-track-menu">
         <li>
 
-
-<a href="/history.html" class="btn btn-warning btn-sm nav-sub nav-sub-orange"
-   data-nav="history">Lịch sử</a>
 </li>
         <li>
 
-
-<a href="/capability.html" class="btn btn-outline-primary btn-sm nav-sub nav-sub-teal"
-   data-nav="capability">Năng lực</a>
 </li>
         
         
-        <li><a href="/today.html" class="btn btn-outline-warning btn-sm nav-sub nav-sub-pink"
-               data-nav="today">Ôn hôm nay</a></li>
-        
-        
-        <li><a href="/weekly_report.html" class="btn btn-outline-secondary btn-sm nav-sub nav-sub-indigo"
-               data-nav="weekly_report">Báo cáo tuần cho phụ huynh</a></li>
         
       </ul>
     </div><link rel="stylesheet" href="/static/menu_hoc_tap_ca_nhan.css">
@@ -283,13 +276,12 @@
   
   
   
-  <div class="nav-bars collapse" id="nav-bars-other">
+  <div class="nav-bars collapse" id="nav-bars-other" data-bs-parent="#nav-shell">
   <div class="navbar-other align-items-center">
     
     <span class="nav-bar-label nav-label-other">Chức năng khác</span>
     
-    <link rel="stylesheet" href="/static/menu_danh_gia_con_nguoi.css">
-    <a href="/human-assessment.html" class="btn btn-outline-info btn-sm" data-nav="human_assessment"><i class="fa fa-user nav-icon" aria-hidden="true"></i>Đánh giá con người</a>
+    
     
     <link rel="stylesheet" href="/static/menu_pdf_word.css">
     <a href="/document-converter.html" class="btn btn-outline-primary btn-sm" data-nav="document_converter"><i class="fa fa-exchange nav-icon" aria-hidden="true"></i>PDF ↔ Word</a>
@@ -300,14 +292,11 @@
     <link rel="stylesheet" href="/static/menu_me_va_be.css">
     <a href="/me-va-be.html" class="btn btn-outline-info btn-sm" data-nav="baby_care"><i class="fa fa-child nav-icon" aria-hidden="true"></i>Mẹ và bé</a>
     
-    <link rel="stylesheet" href="/static/menu_tai_chinh.css">
-    <a href="/quan-ly-tai-chinh.html" class="btn btn-outline-info btn-sm" data-nav="finance"><i class="fa fa-money nav-icon" aria-hidden="true"></i>Quản lý tài chính</a>
     
-    <link rel="stylesheet" href="/static/menu_tiep_can_khach_hang.css">
-    <a href="/tiep-can-khach-hang.html" class="btn btn-outline-info btn-sm" data-nav="outreach"><i class="fa fa-bullhorn nav-icon" aria-hidden="true"></i>Tiếp cận khách hàng</a>
     
-    <link rel="stylesheet" href="/static/menu_dau_tu.css">
-    <a href="/dau-tu-tai-chinh.html" class="btn btn-outline-info btn-sm" data-nav="investment"><i class="fa fa-line-chart nav-icon" aria-hidden="true"></i>Đầu tư tài chính</a>
+    
+    
+    
     
     <link rel="stylesheet" href="/static/menu_facebook.css">
     <a href="/tao-bai-dang-facebook.html" class="btn btn-outline-info btn-sm" data-nav="facebook_post"><i class="fa fa-facebook-square nav-icon" aria-hidden="true"></i>Tạo bài đăng Facebook</a>
@@ -315,17 +304,13 @@
     <link rel="stylesheet" href="/static/menu_tu_lieu_lich_su.css">
     <a href="/tu-lieu-lich-su.html" class="btn btn-outline-info btn-sm" data-nav="history_materials"><i class="fa fa-history nav-icon" aria-hidden="true"></i>Tư liệu lịch sử</a>
     
-    <link rel="stylesheet" href="/static/menu_luat_su.css">
-    <a href="/luat-su.html" class="btn btn-outline-info btn-sm" data-nav="legal"><i class="fa fa-gavel nav-icon" aria-hidden="true"></i>Luật Sư</a>
     
-    <link rel="stylesheet" href="/static/menu_bat_dong_san.css">
-    <a href="/bat-dong-san.html" class="btn btn-outline-info btn-sm" data-nav="real_estate"><i class="fa fa-home nav-icon" aria-hidden="true"></i>Bất động sản</a>
     
-    <link rel="stylesheet" href="/static/menu_video_ai.css">
-    <a href="/video.html" class="btn btn-outline-success btn-sm" data-nav="video"><i class="fa fa-film nav-icon" aria-hidden="true"></i>Video AI</a>
     
-    <link rel="stylesheet" href="/static/menu_livestream.css">
-    <a href="/livestream.html" class="btn btn-outline-danger btn-sm" data-nav="livestream"><i class="fa fa-video-camera nav-icon" aria-hidden="true"></i>Livestream</a>
+    
+    
+    
+    
     
   </div>
   </div>
@@ -340,7 +325,7 @@
   
   
   <div class="page-upgrade stage-0" id="page-upgrade" role="status" hidden></div>
-  <script type="application/json" id="upgrade-stages">{"baby_care": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "capability": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "document_converter": {"s": 2, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n nh\u01b0ng ch\u01b0a ho\u00e0n thi\u1ec7n v\u1ec1 ch\u1ee9c n\u0103ng"}, "document_draft": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "exams": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "facebook_post": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "finance": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "history": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "history_materials": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "human_assessment": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "investment": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "legal": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "livestream": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "outreach": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "personal_study": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "real_estate": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "today": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "video": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "weekly_report": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}}</script>
+  <script type="application/json" id="upgrade-stages">{}</script>
   
   
   
@@ -451,28 +436,6 @@
   
   
   
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
 
   
   <ul class="nav nav-tabs" role="tablist">
@@ -515,12 +478,6 @@
                   data-bs-target="#help-loi-giai-ai">Xem lời giải AI (từng bước)</button>
           
           <button type="button" class="help-item" data-bs-toggle="modal"
-                  data-bs-target="#help-lich-su">Lịch sử làm bài</button>
-          
-          <button type="button" class="help-item" data-bs-toggle="modal"
-                  data-bs-target="#help-nang-luc">Đánh giá năng lực theo bài học SGK + gợi ý luyện thêm</button>
-          
-          <button type="button" class="help-item" data-bs-toggle="modal"
                   data-bs-target="#help-hoc-tap">Lý thuyết theo lớp: bài học SGK</button>
           
           <button type="button" class="help-item" data-bs-toggle="modal"
@@ -555,25 +512,7 @@
                   data-bs-target="#help-pdf-word">PDF ↔ Word: chuyển tài liệu hai chiều</button>
           
           <button type="button" class="help-item" data-bs-toggle="modal"
-                  data-bs-target="#help-danh-gia-con-nguoi">Đánh giá con người: phân tích nội dung công khai</button>
-          
-          <button type="button" class="help-item" data-bs-toggle="modal"
                   data-bs-target="#help-me-va-be">Mẹ và bé: cẩm nang từ 0 đến 18 tuổi</button>
-          
-          <button type="button" class="help-item" data-bs-toggle="modal"
-                  data-bs-target="#help-tai-chinh">Quản lý tài chính và Đầu tư tài chính</button>
-          
-          <button type="button" class="help-item" data-bs-toggle="modal"
-                  data-bs-target="#help-luat-su">Luật Sư: tra cứu, tư vấn và soạn văn bản</button>
-          
-          <button type="button" class="help-item" data-bs-toggle="modal"
-                  data-bs-target="#help-bat-dong-san">Bất động sản: tìm nhà và phân tích cơ hội</button>
-          
-          <button type="button" class="help-item" data-bs-toggle="modal"
-                  data-bs-target="#help-video-ai">Video AI: chốt ý tưởng rồi mới tạo</button>
-          
-          <button type="button" class="help-item" data-bs-toggle="modal"
-                  data-bs-target="#help-noi-dung-va-phat-truc-tiep">Tạo nội dung, đánh giá con người và livestream</button>
           
         </div>
       </div>
@@ -652,36 +591,6 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
         </div>
         <div class="modal-body help-body"><p>Khi lượt làm đã có kết quả, bấm <strong>Xem lời giải</strong> trên một câu. Máy chủ chạy mô hình AI trong máy (Qwen3 8B) và gõ dần lời giải từng bước, có nút <strong>Giải lại</strong> nếu muốn sinh cách trình bày khác.</p><p>Câu hình học có kèm <strong>ảnh hình vẽ của đề bài</strong> ngay trong hộp lời giải; đề không có hình thì lời giải mô tả cách vẽ và học sinh tự vẽ vào vở.</p><p>Xem lời giải <strong>miễn phí và không giới hạn lượt</strong>: mô hình chạy ngay trên máy này, không tính tiền.</p></div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  
-  <div class="modal fade" id="help-lich-su" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Lịch sử làm bài</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
-        </div>
-        <div class="modal-body help-body"><ul><li><a href="/history.html">Lịch sử</a>: danh sách mọi lượt đã nộp, lọc theo bài học SGK; bấm vào một lượt để xem chi tiết từng câu.</li></ul><p>Menu này chỉ xuất hiện sau lượt nộp bài đầu tiên; nếu vừa nộp xong mà chưa thấy, tải lại trang là có.</p></div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  
-  <div class="modal fade" id="help-nang-luc" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Đánh giá năng lực theo bài học SGK + gợi ý luyện thêm</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
-        </div>
-        <div class="modal-body help-body"><p>Trang <a href="/capability.html">Đánh giá năng lực</a> tổng hợp <strong>mọi lượt làm bài</strong> của máy này theo từng bài học SGK. Chỉ số chính là <strong>Độ vững</strong>: lấy tỉ lệ đúng của bạn làm chính, ghép thêm ba ước lượng mức độ nắm bài.</p><ul><li>Bài học SGK xếp từ yếu nhất lên đầu để bạn luyện trước; dưới mỗi bài học SGK có dòng <strong>Chẩn đoán</strong> ghi xác suất đã nắm, đúng câu kế tiếp, nắm thuộc tính và năng lực chung.</li><li>Chưa làm đủ lượt thì ghi '(cần làm thêm ≥N lượt)' cho biết con số chưa đáng tin.</li><li>Đường tiến bộ vẽ diễn biến độ vững qua từng lần chấm.</li></ul><p>Hộp <strong>📌 Bài học SGK nên luyện thêm</strong> liệt kê bài học SGK yếu nhất, bấm <strong>Luyện 10 câu</strong> để làm ngay. Hộp <strong>💪 Bài học SGK đã vững</strong> gợi ý thử bài khó. Lọc theo lớp ở đầu trang; mỗi bài học SGK còn có nút <strong>📖 Mở lý thuyết</strong> và <strong>📄 Xem lịch sử</strong>.</p></div>
         <div class="modal-footer">
           <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
         </div>
@@ -794,21 +703,6 @@
     </div>
   </div>
   
-  <div class="modal fade" id="help-danh-gia-con-nguoi" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Đánh giá con người: phân tích nội dung công khai</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
-        </div>
-        <div class="modal-body help-body"><p>Trang <a href="/human-assessment.html">Đánh giá con người</a> phân tích nội dung <strong>đã đăng công khai</strong> của một tài khoản Facebook/YouTube/TikTok qua <strong>API chính thức</strong> của từng nền tảng.</p><ul><li>Chỉ đưa <strong>nhận xét thận trọng kèm trích dẫn nguyên văn</strong> từ nội dung công khai; không chẩn đoán con người.</li><li>Kết quả phụ thuộc connector và credentials do quản trị cấu hình. Khi thiếu kết nối, trang sẽ báo trạng thái rõ ràng; khi đã có kết nối, tác vụ có thể chạy nền, hiển thị loading/tiến độ và trả kết quả sau khi lấy dữ liệu.</li></ul></div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  
   <div class="modal fade" id="help-me-va-be" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content">
@@ -817,81 +711,6 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
         </div>
         <div class="modal-body help-body"><p>Trang <a href="/me-va-be.html">Mẹ và bé</a> có thư viện bài viết theo nhóm tuổi từ <strong>0 đến 18 tuổi</strong>, cùng chatbox AI để hỏi nhanh về chăm sóc và phát triển trẻ. Nội dung chỉ mang tính tham khảo; khi có dấu hiệu bất thường hoặc tình huống khẩn cấp, cần liên hệ nhân viên y tế.</p></div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  
-  <div class="modal fade" id="help-tai-chinh" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Quản lý tài chính và Đầu tư tài chính</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
-        </div>
-        <div class="modal-body help-body"><p><a href="/quan-ly-tai-chinh.html">Quản lý tài chính</a> giúp lập hồ sơ, theo dõi thu chi, ngân sách, tiết kiệm, nợ và quỹ dự phòng; chatbox <strong>Chuyên gia quản lý tài chính</strong> đưa ra gợi ý theo dữ liệu bạn cung cấp. <a href="/dau-tu-tai-chinh.html">Đầu tư tài chính</a> theo dõi danh mục đa tài sản, giá trị, lãi/lỗ và tỷ trọng. Gợi ý AI không phải cam kết lợi nhuận hay lời khuyên đầu tư cá nhân; hãy tự kiểm tra rủi ro và nguồn dữ liệu.</p></div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  
-  <div class="modal fade" id="help-luat-su" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Luật Sư: tra cứu, tư vấn và soạn văn bản</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
-        </div>
-        <div class="modal-body help-body"><p>Trang <a href="/luat-su.html">Luật Sư</a> cho phép tra cứu văn bản pháp luật, hỏi đáp định hướng và dùng AI soạn bản nháp các văn bản như đơn kiện, tố giác, khiếu nại, kháng cáo hoặc bào chữa khi có đủ thông tin. Chatbox chỉ hỗ trợ tham khảo, không thay thế luật sư; cần kiểm tra điều luật, thời hạn, thẩm quyền và hồ sơ thực tế trước khi nộp. <a href="/document_draft.html">Soạn văn bản</a> là công cụ riêng cho các mẫu hành chính, công việc và pháp lý.</p></div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  
-  <div class="modal fade" id="help-bat-dong-san" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Bất động sản: tìm nhà và phân tích cơ hội</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
-        </div>
-        <div class="modal-body help-body"><p>Trang <a href="/bat-dong-san.html">Bất động sản</a> tổng hợp nguồn cung, nhu cầu, tin thị trường và pháp lý từ dữ liệu công khai. Chatbox <strong>Chuyên gia Bất động sản</strong> giúp lọc nhà theo ngân sách, vị trí và tiêu chí; đồng thời phân tích cơ hội đầu tư theo lợi nhuận, dòng tiền và rủi ro. Kết quả là gợi ý tham khảo: cần xác minh tin đăng, quy hoạch, giấy tờ, giá thực tế và tư vấn chuyên môn trước giao dịch.</p></div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  
-  <div class="modal fade" id="help-video-ai" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Video AI: chốt ý tưởng rồi mới tạo</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
-        </div>
-        <div class="modal-body help-body"><p>Trang <a href="/video.html">Video AI</a> có chatbox Trợ lý đạo diễn để hỏi lại mục tiêu, đối tượng, phong cách, thời lượng và nền tảng. Trợ lý sẽ gợi ý tiếp cho đến khi bạn nói <strong>OK</strong>; khi đó mới bắt đầu soạn dàn ý và dựng video. Bạn có thể chọn ảnh tham chiếu nếu muốn.</p></div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  
-  <div class="modal fade" id="help-noi-dung-va-phat-truc-tiep" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Tạo nội dung, đánh giá con người và livestream</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
-        </div>
-        <div class="modal-body help-body"><p><a href="/tao-bai-dang-facebook.html">Tạo bài đăng Facebook</a> dùng AI soạn và chỉnh bài qua chatbox; <a href="/tiep-can-khach-hang.html">Tiếp cận khách hàng</a> quản lý danh bạ, nhóm và chiến dịch. <a href="/human-assessment.html">Đánh giá con người</a> phân tích nội dung công khai từ Facebook/YouTube/TikTok qua connector chính thức, trả nhận xét thận trọng kèm trích dẫn và có thể chạy nền theo tiến độ. <a href="/livestream.html">Livestream</a> quản lý các kênh phát và bật/tắt một phiên phát dùng chung. Các chức năng phụ thuộc dữ liệu, thông tin truy cập hoặc kênh phát hợp lệ; hãy kiểm tra trạng thái trên trang.</p></div>
         <div class="modal-footer">
           <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
         </div>

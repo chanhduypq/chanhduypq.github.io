@@ -213,7 +213,7 @@
       if (window.DEMO_STATIC_DATA && val('legal-q')) {
         /* Nói rõ phạm vi tìm của bản demo: toàn văn nằm ở tệp riêng nên không quét được,
            người xem đừng kết luận kho thiếu văn bản chỉ vì demo không tìm thấy. */
-        msg = 'Chưa có văn bản khớp bộ lọc. Ở bản demo, ô tìm kiếm chỉ đọc tên, số hiệu và ' +
+        msg = 'Chưa có văn bản khớp bộ lọc. Trên trang web này, ô tìm kiếm chỉ đọc tên, số hiệu và ' +
               'trích yếu; bản ứng dụng tìm trong cả toàn văn.';
       }
       box.appendChild(el('p', 'text-muted', msg));

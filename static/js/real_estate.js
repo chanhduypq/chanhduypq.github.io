@@ -134,7 +134,7 @@
     });
     var note = doc.createElement('p');
     note.className = 'text-muted small mb-2';
-    note.textContent = 'Ở bản demo, bộ lọc chỉ tìm trong số tin đang hiển thị; ' +
+    note.textContent = 'Trên trang web này, bộ lọc chỉ tìm trong số tin đang hiển thị; ' +
                        'bản ứng dụng lọc trong toàn bộ kho.';
     if (form.parentNode) form.parentNode.insertBefore(note, form.nextSibling);
   }
@@ -185,7 +185,7 @@
     if (!btn) return;
     btn.addEventListener('click', function () {
       if (demo()) {
-        setStatus('Ở bản demo, lượt cập nhật từ các nguồn chỉ chạy trong ứng dụng; ' +
+        setStatus('Trên trang web này, lượt cập nhật từ các nguồn chỉ chạy trong ứng dụng; ' +
                   'trang này chỉ đọc dữ liệu đã quét sẵn.', 'info');
         return;
       }
@@ -268,7 +268,7 @@
        nói thẳng thay vì gọi API rồi báo "không tìm được". */
     if (demo()) {
       var box = doc.getElementById('re-advisor-results');
-      if (box) box.textContent = 'Ở bản demo, việc xếp hạng theo ngân sách chỉ chạy trong ứng dụng. ' +
+      if (box) box.textContent = 'Trên trang web này, việc xếp hạng theo ngân sách chỉ chạy trong ứng dụng. ' +
                                  'Hãy dùng bộ lọc ở mục Nguồn cung để xem tin đã có.';
       return;
     }
