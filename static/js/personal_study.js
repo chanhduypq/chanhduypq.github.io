@@ -1,4 +1,6 @@
-/* Trang "Giáo viên 1 kèm 1": hỏi đáp Toán, xem/xóa bộ câu hỏi, theo dõi lượt nạp tệp.
+/* Trang "Giáo viên 1 kèm 1": hỏi đáp Toán + lịch sử trò chuyện. Hai tab "Nạp File/Tập tin" và
+   "Bộ của tôi" đã ẩn từ 11-12 nên các hàm xem/xoá bộ và hỏi tiến độ nạp chỉ còn việc khi markup
+   cũ được dựng lại; chúng đều thử phần tử trước khi đụng, thiếu thì im lặng.
    Không dựng HTML từ chữ người dùng gõ — mọi dòng chữ đi qua textContent. */
 (function () {
   "use strict";

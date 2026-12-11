@@ -505,11 +505,10 @@
 <section class="card card-body feature-page" aria-labelledby="personal-study-title">
   <h1 id="personal-study-title" class="h3">Giáo viên 1 kèm 1</h1>
   <p class="text-muted">
-    Nạp File/Tập tin bài tập hoặc đề thi của chính bạn (Word .docx, PDF, văn bản .txt): hệ thống
-    tách từng câu hỏi, đọc công thức và hình trong File/Tập tin, rồi cất vào bộ RIÊNG của máy này.
-    Cùng trang có ô hỏi đáp Toán — bạn hỏi trước, hoặc chọn để hệ thống hỏi bạn vài câu ngắn
-    (học lớp mấy, thích phần nào, muốn làm bài hay nghe giảng) rồi giảng theo đúng câu trả lời.
-    Câu trả lời và lịch sử nói chuyện được lưu lại.
+    Hỏi đáp Toán với Giáo viên của riêng máy bạn: bạn hỏi trước, hoặc chọn để hệ thống hỏi bạn vài
+    câu ngắn (học lớp mấy, thích phần nào, muốn làm bài hay nghe giảng) rồi giảng theo đúng câu trả
+    lời. Câu trả lời và lịch sử nói chuyện được lưu lại cho riêng máy này, mở lại được ở tab
+    "Lịch sử trò chuyện".
   </p>
 
   
@@ -520,25 +519,10 @@
 
   
   
-  <div class="alert alert-secondary py-2 small mb-3" role="status">
-    Máy bạn đã được nhận diện nên bạn hỏi đáp Toán được ngay,
-    không cần nhập số seri. Nạp File/Tập tin chỉ chạy trong ứng dụng cài trên máy.
-  </div>
-  
-
-  
   <ul class="nav nav-tabs mb-3" role="tablist">
     <li class="nav-item" role="presentation">
-      <button class="nav-link active fade show" id="ps-tab-upload" data-bs-toggle="tab"
-              data-bs-target="#ps-upload" type="button" role="tab">Nạp File/Tập tin</button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button class="nav-link" id="ps-tab-sets" data-bs-toggle="tab" data-bs-target="#ps-sets"
-              type="button" role="tab">Bộ của tôi (0)</button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button class="nav-link" id="ps-tab-chat" data-bs-toggle="tab" data-bs-target="#ps-chat"
-              type="button" role="tab">Hỏi đáp Toán</button>
+      <button class="nav-link active fade show" id="ps-tab-chat" data-bs-toggle="tab"
+              data-bs-target="#ps-chat" type="button" role="tab">Hỏi đáp Toán</button>
     </li>
     <li class="nav-item" role="presentation">
       <button class="nav-link" id="ps-tab-history" data-bs-toggle="tab"
@@ -548,67 +532,7 @@
   </ul>
 
   <div class="tab-content">
-    <div class="tab-pane fade show active" id="ps-upload" role="tabpanel"
-         aria-labelledby="ps-tab-upload">
-      <form method="post" action="/hoc-tap-ca-nhan.html"
-            enctype="multipart/form-data" class="border rounded p-3">
-        
-        <input type="hidden" name="action" value="nap">
-        <div class="row g-2 align-items-end">
-          <div class="col-md-5">
-            <div class="form-label small mb-1">File/Tập tin bài tập hoặc đề thi</div>
-            <div class="file-pick">
-              <label class="btn btn-outline-secondary btn-sm" for="ps-file">Chọn File/Tập tin</label>
-              <input type="file" id="ps-file" name="file" required
-                     accept=".docx,.pdf,.txt">
-              <span class="file-name" data-empty="Chưa chọn File/Tập tin">Chưa chọn File/Tập tin</span>
-            </div>
-          </div>
-          <div class="col-md-3">
-            <label class="form-label small mb-1" for="ps-kind">Loại</label>
-            <select class="form-select form-select-sm" id="ps-kind" name="kind">
-              <option value="bai_tap">Bài tập</option>
-              <option value="de">Đề thi</option>
-            </select>
-          </div>
-          <div class="col-md-4">
-            <label class="form-label small mb-1" for="ps-title">Tên bộ</label>
-            <input class="form-control form-control-sm" id="ps-title" name="title"
-                   placeholder="Để trống là dùng tên File/Tập tin">
-          </div>
-        </div>
-        <div class="form-check mt-2">
-          <input class="form-check-input" type="checkbox" value="1" id="ps-ocr" name="ocr">
-          <label class="form-check-label small" for="ps-ocr">
-            File/Tập tin này là bản scan, hãy đọc chữ trong ảnh
-          </label>
-        </div>
-        <button class="btn btn-primary btn-sm mt-3" type="submit" id="ps-submit">
-          Nạp File/Tập tin và tách câu hỏi
-        </button>
-        <p class="small text-muted mt-2 mb-0">
-          File/Tập tin tối đa 12 MB. Việc tách câu hỏi chạy ở nền, máy bạn vẫn dùng được
-          trang khác. Đọc chữ trong ảnh mất thêm thời gian, chỉ tích khi File/Tập tin là bản scan.
-        </p>
-      </form>
-
-      
-    </div>
-
-    <div class="tab-pane fade" id="ps-sets" role="tabpanel" aria-labelledby="ps-tab-sets">
-      
-      <p class="ps-empty">Chưa có bộ nào. Sang tab "Nạp File/Tập tin" để thêm File/Tập tin đầu tiên.</p>
-      
-
-      <form method="post" action="/hoc-tap-ca-nhan.html" class="mt-3"
-            hidden>
-        
-        <input type="hidden" name="action" value="doi_seri">
-        <button class="btn btn-link btn-sm p-0" type="submit">Đổi số seri khác</button>
-      </form>
-    </div>
-
-    <div class="tab-pane fade" id="ps-chat" role="tabpanel" aria-labelledby="ps-tab-chat">
+    <div class="tab-pane fade show active" id="ps-chat" role="tabpanel" aria-labelledby="ps-tab-chat">
       <div id="personal-study-chat"
            data-chat=""
            data-url="/hoc-tap-ca-nhan/hoi"
@@ -702,6 +626,9 @@
       <p class="ps-empty" id="ps-hs-none" >Chưa có cuộc trò chuyện nào. Sang tab "Hỏi đáp Toán" để hỏi câu đầu tiên.</p>
     </div>
   </div>
+
+  
+  
 
   
   <div class="modal fade" id="ps-step-modal" tabindex="-1" role="dialog"
