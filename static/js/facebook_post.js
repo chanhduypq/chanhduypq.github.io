@@ -152,7 +152,7 @@
     box.style.whiteSpace = 'pre-wrap';
     box.appendChild(el('div', 'fw-bold mb-1 ' + (mine ? 'text-primary' : 'text-success'),
       mine ? 'Bạn' : 'Trợ lý'));
-    box.appendChild(el('div', null, text));
+    box.appendChild(el('div', 'facebook-post-bubble-text', text));
     row.appendChild(box);
     return row;
   }
@@ -173,11 +173,33 @@
   }
   function appendBubble(role, text) {
     var log = byId('facebook-post-chat-log');
-    if (!log) return;
+    if (!log) return null;
     var placeholder = log.querySelector('p.text-muted');
     if (placeholder) log.removeChild(placeholder);
-    log.appendChild(bubble(role, text));
+    var row = bubble(role, text);
+    log.appendChild(row);
     log.scrollTop = log.scrollHeight;
+    return row.querySelector('.facebook-post-bubble-text');
+  }
+  function scrollChat() {
+    var log = byId('facebook-post-chat-log');
+    if (log) log.scrollTop = log.scrollHeight;
+  }
+  /* Lịch sử của nháp -> khuôn `messages` cho CẦU NỐI Pages: bản tĩnh không có Flask nên lời dẫn
+     phải lấy từ ai-prompts.json, còn chữ dẫn thì Python vẫn là nơi duy nhất định nghĩa. */
+  function chatMessages() {
+    var out = [];
+    ((currentDraft && currentDraft.chat_history) || []).forEach(function (h) {
+      var content = String((h && h.text) || '');
+      if (content) out.push({role: (h.role === 'user') ? 'user' : 'assistant', content: content});
+    });
+    return out;
+  }
+  /* Dòng marker "BÀI ĐĂNG MỚI:" chỉ bóc được trên TOÀN VĂN (xem `_parse_chat_reply`), nên giữa
+     dòng ta vẽ chữ thô và ẩn riêng nhãn marker; khung cuối thay lại bản đã bóc marker + hashtag. */
+  function chatPlain(text) {
+    return String(text || '')
+      .replace(/^\s*(?:bài\s+đăng\s+mới|bai\s+dang\s+moi)\s*:\s*/i, '');
   }
   function chatStatus(text) {
     var s = byId('facebook-post-chat-status');
@@ -193,35 +215,162 @@
     if (btn) { btn.disabled = true; btn.textContent = 'Đang trả lời…'; }
     var input = byId('facebook-post-chat-input');
     appendBubble('user', message);
-    appendBubble('assistant', window.AIWait.PLACEHOLDER_TEXT);
+    var target = appendBubble('assistant', window.AIWait.PLACEHOLDER_TEXT);
     if (input) { input.value = ''; input.disabled = true; }
     /* Trước đây chỉ có dòng chữ nhỏ dưới ô nhập báo "đang suy nghĩ"; nay dùng đúng
        lớp phủ tiến trình của "Trợ giúp" (static/js/ai_wait.js). */
     window.AIWait.show();
-    post(BASE + '/chat', {draft_id: currentDraft.id, message: message})
-      .then(function (r) {
-        chatting = false;
-        window.AIWait.hide();
-        if (btn) { btn.disabled = false; btn.textContent = 'Gửi'; }
-        if (input) input.disabled = false;
-        if (r.data && r.data.ok) {
-          appendBubble('assistant', r.data.reply || '');
-          chatStatus(r.data.updated ? 'Đã cập nhật bài đăng theo lượt trao đổi này.'
-                                    : 'Trợ lý vừa trả lời; bài đăng giữ nguyên.');
-          if (r.data.draft) renderDraft(r.data.draft);
+    var body = {draft_id: currentDraft.id, message: message, stream: 1};
+    var messages = null;
+
+    function finish() {
+      chatting = false;
+      window.AIWait.hide();
+      if (btn) { btn.disabled = false; btn.textContent = 'Gửi'; }
+      if (input) input.disabled = false;
+    }
+    function paint(text) {
+      if (target) target.textContent = text;
+      scrollChat();
+    }
+    function refuse(text) {
+      finish();
+      paint(text);
+      chatStatus(text);
+    }
+    function run() {
+      /* Một MẠCH duy nhất cho hai đường: có `messages` thì client tự đi cầu nối Pages,
+         không có thì POST SSE tới Flask (`services/ai_stream.py`). */
+      window.AiStream.run({
+        url: BASE + '/chat',
+        /* `headers` BẮT BUỘC: `ai_stream.js` chỉ GỘP header nó đặt với header ở đây, còn route
+           chặn `X-CSRF-Token` — thiếu thì mọi câu hỏi chết ở 400 mà test JS không thấy. */
+        headers: {'X-CSRF-Token': token()},
+        body: body,
+        messages: messages,
+        target: target,
+        raw: true,          // trang này cấm innerHTML với chữ AI: vẽ textContent, không renderMd
+        wait: false,        // lớp phủ AIWait đang do bóng nói này mở, client không đụng tới
+        onDelta: function (full) {
+          window.AIWait.hide();   // lớp phủ phủ kín trang: không gỡ thì chẳng thấy chữ đang viết
+          paint(chatPlain(full));
+        },
+        onDone: function (text, meta) {
+          finish();
+          var data = meta || {};
+          if (!data.ok) {
+            /* Bài đăng và lịch sử giữ nguyên như lối cũ: chỉ in chữ lỗi, không đụng `renderDraft`. */
+            var why = data.message || 'Chưa trả lời được lượt này. Thử lại sau.';
+            paint(why);
+            chatStatus(why);
+            return;
+          }
+          paint(data.reply || '');          // bản đã bóc marker/hashtag, đúng thứ nằm trong lịch sử
+          chatStatus(data.updated ? 'Đã cập nhật bài đăng theo lượt trao đổi này.'
+                                  : 'Trợ lý vừa trả lời; bài đăng giữ nguyên.');
+          if (data.draft) renderDraft(data.draft);
           clearStatus();
           loadDrafts();
-        } else {
-          chatStatus((r.data && r.data.message) || 'Chưa trả lời được lượt này. Thử lại sau.');
+        },
+        onError: function (msg) {
+          var why = msg || 'Không gửi được câu hỏi. Kiểm tra kết nối rồi thử lại.';
+          refuse(why);
         }
-      })
-      .catch(function () {
-        chatting = false;
-        window.AIWait.hide();
-        if (btn) { btn.disabled = false; btn.textContent = 'Gửi'; }
-        if (input) input.disabled = false;
-        chatStatus('Không gửi được câu hỏi. Kiểm tra kết nối rồi thử lại.');
       });
+    }
+
+    /* Bản Pages không có Flask: `/chat` không tồn tại nên phải đi cầu nối AI thật, lời dẫn
+     `facebook_chat` lấy từ ai-prompts.json. Không có cầu nối hay thiếu lời dẫn thì nói hết bằng
+     chữ của AIWait — chặn ở ĐÂY, trước lời gọi, đừng để người dùng nhận "Máy trả lời lỗi (404)". */
+    if (demo()) {
+      if (!window.AiStream || !window.AiStream.bridgeReady()) {
+        refuse(window.AIWait.demoText());
+        return;
+      }
+      window.AiStream.systemPrompt('facebook_chat', function (sys) {
+        if (!sys) {
+          refuse(window.AIWait.demoText());
+          return;
+        }
+        messages = [{role: 'system', content: sys}]
+          .concat(chatMessages())
+          .concat([{role: 'user', content: message}]);
+        run();
+      });
+      return;
+    }
+    run();
+  }
+
+  /* --------------------------------------------------------- soạn bài đăng */
+  /* Nút "Tạo bài đăng": chữ của model hiện dần vào ô nội dung thay vì chờ hết hàng chục giây.
+     Việc lưu nháp chạy ở khung cuối (`on_done`) — trang không được giữ một bản nháp còn dở. */
+  function generateDraft() {
+    if (busy) return;
+    var toneSelect = byId('facebook-post-tone');
+    var topic = val('facebook-post-topic');
+    if (!topic) { setStatus('Hãy nhập chủ đề bài đăng.', 'warning'); return; }
+    /* Bản Pages không có Flask mà `/generate` còn phải TẠO một hàng nháp trong database nên cầu
+       nối AI không làm thay được: chặn trước lệnh gọi, giữ đúng chữ mà `post()` từng trả. */
+    if (demo()) {
+      fail(demoRefused(), 'Chưa tạo được bài đăng. Thử lại sau.');
+      return;
+    }
+    busy = true;
+    var btn = byId('facebook-post-generate');
+    if (btn) { btn.disabled = true; btn.textContent = 'Đang tạo…'; }
+    setStatus('Đang soạn bài đăng…', 'info');
+    var previous = currentDraft;
+    var target = byId('facebook-post-content');
+    var card = byId('facebook-post-card');
+    var meta = byId('facebook-post-meta');
+    if (target) target.textContent = '';
+    if (meta) meta.textContent = 'Đang soạn bài đăng…';
+    if (card) card.hidden = false;
+    markEmpty(true, false);
+
+    function unlock() {
+      busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = 'Tạo bài đăng'; }
+    }
+    window.AiStream.run({
+      url: BASE + '/generate',
+      /* CSRF: `ai_stream.js` chỉ GỘP header, còn route chặn thiếu token bằng 400 chữ Việt. */
+      headers: {'X-CSRF-Token': token()},
+      body: {
+        topic: topic,
+        desire: val('facebook-post-desire'),
+        tone: toneSelect ? toneSelect.value : 'than_thien',
+        audience: val('facebook-post-audience'),
+        stream: 1
+      },
+      target: target,
+      raw: true,          // trang cấm innerHTML với chữ AI: vẽ textContent
+      wait: false,        // trang này dùng chữ trạng thái riêng, không mở lớp phủ AIWait
+      onDelta: function (full) {
+        window.AIWait.hide();
+        if (target) target.textContent = full;
+      },
+      onDone: function (text, result) {
+        unlock();
+        var data = result || {};
+        if (data.ok && data.draft) {
+          clearStatus();
+          renderDraft(data.draft);   // vẽ lại đúng bản đã bóc dòng "Nhắc:" + gom hashtag
+          chatStatus('');
+          loadDrafts();
+          showTab('facebook-post-tab-post');
+          return;
+        }
+        renderDraft(previous);       // thất bại: giữ nguyên bài đang xem như lối JSON cũ
+        fail({data: data}, 'Chưa tạo được bài đăng. Thử lại sau.');
+      },
+      onError: function (msg) {
+        unlock();
+        renderDraft(previous);
+        setStatus(msg || 'Chưa tạo được bài đăng. Kiểm tra kết nối rồi thử lại.', 'danger');
+      }
+    });
   }
 
   /* --------------------------------------------------------- nháp gần đây */
@@ -310,33 +459,7 @@
     if (form) {
       form.addEventListener('submit', function (ev) {
         ev.preventDefault();
-        if (busy) return;
-        var topic = val('facebook-post-topic');
-        if (!topic) { setStatus('Hãy nhập chủ đề bài đăng.', 'warning'); return; }
-        busy = true;
-        var btn = byId('facebook-post-generate');
-        if (btn) { btn.disabled = true; btn.textContent = 'Đang tạo…'; }
-        setStatus('Đang soạn bài đăng…', 'info');
-        post(BASE + '/generate', {
-          topic: topic,
-          desire: val('facebook-post-desire'),
-          tone: toneSelect ? toneSelect.value : 'than_thien',
-          audience: val('facebook-post-audience')
-        }).then(function (r) {
-          busy = false;
-          if (btn) { btn.disabled = false; btn.textContent = 'Tạo bài đăng'; }
-          if (r.data && r.data.ok && r.data.draft) {
-            clearStatus();
-            renderDraft(r.data.draft);
-            chatStatus('');
-            loadDrafts();
-            showTab('facebook-post-tab-post');
-          } else fail(r, 'Chưa tạo được bài đăng. Thử lại sau.');
-        }).catch(function () {
-          busy = false;
-          if (btn) { btn.disabled = false; btn.textContent = 'Tạo bài đăng'; }
-          fail(null, 'Chưa tạo được bài đăng. Kiểm tra kết nối rồi thử lại.');
-        });
+        generateDraft();
       });
     }
 

@@ -67,8 +67,8 @@
    "label": "Soạn văn bản",
    "path": "/document_draft.html",
    "linked": true,
-   "stage": 1,
-   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+   "stage": 3,
+   "stage_label": "Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng"
   },
   {
    "key": "baby_care",
@@ -107,8 +107,8 @@
    "label": "Tạo bài đăng Facebook",
    "path": "/tao-bai-dang-facebook.html",
    "linked": true,
-   "stage": 1,
-   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+   "stage": 3,
+   "stage_label": "Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng"
   },
   {
    "key": "history_materials",
@@ -139,8 +139,8 @@
    "label": "Giáo viên 1 kèm 1",
    "path": "/hoc-tap-ca-nhan.html",
    "linked": true,
-   "stage": 1,
-   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+   "stage": 3,
+   "stage_label": "Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng"
   },
   {
    "key": "video",

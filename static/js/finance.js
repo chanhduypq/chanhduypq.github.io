@@ -56,14 +56,19 @@
       headers: {'X-Requested-With': 'fetch'}})
       .then(function (r) { return r.json(); });
   }
-  function post(url, body) {
+  function post(url, body, opts) {
     if (demo()) return Promise.resolve(demoRefused());
-    return window.fetch(url, {
-      method: 'POST', credentials: 'same-origin',
-      headers: {'Content-Type': 'application/json', 'X-Requested-With': 'fetch',
-                'X-CSRF-Token': token()},
-      body: JSON.stringify(body || {})
-    }).then(function (r) {
+    opts = opts || {};
+    var init = Object.assign({method: 'POST', credentials: 'same-origin',
+                              body: JSON.stringify(body || {})}, opts);
+    /* Header được GHÉP chứ không thay cả khối: `opts` có thể xin thêm một header (lượt SSE cần
+       `Accept: text/event-stream`) mà vẫn phải giữ nguyên token CSRF — mất nó là server chặn
+       "Mã xác nhận form không hợp lệ". */
+    init.headers = Object.assign({
+      'Content-Type': 'application/json', 'X-Requested-With': 'fetch',
+      'X-CSRF-Token': token()
+    }, opts.headers || {});
+    return window.fetch(url, init).then(function (r) {
       return r.json().then(function (d) { return {status: r.status, data: d}; });
     });
   }
@@ -184,6 +189,16 @@
       b.addEventListener('click', function () { sendChat(text); }); box.appendChild(b);
     });
   }
+  /* Một lời trả lời vào bong bóng. Chữ AI có dấu gạch đầu dòng và công thức nên đi qua `renderMd`
+     (đã escape trước khi nối thẻ); thiếu KaTeX thì bong bóng vẫn là chữ thường, không vỡ. */
+  function fillChat(row, reply) {
+    var bubble = row && row.firstChild;
+    if (!bubble) return;
+    if (typeof window.renderMd === 'function') bubble.innerHTML = window.renderMd(reply || '');
+    else bubble.textContent = reply || '';
+    var box = doc.getElementById('finance-chat-messages');
+    if (box) box.scrollTop = box.scrollHeight;
+  }
   function sendChat(message) {
     var input = doc.getElementById('finance-chat-input');
     message = String(message || (input ? input.value : '')).replace(/^\s+|\s+$/g, '');
@@ -191,33 +206,60 @@
     chatBusy = true;
     if (input) { input.value = ''; input.disabled = true; }
     addChatMessage(message, 'user');
-    addChatMessage(window.AIWait.PLACEHOLDER_TEXT, 'assistant');
+    var row = addChatMessage('', 'assistant');
     var send = doc.getElementById('finance-chat-send');
     if (send) send.disabled = true;
-    /* Chờ AI = lớp phủ tiến trình như "Trợ giúp" (static/js/ai_wait.js), không còn
-       dòng chữ nhỏ dưới ô nhập thế này nữa. */
+    /* Chờ AI = lớp phủ tiến trình như "Trợ giúp" (static/js/ai_wait.js); chữ của trợ lý hiện dần
+       từng mẩu qua static/js/ai_stream.js thay vì chờ hết hàng chục giây mới in một lần. */
     window.AIWait.show();
+    /* Bóng nói trợ lý lấy chữ chờ từ `AIWait.PLACEHOLDER_TEXT` (khuôn chung của mọi chatbox) rồi
+       được thay bằng từng mẩu chữ. Lớp phủ PHẢI gỡ ngay khi mẩu đầu tới: nó phủ kín trang thì
+       người dùng chỉ thấy màn chờ, không thấy chữ đang hiện dần bên dưới. */
+    if (row && row.firstChild) row.firstChild.textContent = window.AIWait.PLACEHOLDER_TEXT;
     chatHistory.push({role: 'user', content: message});
-    post(BASE + '/chat', {profile_id: currentId || '', message: message,
-      history: chatHistory.slice(-12)}).then(function (r) {
+    /* Bản Pages không có Flask: `/chat` chỉ tồn tại trên ứng dụng, gọi thẳng là người dùng nhận
+       "lỗi (404)" thay vì câu chữ Việt nói đúng sự thật (đo 11-12: bộ đếm thử luôn gửi kèm header
+       CSRF nên sót này lọt qua `test_finance.py`, chỉ trình duyệt thật mới thấy). */
+    if (demo()) {
+      fillChat(row, window.AIWait.demoText());
+      unlock();
+      return;
+    }
+    function unlock() {
       chatBusy = false;
       window.AIWait.hide();
       if (send) send.disabled = false;
       if (input) input.disabled = false;
-      if (r.data && r.data.ok) {
-        addChatMessage(r.data.reply || 'Mình chưa có phản hồi.', 'assistant');
-        chatHistory.push({role: 'assistant', content: r.data.reply || ''});
+    }
+    window.AiStream.run({
+      url: BASE + '/chat',
+      /* `headers` là BẮT BUỘC: `ai_stream.js` chỉ GỘP header nó tự đặt với phần module truyền vào,
+         còn `_guard()` của route đòi `X-CSRF-Token`. Thiếu một dòng này thì mọi câu hỏi chết ở
+         400 "Mã xác nhận form không hợp lệ" mà không test nào thấy (bộ đếm thử tự thêm header). */
+      headers: {'X-CSRF-Token': token()},
+      /* `stream: 1` là chữ route dùng để chọn SSE thay vì một khối JSON (`finance.py` `/analyze`
+         có nhánh `if not payload.get("stream")`; `/chat` hiện luôn phát stream nên chỉ cần cho
+         ĐÚNG KHUÔN — thiếu nó thì ngày nào route thêm nhánh JSON, bóng nói treo nguyên câu chờ. */
+      body: {profile_id: currentId || '', message: message, history: chatHistory.slice(-12), stream: 1},
+      target: row ? row.firstChild : null,
+      wait: false,          // lớp phủ AIWait đang do trang này mở, client không đụng tới
+      onDelta: function () { window.AIWait.hide(); },
+      onDone: function (text, meta) {
+        unlock();
+        var reply = (meta && meta.reply) || text || '';
+        fillChat(row, reply);   // chữ dự phòng (máy nghỉ) không có trong stream nên vẽ lại ở đây
+        if (!(meta && meta.ai_used === false)) {
+          chatHistory.push({role: 'assistant', content: reply});
+        }
         renderChatSuggestions(currentId ? [
           'Tóm tắt tình hình tài chính của tôi',
           'Lập kế hoạch quỹ dự phòng',
           'Tôi nên ưu tiên trả khoản nợ nào?'] : []);
-      } else fail(r);
-    }).catch(function () {
-      chatBusy = false;
-      window.AIWait.hide();
-      if (send) send.disabled = false;
-      if (input) input.disabled = false;
-      addChatMessage('Không kết nối được trợ lý. Bạn thử lại sau.', 'assistant');
+      },
+      onError: function (msg) {
+        unlock();
+        fillChat(row, msg || 'Không kết nối được trợ lý. Bạn thử lại sau.');
+      }
     });
   }
 
@@ -614,36 +656,62 @@
     }).catch(function () { fail(null, 'Không thêm được khoản chi.'); });
   }
 
+  /* Một lượt phân tích: lời khuyên AI hiện DẦN từng mẩu qua static/js/ai_stream.js thay vì chờ
+     hàng chục giây mới in một lần. Số liệu (phân bổ, cảnh báo, bối cảnh) không phải chữ AI nên vẽ
+     lại từ khối `plan` của khung cuối — thứ người dùng thấy sau cùng luôn là kế hoạch đã lưu. */
   function runAnalyze() {
     var analyzeBtn = doc.getElementById('finance-analyze-btn');
     if (busy) return;
     if (!currentId) { setStatus('Hãy chọn hoặc tạo hồ sơ trước.', 'warning'); return; }
+    /* Trang Pages không có Flask và không có hồ sơ thu chi (dữ liệu riêng tư, không xuất): gọi
+       `/analyze` chỉ nhận 404. Phải chặn TRƯỚC khi mở lớp phủ — khoá trang rồi thì không lối ra. */
+    if (demo()) {
+      setStatus(window.AIWait.demoText(), 'info');
+      return;
+    }
     busy = true;
     if (analyzeBtn) {
       analyzeBtn.disabled = true;
       analyzeBtn.textContent = 'Đang phân tích…';
     }
     setStatus('Đang tính kế hoạch và hỏi trợ lý AI…', 'info');
-    post(BASE + '/profile/' + currentId + '/analyze', {
-      use_ai: checked('finance-use-ai'),
-      live: checked('finance-live')
-    }).then(function (r) {
+    var advice = doc.getElementById('finance-plan-advice');
+    /* Mở khối kế hoạch TRƯỚC khi in: nó `hidden` cho tới lần vẽ đầu, để vậy thì chữ chảy vào chỗ
+       không ai nhìn thấy và lớp phủ vừa gỡ là màn hình trắng. */
+    var wrap = doc.getElementById('finance-plan');
+    if (wrap) wrap.hidden = false;
+    window.AIWait.show();
+    if (advice) advice.textContent = window.AIWait.PLACEHOLDER_TEXT;
+    function unlock() {
       busy = false;
+      window.AIWait.hide();
       if (analyzeBtn) {
         analyzeBtn.disabled = false;
         analyzeBtn.textContent = 'Phân tích & lời khuyên';
       }
-      if (r.data && r.data.ok && r.data.plan) {
-        clearStatus();
-        renderPlan(r.data.plan);
-      } else fail(r);
-    }).catch(function () {
-      busy = false;
-      if (analyzeBtn) {
-        analyzeBtn.disabled = false;
-        analyzeBtn.textContent = 'Phân tích & lời khuyên';
+    }
+    window.AiStream.run({
+      url: BASE + '/profile/' + currentId + '/analyze',
+      /* `headers` là BẮT BUỘC: `ai_stream.js` chỉ GỘP header nó tự đặt với phần module truyền vào,
+         còn `_guard()` của route đòi `X-CSRF-Token`. */
+      headers: {'X-CSRF-Token': token()},
+      body: {use_ai: checked('finance-use-ai'), live: checked('finance-live'), stream: 1},
+      target: advice,
+      raw: true,             // giữ luật chữ động của tệp này: textContent, không innerHTML
+      wait: false,           // lớp phủ AIWait đang do trang này mở, client không đụng tới
+      onDelta: function () { window.AIWait.hide(); clearStatus(); },
+      onDone: function (text, meta) {
+        unlock();
+        var plan = (meta && meta.plan) || null;
+        if (plan) { clearStatus(); renderPlan(plan); return; }
+        if (advice) advice.textContent = text ||
+          'Không có lời khuyên AI cho lượt này; kế hoạch và cảnh báo vẫn dựa trên quy tắc.';
+      },
+      onError: function (msg) {
+        unlock();
+        if (advice) advice.textContent = '';
+        fail(null, msg || 'Không phân tích được. Thử lại sau.');
       }
-      fail(null, 'Không phân tích được. Thử lại sau.');
     });
   }
 

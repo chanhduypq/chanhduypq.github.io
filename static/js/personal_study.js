@@ -46,13 +46,41 @@
     return mathIn(row);
   }
 
-  function bubble(role, text, refused, branch, steps) {
+  /* Khối ```hinh``` model viết cuối lời giải: ỨNG DỤNG thì Python dựng thành ảnh SVG
+     (`personal_chat.history` gửi kèm `figure`), còn trang tĩnh không có Python nên ít nhất phải cắt
+     bỏ — để hở lại là học sinh đọc cả chục dòng `{"points":[{"name":"A"...` trong bóng nói.
+     Chặn không đóng cũng bị cắt vì model hay hết cửa sổ sinh chữ giữa chứng JSON. */
+  var FIGURE_FENCE_RE = /[ \t]*```[ \t]*(?:hinh|hình|scene|json)?[ \t]*\r?\n[\s\S]*?(?:```[ \t]*|$)/gi;
+  var FIGURE_SRC_PREFIX = "data:image/svg+xml;base64,";
+
+  function stripFigureFence(text) {
+    return String(text == null ? "" : text).replace(FIGURE_FENCE_RE, "").replace(/\s+$/, "");
+  }
+
+  /* Ảnh hình vẽ gắn vào bóng nói bằng DOM, không bằng HTML: `figure` đến từ server nên vẫn kiểm
+     lại đúng khuôn `data:image/svg+xml;base64,` — ảnh SVG chỉ vô hại khi nằm trong `src`
+     (trình duyệt chạy ở chế độ ảnh), còn một chuỗi lạ nhét vào đây thì phải bị từ chối. */
+  function mountFigure(node, figure) {
+    var src = String(figure || "");
+    if (!node || src.indexOf(FIGURE_SRC_PREFIX) !== 0) return node;
+    var im = document.createElement("img");
+    im.className = "ps-figure";
+    im.alt = "Hình vẽ minh họa lời giải";
+    im.src = src;
+    node.appendChild(im);
+    return node;
+  }
+
+  function bubble(role, text, refused, branch, steps, figure) {
     var wrap = document.createElement("div");
     wrap.className = "ps-msg ps-msg-" + (role === "user" ? "user" : "bot") +
                      (refused ? " ps-msg-refused" : "");
     var span = document.createElement("span");
     span.className = "ps-bubble";
-    span.textContent = text;
+    /* Chữ người dùng gõ thì giữ nguyên văn (khối ``` của họ là nội dung, không phải chỉ dẫn vẽ
+       hình); chỉ lời của máy mới qua `stripFigureFence`. */
+    span.textContent = role === "user" ? text : stripFigureFence(text);
+    if (role !== "user") mountFigure(span, figure);
     mathIn(span);
     wrap.appendChild(span);
     if (role !== "user") appendSteps(wrap, steps);
@@ -563,11 +591,12 @@
     scrollDown();
     var sent = window.DemoUser.ask(text, function (answer) {
       var target = pending.querySelector(".ps-bubble");
+      var clean = stripFigureFence(answer);
       target.classList.remove("text-muted");
-      target.textContent = answer;
+      target.textContent = clean;
       target.parentNode.classList.remove("ps-msg-refused");
       mathIn(target);
-      recordTurn("bot", answer);
+      recordTurn("bot", clean);
       var stamp = pending.querySelector(".ps-time");
       if (stamp) stamp.textContent = nowText();
       scrollDown();
@@ -671,11 +700,13 @@
     target.classList.remove("text-muted");
     recordTurn("user", question);
     window.DemoAI.ask(question, function (full) {
-      target.textContent = full;
+      /* Cắt khối ```hinh``` NGAY TỪNG NHỊP: trang tĩnh không có Python dựng SVG, nếu để đi thì
+         học sinh thấy JSON chảy dần trên màn hình rồi biến mất — xấu hơn là không thấy gì. */
+      target.textContent = stripFigureFence(full);
       mathIn(target);
       scrollDown();
     }, function (full) {
-      recordTurn("bot", full);
+      recordTurn("bot", stripFigureFence(full));
       var stamp = pending.querySelector(".ps-time");
       if (stamp && !full) stamp.textContent = nowText();
       if (restore) restore();
@@ -707,46 +738,85 @@
       }
       return;
     }
-    window.AIWait.show();
-    fetch(box.getAttribute("data-url"), {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
-      credentials: "same-origin",
-      body: JSON.stringify(payload)
-    }).then(function (resp) {
-      return resp.json().catch(function () { return { ok: false }; });
-    }).then(function (data) {
-      window.AIWait.hide();
-      if (mine && data && data.question) {
-        var asked = mine.querySelector(".ps-bubble");
-        if (asked) { asked.textContent = data.question; mathIn(asked); }
-      }
-      // `answer` là chữ của thầy; `message` là chữ hệ thống nói vì sao chưa trả lời được
-      // (bị chặn lạc đề, hỏi nhanh quá) — cả hai đều là tiếng Việt in ra bóng nói.
-      var answer = data && (data.answer || data.message)
-        ? (data.answer || data.message)
-        : "Máy chưa trả lời được. Bạn thử lại sau nhé.";
-      var target = pending.querySelector(".ps-bubble");
-      target.classList.remove("text-muted");
-      target.textContent = answer;
-      mathIn(target);
-      if (data && data.refused) pending.classList.add("ps-msg-refused");
-      var stamp = pending.querySelector(".ps-time");
-      if (stamp) stamp.textContent = nowText() +
-        " · " + ((urls.branches || {})[(data && data.branch) || ""] || "Toán");
-      if (data && data.chat_id) box.setAttribute("data-chat", String(data.chat_id));
-      // Một lượt hỏi = cuộc mới xuất hiện HOẶC số tin của cuộc cũ tăng: bảng lịch sử đã lỗi thời.
-      hsDirty = true;
-      // Luật người dùng 08-12: mỗi bước của bài giải phải có link hỏi tiếp.
-      appendSteps(pending, data && data.steps);
-      scrollDown();
-    }).catch(function () {
-      window.AIWait.hide();
-      pending.querySelector(".ps-bubble").textContent =
-        "Không gửi được câu hỏi. Kiểm tra kết nối rồi thử lại.";
-    }).then(function () {
+    /* Trang tĩnh chưa nối cầu (thiếu window.DEMO_AI_PROXY_URL) thì nói hết: `/hoi` chỉ tồn tại khi có
+       Flask, gọi thẳng thì người dùng nhận "Máy trả lời lỗi (404)" thay vì câu tiếng Việt của hệ
+       thống. Rơi xuống dưới khi ứng dụng thật chạy trên máy. */
+    var quiet = pending && pending.querySelector(".ps-bubble");
+    var demoText = demoNote();
+    if (demoText) {
+      if (quiet) quiet.textContent = demoText;
       if (restore) restore();
+      return;
+    }
+    if (!quiet) {
+      if (restore) restore();
+      return;
+    }
+    window.AIWait.show();
+    payload.stream = 1;
+    /* `stream: 1` nói route phát SSE (`services/ai_stream.py`): chữ lời giải hiện dần từng mẩu như
+       ChatGPT thay vì in một lần sau hàng chục giây chờ. Lớp phủ PHẢI gỡ ngay mẩu đầu — nó phủ kín
+       trang thì người dùng chỉ thấy màn chờ, không thấy máy viết bên dưới. */
+    window.AiStream.run({
+      url: box.getAttribute("data-url"),
+      /* CSRF bắt buộc: `ai_stream.js` chỉ GỘP header mặc định của nó với header truyền ở đây, còn
+         `/hoi` chặn bằng `X-CSRF-Token`. Quên một dòng là mọi câu hỏi chết ở 400 mà test không thấy
+         (bộ đếm thử tự tay thêm header — defect đo 11-12 trên `finance.js`). */
+      headers: { "X-CSRF-Token": csrf() },
+      credentials: "same-origin",
+      body: payload,
+      target: quiet,
+      wait: false,          // lớp phủ AIWait đang do bóng nói này mở, client không đụng tới
+      onDelta: function (full) {
+        window.AIWait.hide();
+        /* Cắt khối ```hinh``` NGAY TỪNG NHỊP (như `bridgeAsk`): để JSON vẽ hình chảy dần trên màn
+           hình rồi biến mất còn hại hơn không vẽ. Khung cuối thay bằng chữ chuẩn hóa của server. */
+        quiet.classList.remove("text-muted");
+        quiet.textContent = stripFigureFence(full);
+        scrollDown();
+      },
+      onDone: function (_text, meta) {
+        window.AIWait.hide();
+        fillAnswer(pending, mine, meta || {});
+        if (restore) restore();
+      },
+      onError: function (msg) {
+        window.AIWait.hide();
+        quiet.classList.remove("text-muted");
+        quiet.textContent = msg || "Không gửi được câu hỏi. Kiểm tra kết nối rồi thử lại.";
+        if (restore) restore();
+      }
     });
+  }
+
+  /* Khung `done` của luồng SSE mang đúng những gì lối JSON một khối từng trả (`answer`/`message`/
+     `refused`/`branch`/`steps`/`figure`/`chat_id`), nên phần điền bóng nói là MỘT hàm dùng chung cho
+     cả hai đường — hai bản sao cùng một việc thế nào cũng lệch chữ. `answer` là chữ của thầy;
+     `message` là chữ hệ thống nói vì sao chưa trả lời được (bị chặn lạc đề, hỏi nhanh quá). */
+  function fillAnswer(pending, mine, data) {
+    var target = pending && pending.querySelector(".ps-bubble");
+    if (!target) return;
+    if (mine && data && data.question) {
+      var asked = mine.querySelector(".ps-bubble");
+      if (asked) { asked.textContent = data.question; mathIn(asked); }
+    }
+    var answer = data && (data.answer || data.message)
+      ? (data.answer || data.message)
+      : "Máy chưa trả lời được. Bạn thử lại sau nhé.";
+    target.classList.remove("text-muted");
+    target.textContent = stripFigureFence(answer);
+    mountFigure(target, data && data.figure);
+    mathIn(target);
+    if (data && data.refused) pending.classList.add("ps-msg-refused");
+    var stamp = pending.querySelector(".ps-time");
+    if (stamp) stamp.textContent = nowText() +
+      " · " + ((urls.branches || {})[(data && data.branch) || ""] || "Toán");
+    if (data && data.chat_id) box.setAttribute("data-chat", String(data.chat_id));
+    // Một lượt hỏi = cuộc mới xuất hiện HOẶC số tin của cuộc cũ tăng: bảng lịch sử đã lỗi thời.
+    hsDirty = true;
+    // Luật người dùng 08-12: mỗi bước của bài giải phải có link hỏi tiếp.
+    appendSteps(pending, data && data.steps);
+    scrollDown();
   }
 
   /* ---- Hộp thoại "Hỏi thêm về bước này" ----
@@ -1449,7 +1519,7 @@
     clearEmpty();
     var rows = list || [];
     rows.forEach(function (m) {
-      var node = bubble(m.role, m.content || "", m.refused, m.branch, m.steps);
+      var node = bubble(m.role, m.content || "", m.refused, m.branch, m.steps, m.figure);
       var stamp = node.querySelector(".ps-time");
       var label = (urls.branches || {})[m.branch || ""] || "";
       if (stamp && m.time) stamp.textContent = m.time + (label ? " · " + label : "");

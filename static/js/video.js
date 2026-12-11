@@ -257,10 +257,32 @@
   }
 
   function addChat(text, who) {
-    var box = el('video-chat-messages'); if (!box) return;
+    var box = el('video-chat-messages'); if (!box) return null;
     var p = doc.createElement('div'); p.className = 'mb-2 ' + (who === 'user' ? 'text-end' : '');
     var span = doc.createElement('span'); span.className = 'd-inline-block rounded px-2 py-1 ' + (who === 'user' ? 'bg-primary text-white' : 'bg-white border');
     span.textContent = text; p.appendChild(span); box.appendChild(p); box.scrollTop = box.scrollHeight;
+    return span;
+  }
+  /* Chữ máy về từng mẩu thì tô lại ĐÚNG bóng nói đang chờ, không thêm bóng mới: mỗi lần vẽ một
+     bóng "đang suy nghĩ" rồi bỏ lại là người dùng thấy hai câu chồng nhau trong lịch sử. */
+  function fillChat(node, text) {
+    if (!node) return;
+    node.textContent = String(text || '');
+    var box = el('video-chat-messages');
+    if (box) box.scrollTop = box.scrollHeight;
+  }
+  /* Đạo diễn trả về MỘT khối JSON nên giữa dòng phải che ngoặc nhọn, chỉ in phần chữ đọc được
+     (`"reply": "…"` — khoá đứng đầu nên nó về sớm nhất). Chưa tới phần đọc được thì trả rỗng để
+     bóng nói giữ nguyên câu chờ, đừng in nguyên văn `{"reply":` cho người dùng đoán. */
+  function chatStreamText(full) {
+    var s = String(full || '').replace(/```(?:json)?/gi, '');
+    var m = s.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)/);
+    if (m) {
+      return m[1].replace(/\\n/g, '\n').replace(/\\r/g, '').replace(/\\t/g, ' ')
+                 .replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+    }
+    if (s.indexOf('{') >= 0) return '';
+    return s.replace(/^\s+|\s+$/g, '');
   }
   function renderSuggestions(items) {
     var box = el('video-chat-suggestions'); if (!box) return;
@@ -305,21 +327,44 @@
     busy = true;
     var input = el('video-chat-input'); if (input) { input.value = ''; input.disabled = true; }
     addChat(message, 'user');
-    addChat(window.AIWait.PLACEHOLDER_TEXT, 'assistant');
+    var bubble = addChat(window.AIWait.PLACEHOLDER_TEXT, 'assistant');
     var send = el('video-chat-send'); if (send) send.disabled = true;
     window.AIWait.show();          // lớp phủ chờ AI như "Trợ giúp" (static/js/ai_wait.js)
     chatHistory.push({role: 'user', content: message});
-    post('/video/chat', {message: message, history: chatHistory.slice(-16), state: chatState}).then(function (r) {
-      busy = false; window.AIWait.hide(); if (send) send.disabled = false;
+    function unlock() {
+      busy = false; window.AIWait.hide();
+      if (send) send.disabled = false;
       if (input) input.disabled = false;
-      if (!r.data || !r.data.ok) { addChat((r.data && r.data.message) || 'Chưa nhận được phản hồi.', 'assistant'); return; }
-      addChat(r.data.reply || 'Mình đã cập nhật kế hoạch.', 'assistant');
-      chatHistory.push({role: 'assistant', content: r.data.reply || ''}); applyChatPlan(r.data.plan); renderSuggestions(r.data.suggestions);
-      if (r.data.ready) { setStatus('Đã nhận xác nhận OK. Đang soạn dàn ý để bạn duyệt…', 'info'); beginDraftFromChat(); }
-    }).catch(function () {
-      busy = false; window.AIWait.hide(); if (send) send.disabled = false;
-      if (input) input.disabled = false;
-      addChat('Mất kết nối với trợ lý. Bạn thử lại nhé.', 'assistant');
+    }
+    /* Chữ hiện dần qua static/js/ai_stream.js thay vì chờ hết hàng chục giây mới in một cục.
+       KHÔNG truyền `target`: client in nguyên văn từng mẩu, mà mẩu ở đây là JSON — bóng nói sẽ
+       nhấp nháy dấu ngoặc. Trang tự tô chữ đã cắt qua `chatStreamText` ở mỗi nhịp. */
+    window.AiStream.run({
+      url: '/video/chat',
+      /* CSRF BẮT BUỘC: `ai_stream.js` chỉ GỘP header nó tự đặt với header trang truyền, còn
+         `_guard()` của route chặn thiếu `X-CSRF-Token` bằng 400 — quên một dòng là mọi câu hỏi
+         chết mà bộ đếm thử không thấy (nó tự tay thêm header). */
+      headers: {'X-CSRF-Token': token()},
+      credentials: 'same-origin',
+      body: {message: message, history: chatHistory.slice(-16), state: chatState, stream: 1},
+      wait: false,          // lớp phủ AIWait đang do trang này mở, client không đụng tới
+      onDelta: function (full) {
+        window.AIWait.hide();      // lớp phủ phủ kín trang: còn giữ thì không thấy máy viết
+        fillChat(bubble, chatStreamText(full));
+      },
+      onDone: function (text, meta) {
+        unlock();
+        var d = meta || {};
+        var reply = d.reply || text || 'Mình đã cập nhật kế hoạch.';
+        fillChat(bubble, reply);   // chữ máy chuẩn hoá (hoặc câu dự phòng) thay phần thô đang hiện
+        chatHistory.push({role: 'assistant', content: reply});
+        applyChatPlan(d.plan); renderSuggestions(d.suggestions);
+        if (d.ready) { setStatus('Đã nhận xác nhận OK. Đang soạn dàn ý để bạn duyệt…', 'info'); beginDraftFromChat(); }
+      },
+      onError: function (msg) {
+        unlock();
+        fillChat(bubble, msg || 'Mất kết nối với trợ lý. Bạn thử lại nhé.');
+      }
     });
   }
   function wireChat() {

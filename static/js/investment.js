@@ -25,6 +25,8 @@
     canh_bao: 'alert alert-warning py-1 px-2 mb-1',
     goi_y: 'alert alert-info py-1 px-2 mb-1'
   };
+  /* Chữ thay chỗ khi không có lời khuyên AI — MỘT nguồn cho cả lúc vẽ lại lẫn lúc gọi hỏng. */
+  var ADVICE_EMPTY = 'Không có lời khuyên AI cho lượt này; phân tích và cảnh báo vẫn dựa trên quy tắc.';
   var currentOwner = '';
   var busy = false;
   /* Chủ danh mục đã thấy trong dữ liệu trả về — dùng đổ ô chọn "Lọc theo chủ danh mục".
@@ -360,11 +362,71 @@
     renderWarnings(analysis.warnings);
     var advice = doc.getElementById('investment-analysis-advice');
     if (advice) {
-      advice.textContent = analysis.advice ||
-        'Không có lời khuyên AI cho lượt này; phân tích và cảnh báo vẫn dựa trên quy tắc.';
+      advice.textContent = analysis.advice || ADVICE_EMPTY;
     }
     if (analysis.economic_context) renderContext(analysis.economic_context);
     wrap.hidden = false;
+  }
+
+  /* Một lượt phân tích: lời khuyên AI hiện DẦN từng mẩu (static/js/ai_stream.js) thay vì chờ
+     hàng chục giây mới in một lần. Số liệu (cảnh báo, phân bổ, bối cảnh) không phải chữ AI nên vẽ
+     lại từ khối `analysis` của khung cuối — màn hình sau cùng luôn là đúng thứ server giữ, kể cả
+     khi máy nghỉ (khung cuối khi đó mang phần chữ theo quy tắc). */
+  function runAnalyze() {
+    var analyzeBtn = doc.getElementById('investment-analyze-btn');
+    if (busy) return;
+    /* Bản Pages không có Flask và cũng không có dữ liệu danh mục: `/analyze` ở đó chỉ trả 404.
+       Phải nói hết TRƯỚC khi khoá trang — khoá rồi thì không ai mở nữa. */
+    if (demo()) {
+      var note = (window.AIWait && window.AIWait.demoText()) ||
+        'Trang web này chỉ hiển thị giao diện; dữ liệu và việc lưu chạy trong ứng dụng.';
+      setStatus(note, 'info');
+      return;
+    }
+    busy = true;
+    if (analyzeBtn) analyzeBtn.disabled = true;
+    clearStatus();
+    var advice = doc.getElementById('investment-analysis-advice');
+    /* Phải mở khối kết quả TRƯỚC khi in: nó `hidden` cho tới lần vẽ đầu, để vậy thì chữ chảy vào
+       một chỗ không ai nhìn thấy và lớp phủ vừa gỡ là màn hình trắng. */
+    var wrap = doc.getElementById('investment-analysis');
+    if (wrap) wrap.hidden = false;
+    /* Chờ AI = đúng lớp phủ tiến trình của "Trợ giúp" (static/js/ai_wait.js); chỗ in chữ lấy câu chờ
+       từ `AIWait.PLACEHOLDER_TEXT`, không tự chép câu nào. */
+    window.AIWait.show();
+    if (advice) advice.textContent = window.AIWait.PLACEHOLDER_TEXT;
+    function finish() {
+      window.AIWait.hide();
+      busy = false;
+      if (analyzeBtn) analyzeBtn.disabled = false;
+    }
+    window.AiStream.run({
+      url: BASE + '/analyze',
+      /* `headers` là BẮT BUỘC: `ai_stream.js` chỉ GỘP header nó tự đặt với phần module truyền vào,
+         còn `_guard()` của route đòi `X-CSRF-Token` — thiếu dòng này mọi lượt chết ở 400. */
+      headers: {'X-CSRF-Token': token()},
+      body: {
+        owner_name: currentOwner || null,
+        use_ai: checked('investment-use-ai'),
+        live: checked('investment-live'),
+        stream: 1
+      },
+      target: advice,
+      raw: true,              // lời khuyên là chữ thường: giữ luật textContent của tệp này
+      wait: false,            // lớp phủ AIWait đang do trang này mở, client không đụng tới
+      onDelta: function () { window.AIWait.hide(); },
+      onDone: function (text, meta) {
+        finish();
+        var analysis = (meta && meta.analysis) || null;
+        if (analysis) { renderAnalysis(analysis); return; }
+        if (advice) advice.textContent = text || ADVICE_EMPTY;
+      },
+      onError: function (msg) {
+        finish();
+        if (advice) advice.textContent = ADVICE_EMPTY;
+        fail(null, msg || 'Không phân tích được. Thử lại sau.');
+      }
+    });
   }
 
   /* ---------------------------------------------------------- bối cảnh */
@@ -465,34 +527,7 @@
     if (ownerFilter) ownerFilter.addEventListener('change', applyOwnerFilter);
 
     var analyzeBtn = doc.getElementById('investment-analyze-btn');
-    if (analyzeBtn) analyzeBtn.addEventListener('click', function () {
-      if (busy) return;
-      busy = true;
-      analyzeBtn.disabled = true;
-      /* Chữ chờ không còn tự vẽ trên nút hay dưới ô trạng thái: dùng đúng lớp phủ
-         khoá trang của "Trợ giúp" (static/js/ai_wait.js). Ô trạng thái giữ lại cho
-         thông báo thành công/thất bại. Bản demo không có máy chủ nên khỏi khoá trang. */
-      clearStatus();
-      if (window.AIWait && !demo()) window.AIWait.show();
-      post(BASE + '/analyze', {
-        owner_name: currentOwner || null,
-        use_ai: checked('investment-use-ai'),
-        live: checked('investment-live')
-      }).then(function (r) {
-        if (window.AIWait) window.AIWait.hide();
-        busy = false;
-        analyzeBtn.disabled = false;
-        if (r.data && r.data.ok && r.data.analysis) {
-          clearStatus();
-          renderAnalysis(r.data.analysis);
-        } else fail(r);
-      }).catch(function () {
-        if (window.AIWait) window.AIWait.hide();
-        busy = false;
-        analyzeBtn.disabled = false;
-        fail(null, 'Không phân tích được. Thử lại sau.');
-      });
-    });
+    if (analyzeBtn) analyzeBtn.addEventListener('click', runAnalyze);
 
     if (demo()) {
       setStatus('Trang web này chỉ hiển thị giao diện; dữ liệu và việc lưu chạy trong ứng dụng.', 'info');

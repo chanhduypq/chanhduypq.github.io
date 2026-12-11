@@ -285,31 +285,70 @@
     }).catch(function () { window.AIWait.hide(); if (btn) btn.disabled = false; setStatus('Không tìm được tin phù hợp.', 'danger'); });
   }
   function appendChat(role, text) {
-    var box = doc.getElementById('re-advisor-chat'); if (!box) return;
+    var box = doc.getElementById('re-advisor-chat'); if (!box) return null;
     if (box.querySelector('.text-muted')) box.textContent = '';
     var item = doc.createElement('div'); item.className = 'mb-2';
     var label = doc.createElement('strong'); label.className = 'small'; label.textContent = role === 'user' ? 'Bạn' : 'Chuyên gia';
     item.appendChild(label); var p = doc.createElement('div'); p.className = 'border rounded p-2'; p.textContent = text; item.appendChild(p);
     box.appendChild(item); box.scrollTop = box.scrollHeight;
+    return p;   // trả chỗ in chữ để lượt stream tô dần vào đúng bong bóng này
   }
   function advisorChat() {
     if (advisorBusy) return;
     var input = doc.getElementById('re-advisor-question');
     var question = input ? String(input.value || '').trim() : '';
     if (question.length < 10) { setStatus('Hãy nhập câu hỏi cụ thể hơn.', 'warning'); return; }
+    /* Bản Pages không có Flask và cũng không có kho tin rao để chấm điểm: `/advisor/chat` ở đó
+       chỉ trả 404. Nói hết TRƯỚC khi khoá trang — khoá rồi thì không ai mở khoá ra. */
+    if (demo()) {
+      appendChat('user', question);
+      appendChat('assistant', window.AIWait ? window.AIWait.demoText()
+        : 'Trang web này chỉ hiển thị giao diện; việc phân tích chạy trong ứng dụng.');
+      return;
+    }
     advisorBusy = true; appendChat('user', question);
-    appendChat('assistant', window.AIWait.PLACEHOLDER_TEXT);
+    var bubble = appendChat('assistant', window.AIWait.PLACEHOLDER_TEXT);
     if (input) { input.value = ''; input.disabled = true; }
     var btn = doc.getElementById('re-advisor-send'); if (btn) btn.disabled = true;
     window.AIWait.show();          // lớp phủ chờ AI như "Trợ giúp" (static/js/ai_wait.js)
-    post(BASE + '/advisor/chat', {question: question, history: advisorHistory, preferences: advisorPrefs()}).then(function (r) {
-      advisorBusy = false; window.AIWait.hide(); if (btn) btn.disabled = false;
+    function unlock() {
+      advisorBusy = false; window.AIWait.hide();
+      if (btn) btn.disabled = false;
       if (input) input.disabled = false;
-      if (!r.data || !r.data.ok) { setStatus(r.data.message || 'Chưa nhận được phân tích.', 'warning'); return; }
-      appendChat('assistant', r.data.answer || ''); showAdvisorRows(r.data.matches || []);
-      advisorHistory.push({role: 'user', content: question}); advisorHistory.push({role: 'assistant', content: r.data.answer || ''});
-      if (advisorHistory.length > 8) advisorHistory = advisorHistory.slice(-8);
-    }).catch(function () { advisorBusy = false; window.AIWait.hide(); if (btn) btn.disabled = false; if (input) input.disabled = false; setStatus('Chưa nhận được phân tích.', 'danger'); });
+    }
+    /* Chữ của Chuyên gia hiện DẦN từng mẩu thay vì chờ hàng chục giây; khung cuối mới là bản
+       server giữ lại nên tô lại từ `meta.answer` — dòng chữ chảy có thể bị cắt giữa câu. */
+    window.AiStream.run({
+      url: BASE + '/advisor/chat',
+      /* `headers` là BẮT BUỘC: `ai_stream.js` chỉ GỘP header, còn `_guard()` của route đòi
+         `X-CSRF-Token` — thiếu dòng này mọi câu hỏi chết ở 400. */
+      headers: {'X-CSRF-Token': token()},
+      body: {question: question, history: advisorHistory, preferences: advisorPrefs(), stream: 1},
+      target: bubble,
+      raw: true,            // tệp này ghi chữ động bằng textContent, không innerHTML
+      wait: false,          // lớp phủ AIWait đang do trang này mở, client không đụng tới
+      onDelta: function () { window.AIWait.hide(); },
+      onDone: function (text, meta) {
+        unlock();
+        if (!meta || meta.ok === false) {
+          var why = (meta && meta.message) || 'Chưa nhận được phân tích.';
+          if (bubble) bubble.textContent = why;
+          setStatus(why, 'warning');
+          return;
+        }
+        var answer = meta.answer || text || '';
+        if (bubble) bubble.textContent = answer;
+        showAdvisorRows(meta.matches || []);
+        advisorHistory.push({role: 'user', content: question});
+        advisorHistory.push({role: 'assistant', content: answer});
+        if (advisorHistory.length > 8) advisorHistory = advisorHistory.slice(-8);
+      },
+      onError: function (msg) {
+        unlock();
+        if (bubble) bubble.textContent = msg || 'Chưa nhận được phân tích.';
+        setStatus(msg || 'Chưa nhận được phân tích.', 'danger');
+      }
+    });
   }
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', start);

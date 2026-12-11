@@ -356,6 +356,21 @@
   }
 
   /* ------------------------------------------------------------ soạn thảo */
+  /* Chữ model đang chảy phải là chữ đọc được: lời dẫn bắt model không trả về khối mã, nhưng model
+     vẫn thỉnh thoảng bọc bản soạn bằng ```. Khối CHƯA đóng thì giấu phần sau dấu mở (đang viết dở
+     mà để nguyên thì người xem thấy ba dấu gạch ngang giữa câu), khối đã đóng thì giữ nội dung,
+     bỏ ký hiệu. Khung cuối vẫn vẽ lại bằng chữ server đã nối căn cứ. */
+  function plainAnswer(text) {
+    var s = String(text || '');
+    var open = s.indexOf('```');
+    if (open < 0) return s;
+    var close = s.indexOf('```', open + 3);
+    if (close < 0) return s.slice(0, open);
+    return s.slice(0, open) +
+           s.slice(open + 3, close).replace(/^[A-Za-z]+\n/, '') +
+           s.slice(close + 3);
+  }
+
   /* Căn cứ đã dùng: trước đây là một danh sách nút, mỗi nút mở một văn bản — cùng một việc
      "chọn một trong danh sách" nên đổi thành ô chọn + nút Xem toàn văn. */
   function renderBases(bases) {
@@ -398,41 +413,68 @@
     var token = form ? form.getAttribute('data-csrf-token') : '';
     var demoText = demoAiText();
     if (demoText) { setStatus(demoText, 'info'); return; }
+    var box = doc.getElementById('legal-draft-result');
+    var out = doc.getElementById('legal-draft-text');
+    if (!box || !out) return;
     drafting = true;
     clearStatus();
     setStatus('Đang tìm căn cứ trong kho và soạn thảo… Có thể mất vài phút.', 'info');
     var btn = doc.getElementById('legal-draft-btn');
     if (btn) btn.disabled = true;
-    window.fetch(BASE + '/draft', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: {'Content-Type': 'application/json',
-                'X-Requested-With': 'fetch',
-                'X-CSRF-Token': token},
-      body: JSON.stringify({case: caseText,
-                            draft_type: val('legal-draft-type') || 'don_khoi_kien'})
-    }).then(function (r) { return r.json(); }).then(function (d) {
+    out.textContent = '';
+    /* Mở hộp kết quả NGAY: bản soạn dài vài trăm chữ mà chờ hết mới hiện thì người soạn không phân
+       biệt được máy đang viết với đã đứng — đúng cái lỗi mà luồng SSE này sinh ra để sửa. */
+    box.hidden = false;
+    function done() {
       drafting = false;
       if (btn) btn.disabled = false;
-      if (!d || !d.ok) { fail(d, 'Chưa soạn được văn bản. Vui lòng thử lại sau.'); return; }
-      clearStatus();
-      renderDraft(d);
-    }).catch(function () {
-      drafting = false;
-      if (btn) btn.disabled = false;
-      fail(null, 'Chưa soạn được văn bản. Vui lòng thử lại sau.');
+    }
+    window.AiStream.run({
+      url: BASE + '/draft',
+      /* CSRF bắt buộc: `ai_stream.js` chỉ GỘP header nó tự đặt với header ở đây, còn `_guard()` của
+         route đòi `X-CSRF-Token` — thiếu một dòng là mọi lượt soạn chết ở 400. */
+      headers: {'X-CSRF-Token': token},
+      body: {case: caseText,
+             draft_type: val('legal-draft-type') || 'don_khoi_kien',
+             stream: 1},
+      target: out,
+      raw: true,            // trang này nói không với innerHTML: bản soạn AI chỉ là văn bản thô
+      wait: false,          // lời chờ đang do dòng trạng thái của trang lo, client không đụng tới
+      onDelta: function (full) { out.textContent = plainAnswer(full); },
+      onDone: function (text, meta) {
+        done();
+        meta = meta || {};
+        if (meta.ok === false) {
+          // Kho trống / máy nghỉ: quay về đúng khối lỗi lối một khối từng trả, in nơi trạng thái.
+          box.hidden = !String(out.textContent || '').trim();
+          fail(meta, 'Chưa soạn được văn bản. Vui lòng thử lại sau.');
+          return;
+        }
+        clearStatus();
+        // Vẽ lại bằng ĐÚNG những trường lối cũ dùng: `draft` đã nối "Căn cứ pháp lý đã dùng" +
+        // khuyến cáo, tức là thứ server coi là bản soạn hoàn chỉnh (stream mới chỉ có chữ model).
+        renderDraft({draft: meta.draft || plainAnswer(text),
+                     bases: meta.bases, disclaimer: meta.disclaimer});
+      },
+      onError: function (msg) {
+        done();
+        box.hidden = !String(out.textContent || '').trim();
+        fail(null, msg || 'Chưa soạn được văn bản. Vui lòng thử lại sau.');
+      }
     });
   }
 
   function renderChatMessage(role, text) {
     var box = doc.getElementById('legal-chat-messages');
-    if (!box) return;
+    if (!box) return null;
     if (box.querySelector('.text-muted')) clear(box);
     var wrap = el('div', 'mb-3');
     wrap.appendChild(el('div', 'small fw-bold text-' + (role === 'user' ? 'primary' : 'success'), role === 'user' ? 'Bạn' : 'AI Luật Sư'));
-    wrap.appendChild(el('div', 'border rounded p-2', text));
+    var bubble = el('div', 'border rounded p-2', text);
+    wrap.appendChild(bubble);
     box.appendChild(wrap);
     box.scrollTop = box.scrollHeight;
+    return bubble;
   }
   function renderChatBases(bases) {
     var box = doc.getElementById('legal-chat-bases');
@@ -444,6 +486,15 @@
       box.appendChild(el('div', 'small', (b.ten || '') + (b.so_hieu ? ' — ' + b.so_hieu : '') + ' (' + b.nam_ban_hanh + ')'));
     });
   }
+  /* MỘT lượt tư vấn, DUY NHẤT một lời gọi mạng cho cả hai đường:
+     - Ứng dụng trên máy: POST `/luat-su/chat` kèm `stream: 1` -> SSE khung JSON
+       (`services/ai_stream.py`), chữ hiện dần như ChatGPT thay vì chờ hết hàng chục giây.
+     - Bản Pages (không chạy Flask): `/chat` chỉ tồn tại khi có máy chủ, gọi thẳng thì người xem nhận
+       "Máy trả lời lỗi (404)". Đây là hộp hỏi–đáp tự do nên bản Pages đi qua cầu nối Worker THẬT:
+       lời dẫn hệ thống lấy từ `/ai-prompts.json` (bộ xuất trang chép nguyên chữ đang chạy trong
+       Python ra), `messages` làm `ai_stream.js` tự chọn cầu nối. Thiếu tệp lời dẫn thì rơi về chữ
+       demo, đừng tự viết lại lời dẫn bằng JS — hai bản sẽ lệch nhau ngay lần sửa luật trình bày đầu.
+     Cổng demo nằm TRƯỚC lời gọi và trước cả bóng nói chờ, trong cùng hàm gọi `AiStream.run`. */
   function sendChat() {
     if (chatting) return;
     var input = doc.getElementById('legal-chat-question');
@@ -451,42 +502,88 @@
     if (question.length < 5) { setStatus('Hãy nhập câu hỏi pháp lý cụ thể hơn.', 'warning'); return; }
     var form = doc.getElementById('legal-filter-form');
     var token = form ? form.getAttribute('data-csrf-token') : '';
+    var body = {question: question, history: chatHistory, stream: 1};
+    var messages = null;
     renderChatMessage('user', question);
     var demoText = demoAiText();
     if (demoText) {
-      renderChatMessage('assistant', demoText);
+      if (!window.AiStream || !window.AiStream.bridgeReady()) {
+        renderChatMessage('assistant', demoText);
+        return;
+      }
+      window.AiStream.systemPrompt('legal_chat', function (sys) {
+        if (!sys) {
+          renderChatMessage('assistant', demoText);
+          return;
+        }
+        messages = [{role: 'system', content: sys}]
+          .concat(chatHistory.slice(-8))
+          .concat([{role: 'user', content: question}]);
+        run();
+      });
       return;
     }
-    chatting = true;
-    if (input) { input.value = ''; input.disabled = true; }
-    renderChatMessage('assistant', window.AIWait.PLACEHOLDER_TEXT);
-    var btn = doc.getElementById('legal-chat-send');
-    if (btn) btn.disabled = true;
-    /* Trước đây hai dòng setStatus cùng báo một câu chờ; nay lớp phủ tiến trình của
-       window.AIWait (static/js/ai_wait.js) là chỗ duy nhất nói "đang chờ AI". */
-    window.AIWait.show();
-    window.fetch(BASE + '/chat', {method: 'POST', credentials: 'same-origin',
-      headers: {'Content-Type': 'application/json', 'X-Requested-With': 'fetch', 'X-CSRF-Token': token},
-      body: JSON.stringify({question: question, history: chatHistory})
-    }).then(function (r) { return r.json(); }).then(function (d) {
-      chatting = false;
-      window.AIWait.hide();
-      if (btn) btn.disabled = false;
-      if (input) input.disabled = false;
-      if (!d || !d.ok) { fail(d, 'Chưa nhận được tư vấn.'); return; }
-      clearStatus();
-      renderChatMessage('assistant', d.answer || '');
-      renderChatBases(d.bases || []);
-      chatHistory.push({role: 'user', content: question});
-      chatHistory.push({role: 'assistant', content: d.answer || ''});
-      if (chatHistory.length > 8) chatHistory = chatHistory.slice(-8);
-    }).catch(function () {
-      chatting = false;
-      window.AIWait.hide();
-      if (btn) btn.disabled = false;
-      if (input) input.disabled = false;
-      fail(null, 'Chưa nhận được tư vấn. Vui lòng thử lại sau.');
-    });
+    run();
+
+    function run() {
+      chatting = true;
+      if (input) { input.value = ''; input.disabled = true; }
+      var bubble = renderChatMessage('assistant', window.AIWait.PLACEHOLDER_TEXT);
+      var btn = doc.getElementById('legal-chat-send');
+      if (btn) btn.disabled = true;
+      /* Trước đây hai dòng setStatus cùng báo một câu chờ; nay lớp phủ tiến trình của
+         window.AIWait (static/js/ai_wait.js) là chỗ duy nhất nói "đang chờ AI". */
+      window.AIWait.show();
+      function unlock() {
+        chatting = false;
+        window.AIWait.hide();
+        if (btn) btn.disabled = false;
+        if (input) input.disabled = false;
+      }
+      window.AiStream.run({
+        url: BASE + '/chat',
+        /* CSRF bắt buộc: `ai_stream.js` chỉ GỘP header mặc định của nó với header truyền ở đây, còn
+           `_guard()` của route chặn bằng `X-CSRF-Token`. Quên một dòng là mọi câu hỏi chết ở 400 mà
+           không test nào thấy (bộ đếm thử tự tay thêm header). */
+        headers: {'X-CSRF-Token': token},
+        body: body,
+        messages: messages,
+        target: bubble,
+        raw: true,            // trang này nói không với innerHTML: chữ AI chỉ là văn bản thô
+        wait: false,          // lớp phủ AIWait đang do bóng nói này mở, client không đụng tới
+        onDelta: function (full) {
+          /* Lớp phủ PHẢI gỡ ngay mẩu đầu: nó phủ kín trang thì người dùng chỉ thấy màn chờ, không
+             thấy máy viết từng chữ bên dưới. */
+          window.AIWait.hide();
+          if (bubble) bubble.textContent = plainAnswer(full);
+        },
+        onDone: function (text, meta) {
+          unlock();
+          meta = meta || {};
+          if (meta.ok === false) {
+            /* Máy nghỉ: đúng khối lỗi lối JSON từng trả, in ra bóng nói thay vì để câu chờ treo. */
+            if (bubble) bubble.textContent = meta.message || 'Chưa nhận được tư vấn.';
+            fail(meta, 'Chưa nhận được tư vấn.');
+            return;
+          }
+          clearStatus();
+          // Vẽ lại bằng `answer` của máy chủ — chữ ĐÃ được coi là lời tư vấn (và là chữ duy nhất
+          // bản Pages có), không phải dòng thô vừa chảy trên màn hình.
+          var answer = meta.answer || plainAnswer(text) || '';
+          if (bubble) bubble.textContent = answer;
+          renderChatBases(meta.bases || []);
+          chatHistory.push({role: 'user', content: question});
+          chatHistory.push({role: 'assistant', content: answer});
+          if (chatHistory.length > 8) chatHistory = chatHistory.slice(-8);
+        },
+        onError: function (msg) {
+          unlock();
+          var loi = msg || 'Chưa nhận được tư vấn. Vui lòng thử lại sau.';
+          if (bubble) bubble.textContent = loi;
+          fail(null, loi);
+        }
+      });
+    }
   }
 
   /* ------------------------------------------------------------ nối dây */

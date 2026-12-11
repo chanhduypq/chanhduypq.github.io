@@ -58,7 +58,7 @@
 
   function appendChat(role, text) {
     var box = doc.getElementById('document-draft-chat-messages');
-    if (!box) return;
+    if (!box) return null;
     if (box.querySelector('.text-muted')) box.textContent = '';
     var item = doc.createElement('div');
     item.className = 'mb-2 ' + (role === 'user' ? 'text-end' : '');
@@ -66,11 +66,12 @@
     label.className = 'small';
     label.textContent = role === 'user' ? 'Bạn' : 'Trợ lý Soạn văn bản';
     var message = doc.createElement('div');
-    message.className = 'border rounded p-2';
+    message.className = 'border rounded p-2 document-draft-chat-text';
     message.textContent = text;
     item.appendChild(label); item.appendChild(message); box.appendChild(item);
     box.scrollTop = box.scrollHeight;
-    return item;
+    // Trả đúng ô chữ (không phải khối ngoài) để luồng AI vẽ dần vào bóng nói đang chờ.
+    return message;
   }
 
   function chat() {
@@ -79,37 +80,94 @@
     var question = input ? String(input.value || '').trim() : '';
     if (!question) return;
     var demoText = demoAiText();
-    if (demoText) {
-      appendChat('user', question);
-      appendChat('assistant', demoText);
-      return;
-    }
     chatBusy = true;
     appendChat('user', question);
     /* Bóng nói chờ AI từng bị vẽ HAI lần (hai dòng appendChat giống nhau); nay một bóng
        nói + lớp phủ tiến trình window.AIWait như "Trợ giúp" (static/js/ai_wait.js). */
-    appendChat('assistant', window.AIWait.PLACEHOLDER_TEXT);
+    var target = appendChat('assistant', window.AIWait.PLACEHOLDER_TEXT);
     if (input) { input.value = ''; input.disabled = true; }
     var send = doc.getElementById('document-draft-chat-send');
     if (send) send.disabled = true;
     window.AIWait.show();
-    post('/document_draft/chat', {key: selectedKey(), values: collectValues(),
-      history: chatHistory.slice(-8), question: question})
-      .then(function (r) { return r.json().then(function (d) { return {status: r.status, data: d}; }); })
-      .then(function (r) {
-        chatBusy = false; window.AIWait.hide(); if (send) send.disabled = false;
-        if (input) input.disabled = false;
-        if (r.data && r.data.ok) {
-          appendChat('assistant', r.data.answer || 'Chưa có câu trả lời.');
+    var body = {key: selectedKey(), values: collectValues(),
+      history: chatHistory.slice(-8), question: question, stream: 1};
+    var messages = null;
+
+    function finish() {
+      chatBusy = false;
+      window.AIWait.hide();
+      if (send) send.disabled = false;
+      if (input) input.disabled = false;
+    }
+    function paint(text) {
+      if (target) target.textContent = text;
+      var box = doc.getElementById('document-draft-chat-messages');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+    function refuse(text) {
+      finish();
+      paint(text);
+    }
+    function run() {
+      /* MỘT mạch cho hai đường: có `messages` thì client tự đi cầu nối Pages, không có thì
+         POST SSE tới Flask (`services/ai_stream.py`) — chữ hiện dần thay vì chờ hết. */
+      window.AiStream.run({
+        url: '/document_draft/chat',
+        /* CSRF: `ai_stream.js` chỉ GỘP header nó đặt với header ở đây, còn route chặn thiếu
+           token bằng 400 — quên một dòng là mọi câu hỏi chết mà test JS không thấy. */
+        headers: {'X-CSRF-Token': token()},
+        body: body,
+        messages: messages,
+        target: target,
+        raw: true,          // trang cấm innerHTML với chữ động: vẽ textContent
+        wait: false,        // lớp phủ AIWait đang do bóng nói này mở, client không đụng tới
+        onDelta: function (full) {
+          window.AIWait.hide();   // lớp phủ khoá trang: không gỡ thì chẳng thấy máy đang viết
+          paint(full);
+        },
+        onDone: function (text, meta) {
+          finish();
+          var data = meta || {};
+          if (!data.ok) {
+            /* Trả lời hỏng thì đừng để bóng nói treo câu "đang suy nghĩ": in thẳng lời báo lỗi. */
+            paint(data.message || 'Chưa nhận được trả lời. Thử lại sau.');
+            setStatus(data.message || 'Chưa nhận được trả lời. Thử lại sau.', 'danger');
+            return;
+          }
+          var answer = data.answer || 'Chưa có câu trả lời.';
+          paint(answer);
           chatHistory.push({role: 'user', content: question});
-          chatHistory.push({role: 'assistant', content: r.data.answer || ''});
-        } else setStatus((r.data && r.data.message) || 'Chưa nhận được trả lời. Thử lại sau.', 'danger');
-      })
-      .catch(function () {
-        chatBusy = false; window.AIWait.hide(); if (send) send.disabled = false;
-        if (input) input.disabled = false;
-        setStatus('Không gửi được câu hỏi. Thử lại sau.', 'danger');
+          chatHistory.push({role: 'assistant', content: answer});
+        },
+        onError: function (msg) {
+          var why = msg || 'Không gửi được câu hỏi. Thử lại sau.';
+          refuse(why);
+          setStatus(why, 'danger');
+        }
       });
+    }
+
+    /* Trang Pages không có Flask: `/chat` không tồn tại, còn cầu nối AI thì nói chuyện tự do
+       được — lời dẫn `document_draft_chat` lấy từ ai-prompts.json để web và ứng dụng chung khuôn.
+     Không cầu nối / thiếu lời dẫn thì nói hết bằng chữ demo, CHẶN TRƯỚC lời gọi. */
+    if (demoText) {
+      if (!window.AiStream || !window.AiStream.bridgeReady()) {
+        refuse(demoText);
+        return;
+      }
+      window.AiStream.systemPrompt('document_draft_chat', function (sys) {
+        if (!sys) {
+          refuse(demoText);
+          return;
+        }
+        messages = [{role: 'system', content: sys}]
+          .concat(chatHistory.slice(-8))
+          .concat([{role: 'user', content: question}]);
+        run();
+      });
+      return;
+    }
+    run();
   }
 
   function buildFields(fields) {
@@ -326,31 +384,47 @@
      bằng trình duyệt trên máy chủ nên giữ nguyên chữ trạng thái riêng của chúng. */
   function generateDraft() {
     var demoText = demoAiText();
+    /* Trang Pages không có Flask mà `/generate` cần ô trường đã dựng + nguồn pháp luật trong kho,
+       nên cầu nối AI không làm thay được: chặn TRƯỚC khi gọi, đừng để bóng chờ treo giữa trang. */
     if (demoText) { setStatus(demoText, 'info'); return; }
     if (!guard()) return;
     setBusy(true);
     window.AIWait.show();
-    post('/document_draft/generate', {
-      key: selectedKey(), values: collectValues()
-    }).then(function (r) {
-      return r.json().then(function (d) { return {status: r.status, data: d}; });
-    }).then(function (r) {
-      setBusy(false); window.AIWait.hide();
-      if (r.data && r.data.ok && r.data.draft) {
-        var content = doc.getElementById('document-draft-field-noi_dung_ban_nhap');
-        if (content) content.value = r.data.draft;
-        showReferences(r.data.references, r.data.references_notice);
-        var frameWrap = doc.getElementById('document-draft-preview-wrap');
-        if (frameWrap) frameWrap.hidden = true;
-        setStatus(r.data.warning || 'Đã tạo bản nháp. Hãy kiểm tra rồi xem trước hoặc tải File/Tập tin.',
-          'success');
-      } else {
-        setStatus((r.data && r.data.message) || 'Chưa tạo được bản nháp. Thử lại sau.',
-          r.status === 409 ? 'warning' : 'danger');
+    var content = doc.getElementById('document-draft-field-noi_dung_ban_nhap');
+    if (content) content.value = '';
+    window.AiStream.run({
+      url: '/document_draft/generate',
+      /* CSRF: `ai_stream.js` chỉ GỘP header nó đặt với header module truyền vào. */
+      headers: {'X-CSRF-Token': token()},
+      body: {key: selectedKey(), values: collectValues(), stream: 1},
+      /* `target` để trống CÓ Ý: ô nhận chữ là <textarea>, mà client chỉ viết được textContent —
+         chữ giữa dòng vẽ qua `onDelta` bằng `.value` để người dùng sửa được ngay khi máy đang viết. */
+      target: null,
+      raw: true,
+      wait: false,        // lớp phủ AIWait đang do trang này mở
+      onDelta: function (full) {
+        window.AIWait.hide();   // lớp phủ khoá trang: không gỡ thì chỉ thấy màn chờ, không thấy chữ
+        if (content) content.value = full;
+      },
+      onDone: function (text, result) {
+        setBusy(false); window.AIWait.hide();
+        var data = result || {};
+        if (data.ok && data.draft) {
+          if (content) content.value = data.draft;   // bản cuối đã vào trần độ dài của server
+          showReferences(data.references, data.references_notice);
+          var frameWrap = doc.getElementById('document-draft-preview-wrap');
+          if (frameWrap) frameWrap.hidden = true;
+          setStatus(data.warning || 'Đã tạo bản nháp. Hãy kiểm tra rồi xem trước hoặc tải File/Tập tin.',
+            'success');
+        } else {
+          setStatus(data.message || 'Chưa tạo được bản nháp. Thử lại sau.',
+            data.error === 'references_not_found' ? 'warning' : 'danger');
+        }
+      },
+      onError: function (msg) {
+        setBusy(false); window.AIWait.hide();
+        setStatus(msg || 'Không gửi được yêu cầu. Thử lại sau.', 'danger');
       }
-    }).catch(function () {
-      setBusy(false); window.AIWait.hide();
-      setStatus('Không gửi được yêu cầu. Thử lại sau.', 'danger');
     });
   }
 

@@ -1,12 +1,29 @@
 
 <!doctype html>
-<html>
+
+<html lang="vi">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
   
-  <title>Ứng dụng Toán học</title>
+  
+  
+  <title>Giáo viên 1 kèm 1 — Ứng dụng Toán học</title>
+<meta name="description" content="Hỏi đáp Toán với Giáo viên của riêng bạn: giải từng bước, gợi ý ký hiệu toán học, xem lại lịch sử trò chuyện trên máy bạn.">
+<link rel="canonical" href="https://chanhduypq.github.io/hoc-tap-ca-nhan.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ứng dụng Toán học">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:title" content="Giáo viên 1 kèm 1">
+<meta property="og:description" content="Hỏi đáp Toán với Giáo viên của riêng bạn: giải từng bước, gợi ý ký hiệu toán học, xem lại lịch sử trò chuyện trên máy bạn.">
+<meta property="og:url" content="https://chanhduypq.github.io/hoc-tap-ca-nhan.html">
+<meta property="og:image" content="https://chanhduypq.github.io/static/images/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Giáo viên 1 kèm 1">
+<meta name="twitter:description" content="Hỏi đáp Toán với Giáo viên của riêng bạn: giải từng bước, gợi ý ký hiệu toán học, xem lại lịch sử trò chuyện trên máy bạn.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Giáo viên 1 kèm 1","url":"https://chanhduypq.github.io/hoc-tap-ca-nhan.html","description":"Hỏi đáp Toán với Giáo viên của riêng bạn: giải từng bước, gợi ý ký hiệu toán học, xem lại lịch sử trò chuyện trên máy bạn.","isPartOf":{"@type":"WebSite","name":"Ứng dụng Toán học","url":"https://chanhduypq.github.io/"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Trang chủ","item":"https://chanhduypq.github.io/"},{"@type":"ListItem","position":2,"name":"Giáo viên 1 kèm 1","item":"https://chanhduypq.github.io/hoc-tap-ca-nhan.html"}]}}</script>
+  
   <link rel="stylesheet" href="/static/bootstrap-5.0.2-dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="stylesheet" href="/static/css/common.css">
@@ -29,6 +46,8 @@
   <script src="/static/js/ajax.js"></script>
   
   <script src="/static/js/ai_wait.js"></script>
+  
+  <script src="/static/js/ai_stream.js"></script>
   
   <script src="/static/js/demo_ai.js"></script>
   <script src="/static/js/personal_study.js"></script><link rel="stylesheet" href="/static/css/learning.css">
@@ -403,6 +422,10 @@
                            text-align: left; white-space: pre-wrap }
   .ps-msg-refused .ps-bubble { background: #78350f }
   #personal-study-log .ps-bubble.text-muted { color: #cbd5e1 !important }
+  /* Hình vẽ lời giải: nền trắng vì SVG dựng trên nền trắng mà bóng nói tối thì nét mực
+     xanh gần như mất; `max-width` theo bong bóng để điện thoại không phải ngang trang. */
+  .ps-figure { display: block; max-width: 320px; width: 100%; height: auto;
+               margin: 6px auto 2px; background: #fff; border-radius: 8px }
   .ps-time { font-size: .7rem; color: #7dd3fc; display: block }
   .ps-empty { color: #9ca3af; font-size: .85rem }
   /* Bảng "Lịch sử trò chuyện": `width: 100%` của Bootstrap ép bảng ĐÚNG bằng khung, còn năm cột

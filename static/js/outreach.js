@@ -37,6 +37,12 @@
      tư của người dùng thứ ba nên tuyệt đối không xuất lên mạng: lệnh đọc trả danh sách
      rỗng để giữ form và các tab, lệnh ghi nói rõ không lưu được. */
   function demo() { return !!window.DEMO_TRACKING_URL; }
+  /* Chữ chặn bản Pages cho các việc cần AI: danh bạ và chiến dịch là dữ liệu trong database,
+     bộ xuất trang không chép lên mạng nên Pages không còn gì để soạn — phải nói TRƯỚC khi gọi,
+     gọi thẳng chỉ nhận "Máy trả lời lỗi (404)". Cùng khuôn `demoAiText()` của trang Video. */
+  function demoAiText() {
+    return window.AIWait ? window.AIWait.demoText() : '';
+  }
   function demoEmpty() {
     return {ok: true, demo_empty: true, contacts: [], segments: [],
             campaigns: [], messages: []};
@@ -166,25 +172,7 @@
       actions.appendChild(el('span', 'small text-muted', 'Đồng thuận nhận tin'));
       actions.appendChild(consentSelect(c));
       if (c.consent !== 'opt_out') {
-        actions.appendChild(btn('Soạn tin', 'btn-outline-primary', function () {
-          var product = val('outreach-campaign-product') || c.product_interest;
-          if (!product) { setStatus('Hãy nhập sản phẩm/dịch vụ (ô ở mục Chiến dịch) trước khi soạn tin.', 'warning'); return; }
-          /* Chờ AI soạn nháp dùng ĐÚNG kiểu chờ của "Trợ giúp": khoá trang + lớp phủ tiến
-             trình (static/js/ai_wait.js). Dòng chữ "Đang soạn…" dưới nút nhường cho lớp phủ;
-             #outreach-status vẫn dành cho lời báo thành công/thất bại. Bản demo không gọi
-             được máy chủ nên khỏi vẽ lớp phủ, tránh khoá rồi mở trong một nhịp. */
-          if (!demo()) window.AIWait.show('Đang soạn nháp cho một người.');
-          post(BASE + '/draft', {contact_id: c.id, product: product})
-            .then(function (r) {
-              window.AIWait.hide();
-              if (r.data && r.data.ok) {
-                clearStatus();
-                renderMessages([r.data.message]);
-                revealTab('outreach-tab-messages');
-              }
-              else fail(r);
-            }).catch(function () { window.AIWait.hide(); fail(null); });
-        }));
+        actions.appendChild(btn('Soạn tin', 'btn-outline-primary', function () { draftMessage(c); }));
       }
       actions.appendChild(btn('Xóa', 'btn-outline-secondary', function () {
         post(BASE + '/contact/' + c.id + '/delete', {})
@@ -261,21 +249,7 @@
       head.appendChild(el('span', 'text-muted small', c.product));
       card.appendChild(head);
       var actions = el('div', 'mt-2 d-flex flex-wrap gap-2');
-      actions.appendChild(btn('Soạn tin cho nhóm', 'btn-primary', function () {
-        /* Cả nhóm chờ AI lâu hơn một người: vẫn đúng lớp phủ của "Trợ giúp", chữ trên lớp
-           phủ nói tiếp việc đang chạy và nhắc hệ thống không tự gửi gì. */
-        if (!demo()) window.AIWait.show('Đang soạn nháp cho từng người đã đồng ý. Không gửi tin nào.');
-        post(BASE + '/campaign/' + c.id + '/prepare', {use_ai: true})
-          .then(function (r) {
-            window.AIWait.hide();
-            if (r.data && r.data.ok) {
-              clearStatus();
-              lastMessagesUrl = BASE + '/campaign/' + c.id + '/messages';
-              renderMessages(r.data.messages);
-              revealTab('outreach-tab-messages');
-            } else fail(r);
-          }).catch(function () { window.AIWait.hide(); fail(null); });
-      }));
+      actions.appendChild(btn('Soạn tin cho nhóm', 'btn-primary', function () { prepareCampaign(c); }));
       actions.appendChild(btn('Xem tin', 'btn-outline-primary', function () {
         lastMessagesUrl = BASE + '/campaign/' + c.id + '/messages';
         loadMessages();
@@ -298,6 +272,100 @@
   }
 
   /* ------------------------------------------------------------ tin nhắn */
+  /* Bóng nháp tạm: cùng khuôn thẻ tin mà `renderMessages` vẽ, để chỗ in chữ không nhảy khi
+     bản nháp thật thế vào. Câu chờ lấy từ `AIWait.PLACEHOLDER_TEXT` — không chép tay. */
+  function draftTarget(label) {
+    var box = clearBox('outreach-messages');
+    if (!box) return null;
+    var card = el('div', 'border rounded p-2 mb-2');
+    card.appendChild(el('strong', null, label));
+    var body = el('div', 'border rounded p-2 mt-2');
+    body.style.whiteSpace = 'pre-wrap';
+    body.textContent = window.AIWait.PLACEHOLDER_TEXT;
+    card.appendChild(body);
+    box.appendChild(card);
+    return body;
+  }
+  /* "Soạn tin" cho MỘT người: máy viết dần tin lên bóng nháp thay vì im lặng cả phút rồi in một
+     cục. Trang Pages chặn NGAY TRONG HÀM NÀY, trước khi khoá trang — xem luật ở ai_stream.js. */
+  function draftMessage(c) {
+    var product = val('outreach-campaign-product') || c.product_interest;
+    if (!product) { setStatus('Hãy nhập sản phẩm/dịch vụ (ô ở mục Chiến dịch) trước khi soạn tin.', 'warning'); return; }
+    var demoText = demoAiText();
+    if (demoText) { setStatus(demoText, 'info'); return; }
+    /* Chờ AI = ĐÚNG kiểu chờ của "Trợ giúp" (static/js/ai_wait.js). Lớp phủ phải gỡ ở mẩu chữ
+       đầu tiên: nó phủ kín trang thì người dùng chỉ thấy màn chờ, không thấy máy viết bên dưới. */
+    window.AIWait.show('Đang soạn nháp cho một người.');
+    var target = draftTarget('Đang soạn nháp cho ' + (c.name || 'liên hệ'));
+    revealTab('outreach-tab-messages');
+    window.AiStream.run({
+      url: BASE + '/draft',
+      /* CSRF BẮT BUỘC: `ai_stream.js` chỉ GỘP header nó tự đặt với header truyền ở đây, còn cổng
+         `_mutating` của route chặn thiếu `X-CSRF-Token` bằng 400. Quên dòng này là mọi lượt soạn
+         chết im lặng mà bộ đếm thử không thấy (nó tự tay thêm header). */
+      headers: {'X-CSRF-Token': token()},
+      credentials: 'same-origin',
+      body: {contact_id: c.id, product: product, stream: 1},
+      target: target,
+      raw: true,            // tin tiếp cận là chữ thường, không công thức → khỏi renderMd
+      wait: false,          // lớp phủ AIWait đang do trang này mở, client không đụng tới
+      onDelta: function () { window.AIWait.hide(); },
+      onDone: function (_text, meta) {
+        window.AIWait.hide();
+        var m = meta && meta.message;
+        if (!m) { fail(null); loadMessages(); return; }   // ghi DB hỏng giữa dòng: đọc lại danh sách
+        clearStatus();
+        lastMessagesUrl = BASE + '/messages';
+        renderMessages([m]);
+        revealTab('outreach-tab-messages');
+      },
+      onError: function (msg) {
+        window.AIWait.hide();
+        var text = msg || 'Có lỗi xảy ra. Vui lòng thử lại sau.';
+        if (target) target.textContent = text;
+        setStatus(text, 'danger');
+      }
+    });
+  }
+  /* "Soạn tin cho nhóm": mỗi tin là một lượt model riêng cho một người khác nhau, nên mẩu chữ ở
+     đây là NGUYÊN VĂN một bản nháp đã soạn xong (chứ không phải vài ký tự) — màn hình chỉ cần biết
+     đã xong bao nhiêu tin, danh sách thật vẽ một lượt ở khung cuối. */
+  function prepareCampaign(c) {
+    var demoText = demoAiText();
+    if (demoText) { setStatus(demoText, 'info'); return; }
+    window.AIWait.show('Đang soạn nháp cho từng người đã đồng ý. Không gửi tin nào.');
+    setStatus('Đang soạn nháp cho từng người đã đồng ý. Không gửi tin nào.', 'info');
+    clearBox('outreach-messages');
+    revealTab('outreach-tab-messages');
+    var finished = 0;
+    window.AiStream.run({
+      url: BASE + '/campaign/' + c.id + '/prepare',
+      headers: {'X-CSRF-Token': token()},
+      credentials: 'same-origin',
+      body: {use_ai: true, stream: 1},
+      wait: false,
+      onDelta: function () {
+        window.AIWait.hide();
+        finished += 1;
+        setStatus('Đang soạn nháp cho từng người đã đồng ý. Không gửi tin nào. Đã soạn '
+                  + finished + ' tin.', 'info');
+      },
+      onDone: function (_text, meta) {
+        window.AIWait.hide();
+        var rows = meta && meta.messages;
+        if (!rows || !rows.length) { fail(null); loadMessages(); return; }
+        clearStatus();
+        lastMessagesUrl = BASE + '/campaign/' + c.id + '/messages';
+        renderMessages(rows);
+        revealTab('outreach-tab-messages');
+      },
+      onError: function (msg) {
+        window.AIWait.hide();
+        setStatus(msg || 'Có lỗi xảy ra. Vui lòng thử lại sau.', 'danger');
+        loadMessages();
+      }
+    });
+  }
   /* "Đã gửi" và "Bỏ qua" là hai cách chọn một trạng thái trong tập hữu hạn đã có
      (đúng hai endpoint /message/<id>/sent và /message/<id>/skipped) → một ô chọn. */
   function statusSelect(m) {

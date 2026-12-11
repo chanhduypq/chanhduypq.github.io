@@ -65,7 +65,10 @@ body:has(#exam-form) .page-upgrade { display: none; }
 /* Không còn dòng "Đề số …": đề hiện tại BỐC NGẪU NHIÊN từ kho nên con số đó không
    ứng với cái gì học sinh có thể đối chiếu. Một dòng mô tả dưới đây nói hết những gì
    em cần biết về đề đang mở. */
-.exam-bar-meta { font-size: .78rem; color: var(--meta-fg);
+/* Thẻ này là `<h1>` của trang đề thi (`students/exam.html`), nên phải gỡ hai thứ Bootstrap
+   gắn cho mọi heading: chữ đậm và lề dưới — không gỡ thì thanh phòng thi cao thêm vài px
+   chỉ vì đổi tên thẻ. */
+.exam-bar-meta { font-size: .78rem; color: var(--meta-fg); font-weight: 400; margin: 0;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .exam-bar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 /* Thanh điều hướng câu nằm NGAY TRONG thanh phòng thi nên phải cởi bỏ nền/viền/đệm mà

@@ -103,16 +103,8 @@
   function demoAiText() {
     return window.AIWait ? window.AIWait.demoText() : '';
   }
-  function post(url, body) {
-    return window.fetch(url, {
-      method: 'POST', credentials: 'same-origin',
-      headers: {'Content-Type': 'application/json', 'X-Requested-With': 'fetch',
-                'X-CSRF-Token': token()},
-      body: JSON.stringify(body || {})
-    }).then(function (r) {
-      return r.json().then(function (d) { return {status: r.status, data: d}; });
-    });
-  }
+  /* Lời POST một khối đã nhường chỗ cho `window.AiStream.run` (xem `askAssistant`): cùng một ô ẩn
+     `#baby-care-csrf` nay là chỗ duy nhất trang lấy mã chống giả mạo, khỏi hai nơi tự thêm header. */
   function setStatus(text, kind) {
     var s = doc.getElementById('baby-care-status');
     if (!s) return;
@@ -176,7 +168,7 @@
 
   function appendChat(role, text, disclaimer) {
     var box = doc.getElementById('baby-care-answer');
-    if (!box) return;
+    if (!box) return null;
     if (box.querySelector('.text-muted')) box.textContent = '';
     var item = doc.createElement('div');
     item.className = 'mb-2 ' + (role === 'user' ? 'text-end' : '');
@@ -188,15 +180,128 @@
     message.style.whiteSpace = 'pre-wrap';
     message.textContent = text || '';
     item.appendChild(label); item.appendChild(message);
-    if (role !== 'user') {
-      var note = doc.createElement('p');
-      note.className = 'alert alert-warning small mt-2 mb-0';
-      note.setAttribute('role', 'note');
-      note.textContent = disclaimer || '';
-      item.appendChild(note);
-    }
+    if (role !== 'user') attachDisclaimer(item, disclaimer);
     box.appendChild(item);
     box.scrollTop = box.scrollHeight;
+    return {item: item, text: message};
+  }
+
+  /* Khuyến cáo y khoa dính vào chính bóng nói của trợ lý (một nguồn chữ, một chỗ gắn). Bản stream
+     gọi nó ở khung cuối vì lúc bắt đầu chưa biết máy có trả lời được không. */
+  function attachDisclaimer(item, text) {
+    if (!item || !text || item.querySelector('[role="note"]')) return;
+    var note = doc.createElement('p');
+    note.className = 'alert alert-warning small mt-2 mb-0';
+    note.setAttribute('role', 'note');
+    note.textContent = text;
+    item.appendChild(note);
+  }
+
+  /* Chữ đang chảy phải là chữ người đọc dùng được: model thỉnh thoảng bọc lời khuyên bằng khối
+     ```markdown```, để nguyên thì cha mẹ đang lo lắng thấy ba dấu gạch ngang giữa câu. Khối chưa
+     đóng thì GIẤU cả phần sau dấu mở (đang viết dở), khối đã đóng thì giữ nội dung, bỏ ký hiệu. */
+  function plainAnswer(text) {
+    var s = String(text || '');
+    var open = s.indexOf('```');
+    if (open < 0) return s;
+    var close = s.indexOf('```', open + 3);
+    if (close < 0) return s.slice(0, open);
+    return s.slice(0, open) +
+           s.slice(open + 3, close).replace(/^[A-Za-z]+\n/, '') +
+           s.slice(close + 3);
+  }
+
+  function scrollChat() {
+    var box = doc.getElementById('baby-care-answer');
+    if (box) box.scrollTop = box.scrollHeight;
+  }
+
+  /* MỘT lượt hỏi trợ lý, DUY NHẤT một lời gọi mạng, dùng chung cho hai đường:
+     - Ứng dụng trên máy: POST `/me-va-be/ask` với `stream: 1` -> SSE khung JSON
+       (`services/ai_stream.py`), chữ hiện dần như ChatGPT thay vì in một lần sau 20–60 giây.
+     - Bản Pages (GitHub Pages không chạy Flask): `/ask` không tồn tại, nên đưa `messages` để
+       `ai_stream.js` tự hỏi cầu nối Worker; lời dẫn hệ thống lấy từ `/ai-prompts.json` — tệp do bộ
+       xuất trang chép nguyên chữ đang chạy trong Python ra, viết lại lời dẫn bằng JS thì hai bản
+       lệch nhau ngay lần sửa luật trình bày đầu tiên.
+     Cổng demo đặt TRƯỚC cả bóng nói chờ: vẽ bong bóng "đang suy nghĩ" rồi mới biết là trang tĩnh
+     thì người xem có một khối treo giữa trang không ai gỡ. */
+  function askAssistant(question, ageBand) {
+    var body = {question: question, age_band: ageBand || '',
+                history: chatHistory.slice(-8), stream: 1};
+    var messages = null;
+    var demoText = demoAiText();
+
+    if (demoText) {
+      if (!window.AiStream || !window.AiStream.bridgeReady()) {
+        appendChat('assistant', demoText);
+        return;
+      }
+      window.AiStream.systemPrompt('baby_care_ask', function (sys) {
+        if (!sys) {          // bản xuất thiếu tệp lời dẫn -> nói đúng sự thật, đừng đoán càn
+          appendChat('assistant', demoText);
+          return;
+        }
+        messages = [{role: 'system', content: sys}]
+          .concat(chatHistory.slice(-8))
+          .concat([{role: 'user', content: question}]);
+        run();
+      });
+      return;
+    }
+    run();
+
+    function run() {
+      var row = appendChat('assistant', window.AIWait.PLACEHOLDER_TEXT);
+      if (!row) return;
+      setBusy(true);
+      window.AIWait.show();       // lớp phủ chờ AI như "Trợ giúp" (static/js/ai_wait.js)
+      window.AiStream.run({
+        url: '/me-va-be/ask',
+        /* `headers` là BẮT BUỘC: `ai_stream.js` chỉ GỘP header của nó với header module truyền, còn
+           route chặn bằng `X-CSRF-Token`. Quên một dòng là mọi câu hỏi chết ở 400 mà test không thấy. */
+        headers: {'X-CSRF-Token': token()},
+        body: body,
+        messages: messages,
+        target: row.text,
+        raw: true,            // trang này nói không với innerHTML: chữ AI chỉ là văn bản thô
+        wait: false,          // lớp phủ AIWait đang do trang này mở, client không đụng tới
+        /* Lớp phủ PHẢI gỡ ngay mẩu đầu: nó phủ kín trang thì người dùng chỉ thấy màn chờ, không
+           thấy máy viết từng chữ bên dưới. */
+        onDelta: function (full) {
+          window.AIWait.hide();
+          row.text.textContent = plainAnswer(full);
+          scrollChat();
+        },
+        onDone: function (text, meta) {
+          setBusy(false);
+          window.AIWait.hide();
+          meta = meta || {};
+          if (meta.ok === false) {
+            /* Máy không trả lời được: khung cuối mang đúng khối lỗi route JSON từng trả, nên vẽ lại
+               chữ ấy thay vì để bóng nói treo nguyên câu chờ. */
+            var quiet = meta.message || 'Có lỗi xảy ra. Vui lòng thử lại sau.';
+            row.text.textContent = quiet;
+            setStatus(quiet, 'danger');
+            return;
+          }
+          clearStatus();
+          // Vẽ lại bằng ĐÚNG trường lối cũ dùng (`answer`) — chữ này là chữ server đã cắt và lưu.
+          var answer = meta.answer || plainAnswer(text) || '';
+          row.text.textContent = answer;
+          attachDisclaimer(row.item, meta.disclaimer);
+          chatHistory.push({role: 'user', content: question});
+          chatHistory.push({role: 'assistant', content: answer});
+          scrollChat();
+        },
+        onError: function (msg) {
+          setBusy(false);
+          window.AIWait.hide();
+          row.text.textContent = msg || 'Không gửi được câu hỏi. Thử lại sau.';
+          setStatus(msg || 'Không gửi được câu hỏi. Thử lại sau.', 'danger');
+          scrollChat();
+        }
+      });
+    }
   }
 
   /* ---------------- Thư viện bài viết thật (đọc DB qua JSON) ---------------- */
@@ -446,34 +551,8 @@
         var question = q ? q.value.replace(/^\s+|\s+$/g, '') : '';
         if (!question) { setStatus('Hãy nhập câu hỏi về chăm sóc trẻ.', 'warning'); return; }
         appendChat('user', question);
-        var demoText = demoAiText();
-        if (demoText) {
-          appendChat('assistant', demoText);
-          if (q) q.value = '';
-          return;
-        }
-        appendChat('assistant', window.AIWait.PLACEHOLDER_TEXT);
-        setBusy(true);
-        window.AIWait.show();       // lớp phủ chờ AI như "Trợ giúp" (static/js/ai_wait.js)
-        post('/me-va-be/ask', {question: question,
-                               age_band: age ? age.value : '',
-                               history: chatHistory.slice(-8)}).then(function (r) {
-          setBusy(false);
-          window.AIWait.hide();
-          if (r.data && r.data.ok) {
-            clearStatus();
-            appendChat('assistant', r.data.answer, r.data.disclaimer);
-            chatHistory.push({role: 'user', content: question});
-            chatHistory.push({role: 'assistant', content: r.data.answer || ''});
-          } else {
-            setStatus((r.data && r.data.message) || 'Có lỗi xảy ra. Vui lòng thử lại sau.',
-                      'danger');
-          }
-        }).catch(function () {
-          setBusy(false);
-          window.AIWait.hide();
-          setStatus('Không gửi được câu hỏi. Thử lại sau.', 'danger');
-        });
+        if (q) q.value = '';   // câu đã vào bóng nói thì khỏi ngồi lại trong ô gõ
+        askAssistant(question, age ? age.value : '');
       });
     }
   }
