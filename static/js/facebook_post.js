@@ -185,16 +185,6 @@
     var log = byId('facebook-post-chat-log');
     if (log) log.scrollTop = log.scrollHeight;
   }
-  /* Lịch sử của nháp -> khuôn `messages` cho CẦU NỐI Pages: bản tĩnh không có Flask nên lời dẫn
-     phải lấy từ ai-prompts.json, còn chữ dẫn thì Python vẫn là nơi duy nhất định nghĩa. */
-  function chatMessages() {
-    var out = [];
-    ((currentDraft && currentDraft.chat_history) || []).forEach(function (h) {
-      var content = String((h && h.text) || '');
-      if (content) out.push({role: (h.role === 'user') ? 'user' : 'assistant', content: content});
-    });
-    return out;
-  }
   /* Dòng marker "BÀI ĐĂNG MỚI:" chỉ bóc được trên TOÀN VĂN (xem `_parse_chat_reply`), nên giữa
      dòng ta vẽ chữ thô và ẩn riêng nhãn marker; khung cuối thay lại bản đã bóc marker + hashtag. */
   function chatPlain(text) {
@@ -205,6 +195,129 @@
     var s = byId('facebook-post-chat-status');
     if (s) s.textContent = text || '';
   }
+  /* ----------------------------------------- bản Pages: soạn chữ, KHÔNG lưu */
+  /* `/generate` và `/chat` của máy chủ VỪA hỏi AI VỪA ghi hàng nháp vào database — thứ mà bản
+     web demo không có. Vì vậy lời dẫn được dựng lại ĐÚNG nguyên chữ mà `facebook_post_service`
+     dùng (`_brief_block`, `_history_block`, khối ngữ cảnh của `chat_request`) để AI trả về y như
+     trên máy, chỉ bỏ bước ghi. Thêm một dòng hướng dẫn bên Python mà quên bên này thì hai lối nói
+     khác nhau, nên tests/test_facebook_pages_parity.py khoá các nhãn này lại. */
+  var PAGES_CONTEXT = 12;      // cùng trần `MAX_CONTEXT_MESSAGES` bên Python
+  var PAGES_REVISED_MIN = 80;  // cùng ngưỡng `MIN_REVISED_LEN`: bài đủ dài + có hashtag mới là bài sửa
+
+  function briefBlock(d) {
+    var lines = ['Chủ đề: ' + (d.topic || ''),
+                 'Mong muốn của người đăng: ' + (d.desire || '(chưa nêu rõ)'),
+                 'Giọng văn: ' + toneLabel(d.tone)];
+    if (d.audience) lines.push('Đối tượng đọc: ' + d.audience);
+    return lines.join('\n');
+  }
+  function historyBlock(history) {
+    var out = [];
+    ((history || []).slice(-PAGES_CONTEXT)).forEach(function (h) {
+      out.push(((h && h.role === 'user') ? 'Người dùng: ' : 'Trợ lý: ')
+               + String((h && h.text) || ''));
+    });
+    return out.join('\n');
+  }
+  function generateRequest(fields) {
+    return briefBlock(fields) + '\nHãy viết bài đăng Facebook theo đúng các thông tin trên.';
+  }
+  function chatRequest(message) {
+    var d = currentDraft || {};
+    return briefBlock(d) +
+      '\nBài đăng hiện tại:\n' + (d.content || '') +
+      '\nHashtag hiện tại: ' + (d.hashtags || '(chưa có)') +
+      '\nCác lượt trao đổi trước:\n' + (historyBlock(d.chat_history) || '(chưa có)') +
+      '\nNgười dùng vừa nói: ' + message +
+      '\nHãy trả lời lượt này theo đúng quy tắc.';
+  }
+  /* Bản JS của `_split_content` + `_parse_chat_reply`: bỏ khối ``` và dòng "Nhắc:", gom hashtag,
+     cắt các dòng hashtag cuối bài, bóc marker "BÀI ĐĂNG MỚI:". Python dùng `\w` nên tự nhận chữ có
+     dấu, còn `\w` của JS chỉ ASCII — vì vậy các kí tự ấy viết bằng `\p{L}\p{N}_`; thiếu `u` thì
+     hashtag tiếng Việt (`#Ươm`) bị coi là chữ thường và lẫn vào nội dung bài. */
+  var FENCE_RE = /^\s*```[a-zA-Z]*\s*$/;
+  var REMINDER_RE = /^(nhắc|nhac|lưu ý|luu y)\s*:/i;
+  var REMINDER_HINT_RE = /đăng|dang|sao chép|sao chep|kênh chính thức|kenh chinh thuc/i;
+  var HASHTAG_LINE_RE = /^(?:hashtags?\s*:\s*)?(?:#[\p{L}\p{N}_]+[\s,;]*)+$/iu;
+  var HASHTAG_RE = /#[\p{L}\p{N}_]+/gu;
+  var REVISED_RE = /^[ \t]*(?:bài\s+đăng\s+mới|bai\s+dang\s+moi)[ \t]*:[ \t]*/iu;
+  var PAGES_MAX_HASHTAGS = 8;   // cùng trần `MAX_HASHTAGS`
+
+  function trim(s) { return String(s == null ? '' : s).replace(/^\s+|\s+$/g, ''); }
+  function splitLines(text) { return String(text || '').split(/\r\n|\r|[\n\v\f\u2028\u2029]/); }
+  function stripFences(text) {
+    return splitLines(text).filter(function (ln) { return !FENCE_RE.test(ln); }).join('\n').trim();
+  }
+  /* Hashtag quét trên CẢ bài chứ riêng không phải dòng cuối — y như `_hashtags`: giữ thứ tự gặp,
+     bỏ trùng (không phân biệt hoa thường), tối đa 8 cái. */
+  function hashtagsOf(text) {
+    var seen = {}, out = [], m;
+    HASHTAG_RE.lastIndex = 0;
+    while ((m = HASHTAG_RE.exec(text)) !== null) {
+      var key = m[0].toLowerCase();
+      if (seen[key]) continue;
+      seen[key] = true;
+      out.push(m[0]);
+      if (out.length >= PAGES_MAX_HASHTAGS) break;
+    }
+    return out.join(' ');
+  }
+  function splitPost(text) {
+    var body = splitLines(stripFences(text)).filter(function (ln) {
+      return !(REMINDER_RE.test(trim(ln)) && REMINDER_HINT_RE.test(ln));
+    }).join('\n').trim();
+    var tags = hashtagsOf(body);
+    var kept = splitLines(body);
+    while (kept.length && (!trim(kept[kept.length - 1])
+                           || HASHTAG_LINE_RE.test(trim(kept[kept.length - 1])))) kept.pop();
+    var content = kept.join('\n').trim();
+    /* Model chỉ trả mỗi hashtag thì giữ nguyên cả đoạn: mất chữ còn tệ hơn để dòng tag trong bài. */
+    return {content: content || body, hashtags: tags};
+  }
+  /* Bản JS của `_parse_chat_reply`: marker "BÀI ĐĂNG MỚI:" có thể nằm ở dòng giữa bài chứ không chỉ
+     đầu lời nói, nên duyệt từng dòng như Python. Không có marker thì chỉ nhận là BÀI SỬA khi bài đủ
+     dài và có hashtag — câu góp ý ngắn không được đè lên bài đang có. */
+  function parsePagesReply(raw) {
+    var text = stripFences(raw);
+    var lines = splitLines(text), i, m;
+    for (i = 0; i < lines.length; i++) {
+      m = lines[i].match(REVISED_RE);
+      if (!m) continue;
+      var rest = trim(lines[i].slice(m[0].length));
+      var block = (rest ? [rest] : []).concat(lines.slice(i + 1)).join('\n');
+      var parts = splitPost(block);
+      var said = lines.slice(0, i).concat(rest ? [rest] : [], lines.slice(i + 1)).join('\n').trim();
+      return {reply: said, content: parts.content || null, hashtags: parts.hashtags || null};
+    }
+    var whole = splitPost(text);
+    if (whole.hashtags && whole.content.length >= PAGES_REVISED_MIN) {
+      return {reply: text, content: whole.content, hashtags: whole.hashtags};
+    }
+    return {reply: text, content: null, hashtags: null};
+  }
+  /* Bài của bản Pages chỉ sống trong biến: `id: 0` nói rõ không có hàng nháp nào ngoài máy chủ. */
+  function pagesDraft(fields, raw) {
+    var parts = splitPost(raw);
+    return {id: 0, topic: fields.topic, desire: fields.desire, tone: fields.tone,
+            audience: fields.audience, content: parts.content, hashtags: parts.hashtags,
+            chat_history: []};
+  }
+  function applyPagesReply(message, raw) {
+    var d = currentDraft || {};
+    var parsed = parsePagesReply(raw);
+    var history = (d.chat_history || []).concat(
+      [{role: 'user', text: message}, {role: 'assistant', text: parsed.reply}]);
+    if (!parsed.content) {
+      d.chat_history = history;
+      renderHistory(history);
+      return {updated: false, reply: parsed.reply};
+    }
+    renderDraft({id: d.id, topic: d.topic, desire: d.desire, tone: d.tone,
+                 audience: d.audience, content: parsed.content, hashtags: parsed.hashtags,
+                 chat_history: history});
+    return {updated: true, reply: parsed.reply};
+  }
+
   function sendChat() {
     if (chatting) return;
     if (!currentDraft) { setStatus('Hãy tạo bài đăng trước khi trao đổi.', 'warning'); return; }
@@ -222,6 +335,7 @@
     window.AIWait.show();
     var body = {draft_id: currentDraft.id, message: message, stream: 1};
     var messages = null;
+    var pages = false;
 
     function finish() {
       chatting = false;
@@ -258,6 +372,16 @@
         onDone: function (text, meta) {
           finish();
           var data = meta || {};
+          if (pages) {
+            /* Cầu nối chỉ trả một khung `done` rỗng (không có `ok`/`draft` như route) nên bài sửa
+               phải bóc và vẽ lại tại chỗ; lịch sử cũng giữ trong bộ nhớ vì không có hàng nháp. */
+            var local = applyPagesReply(message, text);
+            paint(local.reply);
+            chatStatus(local.updated ? 'Đã cập nhật bài đăng theo lượt trao đổi này.'
+                                     : 'Trợ lý vừa trả lời; bài đăng giữ nguyên.');
+            clearStatus();
+            return;
+          }
           if (!data.ok) {
             /* Bài đăng và lịch sử giữ nguyên như lối cũ: chỉ in chữ lỗi, không đụng `renderDraft`. */
             var why = data.message || 'Chưa trả lời được lượt này. Thử lại sau.';
@@ -292,9 +416,9 @@
           refuse(window.AIWait.demoText());
           return;
         }
-        messages = [{role: 'system', content: sys}]
-          .concat(chatMessages())
-          .concat([{role: 'user', content: message}]);
+        pages = true;
+        messages = [{role: 'system', content: sys},
+                    {role: 'user', content: chatRequest(message)}];
         run();
       });
       return;
@@ -310,10 +434,58 @@
     var toneSelect = byId('facebook-post-tone');
     var topic = val('facebook-post-topic');
     if (!topic) { setStatus('Hãy nhập chủ đề bài đăng.', 'warning'); return; }
-    /* Bản Pages không có Flask mà `/generate` còn phải TẠO một hàng nháp trong database nên cầu
-       nối AI không làm thay được: chặn trước lệnh gọi, giữ đúng chữ mà `post()` từng trả. */
+    /* Bản Pages không có Flask và `/generate` còn phải TẠO một hàng nháp trong database nên route
+       không dùng được. Đổi sang CẦU NỐI AI thật: chữ vẫn chảy dần vào ô nội dung y như trên máy,
+     chỉ bỏ việc lưu. Không có cầu nối hay thiếu lời dẫn thì mới quay về chữ demo. */
     if (demo()) {
-      fail(demoRefused(), 'Chưa tạo được bài đăng. Thử lại sau.');
+      if (!window.AiStream || !window.AiStream.bridgeReady()) {
+        fail(demoRefused(), 'Chưa tạo được bài đăng. Thử lại sau.');
+        return;
+      }
+      busy = true;
+      window.AiStream.systemPrompt('facebook_generate', function (sys) {
+        if (!sys) {
+          fail(demoRefused(), 'Chưa tạo được bài đăng. Thử lại sau.');
+          return;
+        }
+        var btn = byId('facebook-post-generate');
+        if (btn) { btn.disabled = true; btn.textContent = 'Đang tạo…'; }
+        setStatus('Đang soạn bài đăng…', 'info');
+        var target = byId('facebook-post-content');
+        var meta = byId('facebook-post-meta');
+        if (target) target.textContent = '';
+        if (meta) meta.textContent = 'Đang soạn bài đăng…';
+        var card = byId('facebook-post-card');
+        if (card) card.hidden = false;
+        markEmpty(true, false);
+        var fields = {topic: topic, desire: val('facebook-post-desire'),
+                      tone: toneSelect ? toneSelect.value : 'than_thien',
+                      audience: val('facebook-post-audience')};
+        function unlock() {
+          busy = false;
+          if (btn) { btn.disabled = false; btn.textContent = 'Tạo bài đăng'; }
+        }
+        window.AiStream.run({
+          messages: [{role: 'system', content: sys},
+                     {role: 'user', content: generateRequest(fields)}],
+          target: target,
+          raw: true,          // trang cấm innerHTML với chữ AI: vẽ textContent
+          wait: false,        // trang này dùng chữ trạng thái riêng, không mở lớp phủ AIWait
+          onDelta: function (full) { if (target) target.textContent = full; },
+          onDone: function (text) {
+            unlock();
+            renderDraft(pagesDraft(fields, text || (target ? target.textContent : '')));
+            clearStatus();
+            setStatus('Bản web demo: bài viết chỉ hiện trên màn hình, không lưu vào máy.', 'info');
+            showTab('facebook-post-tab-post');
+          },
+          onError: function (msg) {
+            unlock();
+            renderDraft(null);
+            setStatus(msg || 'Chưa tạo được bài đăng. Kiểm tra kết nối rồi thử lại.', 'danger');
+          }
+        });
+      });
       return;
     }
     busy = true;
