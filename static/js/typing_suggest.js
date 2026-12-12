@@ -207,13 +207,31 @@
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question_id: Number(qid) || 0, prefix: prefix, ai: true }),
       signal: ctrl && ctrl.signal
-    }).then(function (r) { return r.ok ? r.json() : { ok: false }; })
-      .then(function (data) {
-        if (parentSeq !== S.seq || !data || !data.ok || !data.text) { if (parentSeq === S.seq) hide(); return; }
-        remember(key, { text: data.text, back: Number(data.back) || 0 });
-        var editable = rootOf(qid) || textareaOf(qid);
-        if (editable && document.activeElement === editable) show(qid, data.text, Number(data.back) || 0, editable);
-      }).catch(function () {});
+    }).then(function (r) {
+      /* `r.json()` cho cả trả lời lỗi: cổng lượt miễn phí trả 401 kèm
+         `{error:"login_required",redirect}` nên bỏ nguyên body vì status != 200 là mất lời báo. */
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        return { ok: r.ok, data: d || {} };
+      });
+    }).then(function (res) {
+      if (parentSeq !== S.seq) return;
+      var data = res.data;
+      /* Khách dùng hết lượt AI của chức năng này (`services/ai_quota.py`): phải nói rõ và mở
+         hộp đăng nhập tại chỗ — ẩn chữ gợi ý rồi im lặng thì học sinh chỉ thấy máy ngừng gõ
+         giúp mà không hiểu vì sao. `authGateNeedsLogin` là luật chung của cổng này. */
+      if (!res.ok && typeof window.authGateNeedsLogin === 'function'
+          && window.authGateNeedsLogin(data)) {
+        hide();
+        if (typeof window.authModalOpen === 'function') {
+          window.authModalOpen(data.redirect, 'Đăng nhập');
+        }
+        return;
+      }
+      if (!res.ok || !data.ok || !data.text) { hide(); return; }
+      remember(key, { text: data.text, back: Number(data.back) || 0 });
+      var editable = rootOf(qid) || textareaOf(qid);
+      if (editable && document.activeElement === editable) show(qid, data.text, Number(data.back) || 0, editable);
+    }).catch(function () {});
   }
 
   function schedule(qid) {

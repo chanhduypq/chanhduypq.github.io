@@ -19,6 +19,51 @@
    "secret": false
   },
   {
+   "setting_key": "AI_KAGGLE_USERNAME",
+   "setting_value": "",
+   "updated_at": "2026-12-12 13:49:12.820534",
+   "secret": true,
+   "secret_length": 8
+  },
+  {
+   "setting_key": "AI_TIMEOUT_S",
+   "setting_value": "180.0",
+   "updated_at": "2026-12-12 13:49:12.866138",
+   "secret": false
+  },
+  {
+   "setting_key": "AI_GENERATE_TIMEOUT_S",
+   "setting_value": "300.0",
+   "updated_at": "2026-12-12 13:49:12.870929",
+   "secret": false
+  },
+  {
+   "setting_key": "SOLUTION_MAX_METHODS",
+   "setting_value": "10",
+   "updated_at": "2026-12-12 13:49:13.381913",
+   "secret": false
+  },
+  {
+   "setting_key": "DRIVE_WEBAPP_URL",
+   "setting_value": "",
+   "updated_at": "2026-12-12 13:49:13.414766",
+   "secret": true,
+   "secret_length": 114
+  },
+  {
+   "setting_key": "DRIVE_ADMIN_TOKEN",
+   "setting_value": "",
+   "updated_at": "2026-12-12 13:49:13.447876",
+   "secret": true,
+   "secret_length": 64
+  },
+  {
+   "setting_key": "DEMO_AI_PROXY_URL",
+   "setting_value": "https://softmath-demo-ai.softmath.workers.dev",
+   "updated_at": "2026-12-12 18:56:38.882817",
+   "secret": false
+  },
+  {
    "setting_key": "AI_KAGGLE_PASSWORD",
    "setting_value": "",
    "updated_at": "2026-12-08 15:20:59.269588",
@@ -28,66 +73,15 @@
   {
    "setting_key": "REFERENCE_CRAWL_ENABLED",
    "setting_value": "true",
-   "updated_at": "2026-12-11 23:31:19.759385",
-   "secret": false
-  },
-  {
-   "setting_key": "AI_RUNTIME",
-   "setting_value": "kaggle",
-   "updated_at": "2026-12-11 23:31:20.036160",
+   "updated_at": "2026-12-12 13:49:12.736424",
    "secret": false
   },
   {
    "setting_key": "AI_KAGGLE_BASE",
    "setting_value": "",
-   "updated_at": "2026-12-11 23:31:20.043473",
+   "updated_at": "2026-12-12 13:49:12.806061",
    "secret": true,
    "secret_length": 57
-  },
-  {
-   "setting_key": "AI_KAGGLE_USERNAME",
-   "setting_value": "",
-   "updated_at": "2026-12-11 23:31:20.045729",
-   "secret": true,
-   "secret_length": 8
-  },
-  {
-   "setting_key": "DEMO_AI_PROXY_URL",
-   "setting_value": "https://softmath-demo-ai.softmath.workers.dev",
-   "updated_at": "2026-12-11 23:31:20.046968",
-   "secret": false
-  },
-  {
-   "setting_key": "AI_TIMEOUT_S",
-   "setting_value": "180.0",
-   "updated_at": "2026-12-11 23:31:20.051209",
-   "secret": false
-  },
-  {
-   "setting_key": "AI_GENERATE_TIMEOUT_S",
-   "setting_value": "300.0",
-   "updated_at": "2026-12-11 23:31:20.051868",
-   "secret": false
-  },
-  {
-   "setting_key": "SOLUTION_MAX_METHODS",
-   "setting_value": "10",
-   "updated_at": "2026-12-11 23:31:20.133096",
-   "secret": false
-  },
-  {
-   "setting_key": "DRIVE_WEBAPP_URL",
-   "setting_value": "",
-   "updated_at": "2026-12-11 23:31:20.137914",
-   "secret": true,
-   "secret_length": 114
-  },
-  {
-   "setting_key": "DRIVE_ADMIN_TOKEN",
-   "setting_value": "",
-   "updated_at": "2026-12-11 23:31:20.142765",
-   "secret": true,
-   "secret_length": 64
   }
  ],
  "ui_visibility": [

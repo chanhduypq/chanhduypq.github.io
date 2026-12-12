@@ -1,0 +1,77 @@
+/* Trang "Cơ sở dữ liệu" của vùng quản trị — CHỈ dùng cho modules/quan_tri/templates/admin_database.html
+   và các mảnh admin/database_*.html. common.css không đụng tới một dòng nào: lưới DB có mật độ chữ
+   dày đặc (mỗi ô một giá trị) nên nếu trộn vào file chung thì mọi bảng khác trên site bị vạ lây.
+
+   Luật đỉnh trang: trang này KHÔNG có khối nào dính màn. common.css chỉ cho .site-top-fixed bám đỉnh,
+   còn cột danh sách bảng cuộn theo tài liệu như mọi khối khác — muốn neo cột trái thì phải xin ý kiến
+   trước vì đó là thay luật, không phải chuyện thẩm mỹ. */
+
+/* ---- Mật độ chữ ---- */
+.db-grid, .db-struct { font-size: .82rem; }
+.db-mono { font-family: ui-monospace, "Cascadia Mono", "Consolas", "DejaVu Sans Mono", monospace; }
+pre.db-mono, .db-sql-input { font-size: .82rem; }
+
+/* Ô dài: cắt ở server (CELL_TRIM) rồi nhét bản đầy vào <details>. max-width để một cột mô tả
+   dài không đẩy cả bảng ngang ra ngoài; pre xuống dòng theo dấu cách để không che ô bên cạnh. */
+.db-cell { max-width: 22rem; overflow-wrap: anywhere; vertical-align: top; }
+.db-grid td.db-cell { padding: .25rem .4rem; }
+.db-grid th { white-space: nowrap; vertical-align: top; }
+.db-cell details.db-long summary { cursor: pointer; overflow-wrap: anywhere; }
+.db-cell details.db-long summary::marker { content: ""; }
+.db-cell pre.db-full { margin: .3rem 0 0; white-space: pre-wrap; word-break: break-word;
+  background: #f8fafc; border-left: 3px solid var(--panel-border); padding: .35rem .5rem;
+  max-height: 18rem; overflow: auto; font-size: .8rem; }
+
+/* NULL khác chuỗi rỗng: một con chữ in đậm có khung, một chữ xám nghiêng. Nhìn lướt qua mà
+   phân biệt được thì mới sửa đúng, vì "để trống" và "NULL" là hai giá trị khác nhau. */
+.db-null { display: inline-block; border: 1px solid #cbd5e1; border-radius: 4px;
+  background: #f1f5f9; color: #475569; font-size: .74rem; font-weight: 600; padding: 0 .3rem;
+  letter-spacing: .02em; }
+.db-empty { color: #64748b; font-style: italic; font-size: .78rem; }
+
+/* ---- Tiêu đề cột: bấm là đổi ORDER BY, hai chiều ---- */
+.db-grid th.db-col-h { position: relative; }
+.db-grid th.db-col-h a.db-sort { color: #0f172a; text-decoration: none; font-weight: 600; }
+.db-grid th.db-col-h a.db-sort:hover { text-decoration: underline; }
+.db-grid th.sorted { background: #eaf2fb; }
+.db-arrow { color: #b42318; font-size: .8rem; }
+.db-col-type { display: block; color: var(--meta-fg); font-weight: 400; font-size: .72rem;
+  white-space: nowrap; }
+.db-col-act { width: 4.5rem; }
+.db-filter-input, .db-op { max-width: 13rem; }
+.db-filter-row td { background: #fbfcfe; }
+.db-grid-wrap { overflow-x: auto; }
+
+/* ---- Hàng dữ liệu: cả hàng là một nút mở biểu mẫu sửa ---- */
+tr.db-row { cursor: pointer; }
+tr.db-row:hover td { background: #eaf2fb; }
+tr.db-row:focus-visible { outline: 2px solid #b42318; outline-offset: -2px; }
+
+/* ---- Cột trái: lược đồ -> bảng ---- */
+.db-tree-list { max-height: 34rem; overflow: auto; }
+.db-schema > summary { cursor: pointer; font-weight: 600; font-size: .88rem; padding: .25rem 0; }
+.db-schema > summary .badge { font-weight: 500; }
+.db-table-link { display: block; padding: .25rem .4rem; border-radius: 6px; text-decoration: none;
+  color: #0f172a; font-size: .84rem; }
+.db-table-link:hover { background: #eaf2fb; }
+.db-table-link.active { background: #b42318; color: #fff; }
+.db-table-link .db-table-name { display: block; font-weight: 600;
+  font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace; }
+.db-table-link .db-tree-count { display: block; font-size: .74rem; color: var(--meta-fg); }
+.db-table-link.active .db-tree-count { color: #fff; }
+
+/* ---- Biểu mẫu sửa một dòng ---- */
+.db-field-label { font-weight: 600; }
+.db-editor textarea.db-json { min-height: 9rem; }
+.db-row-form .form-text { font-size: .74rem; }
+
+/* ---- Ô chạy SQL ---- */
+.db-sql-input { tab-size: 2; }
+.db-sql-echo { background: #f8fafc; border: 1px solid var(--panel-border); border-radius: 8px;
+  padding: .5rem .6rem; white-space: pre-wrap; word-break: break-word; max-height: 12rem;
+  overflow: auto; margin-bottom: .5rem; }
+
+@media (max-width: 991.98px) {
+  /* Màn hẹp: cột bảng thành khối ngang nên lưới cuộn ngang là đủ, không bóp ô. */
+  .db-cell { max-width: 16rem; }
+}

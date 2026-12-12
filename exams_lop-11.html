@@ -63,12 +63,6 @@
   <script src="/static/js/upgrade_banner.js"></script>
 <style id="demo-img-guard">img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}</style>
 <script id="demo-img-guard-js">document.addEventListener("contextmenu",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);document.addEventListener("dragstart",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);</script>
-<script>
-  window.DEMO_TRACKING_URL = 'https://script.google.com/macros/s/AKfycbzEmwfXAZi4pDl_4qUbMAfEUXGqwnyVeZIpJCyPkiLZR7gtVw7rpOBPFNOkGetRLiJeog/exec';
-  window.DEMO_AI_PROXY_URL = 'https://softmath-demo-ai.softmath.workers.dev';
-  window.DEMO_AI_MESSAGE = "Trợ lý Toán cần nối máy chủ AI của hệ thống, mà trang web này đang chưa nối được. Quý vị xem giao diện và nội dung đã có sẵn; cần hỗ trợ thì liên hệ em Trần Công Tuệ.";
-</script>
-<script src="/static/js/demo_tracking.js"></script>
 </head>
 <body data-vi-thousands="1">
   
@@ -119,6 +113,17 @@
     <p class="notif-empty" id="notif-empty" hidden>Chưa có gì mới.</p>
   </div>
 </div>
+  
+  
+  
+  <a href="/login" class="corner-auth" title="Đăng nhập"
+     aria-label="Đăng nhập" data-auth-modal="Đăng nhập">Đăng nhập</a>
+  
+  <a href="/register" class="corner-auth corner-auth-primary"
+     title="Đăng ký tài khoản" aria-label="Đăng ký tài khoản"
+     data-auth-modal="Đăng ký tài khoản">Đăng ký</a>
+  
+  
   </div>
   
   <div class="navbar-decoration">
@@ -344,8 +349,8 @@
   
   
   
-  <div class="page-upgrade stage-0" id="page-upgrade" role="status" hidden></div>
-  <script type="application/json" id="upgrade-stages">{}</script>
+  <div class="page-upgrade stage-3" id="page-upgrade" role="status">Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng</div>
+  <script type="application/json" id="upgrade-stages">{"baby_care": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "capability": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "document_converter": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "document_draft": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "exams": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "facebook_post": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "finance": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "history": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "history_materials": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "human_assessment": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "investment": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "legal": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "livestream": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "outreach": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "personal_study": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "real_estate": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "today": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "video": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "weekly_report": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}}</script>
   
   
   
@@ -439,7 +444,7 @@
       kho theo mẫu đó. Bấm một lần là vào làm một đề bạn chưa làm.
     </p>
     
-    <form method="post" action="/exams.html" class="exams-grade"><input type="hidden" name="_submit_ticket" value="EZscJJlHlf9ylDlO7MM-2A">
+    <form method="post" action="/exams.html" class="exams-grade"><input type="hidden" name="_submit_ticket" value="kYxr-9XuqHVj8r_-D4ymkQ">
       <select class="form-select" id="exam-grade" name="grade" aria-label="Chọn lớp"
               onchange="if(this.value){location.href='/exams_lop-' + this.value + '.html';}">
         <option value="">— Chọn lớp —</option>
@@ -852,6 +857,23 @@
       <div class="footer-help" id="ca-slot"></div>
     </div>
   </footer>
+  
+  
+  
+<div class="modal fade" id="auth-modal" tabindex="-1" aria-labelledby="auth-modal-title"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="auth-modal-title">Tài khoản</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body" id="auth-modal-body"></div>
+    </div>
+  </div>
+</div>
+  <script src="/static/js/auth_modal.js"></script>
+  
   
     <script>
     (function () {

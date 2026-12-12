@@ -618,6 +618,31 @@ code { color: #9b1c5c; }
   mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/%3e%3c/svg%3e") no-repeat center / contain;
 }
 
+/* ---- Đầu popup Đăng nhập / Đăng ký (#868) ----
+   Cùng một modal `#auth-modal` cho hai biểu mẫu (tiêu đề do `auth_modal.js` ghi từ
+   `data-auth-modal`), nên chỉ cần một khối rule. Đỏ lấy đúng mã dải tiêu đề `.page-band`
+   `#b42318` — không dùng #dc2626 của `.btn-x` vì chữ ở đây là tiêu đề phải đọc lâu và luật
+   đã đo ở khối `.page-band`: trắng trên #dc2626 chỉ 4,83:1, trên #b42318 được 6,57:1.
+
+   Tiêu đề phải chiếm TRỌN bề ngang rồi mới canh giữa. Chỉ nới `justify-content` của header
+   thì chữ nằm giữa khoảng còn lại bên trái nút ✕, tức lệch sang trái đúng nửa bề ngang nút.
+   Nên header làm khối neo (`position:relative`), nút ✕ ra khỏi dòng chảy (`absolute`), tiêu đề
+   `width:100%`.
+
+   Nút ✕ không đổi màu bằng `color`: Bootstrap 5.0.2 vẽ nó bằng ảnh SVG nền có
+   `fill='%23000'` nhúng trong `background`, chữ `color:#000` chỉ để dành cho `.btn-close:hover`.
+   Cách của chính Bootstrap cho nền tối là lật màu bằng `filter` (`.btn-close-white`), kèm
+   `opacity` vì mặc định là .5 — đen mờ trên nền đỏ thì thành vệt xám bẩn. */
+#auth-modal .modal-header {
+  background: #b42318; border-bottom: 0; position: relative;
+}
+#auth-modal .modal-title { width: 100%; text-align: center; color: #fff; }
+#auth-modal .modal-header .btn-close {
+  position: absolute; right: 1rem; top: 50%; transform: translateY(-50%);
+  filter: invert(1) grayscale(100%) brightness(200%); opacity: .85;
+}
+#auth-modal .modal-header .btn-close:hover { opacity: 1; }
+
 /* ---- Combobox: nhãn và mọi item canh giữa, sẵn sàng xuống dòng ----
    Mặc định của Bootstrap: .dropdown-item có `white-space: nowrap` nên nhãn dài ("Sinh nội
    dung đầy đủ cho AI (đọc hình vẽ)") tràn khỏi menu, còn chữ trong ô chọn thì lề trái.
@@ -789,23 +814,29 @@ option, .dropdown-item {
    qua ảnh, vẫn là đè, chỉ ngược chiều.
 
    Chuông bám mép phải CỦA CẢ MÀN HÌNH (`.topband` tràn ngang), còn hai ảnh bó trong
-   --page-width: từ 1160px trở xuống hai cái chạm nhau, nên dải ảnh chừa 58px
-   (34px ô chuông + 12px khe của dải + 12px đệm của chính nó) ở đúng mép đó. */
-.site-top-fixed { display: grid; grid-template-columns: minmax(0, 1fr); }
+   --page-width, nên từ một bề ngang nào đó hai bên chạm nhau. Ảnh có z-index cao hơn (luật
+   "chữ chạy nằm DƯỚI hai ảnh"), vì vậy dải ảnh phải chừa chỗ cho CẢ nhóm góc phải:
+   `--corner-w` là bề rộng nhóm đó (chuông + hai nút đăng nhập, hoặc khối avatar), trừ dần
+   trên màn rộng vì dải ảnh tự lùi khỏi mép phải, sàn 16px là đệm sẵn có của nó.
+
+   Trần cũ chỉ chừa 58px (34px ô chuông + 12px khe + 12px đệm) và chỉ áp từ 1160px trở
+   xuống — đủ khi góc phải chỉ có cái chuông. Từ khi hai nút "Đăng nhập"/"Đăng ký" về dải
+   này thì thiếu: đo 12-12 ở viewport 474px, ảnh Thiền Tôn Phật Quang chiếm 341–401 trong khi
+   nút "Đăng ký" nằm 369–447, tức bị che một nửa. */
+.site-top-fixed { display: grid; grid-template-columns: minmax(0, 1fr); --corner-w: 306px; }
 .site-top-fixed > .topband,
 .site-top-fixed > .navbar-decoration { grid-area: 1 / 1; min-width: 0; }
 .site-top-fixed > .topband { position: relative; z-index: 1; }
 .site-top-fixed > .navbar-decoration {
   position: relative; z-index: 2;
   background: none; border-bottom: 0; pointer-events: none;
+  padding-right: max(16px, calc(var(--corner-w) + 24px
+                                 - max(0px, (100vw - var(--page-width)) / 2)));
 }
 .site-top-fixed .navbar-decoration img { background: #fff8e1; }
 /* Chữ canh giữa dải 77px: không có ba dòng này thì chữ dính mép trên, đi ngang qua TOP
    của hai bức ảnh thay vì qua giữa. */
 .site-top-fixed .marquee-shell { display: flex; align-items: center; }
-@media (max-width: 1160px) {
-  .navbar-decoration { padding-right: 58px; }
-}
 
 .navbar-main {
   display: flex; align-items: center; gap: 6px;
@@ -1080,20 +1111,20 @@ option, .dropdown-item {
 
 
 
-/* ---- Dải trên cùng: chữ tri ân + chuông thông báo ----
-   Một hàng flex: dải chữ chiếm phần còn lại, ô chuông khít góc trên cùng.
-   Dải nằm trong .site-top-fixed (position:fixed) nên chuông thấy được ở mọi trang và mọi
-   vị trí cuộn — đó là lý do nó không cần một nút riêng trong menu. */
+/* ---- Dải trên cùng: chữ tri ân + khối tài khoản ----
+   Một hàng flex: dải chữ chiếm phần còn lại, các ô bên phải khít góc trên cùng.
+   Dải nằm trong .site-top-fixed (position:fixed) nên mọi ô thấy được ở mọi trang và mọi
+   vị trí cuộn — đó là lý do chúng thay cho hai nút "Đăng nhập"/"Đăng ký" trong menu. */
 .topband {
   display: flex; align-items: stretch;
   background: #fff8e1; border-bottom: 1px solid #fde68a;
-  /* Khe hở với mép phải màn hình: ô chuông áp sát góc tới mức trông như bị cắt, nên dải
-     trên chừa một khoảng nhỏ. Đặt ở đây (chứ không ở từng ô) để mọi thứ gắn vào dải này
-     có khoảng cách như nhau. */
+  /* Khe hở với mép phải màn hình: chuông / khối tài khoản / nút "Đăng ký" áp sát góc
+     tới mức trông như bị cắt, nên dải trên chừa một khoảng nhỏ. Đặt ở đây (chứ không
+     ở từng ô) để mọi ô bên phải dải trên cùng có khoảng cách như nhau. */
   padding-right: 12px;
 }
 
-/* Ô vuông cho biểu tượng góc phải — hiện chỉ còn chuông thông báo (`base/notif_bell.html`).
+/* Ô vuông cho biểu tượng góc phải — chuông thông báo (`base/notif_bell.html`).
    Dùng cho cả `<a>` lẫn `<button>` nên phải đè nền và viền mặc định của button. */
 .corner-icon {
   flex: 0 0 auto;
@@ -1105,8 +1136,93 @@ option, .dropdown-item {
   text-decoration: none;
 }
 .corner-icon:hover, .corner-icon:focus { background: #334155; color: #fff; }
+/* Hai nút "Đăng nhập" / "Đăng ký" của khách — theo bản mẫu người dùng đưa: trái cam nhạt
+   viền nhạt, phải cam đặc chữ trắng, bo góc, chữ đậm, hai nút gần bằng nhau.
+   Màu đo từ bản mẫu: nền #ffefe7, viền #ffc7ac, cam đặc chuyển dọc #fb8b3c -> #ea6a12.
+   RIÊNG chữ của nút trái là #c2410c chứ không phải #fc6d0d như bản mẫu: cam tươi trên
+   nền nhạt chỉ đạt 2,6:1, dưới ngưỡng 4,5:1 mà cả hệ thống đang giữ cho chữ nhỏ. */
+.corner-auth {
+  flex: 0 0 auto; align-self: center;
+  display: flex; align-items: center; justify-content: center;
+  min-width: 104px; margin: 4px 0 4px 8px; padding: 6px 14px;
+  background: #ffefe7; color: #c2410c;
+  border: 1px solid #ffc7ac; border-radius: 12px;
+  font: inherit; font-size: .9rem; font-weight: 700; line-height: 1.15;
+  text-decoration: none; cursor: pointer;
+}
+.corner-auth:hover, .corner-auth:focus { background: #ffe3d4; color: #9a3412; }
+.corner-auth-primary {
+  border-color: #e2610d; color: #fff;
+  background: linear-gradient(#fb8b3c, #ea6a12);
+  box-shadow: 0 1px 2px rgba(124, 45, 18, .35);
+}
+.corner-auth-primary:hover, .corner-auth-primary:focus {
+  background: linear-gradient(#f97316, #c2410c); color: #fff;
+}
+/* ---- Khối tài khoản kiểu Facebook (base/account_menu.html) ----
+   Vòng tròn + họ tên là MỘT nút bấm; bảng thông tin xổ ra do Bootstrap vẽ
+   (`data-bs-toggle="dropdown"`), cùng cơ chế với các menu con ở `base/menu.html`
+   ngay bên dưới. Ô này co được theo bề ngang (`flex: 0 1 auto` + tên cắt bằng
+   ellipsis) vì dải trên cùng còn chữ tri ân phải chen ở bên trái.
+   `margin-left: 8px` lấy đúng khoảng cách của `.corner-auth`: chuông thông báo cách
+   khối bên cạnh một khe như nhau dù là hai nút hay vòng tròn avatar. Vì có khe hở nên
+   `.acct-toggle` bỏ luôn vạch chia `border-left` — vạch đó sinh ra để ngăn cách hai ô
+   dính liền, giờ đứng đơn độc trong khe thì chỉ là một sợi lỗi. */
+.acct-shell { flex: 0 1 auto; min-width: 0; display: flex; margin-left: 8px; }
+.acct-toggle {
+  flex: 0 1 auto; min-width: 0;
+  display: flex; align-items: center; gap: 7px;
+  min-height: 34px; padding: 3px 9px 3px 4px;
+  background: #e2e8f0; color: #1e293b;
+  border: 0;
+  font: inherit; font-size: .8rem; line-height: 1.15; cursor: pointer;
+  text-align: left;
+}
+.acct-toggle:hover, .acct-toggle:focus { background: #cbd5e1; color: #0f172a; }
+/* Vòng tròn avatar: cùng một lớp dùng ở ba cỡ (nút 26px, bảng 44px, trang tài khoản 72px)
+   nên chỉ cần một chỗ định nghĩa hình tròn + cách cắt ảnh. */
+.acct-avatar {
+  flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+  background: #475569; color: #fff; font-weight: 700; font-size: .8rem; line-height: 1;
+}
+.acct-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.acct-avatar-lg { width: 44px; height: 44px; font-size: 1.1rem; }
+.acct-avatar-xl { width: 72px; height: 72px; font-size: 1.8rem; }
+.acct-name {
+  min-width: 0; max-width: 220px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.acct-caret { flex: 0 0 auto; opacity: .6; }
+/* Bảng xổ ra: Facebook dùng thẻ có bóng mềm, đầu bảng là avatar to + tên + email. */
+.acct-menu { min-width: 250px; padding: 6px; border: 1px solid #e2e8f0;
+             border-radius: 10px; box-shadow: 0 6px 20px rgba(15, 23, 42, .18); }
+.acct-head { display: flex; align-items: center; gap: 10px; padding: 8px; }
+.acct-id { min-width: 0; }
+.acct-fullname { font-weight: 700; color: #0f172a; overflow-wrap: anywhere; }
+.acct-email { font-size: .78rem; color: #475569; overflow-wrap: anywhere; }
+.acct-item { border-radius: 8px; font-size: .88rem; }
+.acct-item:hover, .acct-item:focus { background: #eef2ff; color: #0f172a; }
+/* Đăng xuất vẫn là POST; form nằm trong bảng chỉ chiếm một dòng. */
+.acct-logout { margin: 0; }
+.acct-signout { width: 100%; border: 0; background: none; text-align: left;
+                cursor: pointer; font: inherit; }
+/* Trang /tai-khoan: khối thông tin + ô tải ảnh lên. */
+.acct-card { max-width: 460px; }
+.acct-profile { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.acct-upload { border-top: 1px solid #e2e8f0; padding-top: 12px; }
 @media (max-width: 480px) {
   .corner-icon { min-width: 30px; padding: 0 6px; }
+  /* Màn hẹp: tên nhường chỗ cho dải chữ tri ân, avatar vẫn là mốc nhận diện. */
+  .acct-name { max-width: 30vw; }
+  .acct-toggle { padding: 3px 6px 3px 3px; gap: 5px; }
+  /* Màn hẹp: hai nút co bề ngang trước, chữ vẫn đủ 44px cao để bấm. */
+  .corner-auth { min-width: 78px; padding: 8px 8px; margin-left: 6px; }
+  /* Khe giữa chuông và khối bên cạnh co theo — hai trạng thái luôn cùng một khoảng cách. */
+  .acct-shell { margin-left: 6px; }
+  /* Nhóm góc phải co lại (78 + 78 + 30 + khe) nên dải ảnh cũng lùi ít hơn, kẻo hai bức
+     ảnh chạm nhau ở màn ngang cỡ 400px. */
+  .site-top-fixed { --corner-w: 226px; }
 }
 
 /* ---- Banner chạy chữ lời tri ân ---- */

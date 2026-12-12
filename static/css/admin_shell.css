@@ -22,6 +22,7 @@
 }
 
 .site-top[data-nav-active="admin_questions"] [data-nav="admin_questions"],
+.site-top[data-nav-active="admin_console"] [data-nav="admin_console"],
 .site-top[data-nav-active="admin_uploads"] [data-nav="admin_uploads"],
 .site-top[data-nav-active="admin_topics"] [data-nav="admin_topics"],
 .site-top[data-nav-active="admin_exams"] [data-nav="admin_exams"],

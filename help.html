@@ -63,12 +63,6 @@
   <script src="/static/js/upgrade_banner.js"></script>
 <style id="demo-img-guard">img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}</style>
 <script id="demo-img-guard-js">document.addEventListener("contextmenu",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);document.addEventListener("dragstart",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);</script>
-<script>
-  window.DEMO_TRACKING_URL = 'https://script.google.com/macros/s/AKfycbzEmwfXAZi4pDl_4qUbMAfEUXGqwnyVeZIpJCyPkiLZR7gtVw7rpOBPFNOkGetRLiJeog/exec';
-  window.DEMO_AI_PROXY_URL = 'https://softmath-demo-ai.softmath.workers.dev';
-  window.DEMO_AI_MESSAGE = "Trợ lý Toán cần nối máy chủ AI của hệ thống, mà trang web này đang chưa nối được. Quý vị xem giao diện và nội dung đã có sẵn; cần hỗ trợ thì liên hệ em Trần Công Tuệ.";
-</script>
-<script src="/static/js/demo_tracking.js"></script>
 </head>
 <body data-vi-thousands="0">
   
@@ -119,6 +113,17 @@
     <p class="notif-empty" id="notif-empty" hidden>Chưa có gì mới.</p>
   </div>
 </div>
+  
+  
+  
+  <a href="/login" class="corner-auth" title="Đăng nhập"
+     aria-label="Đăng nhập" data-auth-modal="Đăng nhập">Đăng nhập</a>
+  
+  <a href="/register" class="corner-auth corner-auth-primary"
+     title="Đăng ký tài khoản" aria-label="Đăng ký tài khoản"
+     data-auth-modal="Đăng ký tài khoản">Đăng ký</a>
+  
+  
   </div>
   
   <div class="navbar-decoration">
@@ -345,7 +350,7 @@
   
   
   <div class="page-upgrade stage-0" id="page-upgrade" role="status" hidden></div>
-  <script type="application/json" id="upgrade-stages">{}</script>
+  <script type="application/json" id="upgrade-stages">{"baby_care": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "capability": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "document_converter": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "document_draft": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "exams": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "facebook_post": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "finance": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "history": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "history_materials": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "human_assessment": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "investment": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "legal": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "livestream": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "outreach": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "personal_study": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "real_estate": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "today": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "video": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "weekly_report": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}}</script>
   
   
   
@@ -459,6 +464,8 @@
   
   
   
+  
+  
 
   
   <ul class="nav nav-tabs" role="tablist">
@@ -487,6 +494,9 @@
           
           <button type="button" class="help-item" data-bs-toggle="modal"
                   data-bs-target="#help-tong-quan">Ứng dụng này làm được gì?</button>
+          
+          <button type="button" class="help-item" data-bs-toggle="modal"
+                  data-bs-target="#help-tai-khoan">Tài khoản: đăng ký, đăng nhập và ảnh đại diện</button>
           
           <button type="button" class="help-item" data-bs-toggle="modal"
                   data-bs-target="#help-kieu-cau-hoi">Các kiểu câu hỏi trong đề</button>
@@ -556,7 +566,22 @@
           <h5 class="modal-title">Ứng dụng này làm được gì?</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
         </div>
-        <div class="modal-body help-body"><p>Ứng dụng Toán học là web luyện tập và học Toán theo chương trình SGK Việt Nam, chạy trên một Laptop: <strong>không có đăng ký và cũng không có đăng nhập</strong> — mở là làm được.</p><p>Trang <a href="/index.html">Chức năng Phần mềm</a> và trang <a href="/help.html">Hướng dẫn sử dụng</a> chia làm hai tab: <strong>Ứng dụng Toán học</strong> (học, làm bài, theo dõi) và <strong>Chức năng cao cấp</strong> (PDF ↔ Word, Soạn văn bản, Mẹ và bé, nội dung số và trợ giúp).</p><ul><li><strong>Lý thuyết</strong>: <a href="/study.html">Lý thuyết theo lớp</a> (bài học SGK, ví dụ, ảnh trang sách), <a href="/symbols.html">Ký hiệu toán học</a>.</li><li><strong>Bài tập</strong>: <a href="/exams.html">Luyện thi</a> theo cấu trúc đề thi.</li><li><strong>Chức năng cao cấp</strong>: <a href="/document-converter.html">PDF ↔ Word</a> chuyển tài liệu hai chiều.</li></ul><p>Muốn làm bài: mở <a href="/exams.html">Luyện thi</a>, chọn lớp rồi bấm vào một đề chưa làm. Không có bước trung gian nào: không cần tài khoản, không có màn hình nào hỏi tên hay mật khẩu trước khi vào bài.</p></div>
+        <div class="modal-body help-body"><p>Ứng dụng Toán học là web luyện tập và học Toán theo chương trình SGK Việt Nam, chạy trên một Laptop: mở là làm được ngay, <strong>không bắt buộc đăng nhập</strong>. Ai muốn giữ bài của mình qua nhiều máy thì <a href="/register">đăng ký</a> rồi đăng nhập bằng email — xem mục <strong>Tài khoản</strong> dưới đây.</p><p>Trang <a href="/index.html">Chức năng Phần mềm</a> và trang <a href="/help.html">Hướng dẫn sử dụng</a> chia làm hai tab: <strong>Ứng dụng Toán học</strong> (học, làm bài, theo dõi) và <strong>Chức năng cao cấp</strong> (PDF ↔ Word, Soạn văn bản, Mẹ và bé, nội dung số và trợ giúp).</p><ul><li><strong>Lý thuyết</strong>: <a href="/study.html">Lý thuyết theo lớp</a> (bài học SGK, ví dụ, ảnh trang sách), <a href="/symbols.html">Ký hiệu toán học</a>.</li><li><strong>Bài tập</strong>: <a href="/exams.html">Luyện thi</a> theo cấu trúc đề thi.</li><li><strong>Chức năng cao cấp</strong>: <a href="/document-converter.html">PDF ↔ Word</a> chuyển tài liệu hai chiều.</li></ul><p>Muốn làm bài: mở <a href="/exams.html">Luyện thi</a>, chọn lớp rồi bấm vào một đề chưa làm. Không có bước trung gian nào: không cần tài khoản, không có màn hình nào hỏi tên hay mật khẩu trước khi vào bài.</p></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="modal fade" id="help-tai-khoan" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Tài khoản: đăng ký, đăng nhập và ảnh đại diện</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body help-body"><p>Đăng ký một lần bằng email và mật khẩu rồi dùng mãi. Hai nút <strong>Đăng nhập</strong> / <strong>Đăng ký</strong> nằm ở góc phải trên cùng của mọi trang: bấm vào đó mở hộp thoại ngay trên trang đang xem, không phải tải trang; cũng có thể mở thẳng trang <a href="/login">Đăng nhập</a> hay <a href="/register">Đăng ký</a> để dán link hoặc khi trình duyệt tắt JavaScript.</p><ul><li><strong>Email</strong> tự chuẩn hoá về chữ thường, nên viết hoa hay thường vẫn là MỘT tài khoản; mỗi email chỉ có một tài khoản.</li><li><strong>Mật khẩu</strong> cần ít nhất 6 ký tự và phải gõ lại đúng hai lần khi đăng ký.</li><li><strong>Đăng ký xong</strong> hệ thống gửi một thư chào mừng tới email đó. Máy thư đang lỗi thì tài khoản VẪN được giữ, trang <a href="/tai-khoan">Tài khoản</a> có nút gửi lại. Nếu chính máy thư trả lời rằng email không tồn tại, lượt đăng ký bị hủy ngay tại chỗ để em sửa lại địa chỉ — giữ một tài khoản mà thư không bao giờ tới thì phiền hơn là gõ lại.</li><li><strong>Được gì khi đăng nhập</strong>: bài làm, lịch sử, kết quả chẩn đoán năng lực và các cuộc hỏi đáp gắn vào tài khoản, nên mở bằng trình duyệt khác hay máy khác vẫn thấy của mình. Chưa đăng nhập thì mọi bài trên máy chung một sổ.</li><li><strong>Ảnh đại diện</strong> tải lên ở trang <a href="/tai-khoan">Tài khoản</a>, hiện ở góc phải mọi trang; cũng vào trang đó để đổi ảnh.</li><li><strong>Đăng xuất</strong> là một chữ trong menu góc phải: về Trang chủ, và các bài làm từ đó lại đứng dưới danh tính của máy.</li></ul><p>Làm bài KHÔNG bắt buộc có tài khoản. Quản trị viên bật/tắt việc đăng ký mới và cờ <em>"Bắt buộc đăng nhập khi làm đề"</em> (mặc định TẮT) trong phần Cài đặt, mục <strong>Tài khoản</strong>. Đăng nhập không mở thêm bất kỳ trang quản trị nào: quyền là chuyện của nền đang chạy ứng dụng.</p></div>
         <div class="modal-footer">
           <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
         </div>
@@ -792,6 +817,23 @@
       <div class="footer-help" id="ca-slot"></div>
     </div>
   </footer>
+  
+  
+  
+<div class="modal fade" id="auth-modal" tabindex="-1" aria-labelledby="auth-modal-title"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="auth-modal-title">Tài khoản</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+      </div>
+      <div class="modal-body" id="auth-modal-body"></div>
+    </div>
+  </div>
+</div>
+  <script src="/static/js/auth_modal.js"></script>
+  
   
     <script>
     (function () {

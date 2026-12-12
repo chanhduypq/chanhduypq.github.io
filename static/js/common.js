@@ -889,6 +889,31 @@ function startSSE(url, box, btn, doneLabel, doneSuffix, onDone, onMeta) {
   es.addEventListener('note', function(e) {
     try { note = (JSON.parse(e.data) || {}).text || ''; } catch (err) { note = ''; }
   });
+  /* Sự kiện "login": khách dùng hết lượt AI miễn phí của chức năng này
+     (`services/ai_quota.py` → `routes/ai.py`). Phải là sự kiện ĐẶT TÊN: `onmessage` cộng
+     mọi `data:` vào hộp lời giải, nên chữ "hết lượt" gửi trần sẽ bị coi là lời giải.
+     Không đặt `box.dataset.loaded` — đăng nhập xong bấm lại phải chạy tiếp chứ không mở
+     ra một hộp báo lỗi đã đóng. */
+  es.addEventListener('login', function(e) {
+    var d = {};
+    try { d = JSON.parse(e.data) || {}; } catch (err) { d = {}; }
+    es.close();
+    if (window.AIWait) window.AIWait.hide();
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = doneLabel;
+    }
+    box.textContent = '';
+    var span = document.createElement('span');
+    span.style.color = '#9f1239';
+    span.textContent = d.message || 'Bạn đã dùng hết lượt miễn phí. Đăng nhập để tiếp tục.';
+    box.appendChild(span);
+    box.classList.add('visible');
+    if (d.redirect && typeof window.authModalOpen === 'function') {
+      window.authModalOpen(d.redirect, 'Đăng nhập');
+    }
+    if (onDone) onDone(false, '', meta);
+  });
 
   es.onmessage = function(e) {
     if (e.data === '[DONE]') {

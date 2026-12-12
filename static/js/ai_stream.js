@@ -112,6 +112,11 @@
          Báo lỗi bằng `call('onError')` TRỰC TIẾP: `fail()` mà gọi lại đây thì đụng `settled` đã bật,
          settle quay về ngay và người dùng chẳng bao giờ thấy lời lỗi. */
       if (meta && meta.failed && !String(full || '').trim()) {
+        /* Hết lượt dùng thử thì KHÔNG chỉ báo lỗi: mở luôn hộp đăng nhập mà
+           `templates/base/auth_modal.html` đã dựng, để học sinh đăng ký xong dùng tiếp tại chỗ. */
+        if (meta.error === 'login_required' && meta.redirect && typeof global.authModalOpen === 'function') {
+          global.authModalOpen(meta.redirect, 'Đăng nhập');
+        }
         call('onError', errorText(meta.message), full);
         return;
       }

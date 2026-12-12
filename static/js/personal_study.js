@@ -966,9 +966,64 @@
     setBusy(false);
   }
 
-  /* Trang tĩnh trên Pages không có Flask để sinh MP3 nên mượn giọng nói của chính trình duyệt. Hộp
-     thoại nói thẳng điều đó — hai ô "Giọng nữ"/"Giọng nam" của bản demo KHÔNG phải Hoài My/Nam Minh
-     của ứng dụng, chỉ là giọng tiếng Việt gần nhất máy khách có. */
+  /* Trang tĩnh trên Pages không có Flask để sinh MP3. Có cầu nối (`window.DEMO_AI_PROXY_URL`,
+     cũng chính lối mà demo_ai.js dùng cho hỏi đáp) thì nhờ cầu nối đọc: nó trả đúng giọng
+     Hoài My/Nam Minh như ứng dụng trên máy bạn. Không có cầu nối thì mới mượn giọng của trình
+     duyệt — và hộp thoại phải nói thật rằng đó KHÔNG phải giọng của hệ thống. */
+  function bridgeBase() {
+    return String(window.DEMO_AI_PROXY_URL || "").replace(/\/+$/, "");
+  }
+
+  /** Trả true khi đã nhận lời phát qua cầu nối; false thì người gọi rơi về `speakBrowser`. */
+  function speakViaBridge(text, voice) {
+    var base = bridgeBase();
+    if (!base || !text) return false;
+    setBusy(true);
+    fetch(base + "/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: text, voice: voice }),
+    }).then(function (resp) {
+      var type = String(resp.headers.get("Content-Type") || "");
+      if (!resp.ok || type.indexOf("audio") < 0) return resp.json().catch(function () { return {}; });
+      return resp.blob().then(function (blob) {
+        return { blob: blob, source: String(resp.headers.get("X-Voice-Source") || "") };
+      });
+    }).then(function (got) {
+      if (!got || !got.blob) {
+        setBusy(false);
+        chatNotice("Máy đọc chưa trả được tiếng Việt. Đã chuyển sang giọng của trình duyệt.", true);
+        speakBrowser(text, voice);
+        return;
+      }
+      player = player || new Audio();
+      var src = URL.createObjectURL(got.blob);
+      player.src = src;
+      player.onended = function () { URL.revokeObjectURL(src); };
+      setBusy(false);
+      /* Cầu nối có hai nguồn, và chúng KHÔNG giống nhau: giọng Google chỉ có MỘT tiếng Việt nên ô
+         "Giọng đọc" mất tác dụng mà không báo. Im lặng phát thì khách tưởng hệ thống đổi giọng; nói
+         rõ ra mới đúng cái khách đang nghe. */
+      if (got.source && got.source !== "may") {
+        chatNotice("Máy đọc của hệ thống đang bận: lượt này là giọng Google, không phân biệt nam/nữ.",
+                   true);
+      }
+      var run = player.play();
+      if (run && run.catch) {
+        run.catch(function () {
+          setBusy(false);
+          chatNotice("Trình duyệt chặn phát tiếng. Hãy bấm vào nút " + String.fromCharCode(128266) +
+                     " một lần nữa.", true);
+        });
+      }
+    }).catch(function () {
+      setBusy(false);
+      chatNotice("Không nối được máy đọc. Đã chuyển sang giọng của trình duyệt.", true);
+      speakBrowser(text, voice);
+    });
+    return true;
+  }
+
   function speakBrowser(text, voice) {
     if (!("speechSynthesis" in window) || !text) {
       chatNotice("Trình duyệt này không có giọng đọc. Hãy mở ứng dụng trên máy bạn.", true);
@@ -994,6 +1049,7 @@
     if (modal) modal.hide();          // YÊU CẦU: chọn xong là hộp thoại đóng, tiếng lên luôn
     stopListen();
     if (staticSite()) {
+      if (speakViaBridge(text, voice)) return;
       speakBrowser(text, voice);
       return;
     }
@@ -1031,7 +1087,8 @@
     listenText = (wrap && wrap._psText) || "";
     listenBtn = btn;
     listenNote(staticSite()
-      ? "Trang web dùng giọng nói của trình duyệt, không phải giọng của hệ thống." : "");
+      ? (bridgeBase() ? "" : "Trang web dùng giọng nói của trình duyệt, không phải giọng của hệ thống.")
+      : "");
     var modal = listenModal();
     if (modal) modal.show();
   });
