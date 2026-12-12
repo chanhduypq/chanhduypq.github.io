@@ -135,25 +135,55 @@
   }
 
   /* Vẽ lại chữ "Đăng nhập"/"Đăng ký" trên menu thành tên tài khoản + lối đăng xuất. Trang tĩnh
-     không render lại navbar từ server, nên muốn học sinh THẤY mình đã vào thì phải sửa DOM. */
+     không render lại navbar từ server, nên muốn học sinh THẤY mình đã vào thì phải sửa DOM.
+     `base.html` ghi nhãn đầy đủ vào `title`/`aria-label` cho máy đọc màn hình — vẽ lại mỗi
+     `textContent` mà quên hai thuộc tính đó thì khách khiếm thị vẫn nghe "Đăng nhập" ngay chỗ
+     cái nút ĐĂNG XUẤT. Nút "Đăng ký" thì ẩn đi: đã vào rồi thì chẳng còn gì để đăng ký. */
+  var paintedLinks = [];
+
   function paintSignedIn(user) {
+    var chu = (user && user.name) || (user && user.email) || 'Tài khoản của bạn';
     Array.prototype.forEach.call(document.querySelectorAll('a[data-auth-modal]'), function (link) {
       var href = link.getAttribute('href') || '';
       if (href.indexOf('/login') < 0 && href.indexOf('/register') < 0) return;
-      link.setAttribute('data-auth-signout', 'Đăng xuất');
-      link.setAttribute('href', '#');
+      if (link.getAttribute('data-auth-painted')) return;   // vẽ lần hai là cất trùng bản gốc
+      link.setAttribute('data-auth-painted', '1');
+      paintedLinks.push({
+        node: link, modal: link.getAttribute('data-auth-modal'), href: href,
+        title: link.getAttribute('title'), aria: link.getAttribute('aria-label'),
+        text: link.textContent, hidden: link.hidden
+      });
       link.removeAttribute('data-auth-modal');
-      link.textContent = (user && user.name) || (user && user.email) || 'Tài khoản của bạn';
+      if (href.indexOf('/login') >= 0) {
+        link.setAttribute('data-auth-signout', 'Đăng xuất');
+        link.setAttribute('href', '#');
+        link.setAttribute('title', chu);
+        link.setAttribute('aria-label', chu + ' — đăng xuất');
+        link.textContent = chu;
+      } else {
+        link.hidden = true;
+      }
     });
   }
 
+  /* Trả lại ĐÚNG nhãn và ĐÚNG lối của từng link theo bản đã cất. Không được cứng chữ "Đăng nhập":
+     hai link vốn khác nhau (một vào /login, một vào /register), khôi phục cùng một chữ thì góc menu
+     thành hai nút "Đăng nhập" cạnh nhau. */
   function paintSignedOut() {
-    Array.prototype.forEach.call(document.querySelectorAll('a[data-auth-signout]'), function (link) {
-      link.setAttribute('data-auth-modal', 'Đăng nhập');
-      link.setAttribute('href', '/login/');
+    paintedLinks.forEach(function (goc) {
+      var link = goc.node;
+      link.removeAttribute('data-auth-painted');
       link.removeAttribute('data-auth-signout');
-      link.textContent = 'Đăng nhập';
+      if (goc.modal) link.setAttribute('data-auth-modal', goc.modal);
+      if (goc.href) link.setAttribute('href', goc.href);
+      if (goc.title) link.setAttribute('title', goc.title);
+      else link.removeAttribute('title');
+      if (goc.aria) link.setAttribute('aria-label', goc.aria);
+      else link.removeAttribute('aria-label');
+      if (goc.text !== null && goc.text !== undefined) link.textContent = goc.text;
+      link.hidden = !!goc.hidden;
     });
+    paintedLinks = [];
   }
 
   function signOut() {
