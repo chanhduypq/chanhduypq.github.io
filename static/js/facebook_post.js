@@ -476,7 +476,6 @@
             unlock();
             renderDraft(pagesDraft(fields, text || (target ? target.textContent : '')));
             clearStatus();
-            setStatus('Bản web demo: bài viết chỉ hiện trên màn hình, không lưu vào máy.', 'info');
             showTab('facebook-post-tab-post');
           },
           onError: function (msg) {

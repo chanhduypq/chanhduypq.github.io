@@ -32,7 +32,7 @@
   var DEFAULT_TARGET = '#page-body';
   /* Nhom truong khong bao gio duoc phep xuat hien tren chuoi truy van: ma form, token,
      so seri, mat khau. Chung van di trong body nhu binh thuong. */
-  var SECRET_FIELD_RE = /(csrf|token|secret|password)/i;
+  var SECRET_FIELD_RE = /(csrf|token|secret|password|ticket)/i;
   /* Token chống CSRF đọc từ <meta name="csrf-token"> mà base/head.html in ra, rồi đính vào
      mọi lượt không-GET đi qua `request`. Một route ghi mới vì thế chỉ cần `csrf_valid()` ở
      server — không phải sửa JS từng nơi như các module cũ. */
@@ -410,8 +410,13 @@
        visible in the address bar (paste a link, Quay lui, Trang lai must not lose the choice),
        so the non-secret fields are mirrored onto the query string and the body carries them
        again. A token never belongs in a URL, so `SECRET_FIELD_RE` keeps it in the body only. */
-    return load(withParams(url, urlParams(form)), Object.assign(
+    var done = load(withParams(url, urlParams(form)), Object.assign(
       { method: 'POST', body: new global.FormData(form), button: button }, opts));
+    /* Khoá của `guardSubmit` chỉ nên sống tới lúc lượt mạng xong: mạng lỗi mà khoá mãi thì người
+       dùng phải tải lại trang mới nộp được. Đây là chỗ mở khoá duy nhất cho ngả AJAX. */
+    var settle = function (v) { unlockForm(form); return v; };
+    if (done && done.then) done.then(settle, settle);
+    return done;
   }
 
   function urlParams(form) {
@@ -517,6 +522,84 @@
     note.hidden = false;
   }
 
+  /* ---------------- Chống nộp biểu mẫu hai lần (MỌI form, không chỉ `data-ajax`) ----------------
+
+     `wireSubmit` chỉ bắt 5 form `data-ajax`; ~38 form còn lại do trình duyệt tự nộp, nên nhấp
+     đúp nút "Gửi" là hai lượt ghi thật. Listener CAPTURE trên `document` chạy trước mọi handler
+     của trang, chặn ở đây thì 15 module không phải sửa gì. F5 thì JS không thấy được (trình
+     duyệt phát lại request chứ không firing submit event) — cổng máy chủ
+     `services/submit_guard.py` lo phần đó; lớp này lo cái người dùng nhìn thấy ngay: nút mờ đi,
+     chữ báo xuất hiện, nên không ai tưởng hệ thống chưa nhận mà bấm thêm.
+
+     Mở khoá: (a) người dùng sửa nội dung form — một ý định mới thì được nộp lại; (b) trang hiện
+     ra từ bộ đệm khi bấm Quay lui; (c) lượt đi qua `submitForm` xong việc; (d) hộ mệnh
+     `LOCK_WATCHDOG_MS` cho form chỉ có select/ẩn mà mạng chết giữa chừng. Thiếu (d) thì biểu mẫu
+     khoá đến khi tải lại trang. */
+  var LOCK_ATTR = 'data-submit-locked';
+  var LOCK_WATCHDOG_MS = 45000;
+
+  function submitButtons(form) {
+    return Array.prototype.slice.call(
+      form.querySelectorAll('button[type=submit], input[type=submit]'));
+  }
+
+  function lockNote(form) {
+    var note = form.querySelector('.submit-lock-note');
+    if (!note) {
+      note = document.createElement('p');
+      note.className = 'submit-lock-note small text-muted mt-2 mb-0';
+      note.textContent = 'Đang gửi biểu mẫu này, vui lòng không gửi lại.';
+      form.appendChild(note);
+    }
+    note.hidden = false;
+    return note;
+  }
+
+  function unlockForm(form) {
+    if (!form || !form.hasAttribute || !form.hasAttribute(LOCK_ATTR)) return;
+    form.removeAttribute(LOCK_ATTR);
+    if (form._smEdit) {
+      form.removeEventListener('input', form._smEdit);
+      form.removeEventListener('change', form._smEdit);
+      form._smEdit = null;
+    }
+    var note = form.querySelector('.submit-lock-note');
+    if (note && note.parentNode) note.parentNode.removeChild(note);
+    submitButtons(form).forEach(function (btn) { btn.disabled = false; });
+  }
+
+  function lockForm(form) {
+    form.setAttribute(LOCK_ATTR, String(Date.now()));
+    submitButtons(form).forEach(function (btn) { btn.disabled = true; });
+    lockNote(form);
+    form._smEdit = function () { unlockForm(form); };
+    form.addEventListener('input', form._smEdit);
+    form.addEventListener('change', form._smEdit);
+    global.setTimeout(function () { unlockForm(form); }, LOCK_WATCHDOG_MS);
+  }
+
+  function unlockAll() {
+    Array.prototype.forEach.call(document.querySelectorAll('form[' + LOCK_ATTR + ']'),
+                                 unlockForm);
+  }
+
+  function guardSubmit(ev) {
+    var form = ev.target && ev.target.closest ? ev.target.closest('form') : null;
+    if (!form) return;
+    if ((form.getAttribute('method') || 'GET').toUpperCase() !== 'POST') {
+      unlockForm(form);              // form GET nộp lại bao nhiêu lần cũng không ghi gì
+      return;
+    }
+    if (form.hasAttribute(LOCK_ATTR)) {
+      ev.preventDefault();
+      ev.stopPropagation();         // handler riêng của module không chạy lần thứ hai
+      lockNote(form);
+      return;
+    }
+    if (ev.defaultPrevented) return;
+    lockForm(form);
+  }
+
   function wireSubmit(ev) {
     var form = ev.target && ev.target.matches ? ev.target.closest('form') : null;
     if (!form || !ajaxForm(form) || ev.defaultPrevented) return;
@@ -566,6 +649,14 @@
     if (!supported()) return false;          /* không có fetch -> mặc hành vi cũ */
     document.addEventListener('click', wireClicks);
     document.addEventListener('submit', wireSubmit);
+    /* CAPTURE: chạy trước handler của từng module nên một chỗ này phủ 65 form, không file nào
+       trong modules/ phải thêm dòng chống bấm đúp. */
+    document.addEventListener('submit', guardSubmit, true);
+    /* Bấm Quay lui về trang vừa nộp: trình duyệt dựng lại tài liệu từ bộ đệm, các form vẫn mang
+       khoá của lượt trước. Trang hiện ra lại thì mở khoá hết — người dùng muốn nộp tiếp. */
+    global.addEventListener('pageshow', function (ev) {
+      if (ev && ev.persisted) unlockAll();
+    });
     fillSlots(document);
     document.addEventListener('ajax:swapped', function (ev) { fillSlots(ev.target); });
     return true;
@@ -582,6 +673,9 @@
     busy: setPageBusy,
     busyFetch: busyFetch,
     submitForm: submitForm,
+    /* Cho chỗ nộp bằng fetch riêng (không đi qua `submitForm`) mở khoá biểu mẫu khi xong việc:
+       `AJAX.unlock(form)` — thiếu lối này thì form chỉ có select/ẩn bị khoá đến hết hộ mệnh. */
+    unlock: unlockForm,
     message: message,
     decorate: decorate,
     demoNote: demoNote,

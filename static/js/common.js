@@ -276,10 +276,41 @@ function fixProseLatex(s) {
   return plainMathOutsideMath(unwrapLatexText(s));
 }
 
+/* VỎ LATEX của công thức: `\(...\)` nội tuyến và `\[...\]` hiển thị. Cả hệ thống chỉ nhận
+   `$…$`/`$$…$$` (luật dẫn đã ghi trong prompt, `personal_chat.py:599`), nên khi model trả vỏ
+   LaTeX thì học sinh thấy nguyên "\(\frac{1}{2}\)" trên trang Hỏi đáp Toán (user báo 12-12).
+   Luật chạy NGOẠI các cặp `$…$` đang có — qua `outsideMath`, cùng cách che mà `unwrapLatexText`
+   và `plainMathOutsideMath` dùng — nên `\left\(` bên trong một công thức không bị hiểu nhầm
+   thành vỏ, và `\[` của khoảng cách cũng an toàn. Nhìn trước chặn backslash để `\\(` không bị
+   cắt đôi. Đo 12-12 trên `questions.prompt`, `question_solutions.solution_text`,
+   `personal_chat_messages.content`, `exams.title`, `questions.ai_content` (500 dòng/cột,
+   `D:/tmp/texdelim_bracket.py` + `D:/tmp/texdelim_all.py`): 0 dòng chứa `\(` và 0 dòng chứa
+   `\[` — vỏ LaTeX chỉ tới từ chữ model vừa trả, không có trong kho. */
+var TEX_INLINE_DELIM_RE = /(?<!\\)\\\(|(?<!\\)\\\)/g;
+/* `\[` chỉ là vỏ công thức hiển thị khi nó MỞ ĐẦU một dòng (theo đúng quy ước TeX).
+   Bắt cả cặp đứng giữa câu thì nhầm với ngoặc khoảng cách: `\[` viết liền trong câu là
+   kiểu một số model hay dùng cho tập hợp, đổi thành `$$…$$` là mất nghĩa. Ngược lại,
+   đuôi `\\]` KHÔNG đòi khép cuối dòng: model viết `\[a+b\]=c` nguyên trên một dòng là
+   thường, để thế thì học sinh vẫn thấy vỏ trần. */
+var TEX_DISPLAY_PAIR_RE = /^([ \t]*)\\\[([\s\S]+?)\\\]/gm;
+
+function texDelimRules(chunk) {
+  return chunk.replace(TEX_DISPLAY_PAIR_RE, function (m, indent, body) {
+    return indent + "$$" + body + "$$";
+  }).replace(TEX_INLINE_DELIM_RE, "$");
+}
+
+function texDelimsToDollar(s) {
+  var t = String(s == null ? "" : s);
+  if (t.indexOf("\\") < 0) return t;
+  return outsideMath(t, texDelimRules);
+}
+
 window.unwrapLatexText = unwrapLatexText;
 window.gapUnitsInMath = gapUnitsInMath;
 window.outsideMath = outsideMath;
 window.plainMathOutsideMath = plainMathOutsideMath;
+window.texDelimsToDollar = texDelimsToDollar;
 window.fixProseLatex = fixProseLatex;
 
 /* Văn bản thường -> chuỗi an toàn khi gán vào innerHTML.
@@ -550,6 +581,9 @@ window.spaceNumberUnits = spaceNumberUnits;
 window.applySpacingLaws = applySpacingLaws;
 
 function renderMd(text) {
+  // Vỏ LaTeX `\(...\)`/`\[...\]` -> `$…$`/`$$…$$` trước tiên, để mọi luật bên dưới
+  // (bóc \text, mũ trần, che công thức chưa đóng) thấy đúng một loại vỏ.
+  text = texDelimsToDollar(text);
   // Ký hiệu LaTeX (\notin, \mathbb{N}) -> Unicode, xem giải thích ở fixLatexMacros
   text = fixLatexMacros(text);
   // "\text{cm}" ngoài công thức -> chữ trần để học sinh không thấy tên lệnh nữa.
@@ -711,7 +745,8 @@ function renderPageKatex(root) {
   var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: function(node) {
       var t = node.nodeValue || '';
-      if (t.indexOf('∠') < 0 && t.indexOf('$') < 0 && t.indexOf('√') < 0 && t.indexOf('\\sqrt') < 0) return NodeFilter.FILTER_REJECT;
+      if (t.indexOf('∠') < 0 && t.indexOf('$') < 0 && t.indexOf('√') < 0 && t.indexOf('\\sqrt') < 0
+          && t.indexOf('\\(') < 0 && t.indexOf('\\[') < 0) return NodeFilter.FILTER_REJECT;
       var p = node.parentNode;
       if (!p) return NodeFilter.FILTER_REJECT;
       var tag = p.nodeName;
@@ -734,7 +769,7 @@ function renderPageKatex(root) {
     return formatViNumbersInMath(gapUnitsInMath(fixLimitNotation(fixArrayPreamble(fixEnvRows(fixAngleMath(fixRadicals(s))))))).trim();
   };
   nodes.forEach(function(node) {
-    var text = node.nodeValue;
+    var text = texDelimsToDollar(node.nodeValue);
     var frag = document.createDocumentFragment();
     var last = 0, m;
     re.lastIndex = 0;
@@ -904,7 +939,7 @@ function startSSE(url, box, btn, doneLabel, doneSuffix, onDone, onMeta) {
 
 /* -----------------------------------------------------------------------
    Một mạch render cho mọi lời giải: khung AI sau khi stream (startSSE) và
-   khối "Lời giải đã lưu" khi nạp trang — để hai nơi hiển thị giống hệt nhau.
+   khối "Lời giải" khi nạp trang — để hai nơi hiển thị giống hệt nhau.
 ----------------------------------------------------------------------- */
 /* Modules register synchronous decorators before DOMContentLoaded. Core rendering
    also works with an empty registry, including when administration is disabled. */

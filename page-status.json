@@ -59,8 +59,8 @@
    "label": "PDF ↔ Word",
    "path": "/document-converter.html",
    "linked": true,
-   "stage": 2,
-   "stage_label": "Đã hoàn thiện về giao diện nhưng chưa hoàn thiện về chức năng"
+   "stage": 3,
+   "stage_label": "Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng"
   },
   {
    "key": "document_draft",
@@ -75,8 +75,8 @@
    "label": "Mẹ và bé",
    "path": "/me-va-be.html",
    "linked": true,
-   "stage": 1,
-   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+   "stage": 3,
+   "stage_label": "Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng"
   },
   {
    "key": "finance",

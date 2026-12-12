@@ -1,0 +1,269 @@
+{
+ "system_settings": [
+  {
+   "setting_key": "THEME_CONTENT_BG",
+   "setting_value": "#121111",
+   "updated_at": "2026-11-09 07:51:56",
+   "secret": false
+  },
+  {
+   "setting_key": "THEME_CONTENT_TEXT",
+   "setting_value": "#fcfcfd",
+   "updated_at": "2026-11-09 07:51:56",
+   "secret": false
+  },
+  {
+   "setting_key": "THEME_MENU_BG",
+   "setting_value": "#faf9f9",
+   "updated_at": "2026-11-09 07:51:56",
+   "secret": false
+  },
+  {
+   "setting_key": "AI_KAGGLE_PASSWORD",
+   "setting_value": "",
+   "updated_at": "2026-12-08 15:20:59.269588",
+   "secret": true,
+   "secret_length": 16
+  },
+  {
+   "setting_key": "REFERENCE_CRAWL_ENABLED",
+   "setting_value": "true",
+   "updated_at": "2026-12-11 23:31:19.759385",
+   "secret": false
+  },
+  {
+   "setting_key": "AI_RUNTIME",
+   "setting_value": "kaggle",
+   "updated_at": "2026-12-11 23:31:20.036160",
+   "secret": false
+  },
+  {
+   "setting_key": "AI_KAGGLE_BASE",
+   "setting_value": "",
+   "updated_at": "2026-12-11 23:31:20.043473",
+   "secret": true,
+   "secret_length": 57
+  },
+  {
+   "setting_key": "AI_KAGGLE_USERNAME",
+   "setting_value": "",
+   "updated_at": "2026-12-11 23:31:20.045729",
+   "secret": true,
+   "secret_length": 8
+  },
+  {
+   "setting_key": "DEMO_AI_PROXY_URL",
+   "setting_value": "https://softmath-demo-ai.softmath.workers.dev",
+   "updated_at": "2026-12-11 23:31:20.046968",
+   "secret": false
+  },
+  {
+   "setting_key": "AI_TIMEOUT_S",
+   "setting_value": "180.0",
+   "updated_at": "2026-12-11 23:31:20.051209",
+   "secret": false
+  },
+  {
+   "setting_key": "AI_GENERATE_TIMEOUT_S",
+   "setting_value": "300.0",
+   "updated_at": "2026-12-11 23:31:20.051868",
+   "secret": false
+  },
+  {
+   "setting_key": "SOLUTION_MAX_METHODS",
+   "setting_value": "10",
+   "updated_at": "2026-12-11 23:31:20.133096",
+   "secret": false
+  },
+  {
+   "setting_key": "DRIVE_WEBAPP_URL",
+   "setting_value": "",
+   "updated_at": "2026-12-11 23:31:20.137914",
+   "secret": true,
+   "secret_length": 114
+  },
+  {
+   "setting_key": "DRIVE_ADMIN_TOKEN",
+   "setting_value": "",
+   "updated_at": "2026-12-11 23:31:20.142765",
+   "secret": true,
+   "secret_length": 64
+  }
+ ],
+ "ui_visibility": [
+  {
+   "setting_key": "admin_algorithms",
+   "visible": 1,
+   "updated_at": "2026-11-18 15:30:13",
+   "upgrading": 0
+  },
+  {
+   "setting_key": "admin_diagnosis",
+   "visible": 0,
+   "updated_at": "2026-11-15 08:43:28",
+   "upgrading": 0
+  },
+  {
+   "setting_key": "admin_exams",
+   "visible": 1,
+   "updated_at": "2026-11-15 08:43:28",
+   "upgrading": 0
+  },
+  {
+   "setting_key": "admin_questions",
+   "visible": 1,
+   "updated_at": "2026-10-19 19:56:47",
+   "upgrading": 0
+  },
+  {
+   "setting_key": "admin_topics",
+   "visible": 1,
+   "updated_at": "2026-10-19 19:56:48",
+   "upgrading": 0
+  },
+  {
+   "setting_key": "admin_uploads",
+   "visible": 0,
+   "updated_at": "2026-10-19 19:56:47",
+   "upgrading": 0
+  },
+  {
+   "setting_key": "ai_generate",
+   "visible": 0,
+   "updated_at": "2026-10-19 19:56:47",
+   "upgrading": 0
+  },
+  {
+   "setting_key": "study",
+   "visible": 1,
+   "updated_at": "2026-12-12 09:08:49.289715",
+   "upgrading": 0
+  },
+  {
+   "setting_key": "symbols",
+   "visible": 1,
+   "updated_at": "2026-12-12 09:08:49.293599",
+   "upgrading": 0
+  },
+  {
+   "setting_key": "exams",
+   "visible": 1,
+   "updated_at": "2026-12-12 09:08:49.295986",
+   "upgrading": 3
+  },
+  {
+   "setting_key": "history",
+   "visible": 0,
+   "updated_at": "2026-12-12 09:08:49.299045",
+   "upgrading": 3
+  },
+  {
+   "setting_key": "capability",
+   "visible": 0,
+   "updated_at": "2026-12-12 09:08:49.301157",
+   "upgrading": 1
+  },
+  {
+   "setting_key": "human_assessment",
+   "visible": 0,
+   "updated_at": "2026-12-12 09:08:49.303173",
+   "upgrading": 1
+  },
+  {
+   "setting_key": "document_converter",
+   "visible": 1,
+   "updated_at": "2026-12-12 09:08:49.305580",
+   "upgrading": 3
+  },
+  {
+   "setting_key": "document_draft",
+   "visible": 1,
+   "updated_at": "2026-12-12 09:08:49.307630",
+   "upgrading": 3
+  },
+  {
+   "setting_key": "baby_care",
+   "visible": 1,
+   "updated_at": "2026-12-12 09:08:49.309198",
+   "upgrading": 3
+  },
+  {
+   "setting_key": "finance",
+   "visible": 0,
+   "updated_at": "2026-12-12 09:08:49.310610",
+   "upgrading": 1
+  },
+  {
+   "setting_key": "outreach",
+   "visible": 0,
+   "updated_at": "2026-12-12 09:08:49.311897",
+   "upgrading": 1
+  },
+  {
+   "setting_key": "investment",
+   "visible": 0,
+   "updated_at": "2026-12-12 09:08:49.313137",
+   "upgrading": 1
+  },
+  {
+   "setting_key": "facebook_post",
+   "visible": 1,
+   "updated_at": "2026-12-12 09:08:49.315954",
+   "upgrading": 3
+  },
+  {
+   "setting_key": "history_materials",
+   "visible": 1,
+   "updated_at": "2026-12-12 09:08:49.317519",
+   "upgrading": 1
+  },
+  {
+   "setting_key": "legal",
+   "visible": 0,
+   "updated_at": "2026-12-12 09:08:49.318911",
+   "upgrading": 1
+  },
+  {
+   "setting_key": "real_estate",
+   "visible": 0,
+   "updated_at": "2026-12-12 09:08:49.320170",
+   "upgrading": 1
+  },
+  {
+   "setting_key": "personal_study",
+   "visible": 1,
+   "updated_at": "2026-12-12 09:08:49.321520",
+   "upgrading": 3
+  },
+  {
+   "setting_key": "video",
+   "visible": 0,
+   "updated_at": "2026-12-12 09:08:49.322730",
+   "upgrading": 1
+  },
+  {
+   "setting_key": "livestream",
+   "visible": 0,
+   "updated_at": "2026-12-12 09:08:49.323919",
+   "upgrading": 1
+  },
+  {
+   "setting_key": "help",
+   "visible": 1,
+   "updated_at": "2026-12-12 09:08:49.325113",
+   "upgrading": 0
+  },
+  {
+   "setting_key": "today",
+   "visible": 0,
+   "updated_at": "2026-12-12 09:08:49.326302",
+   "upgrading": 1
+  },
+  {
+   "setting_key": "weekly_report",
+   "visible": 0,
+   "updated_at": "2026-12-12 09:08:49.327491",
+   "upgrading": 1
+  }
+ ]
+}

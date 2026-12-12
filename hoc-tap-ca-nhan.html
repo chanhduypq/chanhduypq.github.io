@@ -188,8 +188,8 @@
   
   
   <div class="nav-bars collapse" id="nav-bars-math" data-bs-parent="#nav-shell">
-  
   <div class="navbar-main align-items-center">
+    
     
 
 
@@ -247,50 +247,51 @@
     </div><link rel="stylesheet" href="/static/menu_hoc_tap_ca_nhan.css">
     <a href="/hoc-tap-ca-nhan.html" class="btn btn-info btn-sm" data-nav="personal_study">Giáo viên 1 kèm 1</a>
         
+    
+    
+    
+    <div class="navbar-middle align-items-center">
+      
+        <a href="/index.html" class="btn btn-sm nav-home" data-nav="trang_chu">Chức năng Phần mềm</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+      
+      <a href="/help.html" class="btn btn-sm nav-help" data-nav="help">Hướng dẫn sử dụng</a>
+      
+      
+      
+    </div>
+    
   </div>
-  
-  
-  <div class="navbar-middle align-items-center">
-    
-      <a href="/index.html" class="btn btn-sm nav-home" data-nav="trang_chu">Chức năng Phần mềm</a>
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-    
-    <a href="/help.html" class="btn btn-sm nav-help" data-nav="help">Hướng dẫn sử dụng</a>
-    
-    
-    
-  </div>
-  
   </div>
   
   
@@ -422,6 +423,19 @@
                            text-align: left; white-space: pre-wrap }
   .ps-msg-refused .ps-bubble { background: #78350f }
   #personal-study-log .ps-bubble.text-muted { color: #cbd5e1 !important }
+  /* Nút "Nghe" ở GÓC PHẢI PHÍA TRÊN mỗi lời của máy (yêu cầu người dùng 12-12). Tuyệt đối theo
+     .ps-msg để không chen vào chữ trong bong bóng (`white-space: pre-wrap` mà chèn inline là dấu
+     cách thừa hiện ra), còn `padding-right` nhường chỗ để dòng đầu không chui xuống dưới nút.
+     Nền #0b1220 với chữ #fff đo tương phản 15,5:1 — luật tương phản 09-12, nền bong bóng #1f2937
+     chỉ đạt ~5,4:1 với cùng chữ nên chọn nền đậm hơn cho nút nhỏ này. */
+  .ps-msg-bot { position: relative }
+  .ps-msg-bot .ps-bubble { padding-right: 2.6rem }
+  .ps-listen { position: absolute; top: .35rem; right: .35rem; width: 1.75rem; height: 1.75rem;
+               padding: 0; border: 0; border-radius: 50%; background: #0b1220; color: #fff;
+               font-size: .875rem; line-height: 1; cursor: pointer }
+  .ps-listen:hover { background: #1d4ed8 }
+  .ps-listen:focus-visible { outline: 2px solid #7dd3fc; outline-offset: 1px }
+  .ps-listen[data-busy="1"] { opacity: .55 }
   /* Hình vẽ lời giải: nền trắng vì SVG dựng trên nền trắng mà bóng nói tối thì nét mực
      xanh gần như mất; `max-width` theo bong bóng để điện thoại không phải ngang trang. */
   .ps-figure { display: block; max-width: 320px; width: 100%; height: auto;
@@ -522,6 +536,32 @@
   #personal-study-chat .ps-new-chat:hover,
   #personal-study-chat .ps-new-chat:focus-visible { background: #155e75; border-color: #155e75;
                                                    color: #fff; zoom: 1.12 }
+  /* Hai ô chọn "cách hỏi" phải BÁO là bấm được (yêu cầu 12-12). Bootstrap để mặc định
+     `cursor: default` cho ô radio lẫn nhãn, nên rê chuột vào "Giáo viên hỏi trước"/"Tôi hỏi trước"
+     chỉ thấy con trỏ chữ. Sơn cả KHỐI chứ không sơn mỗi nhãn: nhãn chỉ rộng đúng bằng chữ, rê vào
+     khoảng trống cạnh ô vẫn là mũi tên thì người dùng quy ô đó vào nhóm không tương tác.
+     `padding-left: 1.5em` giữ nguyên con số của Bootstrap — ô treo bằng `margin-left: -1.5em`, đổi
+     số ấy là ô nhảy ra ngoài khung. Sắc TEAL lấy theo nút "Cuộc trò chuyện mới" ở trên. */
+  #ps-mode-form .form-check,
+  #ps-reset-form .form-check { display: flex; align-items: center; gap: 6px; cursor: pointer;
+                                border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc;
+                                padding: 6px 12px 6px 1.5em;
+                                transition: background-color .12s ease, border-color .12s ease }
+  #ps-mode-form .form-check:hover,
+  #ps-reset-form .form-check:hover { background: #ecfeff; border-color: #67e8f9 }
+  #ps-mode-form .form-check:hover .form-check-input,
+  #ps-reset-form .form-check:hover .form-check-input { border-color: #0e7490 }
+  /* Ô ĐÃ chọn phải khác ô chỉ đang rê chuột qua, nếu không hai ô sáng giống nhau mà không biết
+     mình đang chọn gì. #cffafe giữ chữ #212529 ở 14,9:1 —远高于 sàn 4,5:1. */
+  #ps-mode-form .form-check:has(.form-check-input:checked),
+  #ps-reset-form .form-check:has(.form-check-input:checked) { background: #cffafe;
+                                                              border-color: #0e7490 }
+  #ps-mode-form .form-check:has(.form-check-input:focus-visible),
+  #ps-reset-form .form-check:has(.form-check-input:focus-visible) { outline: 2px solid #0e7490;
+                                                                    outline-offset: 2px }
+  /* Nhãn chiếm hết bề ngang còn lại: bấm vào khoảng trống sau chữ cũng chọn được chế độ. */
+  #ps-mode-form .form-check-label,
+  #ps-reset-form .form-check-label { cursor: pointer; flex: 1 1 auto }
 </style>
 
 
@@ -561,6 +601,7 @@
            data-url="/hoc-tap-ca-nhan/hoi"
            data-ask=""
            data-demo-user="1"
+           data-tts="1"
            data-history="/hoc-tap-ca-nhan/cuoc/0/lich-su">
         
         
@@ -578,7 +619,7 @@
           </p>
           
         </div>
-        <form method="post" id="ps-chat-form">
+        <form method="post" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="w5aawHTZ3lb1kv8qpQG3nw">
           
           
           <div class="ps-box ps-box-quick">
@@ -602,7 +643,7 @@
         </form>
         
         <form method="post" action="/hoc-tap-ca-nhan.html" class="mt-1"
-              id="ps-new-form">
+              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="vAf3y8BPJjMQrm2GRFfaIg">
           
           <input type="hidden" name="action" value="cuoc_moi">
           <button class="btn btn-sm ps-new-chat" type="submit" id="ps-new-chat"
@@ -685,11 +726,43 @@
   </div>
 
   
+  
+  <div class="modal fade" id="ps-listen-modal" tabindex="-1" role="dialog"
+       aria-labelledby="ps-listen-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="ps-listen-modal-title">Nghe nội dung này</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="ps-voice"
+                   id="ps-voice-nu" value="nu" checked>
+            <label class="form-check-label" for="ps-voice-nu">Giọng nữ</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="ps-voice"
+                   id="ps-voice-nam" value="nam">
+            <label class="form-check-label" for="ps-voice-nam">Giọng nam</label>
+          </div>
+          <p id="ps-listen-note" class="small text-muted mb-0 mt-2" hidden></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+          <button class="btn btn-primary btn-sm" id="ps-listen-start" type="button">Bắt đầu nghe</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+
+  
   <div class="modal fade" id="ps-reset-modal" tabindex="-1" role="dialog"
        aria-labelledby="ps-reset-modal-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <form method="post" action="/hoc-tap-ca-nhan.html" id="ps-reset-form">
+        <form method="post" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="czZNlTQsGoMmVA56OebOfw">
           
           <input type="hidden" name="action" value="khoi_dong_lai">
           <div class="modal-header">
@@ -740,7 +813,9 @@
     openChat: "/hoc-tap-ca-nhan/cuoc/0/mo",
     deleteChat: "/hoc-tap-ca-nhan/cuoc/0/xoa",
     // Nhãn nhánh Toán bằng tiếng Việt cho bóng nói vừa gửi (JS không được tự dịch).
-    branches: {"": "", "dai_so": "\u0110\u1ea1i s\u1ed1", "hinh_hoc": "H\u00ecnh h\u1ecdc", "ngoai_toan": "Ngo\u00e0i To\u00e1n"}
+    branches: {"": "", "dai_so": "\u0110\u1ea1i s\u1ed1", "hinh_hoc": "H\u00ecnh h\u1ecdc", "ngoai_toan": "Ngo\u00e0i To\u00e1n"},
+    // Nút "Nghe": JS nối `?m=<id lời của máy>&g=<nu|nam>` (khóa giọng khớp tts_service.VOICES).
+    speak: "/hoc-tap-ca-nhan/an"
   };
 </script>
 

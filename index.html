@@ -188,8 +188,8 @@
   
   
   <div class="nav-bars collapse" id="nav-bars-math" data-bs-parent="#nav-shell">
-  
   <div class="navbar-main align-items-center">
+    
     
 
 
@@ -247,50 +247,51 @@
     </div><link rel="stylesheet" href="/static/menu_hoc_tap_ca_nhan.css">
     <a href="/hoc-tap-ca-nhan.html" class="btn btn-info btn-sm" data-nav="personal_study">Giáo viên 1 kèm 1</a>
         
+    
+    
+    
+    <div class="navbar-middle align-items-center">
+      
+        <a href="/index.html" class="btn btn-sm nav-home" data-nav="trang_chu">Chức năng Phần mềm</a>
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+      
+      <a href="/help.html" class="btn btn-sm nav-help" data-nav="help">Hướng dẫn sử dụng</a>
+      
+      
+      
+    </div>
+    
   </div>
-  
-  
-  <div class="navbar-middle align-items-center">
-    
-      <a href="/index.html" class="btn btn-sm nav-home" data-nav="trang_chu">Chức năng Phần mềm</a>
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-      
-    
-    
-    <a href="/help.html" class="btn btn-sm nav-help" data-nav="help">Hướng dẫn sử dụng</a>
-    
-    
-    
-  </div>
-  
   </div>
   
   
@@ -410,8 +411,6 @@
   .home-card b { display: block; font-size: .92rem; margin-bottom: 2px; }
   .home-card small { display: block; font-size: .84rem; line-height: 1.4;
                      color: var(--meta-fg); }
-  .home-note { font-size: .9rem; color: var(--meta-fg); margin-bottom: 5px;
-               max-width: 92ch; }
   /* Điện thoại: `minmax(250px, 1fr)` ở trên thành MỘT cột vì màn ~390px không nhồi nổi
      hai cột 250px. Người dùng yêu cầu 10-12: mỗi thẻ chỉ rộng 1/3 hàng, tức BA thẻ một
      dòng. `minmax(0, 1fr)` chứ không phải `1fr`: trần 1fr là "nội dung tối thiểu", một
@@ -458,19 +457,15 @@
     <div class="page-band" data-home-intro="math">
       <h1 class="band-title">Ứng dụng Toán học</h1>
       <p class="text-muted" style="margin-bottom: 0">
-        Luyện tập và học Toán theo chương trình sách giáo khoa Việt Nam, từ lớp 1 đến lớp 12. Mở ra là làm được ngay, không cần tài khoản.
+        Luyện tập và học Toán theo chương trình sách giáo khoa Việt Nam, từ lớp 1 đến lớp 12.
       </p>
     </div>
     <div class="page-band" data-home-intro="other" hidden>
       <h1 class="band-title">Chức năng cao cấp</h1>
       <p class="text-muted" style="margin-bottom: 0">
-        Bộ công cụ AI và tiện ích hỗ trợ đời sống, công việc, tài liệu, pháp lý, tài chính, bất động sản và nội dung số. Mỗi chức năng có hướng dẫn, cảnh báo giới hạn và trạng thái xử lý riêng.
+        Bộ công cụ AI và tiện ích hỗ trợ đời sống, công việc, tài liệu và nội dung số. Mỗi chức năng có hướng dẫn và cách xử lý riêng.
       </p>
     </div>
-
-    <p class="home-note mt-0" data-home-note="other" hidden>
-      Các chức năng khác dùng dữ liệu và quyền truy cập khác nhau. AI chỉ hỗ trợ tham khảo; hãy kiểm tra nguồn, pháp lý, tài chính và nội dung đầu ra trước khi sử dụng hoặc chia sẻ.
-    </p>
 
     
     <ul class="nav nav-tabs mt-2" role="tablist">
@@ -496,23 +491,6 @@
            aria-labelledby="home-tab-math">
 
     
-    
-    <div class="home-title">Một lượt học diễn ra thế nào</div>
-    <ol class="home-steps">
-      
-      <li>
-        Làm bài: câu <strong>trắc nghiệm</strong> thì chọn A/B/C/D, câu <strong>tự luận</strong>
-        thì viết lời giải vào ô. Đề thi còn có câu <strong>Đúng/Sai</strong> — mỗi ý a), b), c)…
-        là một phát biểu, chọn Đúng hay Sai riêng từng ý — và câu <strong>điền số</strong> hay
-        <strong>trả lời ngắn</strong> — chỉ gõ kết quả, máy tự so.
-      </li>
-      <li>
-        Bấm <strong>Nộp bài</strong>. Bài được lưu ngay và vào hàng chờ chấm; khi có kết quả,
-        chuông ở góc trên màn hình báo, mở ra thấy từng câu đúng hay sai và đáp án.
-      </li>
-      
-      
-    </ol>
     
 
     
@@ -563,9 +541,7 @@
           
           <a class="home-card" href="/document-converter.html">
             <b>PDF ↔ Word</b>
-            <small>Chuyển PDF và Word (.docx) hai chiều, File/Tập tin tối đa 12 MiB. PDF → Word dùng mô hình
-            thị giác (OCR tiếng Việt hỗ trợ nếu có), mỗi trang có thể mất vài phút; Word → PDF
-            dựng lại bằng trình duyệt trên máy.</small>
+            <small>Chuyển PDF và Word (.docx) hai chiều, File/Tập tin tối đa 12 MiB.</small>
           </a>
           
           

@@ -822,12 +822,13 @@ option, .dropdown-item {
 .navbar-main > #nav-track { order: 2; }
 .navbar-main > a[data-nav="personal_study"] ~ * { order: 3; }
 
-/* Thanh giữa chỉ chứa hai lối vào giới thiệu/hướng dẫn và luôn căn giữa. */
+/* Hai lối vào cổng KHÔNG còn là thanh riêng (yêu cầu 12-12): chúng là KHỐI CUỐI của thanh
+   "Ứng dụng Toán học", `margin-left: auto` dồn sát mép phải. Vì thế khối không mang nền, vạch
+   ngăn, đệm dải hay bề rộng dải của một thanh — để nguyên thì giữa thanh toán học xuất hiện một
+   dải tím nhìn như thanh thứ ba. */
 .navbar-middle {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  width: min(var(--page-width), 100%); margin: 0 auto;
-  padding: 6px 16px; flex-wrap: wrap;
-  background: #f5f3ff; border-top: 1px solid #ddd6fe;
+  display: flex; align-items: center; gap: 8px;
+  margin-left: auto; padding: 0; flex-wrap: wrap;
 }
 .navbar-middle .btn-sm { padding: 4px 8px; font-size: 0.82rem; }
 /* Mục menu của trang đang đứng: phóng to 1,5 lần. Dùng `zoom` chứ không `transform`
@@ -886,7 +887,7 @@ option, .dropdown-item {
 
 @media (max-width: 768px) {
   .navbar-main { gap: 4px; padding: 6px 8px; }
-  .navbar-middle { gap: 4px; padding: 5px 8px; }
+  .navbar-middle { gap: 4px; padding: 0; }
   #page-body { padding-left: 8px; padding-right: 8px; }
   .navbar-main .btn-sm { padding: 3px 6px; font-size: 0.75rem; }
   .navbar-middle .btn-sm { padding: 3px 6px; font-size: 0.75rem; }
@@ -896,8 +897,8 @@ option, .dropdown-item {
 
 /* ---- Thanh menu thứ hai: "Chức năng cao cấp" ----
    Cùng bố cục flex với thanh trên nhưng nền xám nhạt và vạch ngăn ở mép trên để đọc ra
-   hai thanh riêng biệt. Nhãn .nav-bar-label đứng đầu mỗi thanh nói rõ thanh đó dành cho
-   nhóm chức năng nào. Cả ba thanh đều cuộn theo tài liệu nên common.js đo chung vào
+   hai thanh riêng biệt. Nhãn .nav-bar-label đứng đầu thanh nói rõ thanh đó dành cho nhóm
+   chức năng nào. Cả hai thanh đều cuộn theo tài liệu nên common.js đo chung vào
    --site-top-h, không phải --fixed-top. */
 .navbar-other {
   display: flex; align-items: center; gap: 6px;

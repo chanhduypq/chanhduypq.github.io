@@ -83,6 +83,10 @@
     if (role !== "user") mountFigure(span, figure);
     mathIn(span);
     wrap.appendChild(span);
+    /* Giữ lại CHỮ NGUYÊN của lời máy trên khối bóng nói: KaTeX thay text node bằng span công thức nên
+       `textContent` của bóng nói lúc đọc lại gấp ba chữ thật (defect đo 11-12) — bản demo cần đúng
+       đoạn chữ này để nói, còn bản ứng dụng lấy theo id từ máy chủ. */
+    if (role !== "user") wrap._psText = stripFigureFence(text);
     if (role !== "user") appendSteps(wrap, steps);
     var time = document.createElement("span");
     time.className = "ps-time";
@@ -646,10 +650,10 @@
     setChatLocked(true);
     if (btnSend) btnSend.disabled = true;
 
-    /* Kiểu chờ của MỌI chatbox (static/js/ai_wait.js) — bóng nói lấy câu chờ từ
-       AIWait.PLACEHOLDER_TEXT thay vì chép tay "Đang suy nghĩ…", cộng lớp phủ tiến trình
-       khoá trang đúng như "Trợ giúp" và "Soạn văn bản". */
-    var pending = bubble("bot", window.AIWait.PLACEHOLDER_TEXT, false);
+    /* Kiểu chờ của MỌI chatbox (static/js/ai_wait.js) — bóng nói lấy câu chờ từ ai_wait.js
+       thay vì chép tay, chỉ đổi CHỦ THỂ sang "Giáo viên" vì trang này là "Giáo viên 1 kèm 1"
+       (yêu cầu 12-12), cộng lớp phủ tiến trình khoá trang đúng như "Trợ giúp" và "Soạn văn bản". */
+    var pending = bubble("bot", window.AIWait.placeholderText("giao_vien"), false);
     pending.querySelector(".ps-bubble").classList.add("text-muted");
     log.appendChild(pending);
     scrollDown();
@@ -669,7 +673,7 @@
     if (!box || !log) return;
     var btnSend = byId("ps-chat-send");
     clearEmpty();
-    var pending = bubble("bot", window.AIWait.PLACEHOLDER_TEXT, false);
+    var pending = bubble("bot", window.AIWait.placeholderText("giao_vien"), false);
     pending.querySelector(".ps-bubble").classList.add("text-muted");
     log.appendChild(pending);
     scrollDown();
@@ -707,6 +711,10 @@
       scrollDown();
     }, function (full) {
       recordTurn("bot", stripFigureFence(full));
+      /* Chữ thật vừa dứt điểm: bóng nói chờ trở thành nội dung nghe được, nên phải cập nhật cả bản
+         chữ (`_psText`) lẫn nút 🔊 — KaTeX đã thay text node nên đọc từ màn hình không còn đúng. */
+      pending._psText = stripFigureFence(full);
+      mountListen(pending, 0);
       var stamp = pending.querySelector(".ps-time");
       if (stamp && !full) stamp.textContent = nowText();
       if (restore) restore();
@@ -752,7 +760,7 @@
       if (restore) restore();
       return;
     }
-    window.AIWait.show();
+    window.AIWait.show(window.AIWait.waitingText("giao_vien"));
     payload.stream = 1;
     /* `stream: 1` nói route phát SSE (`services/ai_stream.py`): chữ lời giải hiện dần từng mẩu như
        ChatGPT thay vì in một lần sau hàng chục giây chờ. Lớp phủ PHẢI gỡ ngay mẩu đầu — nó phủ kín
@@ -812,6 +820,8 @@
     if (stamp) stamp.textContent = nowText() +
       " · " + ((urls.branches || {})[(data && data.branch) || ""] || "Toán");
     if (data && data.chat_id) box.setAttribute("data-chat", String(data.chat_id));
+    // Lời vừa dứt điểm mới có id trong DB → lúc này nút "Nghe" mới có gì để đọc.
+    if (data && data.reply_message_id) mountListen(pending, data.reply_message_id);
     // Một lượt hỏi = cuộc mới xuất hiện HOẶC số tin của cuộc cũ tăng: bảng lịch sử đã lỗi thời.
     hsDirty = true;
     // Luật người dùng 08-12: mỗi bước của bài giải phải có link hỏi tiếp.
@@ -863,7 +873,7 @@
     }
     var mine = bubble("user", "…", false);       // server sẽ thay bằng câu hỏi thật
     log.appendChild(mine);
-    var pending = bubble("bot", window.AIWait.PLACEHOLDER_TEXT, false);
+    var pending = bubble("bot", window.AIWait.placeholderText("giao_vien"), false);
     pending.querySelector(".ps-bubble").classList.add("text-muted");
     log.appendChild(pending);
     scrollDown();
@@ -876,6 +886,154 @@
     if (!link) return;
     event.preventDefault();
     openStepModal(link.getAttribute("data-step-text") || "");
+  });
+
+  /* ===== Nút "Nghe" cho nội dung của máy (luật người dùng 12-12) =====
+     Bấm biểu tượng ở GÓC PHẢI PHÍA TRÊN một lời của máy → hộp thoại chọn "Giọng nữ"/"Giọng nam" →
+     bấm "Bắt đầu nghe" thì hộp thoại TỰ ĐÓNG và tiếng cất lên ngay, không thêm bước nào nữa.
+     Máy chủ phát MP3 dần từng mảnh (`/hoc-tap-ca-nhan/an`) nên học sinh nghe thấy tiếng trước khi cả
+     bài xong. Chữ vẫn chỉ đi qua `textContent`/`setAttribute`; thứ duy nhất nối vào `src` là MỘT SỐ
+     nguyên (id dòng trong DB) nên không có đường nào nhét HTML hay chuỗi lạ vào bóng nói. */
+  var player = null;
+  var listenMsg = 0;        // id lời của máy đang chờ nghe (0 = bản Pages không có DB)
+  var listenText = "";      // chữ dự phòng cho bản Pages
+  var listenBtn = null;     // nút vừa bấm, để bật/tắt dấu đang chờ
+
+  /* Biểu tượng 🔊 gắn vào BÓNG NÓI ĐÃ CÓ NỘI DUNG, không gắn vào bóng chờ: lúc máy còn đang soạn thì
+     chưa có gì để nghe, mà id lời cũng chưa tồn tại trong DB. `mid` là id dòng (số nguyên) — bản
+     Pages không có DB nên chỉ cần `mountListen(node, 0)` để nút hiện ra và đọc chữ tại chỗ. */
+  function listenButton() {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ps-listen";
+    btn.setAttribute("aria-label", "Nghe nội dung này");
+    btn.title = "Nghe";
+    btn.textContent = "🔊";
+    return btn;
+  }
+
+  /* Khóa "Đọc thành chữ câu trả lời AI" (trang Cài đặt → `utils.tts_enabled`), Jinja ghi vào
+     `data-tts` của khung chat. Trang không có thuộc tính này = khóa tắt (Jinja cũng không vẽ
+     hộp thoại), nên JS không được tự tay gắn nút lại. */
+  function ttsOn() {
+    return !!box && box.getAttribute("data-tts") === "1";
+  }
+
+  function mountListen(wrap, mid) {
+    if (!ttsOn() || !wrap || wrap.querySelector(".ps-listen")) return wrap;
+    if (mid) wrap.setAttribute("data-mid", String(parseInt(mid, 10) || 0));
+    wrap.insertBefore(listenButton(), wrap.firstChild);
+    return wrap;
+  }
+
+  function listenModal() {
+    var el = document.getElementById("ps-listen-modal");
+    if (!el) return null;
+    if (window.bootstrap && window.bootstrap.Modal) {
+      return window.bootstrap.Modal.getOrCreateInstance(el);
+    }
+    return {   // Bootstrap chưa kịp tải: vẫn mở/đóng được, chỉ mất hiệu ứng nền mờ.
+      show: function () { el.style.display = "block"; el.classList.add("show"); },
+      hide: function () { el.style.display = "none"; el.classList.remove("show"); }
+    };
+  }
+
+  function listenNote(text) {
+    var p = document.getElementById("ps-listen-note");
+    if (!p) return;
+    p.textContent = text || "";
+    p.hidden = !text;
+  }
+
+  function chosenVoice() {
+    var hit = document.querySelector('input[name="ps-voice"]:checked');
+    return hit && hit.value === "nam" ? "nam" : "nu";
+  }
+
+  function setBusy(on) {
+    if (!listenBtn) return;
+    if (on) listenBtn.setAttribute("data-busy", "1");
+    else listenBtn.removeAttribute("data-busy");
+  }
+
+  function stopListen() {
+    if (player) {
+      player.pause();
+      player.removeAttribute("src");
+      player.load();
+    }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    setBusy(false);
+  }
+
+  /* Trang tĩnh trên Pages không có Flask để sinh MP3 nên mượn giọng nói của chính trình duyệt. Hộp
+     thoại nói thẳng điều đó — hai ô "Giọng nữ"/"Giọng nam" của bản demo KHÔNG phải Hoài My/Nam Minh
+     của ứng dụng, chỉ là giọng tiếng Việt gần nhất máy khách có. */
+  function speakBrowser(text, voice) {
+    if (!("speechSynthesis" in window) || !text) {
+      chatNotice("Trình duyệt này không có giọng đọc. Hãy mở ứng dụng trên máy bạn.", true);
+      return;
+    }
+    var utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "vi-VN";
+    var voices = window.speechSynthesis.getVoices() || [];
+    var vi = voices.filter(function (v) { return /^vi/i.test(String(v.lang || "")); });
+    var want = voice === "nam" ? /namminh|nam|male/i : /hoaimy|female|nữ|nu\b/i;
+    var pick = vi.filter(function (v) { return want.test(String(v.name || "")); })[0] || vi[0] ||
+               voices.filter(function (v) { return /^vi/i.test(String(v.lang || "")); })[0];
+    if (pick) utter.voice = pick;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+  }
+
+  function startListen() {
+    var modal = listenModal();
+    var voice = chosenVoice();
+    var mid = listenMsg;
+    var text = listenText;
+    if (modal) modal.hide();          // YÊU CẦU: chọn xong là hộp thoại đóng, tiếng lên luôn
+    stopListen();
+    if (staticSite()) {
+      speakBrowser(text, voice);
+      return;
+    }
+    if (!mid || !urls.speak) {
+      chatNotice("Không nghe được nội dung này.", true);
+      return;
+    }
+    player = player || new Audio();
+    player.src = urls.speak + "?m=" + encodeURIComponent(mid) + "&g=" + encodeURIComponent(voice);
+    setBusy(true);
+    /* MP3 về từng mảnh nên `playing` nổ ra sớm hơn nhiều so với `canplaythrough`; bám theo nó để bỏ
+       dấu chờ đúng lúc tiếng bắt đầu kêu. `error` = máy chủ từ chối (hết mạng, hỏi nhanh quá). */
+    player.onplaying = function () { setBusy(false); };
+    player.onerror = function () {
+      setBusy(false);
+      chatNotice("Máy chưa tạo được tiếng đọc cho nội dung này. Hãy bấm nghe lại.", true);
+    };
+    var run = player.play();
+    if (run && run.catch) {
+      run.catch(function () {
+        setBusy(false);
+        chatNotice("Trình duyệt chặn phát tiếng. Hãy bấm vào nút " + String.fromCharCode(128266) +
+                   " một lần nữa.", true);
+      });
+    }
+  }
+
+  document.addEventListener("click", function (event) {
+    var btn = event.target && event.target.closest
+      ? event.target.closest(".ps-listen") : null;
+    if (!btn) return;
+    event.preventDefault();
+    var wrap = btn.closest(".ps-msg");
+    listenMsg = parseInt((wrap && wrap.getAttribute("data-mid")) || "0", 10) || 0;
+    listenText = (wrap && wrap._psText) || "";
+    listenBtn = btn;
+    listenNote(staticSite()
+      ? "Trang web dùng giọng nói của trình duyệt, không phải giọng của hệ thống." : "");
+    var modal = listenModal();
+    if (modal) modal.show();
   });
 
   /* Gắn listeners trong boot() — xem cuối tệp. */
@@ -1036,6 +1194,9 @@
     var text = demoNote();
     if (!text) return;                     // ứng dụng thật: để form nộp bình thường
     if (f.id === "ps-mode-form" || f.id === "ps-reset-form") applyModeDemo(f);
+    /* Bản demo cũng phải ĐÓNG hộp thoại khi bấm "Áp dụng" (yêu cầu 12-12): máy chủ tĩnh không có
+       gì để chờ, mà hộp mở nguyên thì che mất chữ vừa in ra ở đầu trang. */
+    if (f.id === "ps-reset-form") closeResetModal();
     ev.preventDefault();
     showDemoNote(text);
   });
@@ -1167,10 +1328,12 @@
     if (resetForm) resetForm.addEventListener("submit", function (ev) {
       if (demoNote()) return;
       ev.preventDefault();
+      /* Yêu cầu 12-12: bấm "Áp dụng" là hộp thoại đóng NGAY, trước cả khi biết lượt
+         /khoi-dong-lai thành hay hỏng. Chữ xác nhận lẫn chữ báo lỗi đều in ở `#ps-chat-notice`
+         NGOÀI hộp thoại, nên giữ hộp mở là che mất chính cái tin nhắn vừa gửi cho người dùng. */
+      closeResetModal();
       if (!chatAction(urls.restart, { mode: pickedMode(resetForm) }, function (data) {
         afterChatAction(data, true);
-        var modal = modalOf("ps-reset-modal");
-        if (modal) modal.hide();          // bản cũ: tải lại trang nên hộp thoại tự biến mất
       })) resetForm.submit();
     });
   }
@@ -1187,6 +1350,13 @@
       show: function () { el.style.display = "block"; el.classList.add("show"); },
       hide: function () { el.style.display = "none"; el.classList.remove("show"); }
     };
+  }
+
+  /* Đóng hộp thoại "Cuộc trò chuyện mới" theo cả hai bản: có Bootstrap thì Bootstrap gỡ luôn
+     lớp phủ `.modal-backdrop`, không có thì về kiểu ẩn bằng style của `modalOf`. */
+  function closeResetModal() {
+    var modal = modalOf("ps-reset-modal");
+    if (modal && modal.hide) modal.hide();
   }
 
   /* ---- Ô gõ nhanh: Enter là nộp, khỏi đụng vào ô công thức ----
@@ -1519,10 +1689,12 @@
     clearEmpty();
     var rows = list || [];
     rows.forEach(function (m) {
-      var node = bubble(m.role, m.content || "", m.refused, m.branch, m.steps, m.figure);
+      var node = bubble(m.role, m.content || "", m.refused, m.branch, m.steps, m.figure, m.id);
       var stamp = node.querySelector(".ps-time");
       var label = (urls.branches || {})[m.branch || ""] || "";
       if (stamp && m.time) stamp.textContent = m.time + (label ? " · " + label : "");
+      // Cùng luật với trang Jinja: chỉ lời của máy, không lời bị chặn lạc đề.
+      if (m.role !== "user" && !m.refused) mountListen(node, m.id);
       log.appendChild(node);
     });
     if (!rows.length) resetLog("");
@@ -1668,6 +1840,10 @@
       if (modal) modal.hide();
       askAboutStep(chosenStepAction(), stepCurrent);
     });
+    /* "Bắt đầu nghe" tự đóng hộp thoại rồi phát luôn (`startListen` làm cả hai, không đợi sự kiện
+       `hidden.bs.modal` — bản chưa tải Bootstrap thì sự kiện đó không bao giờ nổ). */
+    var listenBtn = byId("ps-listen-start");
+    if (listenBtn) listenBtn.addEventListener("click", startListen);
     var area = byId("ps-chat-text");
     if (area) {
       attachPlainPaste(area);

@@ -5,7 +5,8 @@
    chữ nhỏ dưới ô nhập, chỗ thì bóng nói "đang suy nghĩ", chỗ thì im lặng — nên cùng một
    lượt hỏi mà trang này có thanh tiến trình, trang kia chỉ đổi chữ. File này chép đúng
    những gì static/js/chat_assistant.js vẫn làm vào một hàm dùng chung, GIỮ NGUYÊN tên lớp
-   CSS và nguyên câu chữ để mọi nơi hiển thị giống hệt nhau.
+   CSS và khuôn câu chữ để mọi nơi hiển thị giống hệt nhau — chỗ duy nhất khác là CHỦ THỂ đứng
+   đầu câu, xem `waitingText` bên dưới.
 
    Ba việc AIWait làm lúc chờ AI trả lời:
      1. khoá trang: <html class="chat-disabled"> — không bấm, không bôi đen được nữa;
@@ -22,8 +23,24 @@
 (function (global) {
   'use strict';
 
-  var WAITING = 'Hệ thống đang suy nghĩ để trả lời bạn. Vui lòng đợi trong giây lát.';
-  var PLACEHOLDER = WAITING + ' Xin cảm ơn';
+  /* Câu chờ ghép từ CHỦ THỂ: mọi hộp chat dùng chung MỘT đuôi ở dưới, chỉ khác ai đang suy
+     nghĩ. Hỏi đáp Toán mang nhân vật "Giáo viên 1 kèm 1" nên phải gọi thầy, không gọi
+     "Hệ thống" (yêu cầu 12-12). Khuôn câu nằm lại MỘT chỗ trong tệp này — thêm chủ thể mới là
+     thêm một khóa vào SUBJECTS, không file nào được chép tay câu chữ (luật ghim ở
+     tests/test_ai_wait.py). */
+  var WAITING_TAIL = ' đang suy nghĩ để trả lời bạn. Vui lòng đợi trong giây lát.';
+  var SUBJECTS = {he_thong: 'Hệ thống', giao_vien: 'Giáo viên'};
+
+  function waitingText(subject) {
+    return (SUBJECTS[subject] || SUBJECTS.he_thong) + WAITING_TAIL;
+  }
+
+  function placeholderText(subject) {
+    return waitingText(subject) + ' Xin cảm ơn';
+  }
+
+  var WAITING = waitingText();
+  var PLACEHOLDER = placeholderText();
   /* Câu nói khi máy trợ giúp không trả lời được. Trước đây mỗi nơi tự viết một câu,
      trong đó common.js và "Trợ giúp" kể tên phần mềm và lệnh chạy máy — luật chung của
      hệ thống là không đưa chi tiết kỹ thuật lên màn hình người dùng (kể cả trang quản trị),
@@ -121,6 +138,10 @@
     demoBlocked: function () { return !!demoMessage(); },
     WAITING_TEXT: WAITING,
     PLACEHOLDER_TEXT: PLACEHOLDER,
+    /* Hai hàm ghép câu theo chủ thể cho trang cần gọi đúng tên người trả lời (Hỏi đáp Toán:
+       'giao_vien'). Truyền khóa lạ thì rơi về 'Hệ thống' — không bao giờ trả chữ rỗng. */
+    waitingText: waitingText,
+    placeholderText: placeholderText,
     OFFLINE_TEXT: OFFLINE
   };
 })(window);
