@@ -19,49 +19,68 @@
    "secret": false
   },
   {
+   "setting_key": "REFERENCE_CRAWL_ENABLED",
+   "setting_value": "true",
+   "updated_at": "2026-12-13 00:01:07.614416",
+   "secret": false
+  },
+  {
+   "setting_key": "AI_RUNTIME",
+   "setting_value": "kaggle",
+   "updated_at": "2026-12-13 00:01:07.846454",
+   "secret": false
+  },
+  {
+   "setting_key": "AI_KAGGLE_BASE",
+   "setting_value": "",
+   "updated_at": "2026-12-13 00:01:07.850068",
+   "secret": true,
+   "secret_length": 57
+  },
+  {
    "setting_key": "AI_KAGGLE_USERNAME",
    "setting_value": "",
-   "updated_at": "2026-12-12 13:49:12.820534",
+   "updated_at": "2026-12-13 00:01:07.851380",
    "secret": true,
    "secret_length": 8
   },
   {
+   "setting_key": "DEMO_AI_PROXY_URL",
+   "setting_value": "https://softmath-demo-ai.softmath.workers.dev",
+   "updated_at": "2026-12-13 00:01:07.853933",
+   "secret": false
+  },
+  {
    "setting_key": "AI_TIMEOUT_S",
    "setting_value": "180.0",
-   "updated_at": "2026-12-12 13:49:12.866138",
+   "updated_at": "2026-12-13 00:01:07.857605",
    "secret": false
   },
   {
    "setting_key": "AI_GENERATE_TIMEOUT_S",
    "setting_value": "300.0",
-   "updated_at": "2026-12-12 13:49:12.870929",
+   "updated_at": "2026-12-13 00:01:07.858255",
    "secret": false
   },
   {
    "setting_key": "SOLUTION_MAX_METHODS",
    "setting_value": "10",
-   "updated_at": "2026-12-12 13:49:13.381913",
+   "updated_at": "2026-12-13 00:01:07.931999",
    "secret": false
   },
   {
    "setting_key": "DRIVE_WEBAPP_URL",
    "setting_value": "",
-   "updated_at": "2026-12-12 13:49:13.414766",
+   "updated_at": "2026-12-13 00:01:07.937003",
    "secret": true,
    "secret_length": 114
   },
   {
    "setting_key": "DRIVE_ADMIN_TOKEN",
    "setting_value": "",
-   "updated_at": "2026-12-12 13:49:13.447876",
+   "updated_at": "2026-12-13 00:01:07.941348",
    "secret": true,
    "secret_length": 64
-  },
-  {
-   "setting_key": "DEMO_AI_PROXY_URL",
-   "setting_value": "https://softmath-demo-ai.softmath.workers.dev",
-   "updated_at": "2026-12-12 18:56:38.882817",
-   "secret": false
   },
   {
    "setting_key": "AI_KAGGLE_PASSWORD",
@@ -69,19 +88,6 @@
    "updated_at": "2026-12-08 15:20:59.269588",
    "secret": true,
    "secret_length": 16
-  },
-  {
-   "setting_key": "REFERENCE_CRAWL_ENABLED",
-   "setting_value": "true",
-   "updated_at": "2026-12-12 13:49:12.736424",
-   "secret": false
-  },
-  {
-   "setting_key": "AI_KAGGLE_BASE",
-   "setting_value": "",
-   "updated_at": "2026-12-12 13:49:12.806061",
-   "secret": true,
-   "secret_length": 57
   }
  ],
  "ui_visibility": [

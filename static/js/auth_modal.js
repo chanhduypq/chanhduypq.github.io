@@ -74,6 +74,174 @@
     if (first && typeof first.focus === 'function') first.focus();
   }
 
+  /* ---- Chế độ trang tĩnh (GitHub Pages) ----
+     Pages chỉ phục vụ tệp: `/login` và `/register` của Flask không tồn tại ở đó, còn nơi nhận biểu
+     mẫu thì bắt buộc phải là một máy chủ luôn trực — chính là cầu nối AI (`DEMO_AI_PROXY_URL`,
+     `workers/ai-proxy/worker.js`) mà trang demo đã dùng cho chuyện trò và giọng đọc. Bước xuất Pages
+     gán `window.DEMO_STATIC_AUTH = true` kèm địa chỉ cầu nối; thiếu một trong hai thì tệp này chạy
+     y hệt bản cũ, tức ứng dụng trên máy không hề biết gì về nhánh tĩnh.
+
+     Khác biệt phải nói thẳng: phiên ở đây nằm trong `localStorage` của trình duyệt chứ KHÔNG phải
+     cookie Flask, tài khoản nằm trong KV của Worker chứ không phải bảng `users` của em. Nên đăng ký
+     trên trang demo chưa cho vào kho dữ liệu thật của máy. */
+  var SESSION_KEY = 'softmath.auth';
+
+  function apiBase() {
+    return String(global.DEMO_AI_PROXY_URL || '').replace(/\/+$/, '');
+  }
+
+  function bridgeReady() {
+    return Boolean(global.DEMO_STATIC_AUTH && apiBase());
+  }
+
+  /* `/login?modal=1` -> `/auth/login.html`: tệp mảnh do bước xuất Pages dựng, cùng biểu mẫu nhưng
+     đã bỏ tiêu đề vì popup có tiêu đề riêng. HREF trên trang đã được bước xuất đổi thành
+     `login.html` nên đuôi `.html` phải cắt ở đây — không cắt thì ra `/auth/login.html.html`, tức là
+     popup lại báo "Không mở được biểu mẫu" đúng như lúc thiếu tệp. */
+  function fragmentPath(url) {
+    var clean = String(url || '').split('?')[0].split('#')[0].replace(/\.html$/i, '')
+      .replace(/^\/+|\/+$/g, '');
+    return clean ? '/auth/' + clean + '.html' : '';
+  }
+
+  function readSession() {
+    try {
+      var raw = global.localStorage ? global.localStorage.getItem(SESSION_KEY) : '';
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeSession(value) {
+    try {
+      if (!global.localStorage) return;
+      if (value) global.localStorage.setItem(SESSION_KEY, JSON.stringify(value));
+      else global.localStorage.removeItem(SESSION_KEY);
+    } catch (e) { /* chế độ ẩn danh: mất phiên chứ không mất trang */ }
+  }
+
+  function authFetch(path, init) {
+    init = init || {};
+    init.headers = Object.assign({ 'Content-Type': 'application/json' }, init.headers || {});
+    var session = readSession();
+    if (session && session.token) init.headers.Authorization = 'Bearer ' + session.token;
+    return global.fetch(apiBase() + path, init);
+  }
+
+  function postAuth(kind, values) {
+    return authFetch('/api/' + kind, { method: 'POST', body: JSON.stringify(values) })
+      .then(function (res) { return res.json(); });
+  }
+
+  /* Vẽ lại chữ "Đăng nhập"/"Đăng ký" trên menu thành tên tài khoản + lối đăng xuất. Trang tĩnh
+     không render lại navbar từ server, nên muốn học sinh THẤY mình đã vào thì phải sửa DOM. */
+  function paintSignedIn(user) {
+    Array.prototype.forEach.call(document.querySelectorAll('a[data-auth-modal]'), function (link) {
+      var href = link.getAttribute('href') || '';
+      if (href.indexOf('/login') < 0 && href.indexOf('/register') < 0) return;
+      link.setAttribute('data-auth-signout', 'Đăng xuất');
+      link.setAttribute('href', '#');
+      link.removeAttribute('data-auth-modal');
+      link.textContent = (user && user.name) || (user && user.email) || 'Tài khoản của bạn';
+    });
+  }
+
+  function paintSignedOut() {
+    Array.prototype.forEach.call(document.querySelectorAll('a[data-auth-signout]'), function (link) {
+      link.setAttribute('data-auth-modal', 'Đăng nhập');
+      link.setAttribute('href', '/login/');
+      link.removeAttribute('data-auth-signout');
+      link.textContent = 'Đăng nhập';
+    });
+  }
+
+  function signOut() {
+    return authFetch('/api/logout', { method: 'POST' })
+      .catch(function () { return null; })
+      .then(function () { writeSession(null); global.location.assign('/'); });
+  }
+
+  /* Ảnh đại diện cần Flask + kho tệp của máy để đọc; biểu mẫu trên trang tĩnh gửi sang Worker nên
+     ô file chỉ tổ hứa một việc không làm. Gỡ hẳn ô đó khỏi mảnh, kèm một dòng nói lý do. */
+  function dropAvatarField(host) {
+    var input = host.querySelector('#register-avatar');
+    if (!input) return;
+    var row = input.closest('.mb-2, .mb-3, .form-group') || input.parentNode;
+    if (row && row.parentNode) row.parentNode.removeChild(row);
+    var form = host.querySelector('form');
+    if (form) {
+      var note = document.createElement('p');
+      note.className = 'small text-muted';
+      note.textContent = 'Bản web demo chưa nhận ảnh đại diện; ảnh chỉ nạp được khi chạy ứng dụng trên máy.';
+      form.appendChild(note);
+    }
+  }
+
+  function loadFragment(host, url) {
+    host.innerHTML = '<div class="text-muted">' + HINT + '</div>';
+    return global.fetch(fragmentPath(url), { method: 'GET' }).then(function (res) {
+      if (!res.ok) throw new Error('static_' + res.status);
+      return res.text();
+    }).then(function (html) {
+      host.innerHTML = html;
+      dropAvatarField(host);
+      Array.prototype.forEach.call(host.querySelectorAll('form'), function (form) {
+        var kind = form.getAttribute('data-auth-validate');
+        if (kind) form.setAttribute('data-auth-static', kind);
+      });
+      var first = host.querySelector('input:not([type=hidden]), select, textarea');
+      if (first && typeof first.focus === 'function') first.focus();
+    }).catch(function () {
+      say('Không mở được biểu mẫu trên bản web demo. Hãy thử lại.', 'alert-danger');
+    });
+  }
+
+  /* Trang đầy đủ `/login/`, `/register/` trên Pages: GitHub Pages chặn POST vào tệp tĩnh, nên
+     luồng gửi phải rẽ sang cầu nối ngay tại chỗ, y như trong popup. */
+  function submitStatic(form) {
+    var kind = form.getAttribute('data-auth-static') || form.getAttribute('data-auth-validate');
+    var values = {};
+    Array.prototype.forEach.call(
+      ['name', 'email', 'password', 'password2'],
+      function (key) {
+        var el = inputOf(form, key);
+        if (el) values[key] = el.value;
+      });
+    var button = form.querySelector('button[type=submit]');
+    if (button) button.disabled = true;
+    return postAuth(kind, values).then(function (d) {
+      if (button) button.disabled = false;
+      if (d && d.signed_in) {
+        writeSession({ token: d.token, email: (d.user || {}).email, name: (d.user || {}).name });
+        paintSignedIn(d.user);
+        return finish(d.redirect || '/');
+      }
+      var errors = (d && d.errors) || {};
+      if (Object.keys(errors).length) return showErrors(form, errors);
+      say((d && d.detail) || 'Gửi biểu mẫu không thành. Hãy thử lại.', 'alert-danger');
+    }).catch(function () {
+      if (button) button.disabled = false;
+      say('Không kết nối được máy chủ tài khoản. Hãy thử lại.', 'alert-danger');
+    });
+  }
+
+  function bootStaticSession() {
+    if (!bridgeReady()) return;
+    var session = readSession();
+    if (session && session.token) paintSignedIn(session);
+    if (!session || !session.token) return;
+    authFetch('/api/me', { method: 'GET' }).then(function (res) {
+      if (res.status === 401) { writeSession(null); paintSignedOut(); return null; }
+      return res.json();
+    }).then(function (d) {
+      if (d && d.signed_in) {
+        writeSession({ token: session.token, email: d.user.email, name: d.user.name });
+        paintSignedIn(d.user);
+      }
+    }).catch(function () { /* cầu nối đang nghẽn: giữ nguyên những gì đang hiển thị */ });
+  }
+
   /* ---- Luật kiểm tra biểu mẫu phía trình duyệt ----
      Biểu mẫu KHÔNG còn dựa vào thuộc tính HTML (`required`, `type="email"`, `maxlength`)
      nữa: bong bóng lỗi của trình duyệt hiện bằng ngôn ngữ cài đặt của trình duyệt, không
@@ -219,6 +387,7 @@
   function loadInto(url) {
     var host = body();
     if (!host) return;
+    if (bridgeReady()) return loadFragment(host, url);
     host.innerHTML = '<div class="text-muted">' + HINT + '</div>';
     return request(url, { method: 'GET' }).then(function (d) {
       if (d && d.ok && d.html) {
@@ -269,6 +438,7 @@
   }
 
   function submit(form) {
+    if (bridgeReady()) return submitStatic(form);
     var host = body();
     var data = new global.FormData(form);
     data.set('modal', '1');
@@ -315,7 +485,16 @@
         ev.shiftKey || ev.altKey) return;
     var link = ev.target && ev.target.closest
       ? ev.target.closest('a[data-auth-modal], a[data-auth-gate]') : null;
-    if (!link || !usable()) return;
+    if (!link) {
+      var out = ev.target && ev.target.closest ? ev.target.closest('a[data-auth-signout]') : null;
+      if (out && bridgeReady()) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        signOut();
+      }
+      return;
+    }
+    if (!usable()) return;
     ev.preventDefault();
     ev.stopPropagation();
     /* `preventDefault` chạy TRƯỚC khi biết kết quả lượt hỏi: `gate()` tự lo phần điều hướng
@@ -340,7 +519,16 @@
         return;
       }
     }
-    if (!q(MODAL) || !form.closest(MODAL)) return;
+    if (!q(MODAL) || !form.closest(MODAL)) {
+      // Trang tĩnh: form ở ngay trên trang chứ không trong popup, mà POST vào tệp .html thì
+      // GitHub Pages trả 405 — nên luật gửi phải áp dụng cho cả trang đầy đủ `/login/`.
+      if (bridgeReady() && kind) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        submitStatic(form);
+      }
+      return;
+    }
     if (!usable()) return;
     ev.preventDefault();
     ev.stopPropagation();
@@ -351,10 +539,21 @@
     if (typeof global.fetch !== 'function') return;
     document.addEventListener('click', onClick, true);
     document.addEventListener('submit', onSubmit, true);
+    bootStaticSession();
   }
 
   global.authModalOpen = function (url, title) {
     return show(url, title);
+  };
+
+  /* Luật thuần của nhánh tĩnh, bóc ra cho test chạy bằng node trên giá trị thật (đối chiếu với
+     bước xuất Pages và wrangler.toml), không phải đọc chuỗi trong file. */
+  global.authStatic = {
+    ready: bridgeReady,
+    fragmentPath: fragmentPath,
+    apiBase: apiBase,
+    sessionKey: SESSION_KEY,
+    read: readSession
   };
 
   /* Luật thuần của #873: câu trả lời nào của cổng đăng nhập nghĩa là "phải mở popup", câu

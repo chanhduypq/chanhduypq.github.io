@@ -63,6 +63,13 @@
   <script src="/static/js/upgrade_banner.js"></script>
 <style id="demo-img-guard">img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}</style>
 <script id="demo-img-guard-js">document.addEventListener("contextmenu",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);document.addEventListener("dragstart",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);</script>
+<script>
+  window.DEMO_TRACKING_URL = 'https://script.google.com/macros/s/AKfycbzEmwfXAZi4pDl_4qUbMAfEUXGqwnyVeZIpJCyPkiLZR7gtVw7rpOBPFNOkGetRLiJeog/exec';
+  window.DEMO_AI_PROXY_URL = 'https://softmath-demo-ai.softmath.workers.dev';
+  window.DEMO_AI_MESSAGE = "Trợ lý Toán cần nối máy chủ AI của hệ thống, mà trang web này đang chưa nối được. Quý vị xem giao diện và nội dung đã có sẵn; cần hỗ trợ thì liên hệ em Trần Công Tuệ.";
+  window.DEMO_STATIC_AUTH = true;
+</script>
+<script src="/static/js/demo_tracking.js"></script>
 </head>
 <body data-vi-thousands="1">
   
@@ -116,10 +123,10 @@
   
   
   
-  <a href="/login" class="corner-auth" title="Đăng nhập"
+  <a href="/login.html" class="corner-auth" title="Đăng nhập"
      aria-label="Đăng nhập" data-auth-modal="Đăng nhập">Đăng nhập</a>
   
-  <a href="/register" class="corner-auth corner-auth-primary"
+  <a href="/register.html" class="corner-auth corner-auth-primary"
      title="Đăng ký tài khoản" aria-label="Đăng ký tài khoản"
      data-auth-modal="Đăng ký tài khoản">Đăng ký</a>
   
@@ -349,8 +356,8 @@
   
   
   
-  <div class="page-upgrade stage-3" id="page-upgrade" role="status">Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng</div>
-  <script type="application/json" id="upgrade-stages">{"baby_care": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "capability": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "document_converter": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "document_draft": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "exams": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "facebook_post": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "finance": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "history": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "history_materials": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "human_assessment": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "investment": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "legal": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "livestream": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "outreach": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "personal_study": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "real_estate": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "today": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "video": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "weekly_report": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}}</script>
+  <div class="page-upgrade stage-0" id="page-upgrade" role="status" hidden></div>
+  <script type="application/json" id="upgrade-stages">{}</script>
   
   
   
@@ -619,27 +626,252 @@
   
 
   
+
   
-  <div class="border rounded p-3 mb-3">
-    <h2 class="h6">Số seri của máy bạn</h2>
-    <p class="small text-muted mb-2">
-      seri là dấu hiệu cho biết chuyện trò và bài làm này là của máy nào.
-      seri in trên nhãn phần mềm hoặc trong mục "Giới thiệu" của ứng dụng.
-    </p>
-    <form method="post" action="/hoc-tap-ca-nhan.html" class="d-flex gap-2"><input type="hidden" name="_submit_ticket" value="27hD-qsJQSv-hj_TcD_rDg">
+  
+  <ul class="nav nav-tabs mb-3" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active fade show" id="ps-tab-chat" data-bs-toggle="tab"
+              data-bs-target="#ps-chat" type="button" role="tab">Hỏi đáp Toán</button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="ps-tab-history" data-bs-toggle="tab"
+              data-bs-target="#ps-history" type="button" role="tab">
+        Lịch sử trò chuyện (0)</button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <div class="tab-pane fade show active" id="ps-chat" role="tabpanel" aria-labelledby="ps-tab-chat">
+      <div id="personal-study-chat"
+           data-chat=""
+           data-url="/hoc-tap-ca-nhan/hoi"
+           data-ask=""
+           data-demo-user="1"
+           data-tts="1"
+           data-history="/hoc-tap-ca-nhan/cuoc/0/lich-su">
+        
+        
+        
+        
+        <div id="ps-chat-main">
+        
+        <div id="ps-chat-notice" class="alert py-2 small" role="status" hidden></div>
+        <div id="personal-study-log" data-ai-wait-keep>
+          
+          
+          <p class="ps-empty mb-0">
+            
+            Hệ thống sẽ hỏi bạn vài câu ngắn để bắt đầu.
+          </p>
+          
+        </div>
+        <form method="post" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="eJOSvtp1Sw6ADzky5SmFPw">
+          
+          
+          <div class="ps-box ps-box-quick">
+            <label class="visually-hidden" for="ps-chat-quick">Gõ nhanh một câu hỏi rồi nhấn Enter</label>
+            <input class="form-control form-control-sm ps-chat-quick" type="text"
+                   id="ps-chat-quick" placeholder="Gõ nhanh rồi nhấn Enter" autocomplete="off">
+            <button class="ps-clear" type="button" id="ps-quick-clear"
+                    title="Xoá hết nội dung ô này" aria-label="Xoá hết nội dung ô gõ nhanh">&#10005;</button>
+          </div>
+          <div class="d-flex gap-2">
+            
+            <div class="ps-chat-editor ps-box ps-box-editor">
+              <textarea class="essay-box" id="ps-chat-text" data-editor-key="ps-chat"
+                        rows="3" placeholder="Câu hỏi của bạn" aria-label="Câu hỏi"></textarea>
+              <button class="ps-clear" type="button" id="ps-editor-clear"
+                      title="Xoá hết nội dung ô này" aria-label="Xoá hết nội dung ô soạn thảo">&#10005;</button>
+            </div>
+            <button class="btn btn-primary btn-sm align-self-end" type="submit"
+                    id="ps-chat-send">Gửi</button>
+          </div>
+          
+          
+        </form>
+        
+        <form method="post" action="/hoc-tap-ca-nhan.html" class="mt-1"
+              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="VXNu2eHniwDm8NGsliTiXg">
+          
+          <input type="hidden" name="action" value="cuoc_moi">
+          <button class="btn btn-sm ps-new-chat" type="submit" id="ps-new-chat"
+                  aria-haspopup="dialog" aria-controls="ps-reset-modal">Cuộc trò chuyện mới</button>
+        </form>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="tab-pane fade" id="ps-history" role="tabpanel" aria-labelledby="ps-tab-history">
       
-      <input type="hidden" name="action" value="seri">
-      <input class="form-control form-control-sm flex-grow-1" name="serial"
-             placeholder="T6QX-9KZP-M3WY" autocomplete="off" aria-label="Số seri">
-      <button class="btn btn-primary btn-sm" type="submit">Nhập seri</button>
-    </form>
+      <div class="d-flex flex-wrap gap-2 align-items-end mb-2">
+        <div>
+          <label class="form-label small mb-1" for="ps-hs-mode">Lọc theo</label>
+          <select class="form-select form-select-sm" id="ps-hs-mode">
+            <option value="all">Tất cả</option>
+            <option value="day" selected>Theo ngày</option>
+            <option value="week">Theo tuần</option>
+            <option value="month">Theo tháng</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label small mb-1" for="ps-hs-value">Kỳ</label>
+          <select class="form-select form-select-sm" id="ps-hs-value"></select>
+        </div>
+        <p class="small text-muted mb-1" id="ps-hs-count" role="status"></p>
+      </div>
+      
+      <div class="table-responsive">
+      
+      <table class="table table-sm table-bordered align-middle" hidden>
+        <thead class="table-light">
+          <tr>
+            <th>Cuộc trò chuyện</th><th>Cách hỏi</th><th class="text-end">Số lời</th>
+            <th>Lượt cuối</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="ps-hs-body">
+          
+        </tbody>
+      </table>
+      </div>
+      <p class="ps-empty" id="ps-hs-none" >Chưa có cuộc trò chuyện nào. Sang tab "Hỏi đáp Toán" để hỏi câu đầu tiên.</p>
+    </div>
+  </div>
+
+  
+  
+
+  
+  <div class="modal fade" id="ps-step-modal" tabindex="-1" role="dialog"
+       aria-labelledby="ps-step-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="ps-step-modal-title">Hỏi thêm về bước này</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body">
+          <p id="ps-step-text" class="mb-2"></p>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="ps-step-action"
+                   id="ps-step-explain" value="giai_thich" checked>
+            <label class="form-check-label" for="ps-step-explain">Giải thích kỹ hơn</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="ps-step-action"
+                   id="ps-step-exercise" value="bai_tap">
+            <label class="form-check-label" for="ps-step-exercise">
+              Cho một bài tập về bước này để tôi có thể hiểu sâu hơn</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+          <button class="btn btn-primary btn-sm" id="ps-step-ok" type="button">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  
+  <div class="modal fade" id="ps-listen-modal" tabindex="-1" role="dialog"
+       aria-labelledby="ps-listen-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="ps-listen-modal-title">Nghe nội dung này</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="ps-voice"
+                   id="ps-voice-nu" value="nu" checked>
+            <label class="form-check-label" for="ps-voice-nu">Giọng nữ</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="ps-voice"
+                   id="ps-voice-nam" value="nam">
+            <label class="form-check-label" for="ps-voice-nam">Giọng nam</label>
+          </div>
+          <p id="ps-listen-note" class="small mb-0 mt-2" hidden></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+          <button class="btn btn-primary btn-sm" id="ps-listen-start" type="button">Bắt đầu nghe</button>
+        </div>
+      </div>
+    </div>
   </div>
   
 
   
+  <div class="modal fade" id="ps-reset-modal" tabindex="-1" role="dialog"
+       aria-labelledby="ps-reset-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form method="post" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="SEc94hvPau3eeku_9xVZDg">
+          
+          <input type="hidden" name="action" value="khoi_dong_lai">
+          <div class="modal-header">
+            <h5 class="modal-title" id="ps-reset-modal-title">Cuộc trò chuyện mới</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+          </div>
+          <div class="modal-body">
+            <p class="mb-2">Cuộc trò chuyện hiện tại vẫn được giữ trong lịch sử. Chọn cách hỏi cho
+              cuộc trò chuyện mới:</p>
+            
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="mode" id="ps-reset-ai_hoi"
+                     value="ai_hoi" checked>
+              <label class="form-check-label" for="ps-reset-ai_hoi">Giáo viên hỏi trước</label>
+            </div>
+            
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="mode" id="ps-reset-toi_hoi"
+                     value="toi_hoi" >
+              <label class="form-check-label" for="ps-reset-toi_hoi">Tôi hỏi trước</label>
+            </div>
+            
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
+            <button class="btn btn-primary btn-sm" id="ps-reset-apply" type="submit">Áp dụng</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
 </section>
 
 
+
+<script>
+  window.PERSONAL_STUDY = {
+    status: "/hoc-tap-ca-nhan/trang-thai/TOKEN",
+    setDetail: "/hoc-tap-ca-nhan/bo/0",
+    setDelete: "/hoc-tap-ca-nhan/bo/0/xoa",
+    page: "/hoc-tap-ca-nhan/",
+    // Ba nút đổi cách hỏi/cuộc trò chuyện: JS làm tại chỗ bằng đúng các đường này, không
+    // tải lại trang (form POST phía trên vẫn còn cho máy tắt JS).
+    setMode: "/hoc-tap-ca-nhan/che-do",
+    restart: "/hoc-tap-ca-nhan/khoi-dong-lai",
+    // Tab "Lịch sử trò chuyện": mở lại một cuộc cũ và xoá một cuộc (id 0 thay bằng id thật ở JS).
+    openChat: "/hoc-tap-ca-nhan/cuoc/0/mo",
+    deleteChat: "/hoc-tap-ca-nhan/cuoc/0/xoa",
+    // Nhãn nhánh Toán bằng tiếng Việt cho bóng nói vừa gửi (JS không được tự dịch).
+    branches: {"": "", "dai_so": "\u0110\u1ea1i s\u1ed1", "hinh_hoc": "H\u00ecnh h\u1ecdc", "ngoai_toan": "Ngo\u00e0i To\u00e1n"},
+    // Nút "Nghe": JS nối `?m=<id lời của máy>&g=<nu|nam>` (khóa giọng khớp tts_service.VOICES).
+    speak: "/hoc-tap-ca-nhan/an",
+    // Đọc tệp đính kèm: gửi FormData lên đây trước, nhận phiếu `attach_id` rồi mới hỏi.
+    attach: "/hoc-tap-ca-nhan/dinh-kem"
+  };
+</script>
+
+<script src="/static/js/math_suggest.js"></script>
+<script src="/static/js/essay_editor.js"></script>
 
 
   </div>

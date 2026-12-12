@@ -1,0 +1,35 @@
+<style id="demo-img-guard">img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}</style>
+<script id="demo-img-guard-js">document.addEventListener("contextmenu",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);document.addEventListener("dragstart",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);</script>
+
+<div class="fill">
+  
+
+  
+
+  
+  
+  <form method="post" action="/login" class="card card-body mb-3"
+        style="max-width:460px" data-auth-validate="login" novalidate>
+    <input type="hidden" name="modal" value="1">
+    <div class="mb-2">
+      <input class="form-control" id="login-email" name="email" type="text" inputmode="email"
+             value="" placeholder="Email" aria-label="Email"
+             autocomplete="username">
+      
+    </div>
+    <div class="mb-2">
+      <input class="form-control" id="login-password" name="password" type="password"
+             placeholder="Mật khẩu" aria-label="Mật khẩu" autocomplete="current-password">
+      
+    </div>
+    <button type="submit" class="btn btn-primary">Đăng nhập</button>
+  </form>
+
+  <p style="margin-bottom:0">
+    
+    Chưa có tài khoản?
+    <a href="/register" data-auth-modal="Đăng ký tài khoản">Đăng ký</a>
+    
+  </p>
+  
+</div>
