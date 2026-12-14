@@ -6,7 +6,7 @@
      thu ngay lúc trang hiện, KHÔNG chờ ai bấm gì — thiếu bước này thì admin chỉ thấy một
      lượt xem vô danh. `device_identity.js` tự nó không gọi gì lúc nạp, nên lời gọi nằm ở đây.
    * Hộp thoại xin liên hệ chỉ hiện trên trang demo (`DEMO_TRACKING_URL`): bản cài đặt đã có
-     số seri nên biết người dùng là ai, hỏi thêm là thừa.
+     tài khoản riêng nên biết người dùng là ai, hỏi thêm là thừa.
 
    Vì sao hỏi vào LÚC BẤM chứ không phải lúc mở trang: vừa mở đã bị hỏi thì khách bấm bừa cho
    xong, số liệu thành rác; hỏi đúng lúc họ muốn dùng một chức năng thì câu trả lời mới thật.

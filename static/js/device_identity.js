@@ -181,7 +181,7 @@
   var inflight = null;
 
   /* --- Mã người dùng cho bản demo (không cần hộp thoại, không cần máy chủ) ---------
-   * Trang tĩnh GitHub Pages không có nơi tra số seri, nên người hỏi đáp được nhận diện
+   * Trang tĩnh GitHub Pages không có máy chủ để tra tài khoản, nên người hỏi đáp được nhận diện
    * bằng đúng DẤU TRÌNH DUYỆT của mình. Vì sao phải TẤT ĐỊNH và vì sao tự cất vào
    * localStorage:
    *   - tất định → cùng một máy, mở lại bao nhiêu lần vẫn ra một mã, admin biết hai lượt

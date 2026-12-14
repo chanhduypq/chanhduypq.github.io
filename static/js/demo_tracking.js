@@ -33,8 +33,8 @@
      chỗ duy nhất admin có thể bỏ lời trả lời vào mà chỉ máy này đọc được. */
   var INBOX_KEY = 'demo_tracking_inbox';
   var INBOX_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-  /* Người dùng của bản demo: sinh từ DẤU TRÌNH DUYỆT chứ không từ số seri. Khách mở link nào
-     cũng có mã này ngay, nên trang "Học tập cá nhân" hỏi đáp được mà không phải gõ seri.
+  /* Người dùng của bản demo: sinh từ DẤU TRÌNH DUYỆT chứ không từ mã máy. Khách mở link nào
+     cũng có mã này ngay, nên trang "Học tập cá nhân" hỏi đáp được mà không phải đăng nhập.
      `static/js/device_identity.js` là nơi tính mã (một chỗ duy nhất), tệp này chỉ đọc lại;
      khuôn `u-` + 16 ký tự base32 trùng với `USER_RE` bên kia. Trình duyệt thiếu tệp đó thì tạm
      dùng mã ngẫu nhiên để khách vẫn hỏi được. */

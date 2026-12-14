@@ -1625,7 +1625,7 @@
     });
   }
 
-  /* Bản demo GitHub Pages không chạy máy chủ: gửi seri hay nạp tệp sẽ đưa người xem tới
+  /* Bản demo GitHub Pages không chạy máy chủ: nạp tệp sẽ đưa người xem tới
      trang lỗi của GitHub, còn hỏi đáp thì bóng nói treo mãi. Có chữ demo (do
      tools/deploy_github_pages.py châm vào trang) thì chặn tại chỗ và nói rõ bằng đúng
      câu chữ ai_wait.js dùng ở các chức năng khác. Ứng dụng thật không có cờ này. */
@@ -1648,7 +1648,7 @@
     title.parentNode.insertBefore(note, title.nextSibling);
   }
 
-  /* Form nhập seri và form nạp tệp nộp thẳng tới máy chủ: bản demo không có máy chủ nên
+  /* Form nạp tệp nộp thẳng tới máy chủ: bản demo không có máy chủ nên
      chặn tại chỗ. Nghe ở `document` vì sự kiện submit nổi lên tận đây — không phụ thuộc
      form đã có trong DOM lúc tệp chạy hay chưa. Chữ demo phải đọc TRỄ: `DEMO_AI_MESSAGE`
      được châm vào cuối <head>, sau khi tệp này bắt đầu chạy (xưa đã dính ở ai_wait.js). */
@@ -2028,7 +2028,7 @@
      Chìa khóa là `SoftMathIdentity.userId()` (static/js/device_identity.js): mã 64 bit dẫn từ các
      DẤU RẺ của trình duyệt (UA, màn hình + độ sâu màu, múi giờ, ngôn ngữ, nền tảng, số nhân, bộ
      nhớ, điểm chạm), tự lưu vào localStorage nên ổn định qua nhiều lần ghé mà không cần cookie,
-     tài khoản hay số seri.
+     tài khoản hay mã máy.
 
      Ứng dụng thật KHÔNG đi qua khối này — `staticSite()` chặn ngay cửa: DB mới là nguồn lịch sử,
      còn bộ nhớ trình duyệt thì khách xoá sạch lúc nào không ai biết. */
