@@ -597,7 +597,14 @@
       return;
     }
     if (ev.defaultPrevented) return;
-    lockForm(form);
+    /* Trang có thể CHẶN lượt nộp ngay trong handler của nó: đề thi hỏi lại "bấm lần nữa để nộp"
+       khi còn câu trống (`modules/hoc_toan/static/js/exam.js`). Listener này đang chạy ở CAPTURE
+       nên tại đây chưa thấy quyết định ấy — hoãn một nhịp: mọi handler của trang đã chạy xong
+       trước `setTimeout`, lúc đó `defaultPrevented` mới phản ánh đúng việc trang có cho nộp không.
+       Khoá ngay như trước thì nút "Nộp bài" mờ đi từ lần bấm đầu và học sinh kẹt trên trang thi. */
+    global.setTimeout(function () {
+      if (!ev.defaultPrevented) lockForm(form);
+    }, 0);
   }
 
   function wireSubmit(ev) {

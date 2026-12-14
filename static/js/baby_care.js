@@ -534,12 +534,35 @@
        ô chọn "Chọn bài viết để đọc" đã bỏ hẳn theo yêu cầu 05-12. */
   }
 
+  /* Bootstrap 5.0.2 gỡ lớp nhầm ô khi hai lượt đổi tab xen vào lúc hiệu ứng mở đang chạy:
+     `_activate` chụp pane đang mở ngay lúc XẾP HÀNG callback, còn callback lại chạy ~150ms
+     sau, nên lượt bấm thứ hai gỡ `active` khỏi chính nó thay vì khỏi vùng cũ. Đo 13-12 trên
+     :5093 — bấm "Cẩm nang" rồi "Hỏi đáp AI" cách nhau 10ms: sau 1 giây nút sáng là
+     "Hỏi đáp AI" nhưng vùng hiện vẫn là cẩm nang (pane hỏi đáp thiếu `active`); cách nhau
+     60ms thì HAI vùng cùng hiện, và trạng thái đó tự giữ chứ không tự về đúng.
+     Cùng thuốc trang Bất động sản (`singleOpenPane`): sau mỗi lượt đổi tab chỉ để MỘT pane
+     mang `active`/`show` theo nút đang sáng. Listener gắn trên `shown.bs.tab` vì sự kiện đó
+     phát SAU mọi callback còn chờ — sửa sớm hơn thì bị lượt dở dang ghi đè lên. */
+  function singleOpenPane() {
+    var tabs = doc.getElementById('baby-care-tabs');
+    var box = doc.getElementById('baby-care-tabs-content');
+    var btn = tabs ? tabs.querySelector('.nav-link.active') : null;
+    var target = btn ? (btn.getAttribute('data-bs-target') || '') : '';
+    if (!box || !/^#[A-Za-z0-9_-]+$/.test(target)) return;
+    Array.prototype.forEach.call(box.querySelectorAll('.tab-pane'), function (pane) {
+      var open = '#' + pane.id === target;
+      pane.classList.toggle('active', open);
+      pane.classList.toggle('show', open);
+    });
+  }
+
   function wire() {
     var bandSel = doc.getElementById('baby-care-band');
     if (bandSel) {
       bandSel.addEventListener('change', function () { loadBand(bandSel.value); });
       loadBand(bandSel.value);
     }
+    doc.addEventListener('shown.bs.tab', singleOpenPane);
     wireLibrary();
     var form = doc.getElementById('baby-care-form');
     if (form) {

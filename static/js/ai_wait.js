@@ -14,6 +14,9 @@
         .ca-loading-fill + chữ .ca-loading-text) neo ngay dưới mép thanh menu;
      3. khi chữ về từng mảnh (SSE), setText() chép mảnh đã về lên chỗ chữ tiến trình.
 
+   Chờ lâu thì lớp phủ nói thêm đã chờ bao nhiêu giây, và khối gọi truyền `cancel` thì chìa nút
+   "Hủy chờ" — xem PROGRESS_AFTER_S dưới đây (lý do đo được, không phải trang trí).
+
    CSS nằm ở static/css/common.css (mọi trang đều nạp), KHÔNG nằm trong
    chat_assistant.css nữa: module không bật cờ Trợ giúp vẫn phải có đúng kiểu chờ này.
 
@@ -47,6 +50,17 @@
      nên gom về một câu không lộ internals và dùng chung để hai nơi khỏi trôi chữ. */
   var OFFLINE = 'Hệ thống trợ giúp đang tạm nghỉ. Bạn thử lại sau vài phút nhé.';
 
+  /* Chữ chờ đứng im quá lâu thì người dùng không biết mình còn đường thoát. Số đo 13-12
+     (#bug_9d6f0acf, "Giáo viên 1 kèm 1"): một lượt hỏi hết 112 s, trong đó 88 s đầu chưa có
+     chữ nào — lớp phủ chỉ lặp lại đúng một câu "Vui lòng đợi trong giây lát" nên học sinh
+     ngồi đợi vô vọng. Từ ngưỡng dưới đây lớp phủ nói thêm đã chờ bao lâu (khuôn chữ lấy từ
+     "Đang chấm bài" ở modules/hoc_toan/static/js/exam.js: một nguồn sự thật cho kiểu tin này).
+     Nút "Hủy chờ" thì vẽ NGAY khi khối gọi truyền hàm hủy: bấm nhầm ô gửi cũng phải thoát được
+     tức thì, không phải chịu đợi 10 s.
+     10 s: ngắn hơn thì đa số lượt còn đang chạy bình thường, thêm chữ là rung màn hình vô ích. */
+  var PROGRESS_AFTER_S = 10;
+  var ELAPSED_LINE = 'Đã chờ %d giây. Máy có thể mất vài phút — bạn cứ đợi nhé.';
+
   /* Trang demo công khai (GitHub Pages) chưa chạy được AI. `DEMO_AI_MESSAGE` do
      tools/deploy_github_pages.py châm vào từng trang: có thì lớp phủ nói câu đó và tự
      mở lại trang, không thì mọi thứ y hệt như trong ứng dụng. Đọc trễ vì tệp này được nạp
@@ -59,8 +73,14 @@
 
   var overlay = null;
   var textBox = null;
+  var shownLabel = '';
+  var elapsedBox = null;
+  var cancelBox = null;
+  var onCancel = null;
+  var startedAt = 0;
   var unlockTimer = null;
   var clearTimer = null;
+  var tickTimer = null;
 
   function clearTimers() {
     if (unlockTimer) {
@@ -71,6 +91,71 @@
       clearTimeout(clearTimer);
       clearTimer = null;
     }
+  }
+
+  function elapsedLine(sec) {
+    return ELAPSED_LINE.replace('%d', String(sec));
+  }
+
+  function scheduleTick(delay) {
+    if (tickTimer) clearTimeout(tickTimer);
+    tickTimer = setTimeout(tick, delay);
+  }
+
+  /* Mỗi giây một lần, đúng nhịp mà "Đang chấm bài" đã dùng (exam.js). Tự tắt khi hết lớp phủ,
+     và khi một luồng SSE đang đổ chữ tiến trình vào hộp: đã có chữ thật thì số giây vô nghĩa. */
+  function tick() {
+    tickTimer = null;
+    if (!overlay || !elapsedBox) return;
+    var sec = Math.round((Date.now() - startedAt) / 1000);
+    if (textBox && textBox.textContent !== shownLabel) {
+      elapsedBox.textContent = '';
+      return;
+    }
+    if (sec < PROGRESS_AFTER_S) {
+      scheduleTick((PROGRESS_AFTER_S - sec) * 1000);
+      return;
+    }
+    elapsedBox.textContent = elapsedLine(sec);
+    scheduleTick(1000);
+  }
+
+  function startProgress(cancel) {
+    onCancel = typeof cancel === 'function' ? cancel : null;
+    if (!overlay || !textBox) return;
+    if (!startedAt) startedAt = Date.now();
+    if (!elapsedBox) {
+      elapsedBox = el('div', 'ca-loading-elapsed');
+      /* `aria-live="off"`: lớp phủ là một vùng `role="status"`, nên chữ đổi mỗi giây sẽ bị
+         trình đọc nhãn lặp lại từng nhịp. Để im: ai cần vẫn đọc được trên màn hình. */
+      elapsedBox.setAttribute('aria-live', 'off');
+      textBox.parentNode.appendChild(elapsedBox);
+    }
+    elapsedBox.textContent = '';
+    if (onCancel && !cancelBox) {
+      cancelBox = el('button', 'ca-loading-cancel', 'Hủy chờ');
+      cancelBox.setAttribute('type', 'button');
+      /* Trang bị `html.chat-disabled` chặn mọi cú bấm; khối này phải tự xin sống. */
+      cancelBox.setAttribute('data-ai-wait-keep', '');
+      cancelBox.onclick = function () {
+        var run = onCancel;
+        hide();
+        if (run) run();
+      };
+      textBox.parentNode.appendChild(cancelBox);
+    }
+    scheduleTick(PROGRESS_AFTER_S * 1000);
+  }
+
+  function stopProgress() {
+    if (tickTimer) {
+      clearTimeout(tickTimer);
+      tickTimer = null;
+    }
+    startedAt = 0;
+    onCancel = null;
+    elapsedBox = null;
+    cancelBox = null;
   }
 
   function el(tag, cls, text) {
@@ -88,8 +173,9 @@
   }
 
   /* `label` để trống thì dùng câu chờ chuẩn; truyền vào khi muốn lớp phủ nói tiếp
-     nội dung AI đã viết được tới đâu (luồng SSE của "Trợ giúp"). */
-  function show(label) {
+     nội dung AI đã viết được tới đâu (luồng SSE của "Trợ giúp"). `cancel` là hàm hủy của
+     khối gọi (chỉ những nơi có lượt dài mới truyền): có thì lớp phủ chìa nút "Hủy chờ". */
+  function show(label, cancel) {
     if (!overlay) {
       overlay = el('div', 'ca-loading-overlay');
       overlay.setAttribute('role', 'status');
@@ -103,7 +189,9 @@
     }
     document.documentElement.classList.add('chat-disabled');
     var demo = demoMessage();
-    setText(demo || label || WAITING);
+    var text = demo || label || WAITING;
+    setText(text);
+    shownLabel = text;
     if (demo) {
       /* Mọi chức năng gọi mô hình đều mở lớp phủ chờ ở đây, nên đây là chỗ duy nhất cần hỏi
          danh tính: bản demo không có tài khoản, admin chỉ còn dấu máy khách để phân biệt ai. */
@@ -113,12 +201,17 @@
         document.documentElement.classList.remove('chat-disabled');
       }, UNLOCK_MS);
       clearTimer = setTimeout(hide, CLEAR_MS);
+    } else {
+      /* Bản demo không có lượt gọi nào để hủy, nên cũng không cần đếm giây. */
+      startProgress(cancel);
     }
     return overlay;
   }
 
   function hide() {
     clearTimers();
+    stopProgress();
+    shownLabel = '';
     document.documentElement.classList.remove('chat-disabled');
     if (!overlay) return;
     if (overlay.parentNode) overlay.parentNode.removeChild(overlay);

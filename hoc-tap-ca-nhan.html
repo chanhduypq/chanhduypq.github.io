@@ -50,7 +50,8 @@
   <script src="/static/js/ai_stream.js"></script>
   
   <script src="/static/js/demo_ai.js"></script>
-  <script src="/static/js/personal_study.js"></script><link rel="stylesheet" href="/static/css/learning.css">
+  <script src="/static/js/remember_choice.js"></script>
+<script src="/static/js/personal_study.js"></script><link rel="stylesheet" href="/static/css/learning.css">
 <script src="/static/js/learning.js"></script>
 <script src="/static/js/nav_activity.js"></script><link rel="stylesheet" href="/static/css/admin_shell.css">
 <script src="/static/js/admin_solution.js"></script>
@@ -666,7 +667,7 @@
           </p>
           
         </div>
-        <form method="post" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="ibxbXz5rgE4mUKD2CzuWGQ">
+        <form method="post" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="41Y3MNGCsB6h4HkIqmj9_g">
           
           
           <div class="ps-box ps-box-quick">
@@ -692,7 +693,7 @@
         </form>
         
         <form method="post" action="/hoc-tap-ca-nhan.html" class="mt-1"
-              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="UoCkBGPivl8NbpKZP4l3Sw">
+              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="VBqQUhII9a77hz8SgPoRGw">
           
           <input type="hidden" name="action" value="cuoc_moi">
           <button class="btn btn-sm ps-new-chat" type="submit" id="ps-new-chat"
@@ -745,7 +746,8 @@
 
   
   <div class="modal fade" id="ps-step-modal" tabindex="-1" role="dialog"
-       aria-labelledby="ps-step-modal-title" aria-hidden="true">
+       aria-labelledby="ps-step-modal-title" aria-hidden="true"
+       data-remember-scope="ps-step" data-remember-group="ps-step-action">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
@@ -765,6 +767,11 @@
             <label class="form-check-label" for="ps-step-exercise">
               Cho một bài tập về bước này để tôi có thể hiểu sâu hơn</label>
           </div>
+          <div class="form-check border-top mt-2 pt-2">
+            <input class="form-check-input" type="checkbox" id="ps-step-remember"
+                   data-remember-box>
+            <label class="form-check-label" for="ps-step-remember">Nhớ chọn lựa này cho những lần sau</label>
+          </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>
@@ -777,7 +784,8 @@
   
   
   <div class="modal fade" id="ps-listen-modal" tabindex="-1" role="dialog"
-       aria-labelledby="ps-listen-modal-title" aria-hidden="true">
+       aria-labelledby="ps-listen-modal-title" aria-hidden="true"
+       data-remember-scope="ps-voice" data-remember-group="ps-voice">
     <div class="modal-dialog modal-dialog-centered modal-sm">
       <div class="modal-content">
         <div class="modal-header">
@@ -795,6 +803,11 @@
                    id="ps-voice-nam" value="nam">
             <label class="form-check-label" for="ps-voice-nam">Giọng nam</label>
           </div>
+          <div class="form-check border-top mt-2 pt-2">
+            <input class="form-check-input" type="checkbox" id="ps-voice-remember"
+                   data-remember-box>
+            <label class="form-check-label" for="ps-voice-remember">Nhớ chọn lựa này cho những lần sau</label>
+          </div>
           <p id="ps-listen-note" class="small mb-0 mt-2" hidden></p>
         </div>
         <div class="modal-footer">
@@ -808,10 +821,11 @@
 
   
   <div class="modal fade" id="ps-reset-modal" tabindex="-1" role="dialog"
-       aria-labelledby="ps-reset-modal-title" aria-hidden="true">
+       aria-labelledby="ps-reset-modal-title" aria-hidden="true"
+       data-remember-scope="ps-mode" data-remember-group="mode">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <form method="post" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="V_S_e1t5qL--Z2bN3Lw3rg">
+        <form method="post" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="N65F2i2HuegG_LjSSMUXcQ">
           
           <input type="hidden" name="action" value="khoi_dong_lai">
           <div class="modal-header">
@@ -834,6 +848,11 @@
               <label class="form-check-label" for="ps-reset-toi_hoi">Tôi hỏi trước</label>
             </div>
             
+            <div class="form-check border-top mt-2 pt-2">
+              <input class="form-check-input" type="checkbox" id="ps-mode-remember"
+                     data-remember-box>
+              <label class="form-check-label" for="ps-mode-remember">Nhớ chọn lựa này cho những lần sau</label>
+            </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Hủy</button>

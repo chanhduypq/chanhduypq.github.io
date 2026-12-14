@@ -115,6 +115,27 @@
     });
   }
 
+  /* Ô tìm kiếm trong danh sách xổ ra MẶC ĐỊNH KHÔNG CÓ CHỮ GỢI Ý. Vì sao: bản select2 tự host ở
+     đây là 4.0.13 — `grep inputPlaceholder static/select2/select2.full.min.js` trả 0 kết quả, key
+     đó chỉ có từ 4.1.0, nên bổ sung vào bảng dịch `i18n/vi` cũng chẳng ai đọc. Ô tìm của 4.0.13
+     lại chỉ mượn `placeholder` của biểu mẫu khi CHƯA chọn giá trị nào (select "Giọng điệu" đã có
+     "Trang trọng" nên ô trống trơn) — người dùng không biết mình gõ để lọc được.
+     Đường an toàn: ghi thẳng thuộc tính `placeholder` lên ô tìm đúng lúc bảng mở.
+     `setTimeout(0)` vì select2 dựng nội dung dropdown RỒI mới phát `select2:open`. */
+  var SEARCH_HINT = 'Tìm trong danh sách…';
+
+  function bindSearchHint(el) {
+    var $ = global.jQuery;
+    $(el).off('select2:open.fs2hint').on('select2:open.fs2hint', function () {
+      global.setTimeout(function () {
+        var field = document.querySelector('.select2-container--open .select2-search__field');
+        if (!field) return;
+        if (!field.placeholder) field.placeholder = SEARCH_HINT;
+        if (!field.getAttribute('aria-label')) field.setAttribute('aria-label', SEARCH_HINT);
+      }, 0);
+    });
+  }
+
   function mountOne(el) {
     var $ = global.jQuery;
     if (!eligible(el)) return;
@@ -125,6 +146,7 @@
       // Danh sách dài (tỉnh, tháng, loại văn bản, hồ sơ) phải tìm được bằng cách gõ.
       minimumResultsForSearch: 0
     });
+    bindSearchHint(el);
     bridgeNativeChange(el);
   }
 

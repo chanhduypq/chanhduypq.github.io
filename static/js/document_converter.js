@@ -80,6 +80,8 @@
   function validateFileAgainstDirection() {
     if (!fileInput || !fileInput.files || !fileInput.files[0]) return true;
     if (!direction) return true;
+    /* Chưa chọn chiều thì chưa có gì để đối chiếu — bảo "đang là PDF sang Word" là nói dối. */
+    if (!direction.value) return true;
     var file = fileInput.files[0];
     var ext = fileExtension(file.name);
     var expected = expectedExtension(direction.value);
@@ -152,6 +154,11 @@
     var file = fileInput && fileInput.files && fileInput.files[0];
     if (!file) {
       showStatus("Hãy chọn một File/Tập tin PDF hoặc Word trước khi chuyển đổi.", "warning");
+      return;
+    }
+    if (direction && !direction.value) {
+      showStatus("Bạn hãy chọn chiều chuyển đổi: PDF sang Word hoặc Word sang PDF.", "warning");
+      direction.focus();
       return;
     }
 

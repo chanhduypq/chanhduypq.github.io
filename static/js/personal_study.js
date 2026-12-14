@@ -760,12 +760,24 @@
       if (restore) restore();
       return;
     }
-    window.AIWait.show(window.AIWait.waitingText("giao_vien"));
+    var stream = null;
+    window.AIWait.show(window.AIWait.waitingText("giao_vien"), function () {
+      /* Nút "Hủy chờ" của lớp phủ (static/js/ai_wait.js) bấm vào là tới đây. Số đo 13-12 cho
+         #bug_9d6f0acf: một lượt của thầy hết 73-112 s trên máy chưa có card đồ họa, mà lớp phủ
+         chỉ lặp lại một câu "Vui lòng đợi trong giây lát" — học sinh không biết mình còn đường
+         thoát. Hủy thì cắt luôn lượt gọi (chứ không chỉ ẩn chữ) để model ngừng soạn cho một câu
+         không ai xem, và bóng nói phải nói thật là chưa có lời. */
+      if (stream && typeof stream.abort === "function") stream.abort();
+      quiet.classList.remove("text-muted");
+      quiet.textContent = "Bạn đã bấm Hủy chờ. Thầy chưa kịp trả lời xong câu này.";
+      mathIn(quiet);
+      if (restore) restore();
+    });
     payload.stream = 1;
     /* `stream: 1` nói route phát SSE (`services/ai_stream.py`): chữ lời giải hiện dần từng mẩu như
        ChatGPT thay vì in một lần sau hàng chục giây chờ. Lớp phủ PHẢI gỡ ngay mẩu đầu — nó phủ kín
        trang thì người dùng chỉ thấy màn chờ, không thấy máy viết bên dưới. */
-    window.AiStream.run({
+    stream = window.AiStream.run({
       url: box.getAttribute("data-url"),
       /* CSRF bắt buộc: `ai_stream.js` chỉ GỘP header mặc định của nó với header truyền ở đây, còn
          `/hoi` chặn bằng `X-CSRF-Token`. Quên một dòng là mọi câu hỏi chết ở 400 mà test không thấy
@@ -853,6 +865,8 @@
     stepCurrent = text;
     var holder = document.getElementById("ps-step-text");
     if (holder) { holder.textContent = text; mathIn(holder); }
+    var el = document.getElementById("ps-step-modal");
+    if (el && window.RememberChoice) window.RememberChoice.apply(el);
     var modal = stepModal();
     if (modal) modal.show();
   }
@@ -1043,6 +1057,9 @@
 
   function startListen() {
     var modal = listenModal();
+    if (window.RememberChoice) {
+      window.RememberChoice.save(document.getElementById("ps-listen-modal"));
+    }
     var voice = chosenVoice();
     var mid = listenMsg;
     var text = listenText;
@@ -1090,6 +1107,9 @@
       ? (bridgeBase() ? "" : "Trang web dùng giọng nói của trình duyệt, không phải giọng của hệ thống.")
       : "");
     var modal = listenModal();
+    if (window.RememberChoice) {
+      window.RememberChoice.apply(document.getElementById("ps-listen-modal"));
+    }
     if (modal) modal.show();
   });
 
@@ -1248,6 +1268,11 @@
     var f = ev.target;
     if (!f || !f.closest || !f.closest("section[aria-labelledby='personal-study-title']")) return;
     if (f.id === "ps-chat-form") return;   // form hỏi đáp đã có send() lo
+    /* "Nhớ chọn lựa này" (12-13) phải kịp cất TRƯỚC khi nhánh demo chặn nộp form: bỏ qua đây thì
+       bản Pages tick ô nhớ mà chẳng lưu gì. */
+    if (f.id === "ps-reset-form" && window.RememberChoice) {
+      window.RememberChoice.save(document.getElementById("ps-reset-modal"));
+    }
     var text = demoNote();
     if (!text) return;                     // ứng dụng thật: để form nộp bình thường
     if (f.id === "ps-mode-form" || f.id === "ps-reset-form") applyModeDemo(f);
@@ -1893,9 +1918,17 @@
     if (box && box.getAttribute("data-ask") === "1" && !demoNote()) askOpening();
     var okBtn = byId("ps-step-ok");
     if (okBtn) okBtn.addEventListener("click", function () {
+      if (window.RememberChoice) {
+        window.RememberChoice.save(document.getElementById("ps-step-modal"));
+      }
       var modal = stepModal();
       if (modal) modal.hide();
       askAboutStep(chosenStepAction(), stepCurrent);
+    });
+    /* Hộp thoại mở bằng `data-bs-toggle` (không đi qua hàm nào của tệp này) thì nhớ áp dụng
+       chọn lựa đã cất lúc nó hiện ra — "Cuộc trò chuyện mới" thuộc loại đó (12-13). */
+    document.addEventListener("shown.bs.modal", function (ev) {
+      if (ev.target && window.RememberChoice) window.RememberChoice.apply(ev.target);
     });
     /* "Bắt đầu nghe" tự đóng hộp thoại rồi phát luôn (`startListen` làm cả hai, không đợi sự kiện
        `hidden.bs.modal` — bản chưa tải Bootstrap thì sự kiện đó không bao giờ nổ). */

@@ -50,7 +50,8 @@
   <script src="/static/js/ai_stream.js"></script>
   
   <script src="/static/js/demo_ai.js"></script>
-  <script src="/static/js/personal_study.js"></script><link rel="stylesheet" href="/static/css/learning.css">
+  <script src="/static/js/remember_choice.js"></script>
+<script src="/static/js/personal_study.js"></script><link rel="stylesheet" href="/static/css/learning.css">
 <script src="/static/js/learning.js"></script>
 <script src="/static/js/nav_activity.js"></script><link rel="stylesheet" href="/static/css/admin_shell.css">
 <script src="/static/js/admin_solution.js"></script>
@@ -421,6 +422,11 @@
   .sym-cell { flex: 0 0 auto; width: 144px; background: #dcfce7; color: #14532d;
               border-radius: 8px; padding: 3px 6px; text-align: center; overflow-x: auto; }
   .sym-tex { font-size: 1.15rem; }
+  /* Ô phải chẻ dòng (trường "hang" trong dữ liệu) thì chữ nhỏ hơn một bậc. Lý do đo được:
+     phần hiển thị của ô 144px là 132px, mà `\dfrac{x_1+\cdots+x_n}{n}` cần 131px — vừa sát
+     nên chỉ cần một glyph rộng hơn là `overflow-x:auto` bật thanh cuộn, hẹp ô lại còn 117px
+     và cắt mất `x_n`. Ở 1.02rem công thức cần 116px, nằm trọn trong ô, không cuộn. */
+  .sym-cell:has(.sym-tex + .sym-tex) .sym-tex { font-size: 1.02rem; }
   /* Dòng dưới của ƯCLN/BCNN: cách viết quốc tế, kèm nhãn để học sinh không nhầm là hai
      ký hiệu khác nhau. `nowrap` vì yêu cầu là HAI dòng — xuống dòng thứ ba là thẻ thành
      ba tầng; chữ nhỏ hơn dòng trên một bậc vì nó là chú giải, không phải ký hiệu. */
@@ -479,7 +485,9 @@
     <div class="sub-card sym-card" id="sym-so-tu-nhien">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\mathbb{N}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -492,7 +500,9 @@
     <div class="sub-card sym-card" id="sym-so-nguyen">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\mathbb{Z}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -505,7 +515,9 @@
     <div class="sub-card sym-card" id="sym-so-huu-ti">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\mathbb{Q}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -518,7 +530,9 @@
     <div class="sub-card sym-card" id="sym-so-vo-ti">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\mathbb{I}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -531,7 +545,9 @@
     <div class="sub-card sym-card" id="sym-so-thuc">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\mathbb{R}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -544,7 +560,9 @@
     <div class="sub-card sym-card" id="sym-so-phuc">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\mathbb{C}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -557,7 +575,9 @@
     <div class="sub-card sym-card" id="sym-dau-phay-thap-phan">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$3{,}14$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -570,7 +590,9 @@
     <div class="sub-card sym-card" id="sym-gia-tri-tuyet-doi">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$|a|$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -583,7 +605,9 @@
     <div class="sub-card sym-card" id="sym-ucln">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">ƯCLN(a, b)</div>
+  
   
   <div class="sym-intl">$\gcd(a,b)$ <span class="sym-intl-tag">- Quốc tế</span></div>
   
@@ -598,7 +622,9 @@
     <div class="sub-card sym-card" id="sym-bcnn">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">BCNN(a, b)</div>
+  
   
   <div class="sym-intl">$\operatorname{lcm}(a,b)$ <span class="sym-intl-tag">- Quốc tế</span></div>
   
@@ -619,7 +645,9 @@
     <div class="sub-card sym-card" id="sym-cong">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a + b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -632,7 +660,9 @@
     <div class="sub-card sym-card" id="sym-tru">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a - b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -645,7 +675,9 @@
     <div class="sub-card sym-card" id="sym-nhan">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a \times b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -658,7 +690,9 @@
     <div class="sub-card sym-card" id="sym-nhan-cham">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a \cdot b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -671,7 +705,9 @@
     <div class="sub-card sym-card" id="sym-chia">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a : b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -684,7 +720,9 @@
     <div class="sub-card sym-card" id="sym-chia-het">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a \vdots b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -697,7 +735,9 @@
     <div class="sub-card sym-card" id="sym-hai-dau">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\pm$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -710,7 +750,9 @@
     <div class="sub-card sym-card" id="sym-can-bac-hai">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\sqrt{a}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -723,7 +765,9 @@
     <div class="sub-card sym-card" id="sym-can-bac-ba">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\sqrt[3]{a}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -736,7 +780,9 @@
     <div class="sub-card sym-card" id="sym-can-bac-n">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\sqrt[n]{a}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -755,7 +801,9 @@
     <div class="sub-card sym-card" id="sym-bang">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a = b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -768,7 +816,9 @@
     <div class="sub-card sym-card" id="sym-khac">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a \neq b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -781,7 +831,9 @@
     <div class="sub-card sym-card" id="sym-nho-hon">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a &lt; b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -794,7 +846,9 @@
     <div class="sub-card sym-card" id="sym-lon-hon">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a &gt; b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -807,7 +861,9 @@
     <div class="sub-card sym-card" id="sym-nho-hon-hoac-bang">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a \leq b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -820,7 +876,9 @@
     <div class="sub-card sym-card" id="sym-lon-hon-hoac-bang">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a \geq b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -833,7 +891,9 @@
     <div class="sub-card sym-card" id="sym-gan-bang">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a \approx b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -846,7 +906,9 @@
     <div class="sub-card sym-card" id="sym-bang-doi-dinh">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$A \equiv B$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -865,7 +927,9 @@
     <div class="sub-card sym-card" id="sym-phan-so">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\dfrac{a}{b}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -878,7 +942,9 @@
     <div class="sub-card sym-card" id="sym-hon-so">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$5\dfrac{2}{3}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -891,7 +957,9 @@
     <div class="sub-card sym-card" id="sym-phan-tram">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$25\%$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -904,7 +972,9 @@
     <div class="sub-card sym-card" id="sym-phan-nghin">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">5‰</div>
+  
   
 </div>
       <div class="sub-info">
@@ -917,7 +987,9 @@
     <div class="sub-card sym-card" id="sym-ti-so">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a:b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -930,7 +1002,9 @@
     <div class="sub-card sym-card" id="sym-ty-le-thuan">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\dfrac{x_1}{y_1}=\dfrac{x_2}{y_2}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -949,7 +1023,9 @@
     <div class="sub-card sym-card" id="sym-luy-thua">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a^{n}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -962,7 +1038,9 @@
     <div class="sub-card sym-card" id="sym-binh-phuong">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a^{2}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -975,7 +1053,9 @@
     <div class="sub-card sym-card" id="sym-lap-phuong">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a^{3}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -988,7 +1068,9 @@
     <div class="sub-card sym-card" id="sym-mu-am">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a^{-n}=\dfrac{1}{a^{n}}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1001,7 +1083,9 @@
     <div class="sub-card sym-card" id="sym-mu-phan-so">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a^{1/n}=\sqrt[n]{a}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1020,7 +1104,9 @@
     <div class="sub-card sym-card" id="sym-thuoc">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a \in A$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1033,7 +1119,9 @@
     <div class="sub-card sym-card" id="sym-khong-thuoc">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a \notin A$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1046,7 +1134,9 @@
     <div class="sub-card sym-card" id="sym-tap-hop-con">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$A \subset B$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1059,7 +1149,9 @@
     <div class="sub-card sym-card" id="sym-giao-tap-hop">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$A \cap B$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1072,7 +1164,9 @@
     <div class="sub-card sym-card" id="sym-hop-tap-hop">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$A \cup B$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1085,7 +1179,9 @@
     <div class="sub-card sym-card" id="sym-hieu-tap-hop">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$A \setminus B$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1098,7 +1194,9 @@
     <div class="sub-card sym-card" id="sym-tap-trong-rong">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\varnothing$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1111,7 +1209,9 @@
     <div class="sub-card sym-card" id="sym-dieu-kien-cua-tap-hop">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\{x \in \mathbb{N} \mid x &lt; 5\}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1124,7 +1224,9 @@
     <div class="sub-card sym-card" id="sym-voi-moi">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\forall x$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1137,7 +1239,9 @@
     <div class="sub-card sym-card" id="sym-ton-tai">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\exists x$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1150,7 +1254,9 @@
     <div class="sub-card sym-card" id="sym-keo-theo">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$P \Rightarrow Q$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1163,7 +1269,9 @@
     <div class="sub-card sym-card" id="sym-tuong-duong">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$P \Leftrightarrow Q$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1182,7 +1290,9 @@
     <div class="sub-card sym-card" id="sym-nhan-voi">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$f(x)$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1195,7 +1305,9 @@
     <div class="sub-card sym-card" id="sym-he-thuc-nhieu-dong">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\begin{cases} x+y=3 \\ x-y=1 \end{cases}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1208,7 +1320,9 @@
     <div class="sub-card sym-card" id="sym-delta">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\Delta=b^{2}-4ac$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1221,7 +1335,9 @@
     <div class="sub-card sym-card" id="sym-toa-do">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$A(2;-3)$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1234,7 +1350,16 @@
     <div class="sub-card sym-card" id="sym-khoang">
       
       <div class="sym-cell">
-  <div class="sym-tex">$(a;b),\ [a;b],\ [a;+\infty)$</div>
+  
+  
+  
+  <div class="sym-tex">$(a;b)$</div>
+  
+  <div class="sym-tex">$[a;b]$</div>
+  
+  <div class="sym-tex">$[a;+\infty)$</div>
+  
+  
   
 </div>
       <div class="sub-info">
@@ -1247,7 +1372,9 @@
     <div class="sub-card sym-card" id="sym-trin-voi">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\cdots$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1266,7 +1393,9 @@
     <div class="sub-card sym-card" id="sym-tien-toi">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$x \to x_{0}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1279,7 +1408,9 @@
     <div class="sub-card sym-card" id="sym-gioi-han">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\lim_{x \to 0} f(x)$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1292,7 +1423,9 @@
     <div class="sub-card sym-card" id="sym-vo-cuc">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$+\infty$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1305,7 +1438,9 @@
     <div class="sub-card sym-card" id="sym-dao-ham">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$f&#39;(x)$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1318,7 +1453,9 @@
     <div class="sub-card sym-card" id="sym-dao-ham-theo-bien">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\dfrac{dy}{dx}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1331,7 +1468,9 @@
     <div class="sub-card sym-card" id="sym-nguyen-ham">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\int f(x)\,dx$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1344,7 +1483,9 @@
     <div class="sub-card sym-card" id="sym-logarit">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\log_a b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1357,7 +1498,9 @@
     <div class="sub-card sym-card" id="sym-ln">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\ln x$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1376,7 +1519,9 @@
     <div class="sub-card sym-card" id="sym-sin">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\sin \alpha$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1389,7 +1534,9 @@
     <div class="sub-card sym-card" id="sym-cos">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\cos \alpha$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1402,7 +1549,9 @@
     <div class="sub-card sym-card" id="sym-tan">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\tan \alpha$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1415,7 +1564,9 @@
     <div class="sub-card sym-card" id="sym-cot">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\cot \alpha$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1428,7 +1579,9 @@
     <div class="sub-card sym-card" id="sym-alpha">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\alpha ,\ \beta ,\ \gamma$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1441,7 +1594,9 @@
     <div class="sub-card sym-card" id="sym-radian">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\pi\ \text{rad} = 180^{\circ}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1460,7 +1615,9 @@
     <div class="sub-card sym-card" id="sym-doan-thang">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\overline{AB}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1473,7 +1630,9 @@
     <div class="sub-card sym-card" id="sym-goc">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\angle xOy$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1486,7 +1645,9 @@
     <div class="sub-card sym-card" id="sym-do">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$60^{\circ}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1499,7 +1660,9 @@
     <div class="sub-card sym-card" id="sym-goc-vuong">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\widehat{xAy}=90^{\circ}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1512,7 +1675,9 @@
     <div class="sub-card sym-card" id="sym-tam-giac">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\triangle ABC$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1525,7 +1690,9 @@
     <div class="sub-card sym-card" id="sym-tu-giac">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\square ABCD$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1538,7 +1705,9 @@
     <div class="sub-card sym-card" id="sym-vuong-goc">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a \perp b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1551,7 +1720,9 @@
     <div class="sub-card sym-card" id="sym-song-song">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$a \parallel b$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1564,7 +1735,9 @@
     <div class="sub-card sym-card" id="sym-duong-tron">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$(O;R)$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1577,7 +1750,9 @@
     <div class="sub-card sym-card" id="sym-cung">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\overset{\frown}{AB}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1590,7 +1765,9 @@
     <div class="sub-card sym-card" id="sym-pi">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\pi \approx 3{,}14159$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1603,7 +1780,9 @@
     <div class="sub-card sym-card" id="sym-chu-vi">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$P$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1616,7 +1795,9 @@
     <div class="sub-card sym-card" id="sym-dien-tich">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$S$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1629,7 +1810,9 @@
     <div class="sub-card sym-card" id="sym-dong-dang">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\triangle ABC \sim \triangle A&#39;B&#39;C&#39;$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1648,7 +1831,9 @@
     <div class="sub-card sym-card" id="sym-vecto">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\vec{a}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1661,7 +1846,9 @@
     <div class="sub-card sym-card" id="sym-vecto-co-dau">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\overrightarrow{AB}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1674,7 +1861,9 @@
     <div class="sub-card sym-card" id="sym-do-dai-vecto">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$|\vec{a}|$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1687,7 +1876,9 @@
     <div class="sub-card sym-card" id="sym-the-tich">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$V$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1700,7 +1891,9 @@
     <div class="sub-card sym-card" id="sym-mat-phang">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$(P) \cap (Q) = d$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1713,7 +1906,9 @@
     <div class="sub-card sym-card" id="sym-he-toa-do-oxy">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$Oxyz$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1732,7 +1927,9 @@
     <div class="sub-card sym-card" id="sym-don-vi-do-dai">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$1\ \text{km}=1000\ \text{m}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1745,7 +1942,9 @@
     <div class="sub-card sym-card" id="sym-don-vi-dien-tich">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$1\ \text{m}^{2}=100\ \text{dm}^{2}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1758,7 +1957,9 @@
     <div class="sub-card sym-card" id="sym-don-vi-the-tich">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$1\ \text{m}^{3}=1000\ \text{dm}^{3}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1771,7 +1972,9 @@
     <div class="sub-card sym-card" id="sym-don-vi-khoi-luong">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$1\ \text{kg}=1000\ \text{g}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1784,7 +1987,9 @@
     <div class="sub-card sym-card" id="sym-don-vi-thoi-gian">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$1\ \text{h}=60\ \text{min}=3600\ \text{s}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1797,7 +2002,9 @@
     <div class="sub-card sym-card" id="sym-do-c">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$25^{\circ}\text{C}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1810,7 +2017,9 @@
     <div class="sub-card sym-card" id="sym-van-toc">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$v=\dfrac{s}{t}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1829,7 +2038,14 @@
     <div class="sub-card sym-card" id="sym-trung-binh-cong">
       
       <div class="sym-cell">
-  <div class="sym-tex">$\overline{x}=\dfrac{x_{1}+\cdots+x_{n}}{n}$</div>
+  
+  
+  
+  <div class="sym-tex">$\overline{x}=$</div>
+  
+  <div class="sym-tex">$\dfrac{x_{1}+\cdots+x_{n}}{n}$</div>
+  
+  
   
 </div>
       <div class="sub-info">
@@ -1842,7 +2058,9 @@
     <div class="sub-card sym-card" id="sym-tan-so">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$n_{i}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1855,7 +2073,9 @@
     <div class="sub-card sym-card" id="sym-chi-so-duoi">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$x_{1},\ x_{2},\ x_{3}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1868,7 +2088,9 @@
     <div class="sub-card sym-card" id="sym-tong-cac">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\sum_{i=1}^{n}x_{i}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1881,7 +2103,9 @@
     <div class="sub-card sym-card" id="sym-do-lech-chuan">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\sigma$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1900,7 +2124,9 @@
     <div class="sub-card sym-card" id="sym-giai-thua">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$n!=1\cdot2\cdots n$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1913,7 +2139,9 @@
     <div class="sub-card sym-card" id="sym-to-hop">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$C_{n}^{k}=\dfrac{n!}{k!(n-k)!}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1926,7 +2154,9 @@
     <div class="sub-card sym-card" id="sym-chanh-hop">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$A_{n}^{k}=\dfrac{n!}{(n-k)!}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1939,7 +2169,9 @@
     <div class="sub-card sym-card" id="sym-xac-suat">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$P(A)=\dfrac{n(A)}{n(\Omega)}$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1952,7 +2184,9 @@
     <div class="sub-card sym-card" id="sym-khong-gian-mau">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$\Omega$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1965,7 +2199,9 @@
     <div class="sub-card sym-card" id="sym-tinh-luon">
       
       <div class="sym-cell">
+  
   <div class="sym-tex">$n(\overline{A})=n(\Omega)-n(A)$</div>
+  
   
 </div>
       <div class="sub-info">
@@ -1995,7 +2231,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\mathbb{N}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2009,7 +2247,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\mathbb{Z}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2023,7 +2263,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\mathbb{Q}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2037,7 +2279,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\mathbb{I}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2051,7 +2295,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\mathbb{R}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2065,7 +2311,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\mathbb{C}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2079,7 +2327,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$3{,}14$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2093,7 +2343,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$|a|$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2107,7 +2359,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">ƯCLN(a, b)</div>
+  
   
   <div class="sym-intl">$\gcd(a,b)$ <span class="sym-intl-tag">- Quốc tế</span></div>
   
@@ -2123,7 +2377,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">BCNN(a, b)</div>
+  
   
   <div class="sym-intl">$\operatorname{lcm}(a,b)$ <span class="sym-intl-tag">- Quốc tế</span></div>
   
@@ -2144,7 +2400,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a + b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2158,7 +2416,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a - b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2172,7 +2432,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a \times b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2186,7 +2448,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a \cdot b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2200,7 +2464,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a : b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2214,7 +2480,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a \vdots b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2228,7 +2496,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\pm$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2242,7 +2512,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\sqrt{a}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2256,7 +2528,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\sqrt[3]{a}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2270,7 +2544,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\sqrt[n]{a}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2289,7 +2565,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a = b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2303,7 +2581,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a \neq b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2317,7 +2597,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a &lt; b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2331,7 +2613,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a &gt; b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2345,7 +2629,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a \leq b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2359,7 +2645,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a \geq b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2373,7 +2661,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a \approx b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2387,7 +2677,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$A \equiv B$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2406,7 +2698,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\dfrac{a}{b}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2420,7 +2714,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$5\dfrac{2}{3}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2434,7 +2730,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$25\%$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2448,7 +2746,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">5‰</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2462,7 +2762,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a:b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2476,7 +2778,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\dfrac{x_1}{y_1}=\dfrac{x_2}{y_2}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2495,7 +2799,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a^{n}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2509,7 +2815,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a^{2}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2523,7 +2831,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a^{3}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2537,7 +2847,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a^{-n}=\dfrac{1}{a^{n}}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2551,7 +2863,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a^{1/n}=\sqrt[n]{a}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2570,7 +2884,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a \in A$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2584,7 +2900,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a \notin A$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2598,7 +2916,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$A \subset B$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2612,7 +2932,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$A \cap B$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2626,7 +2948,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$A \cup B$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2640,7 +2964,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$A \setminus B$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2654,7 +2980,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\varnothing$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2668,7 +2996,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\{x \in \mathbb{N} \mid x &lt; 5\}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2682,7 +3012,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\forall x$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2696,7 +3028,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\exists x$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2710,7 +3044,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$P \Rightarrow Q$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2724,7 +3060,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$P \Leftrightarrow Q$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2743,7 +3081,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$f(x)$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2757,7 +3097,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\begin{cases} x+y=3 \\ x-y=1 \end{cases}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2771,7 +3113,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\Delta=b^{2}-4ac$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2785,7 +3129,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$A(2;-3)$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2799,7 +3145,16 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
-  <div class="sym-tex">$(a;b),\ [a;b],\ [a;+\infty)$</div>
+  
+  
+  
+  <div class="sym-tex">$(a;b)$</div>
+  
+  <div class="sym-tex">$[a;b]$</div>
+  
+  <div class="sym-tex">$[a;+\infty)$</div>
+  
+  
   
 </div>
             <details class="sym-doc">
@@ -2813,7 +3168,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\cdots$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2832,7 +3189,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$x \to x_{0}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2846,7 +3205,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\lim_{x \to 0} f(x)$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2860,7 +3221,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$+\infty$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2874,7 +3237,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$f&#39;(x)$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2888,7 +3253,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\dfrac{dy}{dx}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2902,7 +3269,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\int f(x)\,dx$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2916,7 +3285,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\log_a b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2930,7 +3301,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\ln x$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2949,7 +3322,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\sin \alpha$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2963,7 +3338,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\cos \alpha$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2977,7 +3354,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\tan \alpha$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -2991,7 +3370,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\cot \alpha$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3005,7 +3386,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\alpha ,\ \beta ,\ \gamma$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3019,7 +3402,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\pi\ \text{rad} = 180^{\circ}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3038,7 +3423,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\overline{AB}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3052,7 +3439,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\angle xOy$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3066,7 +3455,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$60^{\circ}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3080,7 +3471,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\widehat{xAy}=90^{\circ}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3094,7 +3487,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\triangle ABC$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3108,7 +3503,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\square ABCD$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3122,7 +3519,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a \perp b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3136,7 +3535,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$a \parallel b$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3150,7 +3551,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$(O;R)$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3164,7 +3567,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\overset{\frown}{AB}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3178,7 +3583,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\pi \approx 3{,}14159$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3192,7 +3599,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$P$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3206,7 +3615,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$S$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3220,7 +3631,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\triangle ABC \sim \triangle A&#39;B&#39;C&#39;$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3239,7 +3652,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\vec{a}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3253,7 +3668,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\overrightarrow{AB}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3267,7 +3684,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$|\vec{a}|$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3281,7 +3700,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$V$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3295,7 +3716,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$(P) \cap (Q) = d$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3309,7 +3732,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$Oxyz$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3328,7 +3753,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$1\ \text{km}=1000\ \text{m}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3342,7 +3769,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$1\ \text{m}^{2}=100\ \text{dm}^{2}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3356,7 +3785,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$1\ \text{m}^{3}=1000\ \text{dm}^{3}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3370,7 +3801,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$1\ \text{kg}=1000\ \text{g}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3384,7 +3817,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$1\ \text{h}=60\ \text{min}=3600\ \text{s}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3398,7 +3833,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$25^{\circ}\text{C}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3412,7 +3849,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$v=\dfrac{s}{t}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3431,7 +3870,14 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
-  <div class="sym-tex">$\overline{x}=\dfrac{x_{1}+\cdots+x_{n}}{n}$</div>
+  
+  
+  
+  <div class="sym-tex">$\overline{x}=$</div>
+  
+  <div class="sym-tex">$\dfrac{x_{1}+\cdots+x_{n}}{n}$</div>
+  
+  
   
 </div>
             <details class="sym-doc">
@@ -3445,7 +3891,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$n_{i}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3459,7 +3907,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$x_{1},\ x_{2},\ x_{3}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3473,7 +3923,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\sum_{i=1}^{n}x_{i}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3487,7 +3939,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\sigma$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3506,7 +3960,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$n!=1\cdot2\cdots n$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3520,7 +3976,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$C_{n}^{k}=\dfrac{n!}{k!(n-k)!}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3534,7 +3992,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$A_{n}^{k}=\dfrac{n!}{(n-k)!}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3548,7 +4008,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$P(A)=\dfrac{n(A)}{n(\Omega)}$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3562,7 +4024,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$\Omega$</div>
+  
   
 </div>
             <details class="sym-doc">
@@ -3576,7 +4040,9 @@
           
           <div class="sym-quick-row">
             <div class="sym-cell">
+  
   <div class="sym-tex">$n(\overline{A})=n(\Omega)-n(A)$</div>
+  
   
 </div>
             <details class="sym-doc">

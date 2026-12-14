@@ -1346,3 +1346,98 @@ function ensureCKEditor() {
   }
   return __seCKPromise;
 }
+
+/* ==========================================================================
+   Bóng đỏ của trình duyệt phải nói TIẾNG VIỆT (Mo 13-12: #bug_5bf20f3c,
+   #bug_1f5437df, #bug_41a120ff).
+
+   `required` là lớp của trình duyệt: khi nút nộp bị bấm, trình duyệt tự chặn và in chữ
+   theo NGÔN NGỮ TRÌNH DUYỆT — máy tiếng Anh hiện "Please fill out this field." giữa một
+   biểu mẫu hoàn toàn tiếng Việt. Chrome không đổi chữ đó bằng thuộc tính `lang`; lối duy
+   nhất là `setCustomValidity`, nên phải ghi chữ Việt TRƯỚC khi trình duyệt kịp in bóng.
+   Muộn một nhịp là bóng đã in chữ Anh — vì vậy ghi dấu lúc `pointerdown` (capture) trên
+   nút nộp và lúc bấm Enter.
+
+   Chỉ đổi CHỮ, không đổi LUẬT: ô sai vẫn bị chặn nộp như cũ, không thêm nút, không bỏ
+   một kiểm tra nào của từng trang.
+   ========================================================================== */
+var VN_VALIDATION_TEXT = {
+  missing: 'Bạn chưa nhập thông tin bắt buộc này.',
+  missing_file: 'Bạn chưa chọn tập tin.',
+  missing_select: 'Bạn chưa chọn một mục trong danh sách.',
+  missing_check: 'Bạn cần đánh dấu ô này để tiếp tục.',
+  type_email: 'Địa chỉ email chưa đúng (thiếu dấu @).',
+  type_url: 'Địa chỉ web chưa đúng (cần bắt đầu bằng http:// hoặc https://).',
+  pattern: 'Cách viết chưa khớp khuôn mà ô này yêu cầu.',
+  too_long: 'Nội dung dài quá mức cho phép của ô này.',
+  too_short: 'Nội dung ngắn quá mức tối thiểu của ô này.',
+  under: 'Giá trị nhỏ hơn mức cho phép.',
+  over: 'Giá trị lớn hơn mức cho phép.',
+  step: 'Giá trị không hợp lệ theo bước nhảy của ô này.',
+  number: 'Chưa đọc được con số ở ô này.'
+};
+
+/* Gọi tên ô trong chữ báo: "Ô \"Câu hỏi của bạn\"." cụ thể hơn một câu chung chung. */
+function vnFieldLabel(el) {
+  var lb = el.labels && el.labels.length ? el.labels[0].textContent : '';
+  var name = String(lb || el.getAttribute('placeholder') || el.getAttribute('aria-label')
+    || el.name || '').replace(/\s+/g, ' ').trim();
+  return name ? ' Ô "' + name.slice(0, 40) + '".' : '';
+}
+
+function vnValidityText(el) {
+  var v = el.validity;
+  if (!v) return '';
+  if (v.valueMissing) {
+    if (el.type === 'file') return VN_VALIDATION_TEXT.missing_file;
+    if (el.tagName === 'SELECT') return VN_VALIDATION_TEXT.missing_select;
+    if (el.type === 'checkbox') return VN_VALIDATION_TEXT.missing_check;
+    return VN_VALIDATION_TEXT.missing + vnFieldLabel(el);
+  }
+  if (v.typeMismatch) {
+    return el.type === 'email' ? VN_VALIDATION_TEXT.type_email
+                               : VN_VALIDATION_TEXT.type_url;
+  }
+  if (v.patternMismatch) return VN_VALIDATION_TEXT.pattern + vnFieldLabel(el);
+  if (v.tooLong) return VN_VALIDATION_TEXT.too_long;
+  if (v.tooShort) return VN_VALIDATION_TEXT.too_short;
+  if (v.rangeUnderflow) return VN_VALIDATION_TEXT.under;
+  if (v.rangeOverflow) return VN_VALIDATION_TEXT.over;
+  if (v.stepMismatch) return VN_VALIDATION_TEXT.step;
+  if (v.badInput) return VN_VALIDATION_TEXT.number;
+  return '';
+}
+
+function vnLocalizeField(el) {
+  if (!el || !el.setCustomValidity || !el.validity) return;
+  el.setCustomValidity('');               // bỏ chữ cũ để đọc lại kiểm tra thật của trình duyệt
+  if (el.validity.valid) return;
+  el.setCustomValidity(vnValidityText(el));
+}
+
+function vnLocalizeForm(form) {
+  if (!form || !form.elements) return;
+  Array.prototype.forEach.call(form.elements, vnLocalizeField);
+}
+
+(function wireVietnameseValidation() {
+  if (typeof document === 'undefined' || !document.addEventListener) return;
+  function nearestForm(node) {
+    if (!node) return null;
+    if (node.tagName === 'FORM') return node;
+    return node.form || (node.closest ? node.closest('form') : null);
+  }
+  document.addEventListener('pointerdown', function (ev) {
+    var btn = ev.target && ev.target.closest
+      ? ev.target.closest('button[type=submit], input[type=submit]') : null;
+    if (btn) vnLocalizeForm(btn.form || nearestForm(btn));
+  }, true);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter') return;
+    vnLocalizeForm(nearestForm(ev.target));
+  }, true);
+  /* Nộp bằng fetch (nút không phải type=submit) thì sự kiện `submit` là cơ hội cuối còn kịp. */
+  document.addEventListener('submit', function (ev) {
+    vnLocalizeForm(ev.target);
+  }, true);
+})();

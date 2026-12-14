@@ -1223,6 +1223,18 @@ option, .dropdown-item {
   /* Nhóm góc phải co lại (78 + 78 + 30 + khe) nên dải ảnh cũng lùi ít hơn, kẻo hai bức
      ảnh chạm nhau ở màn ngang cỡ 400px. */
   .site-top-fixed { --corner-w: 226px; }
+  /* Nhưng 226px vẫn chưa đủ. Đo 14-12 bằng Chromium thật (ép buồng nhìn qua iframe cùng gốc),
+     mép phải ảnh Thiền Tôn Phật Quang trừ mép trái chuông: 390px còn -14.3px (ảnh dừng 136.3,
+     chuông bắt đầu 150.7) — hết đè; nhưng 375px đã +0.3px, 340-350px che 17.2px, 320px che
+     12.7px. Cửa sổ khai báo 390px mà có thanh cuộn cổ điển ~15px thì buồng nhìn còn 375px, đúng
+     ngưỡng chạm — đó là chỗ bản báo cáo 13-12 nhìn thấy "logo đè chuông ở 390px".
+     `zoom` chứ không phải `transform`: zoom chiếm chỗ thật nên khoảng chẽm co theo (đo 414-480px
+     còn -26px, 560-768px còn -59px).
+     Phần chừa chỉ bó được HỘP, còn hai bức ảnh là vật có kích thước sẵn nên `min-width:auto`
+     không cho chúng co dưới cỡ gốc: dưới ~378px chỗ thừa tràn RA PHẢI, vượt cả phần chừa lẫn
+     cái chuông. `min-width: 0` mở cho dải co đúng tỷ lệ theo hộp, và `object-fit: contain`
+     (đã có ở khối `.navbar-decoration img`) giữ nguyên tỷ lệ bức ảnh trong ô nhỏ lại. */
+  .navbar-decoration img { zoom: .72; min-width: 0; }
 }
 
 /* ---- Banner chạy chữ lời tri ân ---- */
@@ -1416,8 +1428,8 @@ html.chat-disabled {
   opacity: 0.85;
 }
 /* Khối chatbox được đánh dấu vẫn bấm được giữa lúc trang khoá (nút Đóng/Xoá của
-   "Trợ giúp", ô cuộn của các chatbox module). Lớp phủ không có nút nào nên chỉ cần
-   con trỏ "progress", không cần ngoại lệ pointer-events. */
+   "Trợ giúp", ô cuộn của các chatbox module), và cả nút "Hủy chờ" mà ai_wait.js vẽ vào
+   lớp phủ khi khối gọi truyền hàm hủy. */
 html.chat-disabled [data-ai-wait-keep] {
   pointer-events: auto;
 }
@@ -1471,6 +1483,46 @@ html.chat-disabled [data-ai-wait-keep] {
 @keyframes ca-loading-slide {
   0% { transform: translateX(-110%); }
   100% { transform: translateX(280%); }
+}
+/* Dòng "Đã chờ N giây" của ai_wait.js: chữ phụ dưới câu chờ, cùng nền xanh nên vẫn trắng.
+   `#0d6efd` với `#fff` đo được 4,50:1 — đủ ngưỡng cho chữ nhỏ, vì vậy không làm mờ thêm. */
+.ca-loading-elapsed {
+  position: relative;
+  z-index: 1;
+  padding: 0 14px 7px;
+  color: #fff;
+  font-size: .82rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Dòng đếm giây chỉ vẽ ra sau 10 s; trước đó nó rỗng mà để ô cao thì hộp chờ bị nẩy
+   đúng lúc người dùng vừa bấm gửi. */
+.ca-loading-elapsed:empty {
+  display: none;
+}
+/* Nút hủy: nên NỀN TRẮNG CHỮ XANH để đủ tương phản trên hộp xanh, và đủ to để bấm bằng ngón
+   cái. Đảo lại (chữ trắng trên nền trong) chỉ đạt 3,3:1. */
+.ca-loading-cancel {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: max-content;
+  margin: 0 auto 8px;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  color: #0a3d91;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ca-loading-cancel:hover {
+  background: #e8f0fe;
+  color: #0a3d91;
 }
 @media (prefers-reduced-motion: reduce) {
   .ca-loading-fill { animation: none; }

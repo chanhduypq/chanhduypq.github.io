@@ -5,7 +5,7 @@
   "cai_dat": {
    "file": "database/cai_dat.json",
    "tables": {
-    "system_settings": 14,
+    "system_settings": 13,
     "ui_visibility": 29
    }
   },

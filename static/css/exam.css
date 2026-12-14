@@ -309,3 +309,12 @@ body:has(#exam-form) .page-upgrade { display: none; }
     padding-left: 52px; padding-right: 52px;
   }
 }
+
+/* Màn hẹp: `common.css` đặt `white-space: nowrap` cho MỌI bảng dưới 768px, nên dòng nhãn dài
+   "Máy chấm (trắc nghiệm, Đúng/Sai, trả lời ngắn)" đẩy cột "/ 10" ra ngoài khung — đo 13-12 ở
+   khung 390px: bảng cần 412px, ô điểm chốt ở 412px trong khi khung chỉ 390px, học sinh thấy
+   "0 /" cụt. Riêng bảng nguồn điểm thì nhãn được xuống dòng (nó chỉ có ba cột), nhờ đó ô chốt
+   về 389px và nằm trọn trong khung. */
+@media (max-width: 768px) {
+  .exam-breakdown td:first-child { white-space: normal; }
+}

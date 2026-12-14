@@ -21,64 +21,58 @@
   {
    "setting_key": "REFERENCE_CRAWL_ENABLED",
    "setting_value": "true",
-   "updated_at": "2026-12-13 00:01:07.614416",
-   "secret": false
-  },
-  {
-   "setting_key": "AI_RUNTIME",
-   "setting_value": "kaggle",
-   "updated_at": "2026-12-13 00:01:07.846454",
+   "updated_at": "2026-12-13 08:07:40.200376",
    "secret": false
   },
   {
    "setting_key": "AI_KAGGLE_BASE",
    "setting_value": "",
-   "updated_at": "2026-12-13 00:01:07.850068",
+   "updated_at": "2026-12-13 08:07:40.231885",
    "secret": true,
    "secret_length": 57
   },
   {
    "setting_key": "AI_KAGGLE_USERNAME",
    "setting_value": "",
-   "updated_at": "2026-12-13 00:01:07.851380",
+   "updated_at": "2026-12-13 08:07:40.233915",
    "secret": true,
    "secret_length": 8
   },
   {
    "setting_key": "DEMO_AI_PROXY_URL",
    "setting_value": "https://softmath-demo-ai.softmath.workers.dev",
-   "updated_at": "2026-12-13 00:01:07.853933",
+   "updated_at": "2026-12-13 08:07:40.235810",
    "secret": false
   },
   {
    "setting_key": "AI_TIMEOUT_S",
    "setting_value": "180.0",
-   "updated_at": "2026-12-13 00:01:07.857605",
+   "updated_at": "2026-12-13 08:07:40.242902",
    "secret": false
   },
   {
    "setting_key": "AI_GENERATE_TIMEOUT_S",
    "setting_value": "300.0",
-   "updated_at": "2026-12-13 00:01:07.858255",
+   "updated_at": "2026-12-13 08:07:40.244225",
    "secret": false
   },
   {
    "setting_key": "SOLUTION_MAX_METHODS",
    "setting_value": "10",
-   "updated_at": "2026-12-13 00:01:07.931999",
+   "updated_at": "2026-12-13 08:07:40.348990",
    "secret": false
   },
   {
    "setting_key": "DRIVE_WEBAPP_URL",
    "setting_value": "",
-   "updated_at": "2026-12-13 00:01:07.937003",
+   "updated_at": "2026-12-13 08:07:40.354417",
    "secret": true,
    "secret_length": 114
   },
   {
    "setting_key": "DRIVE_ADMIN_TOKEN",
    "setting_value": "",
-   "updated_at": "2026-12-13 00:01:07.941348",
+   "updated_at": "2026-12-13 08:07:40.361407",
    "secret": true,
    "secret_length": 64
   },
