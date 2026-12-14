@@ -72,6 +72,9 @@
     });
     var first = host.querySelector('input:not([type=hidden]), select, textarea');
     if (first && typeof first.focus === 'function') first.focus();
+    /* Mảnh AJAX vừa tải có thể CHÍNH là thẻ chờ (đăng ký trong popup, server trả mảnh pending
+       thay vì đổi navbar) — nối vòng hỏi vào đúng chỗ mảnh được gắn vào DOM. */
+    startActivationWait();
   }
 
   /* ---- Chế độ trang tĩnh (GitHub Pages) ----
@@ -85,6 +88,10 @@
      cookie Flask, tài khoản nằm trong KV của Worker chứ không phải bảng `users` của em. Nên đăng ký
      trên trang demo chưa cho vào kho dữ liệu thật của máy. */
   var SESSION_KEY = 'softmath.auth';
+  // Chìa `/api/activation` của bản demo: lưu theo TAB (sessionStorage) vì thẻ chờ chỉ có
+  // nghĩa trên chính trình duyệt vừa đăng ký, không phải bí mật cần giữ lâu.
+  var WAIT_KEY = 'softmath.wait';
+  var WAIT_MAIL_KEY = 'softmath.wait.mail';
 
   function apiBase() {
     return String(global.DEMO_AI_PROXY_URL || '').replace(/\/+$/, '');
@@ -246,6 +253,20 @@
         writeSession({ token: d.token, email: (d.user || {}).email, name: (d.user || {}).name });
         paintSignedIn(d.user);
         return finish(d.redirect || '/');
+      }
+      if (d && d.pending) {
+        // Chưa có phiên là ĐÚNG, không phải lỗi: biểu mẫu đổi thành thẻ chờ và vòng hỏi bắt đầu.
+        waitToken = String(d.wait || '');
+        writeWait(waitToken);
+        writeWaitMail(((d.user || {}).email) || values.email || '');
+        var host = form.parentNode;
+        if (!host) return;
+        host.replaceChild(staticWaitCard({
+          detail: d.detail, mail_preview: d.mail_preview,
+          email: ((d.user || {}).email) || values.email
+        }), form);
+        startActivationWait();
+        return;
       }
       var errors = (d && d.errors) || {};
       if (Object.keys(errors).length) return showErrors(form, errors);
@@ -565,11 +586,243 @@
     submit(form);
   }
 
+  /* ---- Vòng chờ kích hoạt bằng email (yêu cầu 14-12) -----------------------
+     Trang chờ (`#register-pending`, `#login-waiting`) mang `data-auth-wait`. Em bấm link trên
+     điện thoại thì CHÍNH máy này phải biết để vào luôn — không có vòng này thì em phải quay lại
+     gõ lại mật khẩu — đúng cái phiền mà yêu cầu hôm nay gọi tên.
+
+     Ba điều nên rõ:
+      * Không có thẻ chờ nào trên trang là không có một request nào: trang bình thường không tốn
+        lượt hỏi nào, kể cả khi file JS này nạp ở mọi trang.
+      * Máy chủ mới là cửa. JS chỉ hỏi rồi tải lại trang; `auth_service.sign_in`/`activated_at`
+        (và `ACCOUNTS[email].activated` trên Pages) quyết định được vào hay không. Xoá JS, bấm F5
+        vẫn vào đúng.
+      * Lỗi kênh thì IM LẶNG và thử lại, không đổi chữ trên trang: "chưa biết" khác "chưa bấm".
+     -------------------------------------------------------------------------- */
+  var WAIT_STEP_MS = 6000;      // nhịp hỏi khi mọi thứ trơn
+  var WAIT_MAX_MS = 30000;      // lùi tối đa khi Drive/kênh đang chậm
+  var WAIT_LIFE_MS = 20 * 60000; // chờ 20 phút rồi dừng: link còn hạn dài hơn nhiều, F5 luôn mở lại được
+  var waitTimer = null;
+  var waitUntil = 0;
+  var waitDelay = WAIT_STEP_MS;
+  var waitToken = '';          // chìa /api/activation của chính tab này (bản demo)
+
+  function waitCard() {
+    var card = q('[data-auth-wait]');
+    if (card) return card;
+    var host = body();
+    return host && host.querySelector ? host.querySelector('[data-auth-wait]') : null;
+  }
+
+  function stopActivationWait() {
+    if (waitTimer) {
+      clearTimeout(waitTimer);
+      waitTimer = null;
+    }
+    waitDelay = WAIT_STEP_MS;
+  }
+
+  function waitNote(card, text) {
+    var line = card.querySelector('[data-auth-wait-note]');
+    if (line && text) line.textContent = text;
+  }
+
+  function waitUrl() {
+    // Trang tĩnh nói với Worker, ứng dụng trên máy nói với Flask — cùng một câu hỏi, hai cửa.
+    return bridgeReady() ? '/api/activation' : '/kich-hoat/kiem-tra';
+  }
+
+  function readWait() {
+    try {
+      return (global.sessionStorage && global.sessionStorage.getItem(WAIT_KEY)) || '';
+    } catch (e) {
+      return '';                                   // chế độ riêng tư: vòng hỏi vẫn chạy bằng biến nhớ
+    }
+  }
+
+  function writeWait(value) {
+    try {
+      if (!global.sessionStorage) return;
+      if (value) global.sessionStorage.setItem(WAIT_KEY, value);
+      else { global.sessionStorage.removeItem(WAIT_KEY); writeWaitMail(''); }
+    } catch (e) { /* bỏ qua: chìa mất thì F5 mất thẻ chờ, không mất tài khoản */ }
+  }
+
+  // Lượt hỏi của bản demo phải trình chìa `wait`; bản cài thì chìa nằm trong cookie Flask nên để trống.
+  function waitBody() {
+    return JSON.stringify({ wait: waitToken || readWait() });
+  }
+
+  // Email để nút "Gửi lại mã" trên thẻ dựng lại sau F5 vẫn gửi đúng chỗ.
+  function readWaitMail() {
+    try {
+      return (global.sessionStorage && global.sessionStorage.getItem(WAIT_MAIL_KEY)) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function writeWaitMail(value) {
+    try {
+      if (!global.sessionStorage) return;
+      if (value) global.sessionStorage.setItem(WAIT_MAIL_KEY, value);
+      else global.sessionStorage.removeItem(WAIT_MAIL_KEY);
+    } catch (e) { /* như `writeWait`: mất thì chỉ mất chữ gợi ý */ }
+  }
+
+  /**
+   * Thẻ chờ cho trang tĩnh: Pages không có Flask nên không mảnh HTML nào để chèn, JS phải dựng.
+   * Cùng bộ thuộc tính `data-auth-wait` / `data-auth-wait-note` mà `templates/auth/register.html`
+   * dùng, để một vòng hỏi duy nhất phục vụ cả hai world.
+   */
+  function staticWaitCard(data) {
+    var box = document.createElement('div');
+    box.className = 'card card-body mb-3';
+    box.style.maxWidth = '460px';
+    box.style.margin = '16px auto';
+    box.setAttribute('data-auth-wait', '1');
+    var title = document.createElement('h3');
+    title.className = 'h6 mb-2';
+    title.textContent = (data && data.heading) || 'Đang chờ em bấm link kích hoạt';
+    box.setAttribute('data-auth-wait-title', title.textContent);
+    var line = document.createElement('p');
+    line.className = 'mb-2';
+    line.setAttribute('data-auth-wait-note', '');
+    line.textContent = (data && data.detail) || 'Đang chờ em bấm link kích hoạt…';
+    box.appendChild(title);
+    box.appendChild(line);
+    if (data && data.mail_preview) {
+      var open = document.createElement('a');
+      open.className = 'btn btn-primary btn-sm mb-2';
+      open.setAttribute('href', data.mail_preview);
+      open.textContent = 'Bấm vào link kích hoạt';
+      box.appendChild(open);
+    }
+    var again = document.createElement('button');
+    again.type = 'button';
+    again.className = 'btn btn-outline-primary btn-sm';
+    again.textContent = 'Gửi lại mã kích hoạt';
+    again.addEventListener('click', function () {
+      resendActivation(box, (data && data.email) || '');
+    });
+    box.appendChild(again);
+    return box;
+  }
+
+  function resendActivation(card, email) {
+    if (!email) {
+      waitNote(card, 'Em điền lại email vào ô đăng ký rồi bấm Gửi lại mã nhé.');
+      return;
+    }
+    authFetch('/api/activate-resend', { method: 'POST', body: JSON.stringify({ email: email }) })
+      .then(function (res) { return res.json(); })
+      .then(function (d) {
+        if (d && d.wait) {
+          waitToken = String(d.wait);
+          writeWait(waitToken);
+          var host = card.parentNode;
+          if (!host) return;
+          host.replaceChild(staticWaitCard({
+            email: ((d.user || {}).email) || email, detail: d.detail, mail_preview: d.mail_preview,
+            heading: card.getAttribute('data-auth-wait-title')
+          }), card);
+          startActivationWait();
+          return;
+        }
+        waitNote(card, (d && d.detail) || 'Chưa gửi lại được. Em thử lại sau nhé.');
+      })
+      .catch(function () {
+        waitNote(card, 'Không nối được máy chủ tài khoản. Em thử lại sau nhé.');
+      });
+  }
+
+  /** F5 giữa lúc chờ: dựng lại thẻ từ chìa đã lưu, khỏi bắt em gõ lại mật khẩu. */
+  function resumeStaticWait() {
+    if (!bridgeReady() || waitTimer || !document.body) return;
+    if (waitCard()) return;                        // thẻ sẵn trên trang thì `startActivationWait` lo
+    var stored = readWait();
+    if (!stored) return;
+    var session = readSession();
+    if (session && session.token) return;          // đã vào rồi thì chẳng còn gì để chờ
+    waitToken = stored;
+    document.body.insertBefore(
+      staticWaitCard({
+        detail: 'Máy này vẫn đang chờ em bấm link kích hoạt…', email: readWaitMail(),
+        heading: 'Đang chờ em bấm link kích hoạt'
+      }),
+      document.body.firstChild);
+    startActivationWait();
+  }
+
+  function waitOnce() {
+    var card = waitCard();
+    if (!card) return stopActivationWait();
+    if (Date.now() > waitUntil) return stopActivationWait();
+    var init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' };
+    var run = bridgeReady() ? authFetch(waitUrl(), { method: 'POST', body: waitBody() })
+                            : global.fetch(waitUrl(), Object.assign({ credentials: 'same-origin' }, init));
+    run.then(function (res) { return res.ok ? res.json() : { status: 'offline' }; })
+      .then(function (d) {
+        var status = (d && d.status) || 'offline';
+        if (status === 'verified' || status === 'already') {
+          // Không tự vẽ "đã đăng nhập": để server render lại nguyên trang (navbar, menu) rồi
+          // đưa vào đúng trang em đang định làm — cùng một cách `finish` vẫn dùng.
+          waitNote(card, 'Đã kích hoạt xong, máy này đang mở trang của anh/chị…');
+          stopActivationWait();
+          if (d.token) {
+            // Bản demo: phiên nằm trong localStorage, server không tự đặt cookie được.
+            writeSession({ token: d.token, email: (d.user || {}).email, name: (d.user || {}).name });
+          }
+          writeWait('');
+          global.location.reload();
+          return;
+        }
+        if (status === 'none') {                               // phiên này không còn chờ nữa
+          writeWait('');
+          return stopActivationWait();
+        }
+        if (status === 'expired') {
+          writeWait('');
+          // Mã đã hết hạn thì hỏi thêm chỉ tổ chờ oan: dừng vòng, hàng chữ đổi sang đường
+          // kế tiếp là nút "Gửi lại mã" ngay dưới thẻ.
+          waitNote(card, 'Link kích hoạt này đã hết hạn. Em bấm "Gửi lại mã" để lấy link mới nhé.');
+          return stopActivationWait();
+        }
+        if (status === 'offline') {
+          waitDelay = Math.min(WAIT_MAX_MS, waitDelay * 2);   // kênh chậm: lùi ra, giữ nguyên chữ
+        } else {
+          waitDelay = WAIT_STEP_MS;
+        }
+        waitTimer = setTimeout(waitOnce, waitDelay);
+      })
+      .catch(function () {
+        waitDelay = Math.min(WAIT_MAX_MS, waitDelay * 2);
+        waitTimer = setTimeout(waitOnce, waitDelay);
+      });
+  }
+
+  function startActivationWait() {
+    var card = waitCard();
+    if (!card) return;
+    if (!bridgeReady() && typeof global.fetch !== 'function') return;
+    if (waitTimer) return;                 // một vòng duy nhất, dù trang hiện hai thẻ chờ
+    waitUntil = Date.now() + WAIT_LIFE_MS;
+    waitDelay = WAIT_STEP_MS;
+    waitTimer = setTimeout(waitOnce, WAIT_STEP_MS);
+  }
+
+
   function autowire() {
     if (typeof global.fetch !== 'function') return;
     document.addEventListener('click', onClick, true);
     document.addEventListener('submit', onSubmit, true);
     bootStaticSession();
+    // Trang chờ hiện ra từ chính lượt tải trang (đăng ký xong server render mảnh pending), nên
+    // vòng hỏi khởi động ngay ở đây chứ không chờ một cú click nào.
+    waitToken = readWait();
+    startActivationWait();
+    // Trang tĩnh còn thêm lối F5: thẻ chờ do JS dựng nên phải dựng lại từ chìa đã lưu.
+    resumeStaticWait();
   }
 
   global.authModalOpen = function (url, title) {
@@ -583,7 +836,19 @@
     fragmentPath: fragmentPath,
     apiBase: apiBase,
     sessionKey: SESSION_KEY,
-    read: readSession
+    read: readSession,
+    write: writeSession,
+    submit: submitStatic                        // luồng "đăng ký xong → thẻ chờ" cho test node
+  };
+
+  /* Luật thuần của vòng chờ kích hoạt, bóc ra cho test chạy bằng node (xem
+     tests/test_activation_poll_js.py): nhịp hỏi, trần lùi, hạn dừng và hai cửa khác nhau. */
+  global.authActivation = {
+    stepMs: WAIT_STEP_MS, maxMs: WAIT_MAX_MS, lifeMs: WAIT_LIFE_MS,
+    url: waitUrl, bridge: bridgeReady, card: waitCard, stop: stopActivationWait,
+    waitKey: WAIT_KEY, mailKey: WAIT_MAIL_KEY, readWait: readWait, writeWait: writeWait,
+    readWaitMail: readWaitMail, writeWaitMail: writeWaitMail, waitBody: waitBody,
+    buildCard: staticWaitCard, resume: resumeStaticWait, resend: resendActivation
   };
 
   /* Luật thuần của #873: câu trả lời nào của cổng đăng nhập nghĩa là "phải mở popup", câu
