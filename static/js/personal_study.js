@@ -980,6 +980,163 @@
     setBusy(false);
   }
 
+  /* MP3 câm 52 byte: bằng chứng để MỞ KHOÁ phần tử phát ngay trong cú bấm. Trình duyệt chỉ cho
+     phát tiếng trong vài giây sau một thao tác của người dùng, mà máy đọc thì trả lời sau 7-11 s
+     (đo 12-12: edge-tts hết chừng đó cho một đoạn ngắn) — cú bấm hết hạn trước khi tiếng về nên
+     `play()` bị từ chối. Phát tệp câm thì luôn được phép và phần tử giữ quyền phát tới sau. */
+  var SILENT_WAV = "data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAAAAAAAAAAAAAA==";
+
+  function unlockAudio() {
+    try {
+      player = player || new Audio();
+      player.src = SILENT_WAV;
+      player.muted = true;
+      var run = player.play();
+      if (run && run.catch) run.catch(function () { });
+    } catch (e) { /* Không mở khoá được thì các bước dưới vẫn còn hai lần thử nữa. */ }
+  }
+
+  /* Phát mà KHÔNG hỏi lại người dùng. Ba tầng, tự thử hết rồi im lặng:
+     (1) `play()` thường; (2) tắt tiếng rồi bật tiếng lại sau 150 ms — một phần tử đã bắt đầu phát
+     thì không còn bị chặn; (3) chờ thao tác kế tiếp của khách trên trang rồi phát (khách sẽ bấm
+     gì đó ngay sau đó, không cần biết rằng hệ thống đang chờ).
+     Cả ba tầng đều không hiện chữ nào: báo "hãy bấm lại một lần nữa" là đổ việc cho khách trong
+     khi hệ thống tự làm được. */
+  function playUnblocked(el) {
+    function mutedReplay() {
+      el.muted = true;
+      var retry = el.play();
+      if (retry && retry.catch) retry.catch(function () { waitForGesture(el); });
+      window.setTimeout(function () { el.muted = false; }, 150);
+    }
+    var run = el.play();
+    if (run && run.catch) run.catch(mutedReplay);
+  }
+
+  function waitForGesture(el) {
+    var fire = function () {
+      document.removeEventListener("pointerdown", fire);
+      document.removeEventListener("keydown", fire);
+      var run = el.play();
+      if (run && run.catch) run.catch(function () { });
+    };
+    document.addEventListener("pointerdown", fire);
+    document.addEventListener("keydown", fire);
+  }
+
+  /* Phần tử phát DÙNG CHUNG cho cả ba lối. `unlockAudio` để lại chế độ TẮT TIẾNG (đó là cách nó mở
+     khoá quyền phát mà không kêu roạc), nên mọi lối phát tiếng thật phải bật lại âm lượng ở đây —
+     quên một chỗ là học sinh nghe chữ chạy mà không có tiếng. `onended` cũng xoá sạch: lần nghe
+     trước có thể đã gắn sẵn handler dọn tệp. */
+  function audioElement() {
+    player = player || new Audio();
+    player.muted = false;
+    player.onended = null;
+    return player;
+  }
+
+  /* ===== Tệp MP3 của MỘT cuộc trò chuyện (yêu cầu người dùng 12-14) =====
+     Tiếng được cất vào bộ nhớ trình duyệt bằng `createObjectURL` để nghe lại không sinh MP3 mới,
+     và DỌN SẠCH khi sang cuộc khác hay rời trang (`clearAudioCache`). Ba nấc cho máy Flask:
+
+     (1) chưa nghe lần nào → giữ lối cũ `player.src = /an?...`: MP3 chảy từng mảnh nên tiếng kêu sau
+         ~7 s, trong khi đợi tải xong cả tệp thì lời giải dài là hàng chục giây im lặng;
+     (2) nghe lại lần thứ hai → tải cả tệp một lần (máy đã giữ MP3 trong bộ nhớ, `tts_service.peek`,
+         nên không tổng hợp lại) rồi cất;
+     (3) từ lần thứ ba → phát thẳng tệp đã cất, không request nào.
+
+     Không tải ngầm ngay sau lần nghe đầu: mỗi lượt gọi `/an` đều ăn bộ đếm theo phút
+     (`help_service.allow("ps-tts:...")`), tự ý gọi thêm là đốt hạn mức của học sinh. Trang tĩnh thì
+     blob về từ cầu nối nên cất NGAY từ lần đầu. */
+  var AUDIO_CACHE_MAX = 20;
+  var audioCache = [];                 // [{key, url}] — `url` rỗng = mới nghe một lần, chưa có tệp
+
+  function audioKey(mid, text, voice) {
+    return (mid ? "m" + mid : String(text || "")) + "|" + (voice || "nu");
+  }
+
+  function audioFind(key) {
+    for (var i = 0; i < audioCache.length; i++) {
+      if (audioCache[i].key === key) return audioCache[i];
+    }
+    return null;
+  }
+
+  function audioPut(key, url) {
+    var hit = audioFind(key);
+    if (hit) {
+      if (hit.url && hit.url !== url) URL.revokeObjectURL(hit.url);
+      hit.url = url;
+      return hit;
+    }
+    while (audioCache.length >= AUDIO_CACHE_MAX) {
+      var old = audioCache.shift();
+      if (old.url) URL.revokeObjectURL(old.url);
+    }
+    audioCache.push({ key: key, url: url });
+    return audioCache[audioCache.length - 1];
+  }
+
+  /** Trả true khi tệp của đoạn này đang nằm trong bộ nhớ: phát lại, không gọi máy đọc. */
+  function audioReplay(entry) {
+    if (!entry || !entry.url) return false;
+    stopListen();
+    var el = audioElement();
+    el.onerror = null;
+    el.src = entry.url;
+    el.onplaying = function () { setBusy(false); };
+    setBusy(true);
+    var run = el.play();
+    if (run && run.catch) run.catch(function () { playUnblocked(el); });
+    return true;
+  }
+
+  /* Lần ĐẦU trên máy Flask: để thẻ <audio> tự lấy MP3 chảy từng mảnh — học sinh nghe thấy tiếng sau
+     ~7 s thay vì chờ tải xong cả tệp (lời giải 1.500 chữ tổng hợp ~90-130 s). Ghi lại là đoạn này đã
+     được nghe để lần sau tải tệp về cất. */
+  function streamSpeak(src) {
+    var el = audioElement();
+    el.src = src;
+    setBusy(true);
+    /* MP3 về từng mảnh nên `playing` nổ ra sớm hơn nhiều so với `canplaythrough`; bám theo nó để bỏ
+       dấu chờ đúng lúc tiếng bắt đầu kêu. `error` = máy chủ từ chối (hết mạng, hỏi nhanh quá). */
+    el.onplaying = function () { setBusy(false); };
+    el.onerror = function () {
+      setBusy(false);
+      chatNotice("Máy chưa tạo được tiếng đọc cho nội dung này. Hãy bấm nghe lại.", true);
+    };
+    var run = el.play();
+    if (run && run.catch) run.catch(function () { playUnblocked(el); });
+  }
+
+  /** Tải cả tệp về cất rồi phát từ tệp. `onmiss` chạy khi máy không trả tiếng (hết hạn mức, tiếng
+      hỏng giữa đường) — khi đó quay về lối chảy từng mảnh chứ không để khách chết im. */
+  function audioFetch(key, src, onmiss) {
+    setBusy(true);
+    fetch(src, { credentials: "same-origin" }).then(function (resp) {
+      if (!resp.ok || String(resp.headers.get("Content-Type") || "").indexOf("audio") < 0) return null;
+      return resp.blob();
+    }).then(function (blob) {
+      if (!blob) { onmiss(); return; }
+      audioReplay(audioPut(key, URL.createObjectURL(blob)));
+    }).catch(onmiss);
+  }
+
+  function clearAudioCache() {
+    audioCache.forEach(function (item) {
+      if (item.url) URL.revokeObjectURL(item.url);
+    });
+    audioCache = [];
+  }
+
+  /* Rời trang là hết phiên theo đúng nghĩa: bộ nhớ của trang bị vứt, nhưng vẫn gọi dọn tường minh
+     để không có tiếng nào của cuộc vừa qua sống sót trong chu kỳ sống của thẻ. `typeof` vì hai bộ
+     thử JS (`test_personal_study_actions_js`, `test_personal_study_paste_js`) dựng `window` giả
+     không có `addEventListener` — thiếu guard là cả hai chết ngay lúc nạp tệp. */
+  if (typeof window.addEventListener === "function") {
+    window.addEventListener("pagehide", clearAudioCache);
+  }
+
   /* Trang tĩnh trên Pages không có Flask để sinh MP3. Có cầu nối (`window.DEMO_AI_PROXY_URL`,
      cũng chính lối mà demo_ai.js dùng cho hỏi đáp) thì nhờ cầu nối đọc: nó trả đúng giọng
      Hoài My/Nam Minh như ứng dụng trên máy bạn. Không có cầu nối thì mới mượn giọng của trình
@@ -992,6 +1149,8 @@
   function speakViaBridge(text, voice) {
     var base = bridgeBase();
     if (!base || !text) return false;
+    var key = audioKey(0, text, voice);
+    if (audioReplay(audioFind(key))) return true;   // tệp của cuộc này đang nằm sẵn trong trình duyệt
     setBusy(true);
     fetch(base + "/api/tts", {
       method: "POST",
@@ -1010,10 +1169,10 @@
         speakBrowser(text, voice);
         return;
       }
-      player = player || new Audio();
-      var src = URL.createObjectURL(got.blob);
-      player.src = src;
-      player.onended = function () { URL.revokeObjectURL(src); };
+      /* Tệp vừa tải về là CỦA CUỘC này: cất lại thay vì vứt ngay khi nghe xong, để lần bấm sau
+         kêu tức thì. Dọn một lượt trong `clearAudioCache` khi sang cuộc khác hoặc rời trang. */
+      var el = audioElement();
+      el.src = audioPut(key, URL.createObjectURL(got.blob)).url;
       setBusy(false);
       /* Cầu nối có hai nguồn, và chúng KHÔNG giống nhau: giọng Google chỉ có MỘT tiếng Việt nên ô
          "Giọng đọc" mất tác dụng mà không báo. Im lặng phát thì khách tưởng hệ thống đổi giọng; nói
@@ -1022,13 +1181,9 @@
         chatNotice("Máy đọc của hệ thống đang bận: lượt này là giọng Google, không phân biệt nam/nữ.",
                    true);
       }
-      var run = player.play();
+      var run = el.play();
       if (run && run.catch) {
-        run.catch(function () {
-          setBusy(false);
-          chatNotice("Trình duyệt chặn phát tiếng. Hãy bấm vào nút " + String.fromCharCode(128266) +
-                     " một lần nữa.", true);
-        });
+        run.catch(function () { playUnblocked(el); });
       }
     }).catch(function () {
       setBusy(false);
@@ -1065,6 +1220,9 @@
     var text = listenText;
     if (modal) modal.hide();          // YÊU CẦU: chọn xong là hộp thoại đóng, tiếng lên luôn
     stopListen();
+    /* Mở khoá NGAY TẠI ĐÂY, lúc cú bấm còn hiệu lực: hai luồng dưới đều phát tiếng sau khi chờ
+       máy đọc (7-11 s), nên nếu để dành tới lúc MP3 về thì quyền phát đã hết hạn. */
+    unlockAudio();
     if (staticSite()) {
       if (speakViaBridge(text, voice)) return;
       speakBrowser(text, voice);
@@ -1074,24 +1232,16 @@
       chatNotice("Không nghe được nội dung này.", true);
       return;
     }
-    player = player || new Audio();
-    player.src = urls.speak + "?m=" + encodeURIComponent(mid) + "&g=" + encodeURIComponent(voice);
-    setBusy(true);
-    /* MP3 về từng mảnh nên `playing` nổ ra sớm hơn nhiều so với `canplaythrough`; bám theo nó để bỏ
-       dấu chờ đúng lúc tiếng bắt đầu kêu. `error` = máy chủ từ chối (hết mạng, hỏi nhanh quá). */
-    player.onplaying = function () { setBusy(false); };
-    player.onerror = function () {
-      setBusy(false);
-      chatNotice("Máy chưa tạo được tiếng đọc cho nội dung này. Hãy bấm nghe lại.", true);
-    };
-    var run = player.play();
-    if (run && run.catch) {
-      run.catch(function () {
-        setBusy(false);
-        chatNotice("Trình duyệt chặn phát tiếng. Hãy bấm vào nút " + String.fromCharCode(128266) +
-                   " một lần nữa.", true);
-      });
+    var src = urls.speak + "?m=" + encodeURIComponent(mid) + "&g=" + encodeURIComponent(voice);
+    var key = audioKey(mid, text, voice);
+    if (audioFind(key)) {
+      /* Lần nghe LẠI: một request tải cả tệp về rồi phát từ bộ nhớ — máy đã giữ MP3 này trong RAM
+         (`tts_service.peek`) nên không tổng hợp lại, và những lần sau nữa thì không gọi máy nữa. */
+      audioFetch(key, src, function () { streamSpeak(src); });
+      return;
     }
+    audioPut(key, null);              // đã nghe một lần: lần sau còn biết đường mà tải tệp về cất
+    streamSpeak(src);
   }
 
   document.addEventListener("click", function (event) {
@@ -1314,6 +1464,9 @@
      cả tệp giữ quy tắc không dựng HTML từ chữ. Lời gợi ý do máy chủ gửi về (`empty`), JS không
      tự dịch lại, nếu không hai màn hình sẽ nói hai câu khác nhau cho cùng một chế độ. */
   function resetLog(hint) {
+    /* Cuộc mới = phiên mới: mọi MP3 đã sinh trong cuộc vừa rồi bị rút khỏi bộ nhớ trình duyệt,
+       đúng yêu cầu 12-14 ("sau phiên làm việc thì xoá âm thầm"). */
+    clearAudioCache();
     if (!log) return;
     [].slice.call(log.querySelectorAll(".ps-msg")).forEach(function (node) { node.remove(); });
     var p = log.querySelector(".ps-empty");
@@ -1767,6 +1920,9 @@
      định dạng sẵn trong `/cuoc/<id>/mo`, JS không tự đoán format ngày giờ của máy chủ. */
   function renderHistory(list) {
     if (!log) return;
+    /* Mở một cuộc khác cũng là hết phiên của cuộc đang nghe (yêu cầu 12-14): tiếng của cuộc cũ
+       không được nằm lại trong bộ nhớ trình duyệt. */
+    clearAudioCache();
     [].slice.call(log.querySelectorAll(".ps-msg")).forEach(function (node) { node.remove(); });
     clearEmpty();
     var rows = list || [];
