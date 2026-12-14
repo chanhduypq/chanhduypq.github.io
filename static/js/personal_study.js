@@ -537,6 +537,7 @@
        clipboardInput — plugin đó còn lo ảnh kéo-thả mà trang này không đụng tới. */
     root.addEventListener("paste", function (event) {
       if (editor.isReadOnly || !event.clipboardData) return;
+      if (takePastedImage(event)) return;      // ảnh dán vào = một lượt đính kèm, không phải chữ
       var html = event.clipboardData.getData("text/html");
       /* Mã LaTeX gốc (nếu mảnh dán đến từ trang web có KaTeX/MathJax) thắng mọi đường khác; không
          có thì mới tới chữ thường: plain text, hoặc HTML làm phẳng — Word dán công thức thường
@@ -563,6 +564,7 @@
     el.__plainPasteBound = 1;
     el.addEventListener("paste", function (event) {
       if (!event.clipboardData) return;
+      if (takePastedImage(event)) return;      // dán ảnh chụp bài tập = gửi lên /dinh-kem
       var clean = texFromHtml(event.clipboardData.getData("text/html"));
       if (!clean) return;
       event.preventDefault();
@@ -617,6 +619,248 @@
     return true;
   }
 
+  /* ===== Đính kèm File/Tập tin cho MỘT lượt hỏi (yêu cầu 13-12) =====
+     Server đã đủ hai đầu từ lâu: `/dinh-kem` đọc tệp thành phiếu (ảnh → Tesseract, .docx/PDF
+     giữ công thức), `/hoi` nhận phiếu qua field `attach` rồi đặt khối chữ của tệp TRƯỚC câu hỏi
+     (`chat_attach`, `personal_chat.ask_prepare`). Thứ thiếu là đúng đoạn này: `input file` không
+     có listener nào, nên học sinh bấm "Đính kèm tập tin", chọn xong ảnh rồi... không thấy gì,
+     câu hỏi vẫn chỉ mang chữ — model đành trả lời "Do ảnh chưa được gửi" (defect 14-12). */
+  var ATTACH_READING = "Đang đọc File/Tập tin...";   // cùng chữ với chat_attach.READING
+  var ATTACH_BAD = "Không đọc được File/Tập tin này.";  // cùng chữ với ATTACH_BAD của route
+  var ATTACH_WAIT = "Máy đang đọc File/Tập tin, em gửi câu hỏi sau giây lát nhé.";
+  var ATTACH_DROP = "Thả File/Tập tin vào đây để đính kèm.";
+  var attachId = "";
+  /* Bản Pages không có Flask nên không có PHIẾU: thứ nhận được từ cầu nối là KHỐI CHỮ đã đọc
+     (`chat_attach.block()` dựng trên máy), đưa thẳng vào lượt hỏi. Máy thật thì để trống. */
+  var attachBlock = "";
+  var attachBusy = false;
+
+  /* Cầu nối Pages (`static/js/demo_ai.js`) có đọc tệp được không — kiểm từng nấc vì trang tĩnh chưa
+     trỏ `window.DEMO_AI_PROXY_URL`, hoặc Worker bản cũ chưa có `/api/attach`, thì phải rơi về lối
+     cũ thay vì bấm nút rồi im lặng. */
+  function attachViaBridge() {
+    return !!(window.DemoAI && window.DemoAI.online && window.DemoAI.online()
+              && window.DemoAI.attach);
+  }
+
+  /* Trang này có lối đọc tệp thật không. Trang tĩnh mà thiếu cầu nối (hoặc cầu nối bản cũ chưa có
+     `/api/attach`) thì TUYỆT ĐỐI đừng rơi về `urls.attach`: `/hoc-tap-ca-nhan/dinh-kem` trên Pages
+     chỉ là một liên kết 404, bấm vào mất tệp mà không có lời nào. */
+  function attachReady() {
+    if (attachViaBridge()) return true;
+    return !!urls.attach && !(box && box.getAttribute("data-demo-user") === "1");
+  }
+
+  /* Hàng "Đính kèm" vẽ khi trang có lối đọc tệp thật: máy thật (route `/dinh-kem`) hoặc Pages đã
+     nối cầu nối có `/api/attach`. Mọi hàm ở dưới phải sống được khi trang thiếu cả năm phần tử. */
+  function attachParts() {
+    var input = byId("ps-attach-file");
+    if (!input) return null;
+    return {
+      input: input,
+      label: byId("ps-attach-label"),
+      chip: byId("ps-attach-chip"),
+      clear: byId("ps-attach-clear"),
+      note: byId("ps-attach-note")
+    };
+  }
+
+  /** Vẽ lại chip + note. `state`: "busy" (đang đọc) | "ok" | "err" | "idle" (chưa chọn gì). */
+  function attachPaint(p, state, chipText, noteText) {
+    if (!p) return;
+    if (p.chip) {
+      p.chip.textContent = chipText || "";
+      p.chip.hidden = !chipText;
+      p.chip.classList.toggle("is-busy", state === "busy");
+      p.chip.classList.toggle("is-err", state === "err");
+    }
+    if (p.clear) p.clear.hidden = !chipText || state === "busy";
+    if (p.note) {
+      p.note.textContent = noteText || "";
+      p.note.hidden = !noteText;
+    }
+    /* Đang đọc thì khoá nhãn lại: OCR vài trang mất hàng chục giây, chọn file đè giữa lúc đó là
+       hai lượt đọc tranh nhau một chip. */
+    if (p.label) p.label.classList.toggle("is-off", state === "busy");
+  }
+
+  function attachReset() {
+    attachId = "";
+    attachBlock = "";
+    attachBusy = false;
+    var p = attachParts();
+    if (p && p.input) p.input.value = "";
+    attachPaint(p, "idle", "", "");
+  }
+
+  /** Vẽ kết quả đọc tệp lên hàng đính kèm — dùng chung cho cả phiếu máy lẫn khối chữ Pages. */
+  function attachDone(p, name, ok, note, tip, message) {
+    attachBusy = false;
+    if (!ok) {
+      attachPaint(p, "err", name + " · không đọc được", message || ATTACH_BAD);
+      return;
+    }
+    /* `note` (đọc được mấy trang, có soi hình không) và `tip` (ảnh chụp có thể sót phân số
+       chồng) là chữ server viết — JS chỉ nối, không tự dịch. */
+    attachPaint(p, "ok", name, [note, tip].filter(Boolean).join(" "));
+  }
+
+  /**
+   * Gửi tệp lên `/dinh-kem`, giữ lại `attach_id` cho lượt hỏi. `hint` = chính chữ học sinh đang
+   * gõ: mọi bộ đọc hình vẽ tự mở theo từ khoá, mà ảnh chụp biểu đồ thì trong ảnh không có chữ
+   * "biểu đồ" nào — thiếu hint là bộ đọc cột nằm im (đo 13-12).
+   */
+  function attachUpload(p, file) {
+    if (!file) return;
+    var bridge = attachViaBridge();
+    if (!attachReady()) return;
+    attachBusy = true;
+    attachId = "";
+    attachBlock = "";
+    var name = file.name || "Tập tin";
+    attachPaint(p, "busy", name + " · đang đọc", ATTACH_READING);
+    var hint = questionText(byId("ps-chat-text")) || "";
+
+    if (bridge) {
+      /* Trang tĩnh: cầu nối chịu luôn chuyện đăng nhập và cỡ tệp, nên JS chỉ việc vẽ kết quả.
+         Không gửi `csrf_token` ở đây — Pages không có Flask để mà kiểm, và Worker không có route
+         `/dinh-kem`. */
+      window.DemoAI.attach(file, hint, function (data) {
+        data = data || {};
+        if (!data.ok || !data.block) {
+          attachDone(p, name, false, "", "", data.detail || data.message || data.error);
+          return;
+        }
+        attachBlock = data.block;
+        attachDone(p, name, true, data.note, data.tip);
+      }, function (code) {
+        attachDone(p, name, false, "", "", code === "offline" || code === "network"
+                   ? ATTACH_BAD : (code || ATTACH_BAD));
+      });
+      return;
+    }
+
+    var form = new FormData();
+    form.append("csrf_token", csrf());
+    form.append("file", file);
+    form.append("text", hint);
+    fetch(urls.attach, {
+      method: "POST", body: form, credentials: "same-origin",
+      headers: { "X-CSRF-Token": csrf() }
+    }).then(function (resp) {
+      return resp.json().catch(function () { return {}; });
+    }).then(function (data) {
+      if (!data || !data.ok || !data.attach_id) {
+        attachDone(p, name, false, "", "", (data && (data.message || data.error)));
+        return;
+      }
+      attachId = data.attach_id;
+      attachDone(p, name, true, data.note, data.tip);
+    }).catch(function () {
+      attachBusy = false;
+      attachPaint(p, "err", name + " · không gửi được", ATTACH_BAD);
+    });
+  }
+
+  /**
+   * Đang đọc tệp mà gửi câu hỏi thì PHIẾU CHƯA TỒN TẠI: lượt hỏi không mang phiếu, model lại trả
+   * "Do ảnh chưa được gửi" — đúng kịch bản học sinh chọn ảnh xong gõ câu hỏi nhanh hơn OCR kịp
+   * đọc (defect 14-12). Giữ lượt hỏi lại, nói ngay trên hàng đính kèm, chữ vẫn nằm nguyên trong ô.
+   */
+  function attachHold() {
+    if (!attachBusy) return false;
+    var p = attachParts();
+    if (p && p.note) { p.note.textContent = ATTACH_WAIT; p.note.hidden = false; }
+    return true;
+  }
+
+  /**
+   * Ảnh nằm trong mảnh dán (Ctrl+V sau khi chụp bằng Zot/Print Screen, hoặc kéo file ảnh vào ô):
+   * clipboard chỉ cho ra MỘT `File`, mà `/dinh-kem` nhận đúng loại đó — nên ảnh dán đi cùng một
+   * đường với nút "Đính kèm tập tin". `getAsFile()` là lối duy nhất lấy được tệp của mục dán.
+   */
+  function pasteImage(event) {
+    var cd = event && event.clipboardData;
+    if (!cd) return null;
+    var file = (cd.files && cd.files.length) ? cd.files[0] : null;
+    if (!file && cd.items) {
+      for (var i = 0; i < cd.items.length; i++) {
+        var it = cd.items[i];
+        if (it && it.kind === "file" && /^image\//i.test(it.type || "")) {
+          file = it.getAsFile ? it.getAsFile() : null;
+          if (file) break;
+        }
+      }
+    }
+    return file && /^image\//i.test(file.type || "") ? file : null;
+  }
+
+  /**
+   * Dán ảnh THÌ KHÔNG cho trình soạn thảo nhúng ảnh: CKEditor có thể cắm nguyên chuỗi
+   * `data:image/png;base64,` dài hàng trăm kB vào câu hỏi — câu hỏi thành rác mà máy vẫn không đọc
+   * ra ảnh. Trả `true` khi mảnh dán là ảnh (đã chặn), kể cả khi trang không có chỗ chứa.
+   */
+  function takePastedImage(event) {
+    var file = pasteImage(event);
+    if (!file) return false;
+    var p = attachParts();
+    /* Trang không có lối đọc tệp thì trả `false` để mẩu dán đi tiếp đường cũ: nuốt ảnh xuống mà
+       không gửi đi đâu cả là cách im lặng nhất để làm học sinh mất bài. */
+    if (!p || !attachReady()) return false;
+    if (event.preventDefault) event.preventDefault();
+    attachUpload(p, file);
+    return true;
+  }
+
+  /** Mảnh kéo có phải TỆP không (`types` là danh sách đọc được, `files` thì không). Kéo chữ chọn
+      vụng cũng nổ dragover, nên phải dò cờ "Files" rồi mới can thiệp. */
+  function dropFiles(event) {
+    var dt = event && event.dataTransfer;
+    if (!dt || !dt.types) return null;
+    for (var i = 0; i < dt.types.length; i++) {
+      if (dt.types[i] === "Files") return dt;
+    }
+    return null;
+  }
+
+  function bindAttach() {
+    var p = attachParts();
+    if (!p) return false;
+    p.input.addEventListener("change", function () {
+      if (attachBusy) return;
+      var file = p.input.files && p.input.files[0];
+      if (!file) { attachReset(); return; }
+      attachUpload(p, file);
+    });
+    if (p.clear) p.clear.addEventListener("click", attachReset);
+    /* Kéo-thả tệp vào khung gõ = đúng đường nút "Đính kèm tập tin". Thiếu lối này thì học sinh thả
+       ảnh xuống, trình duyệt chỉ mở ảnh đó ra xem, còn hệ thống không hề biết (defect 14-12). */
+    var zone = byId("ps-chat-form") || byId("ps-chat-main");
+    if (zone) {
+      zone.addEventListener("dragover", function (event) {
+        if (!dropFiles(event) || attachBusy || !attachReady()) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+        if (p.note) { p.note.textContent = ATTACH_DROP; p.note.hidden = false; }
+      });
+      zone.addEventListener("dragleave", function (event) {
+        if (!dropFiles(event) || attachBusy) return;
+        event.preventDefault();
+        if (p.note) { p.note.textContent = ""; p.note.hidden = true; }
+      });
+      zone.addEventListener("drop", function (event) {
+        var dt = dropFiles(event);
+        if (!dt || !attachReady()) return;
+        event.preventDefault();
+        var file = dt.files && dt.files[0];
+        if (!file) return;
+        if (attachBusy) return;
+        attachUpload(p, file);
+      });
+    }
+    return true;
+  }
+
   function send(event) {
     if (event && event.preventDefault) event.preventDefault();
     var area = byId("ps-chat-text");
@@ -642,6 +886,7 @@
       return;
     }
 
+    if (attachHold()) return;      // ảnh chưa đọc xong thì đừng gửi một lượt thiếu phiếu
     clearEmpty();
     var mine = bubble("user", text, false);
     log.appendChild(mine);
@@ -658,7 +903,13 @@
     log.appendChild(pending);
     scrollDown();
 
-    postAsk({ text: text }, pending, mine, function () {
+    var asking = { text: text };
+    /* Phiếu còn đó sau lượt gửi: học sinh hỏi tiếp "câu 3 thì sao" vẫn dùng lại tệp đã đọc
+       (server giữ phiếu 30 phút), không phải chờ OCR lần nữa. */
+    if (attachId) asking.attach = attachId;
+    /* Bản Pages: khối chữ đọc được đi theo lượt này (cầu nối không có kho phiếu). */
+    if (attachBlock) asking.attach_block = attachBlock;
+    postAsk(asking, pending, mine, function () {
       if (btnSend) btnSend.disabled = false;
       setChatLocked(false);
       chatGrow(area);
@@ -695,7 +946,7 @@
      TÊN hàm là `bridgeAsk` chứ không phải `demoAsk`: `demoAsk(text)` ở trên là kênh Góp ý của bản
      Pages, và trong JS hàm khai báo SAU cùng tên sẽ ăn hàm khai báo TRƯỚC — đặt trùng thì kênh
      Góp ý biến mất mà không trang nào báo. */
-  function bridgeAsk(question, pending, restore) {
+  function bridgeAsk(question, pending, restore, fileBlock) {
     var target = pending && pending.querySelector(".ps-bubble");
     if (!target) {
       if (restore) restore();
@@ -722,7 +973,7 @@
       target.textContent = detail || "Máy chưa trả lời được. Bạn thử lại sau nhé.";
       mathIn(target);
       if (restore) restore();
-    });
+    }, fileBlock || "");
   }
 
   /* MỘT lượt tới /hoi rồi điền bóng nói chờ. Ô gõ và hộp thoại bước giải đi chung lối này:
@@ -735,7 +986,7 @@
     if (window.DemoAI && window.DemoAI.online()) {
       var asked = payload.text || (payload.step && payload.step.text) || "";
       if (asked) {
-        bridgeAsk(asked, pending, restore);
+        bridgeAsk(asked, pending, restore, payload.attach_block || "");
       } else {
         var only = pending && pending.querySelector(".ps-bubble");
         if (only) {
@@ -878,6 +1129,7 @@
 
   function askAboutStep(action, text) {
     if (!box || !log || !text) return;
+    if (attachHold()) return;                   // chưa đọc xong tệp thì chưa có phiếu để hỏi về bước
     var demoText = demoNote();
     clearEmpty();
     if (demoText) {
@@ -891,7 +1143,10 @@
     pending.querySelector(".ps-bubble").classList.add("text-muted");
     log.appendChild(pending);
     scrollDown();
-    postAsk({ step: { action: action, text: text } }, pending, mine, null);
+    var asking = { step: { action: action, text: text } };
+    if (attachId) asking.attach = attachId;      // "giải thích kỹ hơn bước 2" về đúng tệp vừa đưa
+    if (attachBlock) asking.attach_block = attachBlock;
+    postAsk(asking, pending, mine, null);
   }
 
   document.addEventListener("click", function (event) {
@@ -1465,8 +1720,10 @@
      tự dịch lại, nếu không hai màn hình sẽ nói hai câu khác nhau cho cùng một chế độ. */
   function resetLog(hint) {
     /* Cuộc mới = phiên mới: mọi MP3 đã sinh trong cuộc vừa rồi bị rút khỏi bộ nhớ trình duyệt,
-       đúng yêu cầu 12-14 ("sau phiên làm việc thì xoá âm thầm"). */
+       đúng yêu cầu 12-14 ("sau phiên làm việc thì xoá âm thầm"). Tệp đính kèm cũng thuộc cuộc vừa
+       rồi — để lại thì câu hỏi đầu của cuộc mới mang theo bài của cuộc cũ. */
     clearAudioCache();
+    attachReset();
     if (!log) return;
     [].slice.call(log.querySelectorAll(".ps-msg")).forEach(function (node) { node.remove(); });
     var p = log.querySelector(".ps-empty");
@@ -1923,6 +2180,7 @@
     /* Mở một cuộc khác cũng là hết phiên của cuộc đang nghe (yêu cầu 12-14): tiếng của cuộc cũ
        không được nằm lại trong bộ nhớ trình duyệt. */
     clearAudioCache();
+    attachReset();          // phiếu đính kèm của cuộc cũ không đi theo cuộc mới
     [].slice.call(log.querySelectorAll(".ps-msg")).forEach(function (node) { node.remove(); });
     clearEmpty();
     var rows = list || [];
@@ -2066,6 +2324,7 @@
     if (chatForm) chatForm.addEventListener("submit", send);
     bindQuickBox();
     bindBoxRules();
+    bindAttach();
     bindChatActions();
     bindHistory();
     restoreDemoChat();      // bản Pages: mở lại đúng cuộc đã nói trên máy này (không có máy chủ)

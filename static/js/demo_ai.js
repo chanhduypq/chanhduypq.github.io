@@ -13,6 +13,10 @@
   // Hai trần dưới đây chỉ là chữ số giữ chỗ: khi `/ai-prompts.json` về thì lấy số CỦA MÁY CHỦ,
   // để trang web cắt lịch sử đúng như ứng dụng cắt thay vì hai bên mỗi nơi một kiểu.
   var MAX_HISTORY = 6, MAX_HISTORY_CHARS = 400;
+  // Trần độ dài khối chữ đọc từ tệp. `chat_attach.MAX_CHARS` = 5200 KÈM phần lời dẫn và tên tệp mà
+  // `block()` dán đầu khối, nên chèn trần ở đây để không cắt mất dòng chốt "=== HẾT NỘI DUNG FILE ==="
+  // giữa chừng.
+  var MAX_ATTACH_BLOCK = 6000;
   var prompts = null, promptsFailed = false;
   var history = [];
 
@@ -57,7 +61,31 @@
     }).catch(function () { promptsFailed = true; done(null); });
   }
 
-  function ask(question, onDelta, onDone, onError) {
+  /* Đính kèm File/Tập tin trên trang tĩnh: Pages không có Flask nên không có `/dinh-kem`. Lời gọi
+     này đưa tệp sang Worker (`/api/attach`), Worker đẩy tiếp về máy của hệ thống — nơi `Tesseract`
+     và bộ đọc docx/PDF thật sự tồn tại. Trả về `block` là khối ngữ cảnh do `chat_attach.block()` dựng
+     trên máy, ĐÚNG chữ mà ứng dụng dùng, nên trang web không tự dịch và cũng không tự bày luật. */
+  function attach(file, hint, onDone, onError) {
+    if (!base()) { onError("offline"); return; }
+    var form = new FormData();
+    form.append("file", file, (file && file.name) || "Tệp");
+    if (hint) form.append("text", String(hint).slice(0, 600));
+    fetch(base() + "/api/attach", {
+      method: "POST",
+      headers: authHeader() || {},
+      body: form
+    }).then(function (resp) {
+      return resp.json().catch(function () { return {}; }).then(function (data) {
+        data = data || {};
+        data.http = resp.status;
+        if (!resp.ok && needLogin(data, onError)) return null;
+        onDone(data);
+        return null;
+      });
+    }).catch(function () { onError("network"); });
+  }
+
+  function ask(question, onDelta, onDone, onError, attachBlock) {
     if (!base()) { onError("offline"); return; }
     loadPrompts(function (p) {
       if (!p) { onError("no_prompt_file"); return; }
@@ -68,6 +96,12 @@
       messages = messages.concat(history.slice(-capCount).map(function (item) {
         return { role: item.role, content: clip(item.content, capChars) };
       }));
+      /* Khối chữ đọc từ tệp đứng RIÊNG MỘT LƯỢT, ngay trước câu hỏi — cùng chỗ với bản máy
+         (`personal_chat.ask_prepare` đặt `chat_attach.block()` TRƯỚC câu hỏi). Không dán vào câu hỏi
+         vì `capAsk` cắt đuôi đúng phần học sinh vừa gõ, còn phần của tệp thì đi trọn. */
+      if (attachBlock) {
+        messages.push({ role: "system", content: String(attachBlock).slice(0, MAX_ATTACH_BLOCK) });
+      }
       messages.push({ role: "user", content: String(question || "").slice(0, capAsk) });
       var text = "";
       fetch(base() + "/api/chat", {
@@ -119,6 +153,9 @@
     /* Trang web tĩnh chỉ đi được luồng hỏi đáp tự do; các ô cần dữ liệu trong cơ sở dữ liệu
        (gợi ý kí hiệu, sinh đề) vẫn do window.DEMO_AI_MESSAGE chặn, nói thật hơn là trả lời lệch. */
     ask: ask,
+    /* Đọc tệp đính kèm qua cầu nối (Worker → máy của hệ thống). Trang tĩnh không có Flask nên đây
+       là lối DUY NHẤT đưa được ảnh bài tập vào lời dẫn của model. */
+    attach: attach,
     reset: reset
   };
 })();
