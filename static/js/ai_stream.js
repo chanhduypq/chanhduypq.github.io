@@ -172,9 +172,15 @@
        (tests/test_ai_stream.py) chạy tệp này trong node với DOM giả thì fetch giả phải cắm được
        vào — gọi trần là node lấy fetch THẬT của mình, mọi ca đều sai mà không ai biết. */
     if (useBridge) {
+      /* Điều luật 14-12 bản trang tĩnh: Worker chặn `/api/chat` khi không có phiên demo, nên phải
+         gửi kèm token mà `static/js/auth_modal.js` giữ trong `localStorage`. Đọc lúc gửi chứ không
+         đọc lúc nạp: thứ tự hai tệp script không ai bảo đảm. */
+      var demoHeaders = { 'Content-Type': 'application/json' };
+      var session = global.authStatic && global.authStatic.read ? global.authStatic.read() : null;
+      if (session && session.token) demoHeaders.Authorization = 'Bearer ' + session.token;
       init = global.fetch(demo + '/api/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: demoHeaders,
         body: JSON.stringify({ messages: opts.messages, stream: true }),
         signal: controller ? controller.signal : undefined
       });
@@ -198,7 +204,13 @@
     init.then(function (resp) {
       if (!resp.ok) {
         return resp.json().catch(function () { return {}; }).then(function (data) {
-          fail(data.message || data.error || 'Máy trả lời lỗi (' + resp.status + ').');
+          /* 401 của cả hai nửa cổng: HTTP (cầu nối Pages chặn khách chưa đăng nhập) lẫn mẩu tin
+             cuối luồng (`settle` xử ở trên). Không mở popup ở đây thì học sinh chỉ thấy chữ lỗi. */
+          if (data && data.error === 'login_required' && data.redirect &&
+              typeof global.authModalOpen === 'function') {
+            global.authModalOpen(data.redirect, 'Đăng nhập');
+          }
+          fail(data.message || data.detail || data.error || 'Máy trả lời lỗi (' + resp.status + ').');
           return null;
         });
       }

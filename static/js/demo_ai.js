@@ -25,6 +25,24 @@
     return (window.DEMO_AI_PROXY_URL || "").replace(/\/+$/, "");
   }
 
+  /* Token của tài khoản demo nằm trong `localStorage` (xem static/js/auth_modal.js: `authStatic`),
+     còn Worker từ chối `/api/chat` khi không có phiên — điều luật 14-12 bản trang tĩnh. Đọc lúc
+     GỬI chứ không đọc lúc nạp tệp: thứ tự hai script không ai bảo đảm. */
+  function authHeader() {
+    var session = window.authStatic && window.authStatic.read ? window.authStatic.read() : null;
+    return session && session.token ? { Authorization: "Bearer " + session.token } : null;
+  }
+
+  /* Hết phiên (hoặc chưa đăng nhập): mở popup đăng nhập ngay tại trang đang đứng rồi trả lời
+     bằng chữ của server. Thiếu bước này thì học sinh chỉ thấy một ô chữ lạ mà không có lối tới
+     form đăng ký, tức là cổng chặn đúng nhưng UX sai. */
+  function needLogin(data, onError) {
+    if (!data || data.error !== "login_required" || !data.redirect) return false;
+    if (window.authModalOpen) window.authModalOpen(data.redirect, "Đăng nhập");
+    onError(data.error, data.detail || "Bạn hãy đăng nhập để tiếp tục hỏi đáp.");
+    return true;
+  }
+
   /* System prompt lấy từ tệp do bộ xuất trang viết ra (`tools/export_static_site.py`), tức ĐÚNG chữ
      mà `modules/hoc_tap_ca_nhan/services/personal_chat.py` đang dùng. Viết lại lời dẫn trong JS thì
      hai bản lệch nhau từng ngày, và luật ký hiệu sách giáo khoa mất hiệu lực trên trang web. */
@@ -54,11 +72,12 @@
       var text = "";
       fetch(base() + "/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: Object.assign({ "Content-Type": "application/json" }, authHeader() || {}),
         body: JSON.stringify({ messages: messages, stream: true })
       }).then(function (resp) {
         if (!resp.ok) {
           return resp.json().catch(function () { return {}; }).then(function (data) {
+            if (needLogin(data, onError)) return null;
             onError(data.error || "http_" + resp.status, data.detail);
             return null;
           });
