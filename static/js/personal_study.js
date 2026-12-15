@@ -939,14 +939,17 @@
   }
 
   /* Trang web tĩnh hỏi thẳng cầu nối AI (`static/js/demo_ai.js`) thay vì POST `/hoi`: Pages không
-     có máy chủ Flask, còn cầu nối thì chỉ nói chuyện tự do — không cất lịch sử, không gắn link
-     từng bước. Vì vậy lời dẫn lấy từ `ai-prompts.json` (bộ xuất trang chép nguyên chữ của
+     có máy chủ Flask, còn cầu nối thì chỉ nói chuyện tự do — KHÔNG cất lịch sử vào DB, nên hai thứ
+     máy làm giúp thì trang tự làm: link từng bước dựng bằng `DemoAI.splitSteps` (luật cắt chép từ
+     `personal_chat.split_steps`, đưa sang trang qua `ai-prompts.json`) và mỗi lượt hỏi-đáp ghi vào
+     kênh Drive (`DemoUser.sync`) để DB của máy có đoạn chuyện trò đó.
+     Lời dẫn lấy từ `ai-prompts.json` (bộ xuất trang chép nguyên chữ của
      `personal_chat.SYSTEM_TUTOR`), chữ dẫn trên trang web và trong ứng dụng là MỘT bản.
      `restore` bắt buộc gọi ở MỌI nhánh thoát: nó là chỗ mở khoá ô gõ.
      TÊN hàm là `bridgeAsk` chứ không phải `demoAsk`: `demoAsk(text)` ở trên là kênh Góp ý của bản
      Pages, và trong JS hàm khai báo SAU cùng tên sẽ ăn hàm khai báo TRƯỚC — đặt trùng thì kênh
      Góp ý biến mất mà không trang nào báo. */
-  function bridgeAsk(question, pending, restore, fileBlock) {
+  function bridgeAsk(question, pending, restore, fileBlock, intent) {
     var target = pending && pending.querySelector(".ps-bubble");
     if (!target) {
       if (restore) restore();
@@ -961,11 +964,16 @@
       mathIn(target);
       scrollDown();
     }, function (full) {
-      recordTurn("bot", stripFigureFence(full));
+      var clean = stripFigureFence(full);
+      recordTurn("bot", clean);
       /* Chữ thật vừa dứt điểm: bóng nói chờ trở thành nội dung nghe được, nên phải cập nhật cả bản
          chữ (`_psText`) lẫn nút 🔊 — KaTeX đã thay text node nên đọc từ màn hình không còn đúng. */
-      pending._psText = stripFigureFence(full);
+      pending._psText = clean;
       mountListen(pending, 0);
+      /* Link bước nối vào CUỐI, sau lượt KaTeX của bóng nói: `appendSteps` tự typeset nhãn của nó
+         và im lặng khi lời chỉ có một dòng (đúng luật `MIN_STEPS` của máy). */
+      appendSteps(pending, window.DemoAI.splitSteps ? window.DemoAI.splitSteps(clean) : []);
+      syncBridgeTurn(question, clean);
       var stamp = pending.querySelector(".ps-time");
       if (stamp && !full) stamp.textContent = nowText();
       if (restore) restore();
@@ -973,7 +981,20 @@
       target.textContent = detail || "Máy chưa trả lời được. Bạn thử lại sau nhé.";
       mathIn(target);
       if (restore) restore();
-    }, fileBlock || "");
+    }, fileBlock || "", intent || "");
+  }
+
+  /* Mỗi lượt hỏi-đáp trên Pages phải về được tới DB của máy: khách không có Flask để ghi, nên
+     lượt này đi theo kênh Góp ý (Apps Script → tệp `demo_<IP>.json` trên Drive →
+     `services/demo_sync.py` → bảng `demo_activities`). Nhãn riêng ("Chat AI …") để dòng ĐÃ CÓ LỜI
+     không rơi vào hàng đợi tự trả lời của `demo_sync` — máy đã trả lời rồi, gửi lại là hai lời. */
+  function syncBridgeTurn(question, answer) {
+    if (!window.DemoUser || typeof window.DemoUser.sync !== "function") return;
+    try {
+      window.DemoUser.sync(question, answer);
+    } catch (e) {
+      /* Mất một dòng thống kê không được làm hỏng cuộc trò chuyện đang hiển thị. */
+    }
   }
 
   /* MỘT lượt tới /hoi rồi điền bóng nói chờ. Ô gõ và hộp thoại bước giải đi chung lối này:
@@ -984,9 +1005,24 @@
     /* Có cầu nối AI thì đi cầu nối; trang tĩnh chưa nối (thiếu window.DEMO_AI_PROXY_URL) thì rơi
        xuống lối cũ để `AIWait` còn nói đúng sự thật. */
     if (window.DemoAI && window.DemoAI.online()) {
-      var asked = payload.text || (payload.step && payload.step.text) || "";
+      /* Trang tĩnh không có server soạn câu hỏi: khuôn chữ lấy từ `step_ask` trong
+         `ai-prompts.json`, tức nguyên văn `personal_chat.step_question()` — cùng chữ với lịch sử
+         trên máy, không phải bản chép tay lần thứ hai. */
+      var intent = payload.step ? payload.step.action : "";
+      var asked = payload.text || "";
+      if (!asked && payload.step) {
+        asked = window.DemoAI.stepQuestion
+          ? window.DemoAI.stepQuestion(intent, payload.step.text) : (payload.step.text || "");
+      }
       if (asked) {
-        bridgeAsk(asked, pending, restore, payload.attach_block || "");
+        /* Bản máy thì server trả lại `question` để thay dấu "…" (khung của `askAboutStep`); cầu nối
+           không có bước đó, nên trang tự điền câu hỏi system vừa soạn — thiếu thì học sinh thấy một
+           bóng nói của CHÍNH mình chỉ chứa ba dấu chấm. */
+        if (mine && mine.querySelector) {
+          var who = mine.querySelector(".ps-bubble");
+          if (who) { who.textContent = asked; mathIn(who); }
+        }
+        bridgeAsk(asked, pending, restore, payload.attach_block || "", intent);
       } else {
         var only = pending && pending.querySelector(".ps-bubble");
         if (only) {
@@ -1130,7 +1166,12 @@
   function askAboutStep(action, text) {
     if (!box || !log || !text) return;
     if (attachHold()) return;                   // chưa đọc xong tệp thì chưa có phiếu để hỏi về bước
-    var demoText = demoNote();
+    /* Cầu nối sống thì KHÔNG còn là bản "chưa phát hành": `DEMO_AI_MESSAGE` vẫn được châm vào mọi
+       trang xuất nên `demoNote()` luôn có chữ. `send()` đã trừ trường hợp này từ 12-12, còn
+       `askAboutStep()` thì chưa — vì vậy bấm link bước trên Pages chỉ nhận lời báo chưa nối, tức
+       là_link có hiện ra mà bấm cũng vô nghĩa (defect 15-12). */
+    var bridge = !!(window.DemoAI && window.DemoAI.online());
+    var demoText = bridge ? "" : demoNote();
     clearEmpty();
     if (demoText) {
       log.appendChild(bubble("bot", demoText, false));

@@ -85,14 +85,17 @@
     }).catch(function () { onError("network"); });
   }
 
-  function ask(question, onDelta, onDone, onError, attachBlock) {
+  function ask(question, onDelta, onDone, onError, attachBlock, intent) {
     if (!base()) { onError("offline"); return; }
     loadPrompts(function (p) {
       if (!p) { onError("no_prompt_file"); return; }
       var capCount = parseInt(p.max_history, 10) || MAX_HISTORY;
       var capChars = parseInt(p.max_history_chars, 10) || MAX_HISTORY_CHARS;
       var capAsk = parseInt(p.max_question, 10) || 600;
-      var messages = [{ role: "system", content: p.system_tutor }];
+      /* Lượt hỏi TIẾP MỘT bước dùng lời dẫn riêng của máy (`system_for`): giảng kỹ hơn hay ra bài
+         tập là hai việc khác nhau, gộp chung một lời dẫn thì model lẫn (đòi bài tập lại được giảng). */
+      var system = (p.system_step && intent && p.system_step[intent]) || p.system_tutor;
+      var messages = [{ role: "system", content: system }];
       messages = messages.concat(history.slice(-capCount).map(function (item) {
         return { role: item.role, content: clip(item.content, capChars) };
       }));
@@ -148,6 +151,147 @@
 
   function reset() { history = []; }
 
+  /* ===== LUẬT TÁCH BƯỚC cho trang tĩnh =====
+     Máy cắt lời giải thành từng bước trong `personal_chat.split_steps` để route /hoi trả `steps`,
+     còn `personal_study.js` dựng link "Bước 1 · …". Trang tĩnh không có Python nên phải cắt ở đây
+     — nhưng cắt THEO LUẬT CỦA MÁY: bốn con số trần, hai nhãn "Bước"/"Ý" và cả bốn regex đều lấy từ
+     `ai-prompts.json` (`tools/export_static_site.py:export_ai_prompts` chép nguyên hằng số), nên
+     sửa luật trong Python là trang web đổi theo, không có bản thứ hai để quên sửa. Tests so kết quả
+     hai bên trên cùng mẫu thật. */
+  var lawCache = null;
+
+  function law() {
+    if (lawCache) return lawCache;
+    var raw = prompts && prompts.step_law;
+    if (!raw || !raw.mark) return null;
+    try {
+      lawCache = {
+        minSteps: parseInt(raw.min_steps, 10) || 2,
+        maxSteps: parseInt(raw.max_steps, 10) || 12,
+        minChars: parseInt(raw.min_step_chars, 10) || 12,
+        maxChars: parseInt(raw.max_step_chars, 10) || 400,
+        labelChars: parseInt(raw.label_chars, 10) || 46,
+        bai: String(raw.prefix_bai || "Bước"),
+        ly: String(raw.prefix_ly || "Ý"),
+        mark: new RegExp(raw.mark, "i"),        // Python dùng re.IGNORECASE cho hai mẫu này
+        evidence: new RegExp(raw.evidence),
+        invite: new RegExp(raw.invite, "i"),
+        math: new RegExp(raw.math_span)
+      };
+    } catch (err) {
+      lawCache = null;                          // luật đọc hỏng -> trang vẫn chạy, chỉ mất link
+    }
+    return lawCache;
+  }
+
+  /* Python dùng `str.title()` cho nhãn model tự viết ("bước" -> "Bước"). Nhóm bắt được luôn là MỘT
+     chữ nên bậc đầu + hạ các chữ sau cho cùng kết quả, khỏi đem luật title() của Python sang JS. */
+  function titleWord(value) {
+    var t = String(value || "").trim();
+    return t ? t.charAt(0).toUpperCase() + t.slice(1).toLowerCase() : "";
+  }
+
+  function clipTail(text, limit) {
+    var t = String(text || "").trim();
+    return t.length > limit ? t.slice(0, limit).replace(/\s+$/, "") + "…" : t;
+  }
+
+  /* Dòng chỉ MỜI hỏi tiếp ("Em có thể hỏi thêm về …") không phải một bước, kể cả khi model che mất
+     neo đầu dòng bằng nhãn "Bước 2." — cùng cách thử với `_la_dong_moi`: bóc dấu mục rồi mới so. */
+  function isInviteLine(L, line) {
+    var ln = String(line || "").trim();
+    var m = ln.match(L.mark);
+    var body = (m && m[2] ? m[2] : ln).trim();
+    return L.invite.test(body);
+  }
+
+  /* Một công thức `$...$` là MỘT token: nhãn bước cắt theo ranh giới token để không chẻ đôi công
+     thức (KaTeX hết render, học sinh thấy hộp đỏ — lỗi ký hiệu user báo 08-12). */
+  function mathTokens(L, flat) {
+    var out = [], pos = 0, hit;
+    var scan = new RegExp(L.math.source, "g");
+    function words(chunk) {
+      var parts = String(chunk || "").split(" ");
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i]) out.push(parts[i]);
+      }
+    }
+    while ((hit = scan.exec(flat))) {
+      words(flat.slice(pos, hit.index));
+      out.push(hit[0]);
+      pos = hit.index + hit[0].length;
+    }
+    words(flat.slice(pos));
+    return out;
+  }
+
+  function stepLabel(L, body) {
+    var flat = String(body || "").replace(/\s+/g, " ").trim();
+    if (flat.length <= L.labelChars) return flat;
+    var toks = mathTokens(L, flat), out = [], used = 0;
+    for (var i = 0; i < toks.length; i++) {
+      if (out.length && used + toks[i].length + 1 > L.labelChars) break;
+      used += toks[i].length + (out.length ? 1 : 0);
+      out.push(toks[i]);
+    }
+    var label = out.join(" ");
+    return label.length < flat.length ? label + "…" : label;
+  }
+
+  /** Lời model -> [{n, text, label, prefix}]; lời một dòng hoặc toàn chữ mời thì []. */
+  function splitSteps(answer) {
+    var L = law();
+    var text = String(answer || "").trim();
+    if (!L || !text) return [];
+    var lines = [];
+    text.split(/\r?\n/).forEach(function (line) {
+      var ln = line.trim();
+      if (ln) lines.push(ln);
+    });
+    var found = [];
+    lines.forEach(function (ln) {
+      var m = ln.match(L.mark);
+      if (!m) return;
+      var body = String(m[2] || "").trim();
+      if (body.length < L.minChars) return;
+      if (isInviteLine(L, ln)) return;
+      found.push([titleWord(m[1]), body]);
+    });
+    // Lối dự phòng: model viết trần không đánh số thì lấy dòng mang bằng chứng Toán (số, dấu so
+    // sánh, \frac) — cùng điều kiện với nhánh `if len(found) < MIN_STEPS` bên Python.
+    if (found.length < L.minSteps) {
+      found = [];
+      lines.forEach(function (ln) {
+        if (ln.length >= L.minChars && L.evidence.test(ln) && !isInviteLine(L, ln)) {
+          found.push(["", ln]);
+        }
+      });
+    }
+    found = found.slice(0, L.maxSteps);
+    if (found.length < L.minSteps) return [];
+    var ly = 0, bai = 0;
+    found.forEach(function (item) {
+      if (item[0] === L.ly) ly++;
+      if (item[0] === L.bai) bai++;
+    });
+    var kind = ly > bai ? L.ly : L.bai;          // hoà hoặc không có nhãn nào -> "Bước"
+    var steps = [];
+    found.forEach(function (item, i) {
+      steps.push({ n: i + 1, text: clipTail(item[1], L.maxChars), label: stepLabel(L, item[1]),
+                   prefix: item[0] || kind });
+    });
+    return steps;
+  }
+
+  /** Bấm link bước -> câu hỏi tiếng Việt hiện trong lịch sử, theo đúng khuôn `step_question`. */
+  function stepQuestion(intent, stepText) {
+    var L = law();
+    var body = clipTail(stepText, L ? L.maxChars : 400);
+    var tpl = prompts && prompts.step_ask && prompts.step_ask[intent];
+    if (tpl && body) return tpl.replace("{b}", body);
+    return body || "";
+  }
+
   window.DemoAI = {
     online: function () { return Boolean(base()); },
     /* Trang web tĩnh chỉ đi được luồng hỏi đáp tự do; các ô cần dữ liệu trong cơ sở dữ liệu
@@ -156,6 +300,8 @@
     /* Đọc tệp đính kèm qua cầu nối (Worker → máy của hệ thống). Trang tĩnh không có Flask nên đây
        là lối DUY NHẤT đưa được ảnh bài tập vào lời dẫn của model. */
     attach: attach,
-    reset: reset
+    reset: reset,
+    splitSteps: splitSteps,
+    stepQuestion: stepQuestion
   };
 })();

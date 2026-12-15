@@ -33,6 +33,9 @@
      chỗ duy nhất admin có thể bỏ lời trả lời vào mà chỉ máy này đọc được. */
   var INBOX_KEY = 'demo_tracking_inbox';
   var INBOX_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  /* Nhãn dòng chở một lượt hỏi-đáp ĐÃ CÓ LỜI của cầu nối AI. Phải khớp từng chữ với
+     `demo_sync.AI_CHAT_ELEMENT` (bên Python) — lệch là dòng thành "Góp ý" vô nghĩa. */
+  var AI_CHAT_ELEMENT = 'Chat AI Học tập cá nhân';
   /* Người dùng của bản demo: sinh từ DẤU TRÌNH DUYỆT chứ không từ mã máy. Khách mở link nào
      cũng có mã này ngay, nên trang "Học tập cá nhân" hỏi đáp được mà không phải đăng nhập.
      `static/js/device_identity.js` là nơi tính mã (một chỗ duy nhất), tệp này chỉ đọc lại;
@@ -693,6 +696,21 @@
         }
       }
       return '';
+    },
+    /* Lượt hỏi-đáp mà cầu nối AI ĐÃ trả lời xong trên trang (khung "Học tập cá nhân" bản Pages):
+       ghi cùng kênh Drive nhưng NHÃN RIÊNG, vì hai lý do — `services/demo_sync.py` chỉ xếp dòng
+       mang nhãn `CHAT_ELEMENT` vào hàng đợi tự trả lời, nên chữ đã có lời không được gọi model lần
+       nữa; và admin phân biệt được khách đang hỏi người với khách đã được máy trả lời.
+       Chữ gói trong MỘT dòng `content` vì Apps Script chỉ giữ đúng bốn khoá của một sự kiện. */
+    sync: function (question, answer) {
+      var q = nfc(question || '').trim();
+      var a = nfc(answer || '').trim();
+      if (!q || !a) return false;
+      // Trần 2000 ký tự bên Apps Script (`demoEventList_`) cắt im lặng, nên tự chừa chỗ cho dấu tách.
+      var body = clip(q, 500) + '\n---\n' + clip(a, 1400);
+      enqueue(makeEvent(AI_CHAT_ELEMENT, {content: body, user: userId()}));
+      resolveWho(flush);
+      return true;
     },
     ask: function (text, onAnswer) {
       var question = nfc(text || '').trim();
