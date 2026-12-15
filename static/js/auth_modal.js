@@ -141,15 +141,62 @@
       .then(function (res) { return res.json(); });
   }
 
-  /* Vẽ lại chữ "Đăng nhập"/"Đăng ký" trên menu thành tên tài khoản + lối đăng xuất. Trang tĩnh
-     không render lại navbar từ server, nên muốn học sinh THẤY mình đã vào thì phải sửa DOM.
-     `base.html` ghi nhãn đầy đủ vào `title`/`aria-label` cho máy đọc màn hình — vẽ lại mỗi
-     `textContent` mà quên hai thuộc tính đó thì khách khiếm thị vẫn nghe "Đăng nhập" ngay chỗ
-     cái nút ĐĂNG XUẤT. Nút "Đăng ký" thì ẩn đi: đã vào rồi thì chẳng còn gì để đăng ký. */
-  var paintedLinks = [];
+  /* Góc menu cho người ĐÃ vào, dựng ĐÚNG khối mà ứng dụng trên máy render bằng
+     `templates/base/account_menu.html`: vòng chữ cái + họ tên + mũi tên mở một thẻ chứa thông tin
+     tài khoản và nút "Đăng xuất".
 
-  function paintSignedIn(user) {
-    var chu = (user && user.name) || (user && user.email) || 'Tài khoản của bạn';
+     Bản cũ chỉ đổi chữ "Đăng nhập" thành tên rồi gắn hành động đăng xuất lên chính link ấy, nên
+     trên Pages góc phải là một dòng chữ trần, và một cú click ở chỗ vừa nãy còn là nút đăng nhập
+     đã xoá phiên không hề hỏi lại. Trang tĩnh không có server để render lại navbar, vì vậy khối
+     này phải dựng bằng JS — nhưng từng lớp, từng thuộc tính đều lấy theo bản mẫu để `common.css`
+     đối xử y hệt.
+
+     Khác biệt duy nhất có chủ ý: thiếu hàng "Tài khoản của bạn", vì bản Pages không xuất trang
+     `/tai-khoan` (ảnh đại diện cần Flask + kho tệp của máy). */
+  var paintedLinks = [];
+  var paintedShell = null;
+
+  function esc(value) {
+    return String(value === null || value === undefined ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function accountMenuMarkup(user) {
+    var ten = (user && user.name) || (user && user.email) || 'Tài khoản của bạn';
+    var mail = (user && user.email) || '';
+    var dau = esc(ten.slice(0, 1).toUpperCase());
+    return '<div class="acct-shell dropdown">' +
+      '<button type="button" class="acct-toggle" title="' + esc(ten) + '"' +
+              ' aria-label="Tài khoản của bạn" data-bs-toggle="dropdown" aria-expanded="false"' +
+              ' aria-controls="acct-menu">' +
+        '<span class="acct-avatar"><span class="acct-initial">' + dau + '</span></span>' +
+        '<span class="acct-name">' + esc(ten) + '</span>' +
+        '<svg class="acct-caret" viewBox="0 0 24 24" width="12" height="12" fill="none"' +
+             ' stroke="currentColor" stroke-width="2.5" stroke-linecap="round"' +
+             ' stroke-linejoin="round" aria-hidden="true">' +
+          '<polyline points="6 9 12 15 18 9"/></svg>' +
+      '</button>' +
+      '<div class="dropdown-menu dropdown-menu-end acct-menu" id="acct-menu">' +
+        '<div class="acct-head">' +
+          '<span class="acct-avatar acct-avatar-lg"><span class="acct-initial">' +
+            dau + '</span></span>' +
+          '<div class="acct-id">' +
+            '<div class="acct-fullname">' + esc(ten) + '</div>' +
+            (mail ? '<div class="acct-email">' + esc(mail) + '</div>' : '') +
+          '</div>' +
+        '</div>' +
+        '<hr class="dropdown-divider">' +
+        '<form method="post" class="acct-logout" data-auth-signout="Đăng xuất">' +
+          '<button type="submit" class="dropdown-item acct-item acct-signout"' +
+                  ' title="Đăng xuất" aria-label="Đăng xuất">Đăng xuất</button>' +
+        '</form>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* Cất bản gốc của hai link rồi ẩn chúng. Không được cứng chữ khôi phục: xem `paintSignedOut`. */
+  function hideCornerLinks() {
     Array.prototype.forEach.call(document.querySelectorAll('a[data-auth-modal]'), function (link) {
       var href = link.getAttribute('href') || '';
       if (href.indexOf('/login') < 0 && href.indexOf('/register') < 0) return;
@@ -160,23 +207,32 @@
         title: link.getAttribute('title'), aria: link.getAttribute('aria-label'),
         text: link.textContent, hidden: link.hidden
       });
-      link.removeAttribute('data-auth-modal');
-      if (href.indexOf('/login') >= 0) {
-        link.setAttribute('data-auth-signout', 'Đăng xuất');
-        link.setAttribute('href', '#');
-        link.setAttribute('title', chu);
-        link.setAttribute('aria-label', chu + ' — đăng xuất');
-        link.textContent = chu;
-      } else {
-        link.hidden = true;
-      }
+      link.hidden = true;
     });
+    return paintedLinks.length > 0;
+  }
+
+  function dropShell() {
+    if (paintedShell && paintedShell.parentNode) paintedShell.parentNode.removeChild(paintedShell);
+    paintedShell = null;
+  }
+
+  function paintSignedIn(user) {
+    if (!hideCornerLinks()) return;
+    dropShell();                       // `/api/me` về muộn hơn bản đệm: vẽ lại chứ không vẽ thêm
+    var host = document.createElement('div');
+    host.innerHTML = accountMenuMarkup(user);
+    paintedShell = host.firstElementChild;
+    paintedShell.setAttribute('data-auth-static-menu', '1');
+    var goc = paintedLinks[0].node;
+    goc.parentNode.insertBefore(paintedShell, goc);
   }
 
   /* Trả lại ĐÚNG nhãn và ĐÚNG lối của từng link theo bản đã cất. Không được cứng chữ "Đăng nhập":
      hai link vốn khác nhau (một vào /login, một vào /register), khôi phục cùng một chữ thì góc menu
      thành hai nút "Đăng nhập" cạnh nhau. */
   function paintSignedOut() {
+    dropShell();
     paintedLinks.forEach(function (goc) {
       var link = goc.node;
       link.removeAttribute('data-auth-painted');
@@ -557,6 +613,15 @@
   function onSubmit(ev) {
     var form = ev.target && ev.target.closest ? ev.target.closest('form') : null;
     if (!form) return;
+    /* Thẻ tài khoản kiểu Facebook nộp đăng xuất bằng `form.acct-logout`. Trên máy thì Flask có
+       route `/logout`; ở Pages không có server nên phiếu ấy phải rẽ sang cầu nối — nếu không thì
+       trình duyệt POST vào một tệp `.html` và GitHub Pages trả 405 ngay trên mắt người dùng. */
+    if (form.hasAttribute('data-auth-signout') && bridgeReady()) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      signOut();
+      return;
+    }
     /* Kiểm tra TRƯỚC khi quyết định gửi kiểu gì, nên trang đầy đủ `/login`,
        `/register` cũng có cùng bộ luật như popup. `stopImmediatePropagation` vì chính
        listener này nối tiếp sang phần gửi AJAX — lỗi thì phải dừng hẳn. */
@@ -838,6 +903,7 @@
     sessionKey: SESSION_KEY,
     read: readSession,
     write: writeSession,
+    menu: accountMenuMarkup,                      // thẻ tài khoản — test đối chiếu với template
     submit: submitStatic                        // luồng "đăng ký xong → thẻ chờ" cho test node
   };
 
