@@ -44,6 +44,10 @@
 
   var WAITING = waitingText();
   var PLACEHOLDER = placeholderText();
+  /* Câu chờ của BỘ CHUYỂN TÀI LIỆU (/document-converter): máy đang in/xuất File/Tập tin chứ không
+     "suy nghĩ để trả lời", nên không dùng đuôi chung của hộp chat. Chữ này nằm đây MỘT lần để trang
+     trên máy và trang web tĩnh nói giống hệt nhau (yêu cầu 15-12); luật ghim ở tests/test_ai_wait.py. */
+  var CONVERTING = 'Hệ thống đang chuyển đổi. Vui lòng chờ đợi trong giây lát';
   /* Câu nói khi máy trợ giúp không trả lời được. Trước đây mỗi nơi tự viết một câu,
      trong đó common.js và "Trợ giúp" kể tên phần mềm và lệnh chạy máy — luật chung của
      hệ thống là không đưa chi tiết kỹ thuật lên màn hình người dùng (kể cả trang quản trị),
@@ -74,6 +78,8 @@
   var overlay = null;
   var textBox = null;
   var shownLabel = '';
+  var labelWins = false;
+  var forcedLabel = '';
   var elapsedBox = null;
   var cancelBox = null;
   var onCancel = null;
@@ -167,15 +173,22 @@
 
   function setText(text) {
     if (!textBox) return;
-    // Trên bản demo chỉ có một câu duy nhất: chữ tiến trình của từng chatbox không đè lên.
-    var value = String(demoMessage() || text || WAITING);
+    /* Bản demo mặc định chỉ có MỘT câu duy nhất (chữ của DEMO_AI_MESSAGE), nên chữ tiến trình của
+       từng chatbox không đè lên. `labelWins` là lời xin rõ ràng của chỗ gọi: người viết đã chọn chữ
+       thì giữ chữ của họ, kể cả trên trang tĩnh. */
+    var value = String(labelWins ? (text || forcedLabel || WAITING)
+                                : (demoMessage() || text || WAITING));
     if (textBox.textContent !== value) textBox.textContent = value;
   }
 
   /* `label` để trống thì dùng câu chờ chuẩn; truyền vào khi muốn lớp phủ nói tiếp
      nội dung AI đã viết được tới đâu (luồng SSE của "Trợ giúp"). `cancel` là hàm hủy của
-     khối gọi (chỉ những nơi có lượt dài mới truyền): có thì lớp phủ chìa nút "Hủy chờ". */
-  function show(label, cancel) {
+     khối gọi (chỉ những nơi có lượt dài mới truyền): có thì lớp phủ chìa nút "Hủy chờ".
+     `opts.forceLabel` bắt phần: truyền vào khi chỗ gọi có câu chữ RIÊNG của việc đang làm
+     (bộ chuyển đổi File/Tập tin) và không muốn cờ demo ghi đè lên câu đó. */
+  function show(label, cancel, opts) {
+    labelWins = !!(opts && opts.forceLabel) && !!label;
+    forcedLabel = labelWins ? String(label) : '';
     if (!overlay) {
       overlay = el('div', 'ca-loading-overlay');
       overlay.setAttribute('role', 'status');
@@ -189,13 +202,14 @@
     }
     document.documentElement.classList.add('chat-disabled');
     var demo = demoMessage();
-    var text = demo || label || WAITING;
+    var text = (labelWins || !demo) ? (label || WAITING) : demo;
     setText(text);
     shownLabel = text;
     if (demo) {
-      /* Mọi chức năng gọi mô hình đều mở lớp phủ chờ ở đây, nên đây là chỗ duy nhất cần hỏi
-         danh tính: bản demo không có tài khoản, admin chỉ còn dấu máy khách để phân biệt ai. */
-      if (global.SoftMathIdentityGate) { global.SoftMathIdentityGate.ask('ai'); }
+      /* Yêu cầu 15-12: BỎ hẳn hộp "Cho em xin thông tin liên hệ" ở đây. Trước đây mọi lượt gọi
+         model trên trang tĩnh đều bị hỏi danh tính TRƯỚC khi khách thấy modal đăng nhập, thành ra
+         hai hộp chồng nhau và hộp sai lại xuất hiện trước. Trang nào cần hỏi thì hỏi ở luồng của
+         nó (biểu mẫu ghi dữ liệu vẫn hỏi qua ajax.js); lớp phủ chờ chỉ làm đúng việc chờ. */
       clearTimers();
       unlockTimer = setTimeout(function () {
         document.documentElement.classList.remove('chat-disabled');
@@ -212,6 +226,8 @@
     clearTimers();
     stopProgress();
     shownLabel = '';
+    labelWins = false;
+    forcedLabel = '';
     document.documentElement.classList.remove('chat-disabled');
     if (!overlay) return;
     if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
@@ -235,6 +251,10 @@
        'giao_vien'). Truyền khóa lạ thì rơi về 'Hệ thống' — không bao giờ trả chữ rỗng. */
     waitingText: waitingText,
     placeholderText: placeholderText,
+    /* Câu chờ của bộ chuyển đổi File/Tập tin: một nguồn cho cả ứng dụng trên máy lẫn trang web
+       tĩnh, để hai bên không tự viết hai câu khác nhau. */
+    convertingText: function () { return CONVERTING; },
+    CONVERTING_TEXT: CONVERTING,
     OFFLINE_TEXT: OFFLINE
   };
 })(window);

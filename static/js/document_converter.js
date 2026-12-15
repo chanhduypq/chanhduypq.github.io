@@ -167,10 +167,18 @@
        diện định dạng theo nội dung File/Tập tin nên client không biết trước đường nào —
        vì thế mọi lượt đều dùng đúng kiểu chờ của "Trợ giúp" (static/js/ai_wait.js) thay
        vì đổi chữ trên nút như trước. */
-    /* Bản demo (GitHub Pages) không có máy chủ của hệ thống nên chẳng có gì chuyển đổi
-       được. Nói ngay lý do thay vì gửi File/Tập tin đi rồi nhận một lỗi không hiểu nổi;
-       lớp phủ vẽ SAU cổng này nên trang demo không bao giờ bị khoá chờ. */
+    /* Bản demo (GitHub Pages) không có máy chủ của hệ thống nên chẳng có gì chuyển đổi được,
+       nhưng từ yêu cầu 15-12 trang tĩnh vẫn phải LOADING y hệt trong máy: cùng một lớp phủ tiến
+       trình (static/js/ai_wait.js) và cùng đúng câu chữ, không phải một dòng thông báo vàng rồi thôi.
+       `forceLabel` giữ câu "đang chuyển đổi" thay để cờ DEMO_AI_MESSAGE không ghi đè lên.
+       Lớp phủ mở lại quyền bấm sau UNLOCK_MS và tự gỡ sau CLEAR_MS — không đặt hẹn giờ riêng ở đây.
+       KHÔNG gửi File/Tập tin đi trên trang tĩnh: Pages sẽ trả 405, còn tài liệu của khách thì bị
+       đẩy sang nơi lưu trữ trang web chỉ để bị từ chối. */
     var demoText = window.AIWait ? window.AIWait.demoText() : "";
+    if (window.AIWait) {
+      window.AIWait.show(window.AIWait.convertingText ? window.AIWait.convertingText() : "",
+                         null, {forceLabel: true});
+    }
     if (demoText) {
       showStatus(demoText, "info");
       return;
@@ -181,7 +189,6 @@
     if (submit) submit.disabled = true;
     form.setAttribute("aria-busy", "true");
     if (status) status.hidden = true;
-    if (window.AIWait) window.AIWait.show();   // chữ chờ chuẩn, không đặt câu riêng
 
     fetch(form.action, {
       method: "POST",
