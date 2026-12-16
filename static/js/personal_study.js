@@ -1828,6 +1828,17 @@
     focusChat();
   }
 
+  /* `form.submit()` BỎ QUA sự kiện submit, nên mọi listener chặn phía trên đều vô hiệu: trên bản
+     Pages lối đó đưa trình duyệt thẳng tới trang "405 Not Allowed" của GitHub (đo thật 16-12 — gỡ
+     `#ps-reset-modal` rồi bấm "Cuộc trò chuyện mới" là rơi đúng vào đó). Bản tĩnh không có máy chủ
+     để POST, nên in chữ demo ngay trong trang, cùng khuôn với `applyModeDemo`; ứng dụng trên máy
+     vẫn nộp form như cũ. Chữ đọc trễ: `DEMO_AI_MESSAGE` được châm vào cuối <head>. */
+  function submitOrNote(form) {
+    if (!window.DEMO_STATIC_AUTH) { form.submit(); return; }
+    var text = demoNote() || String(window.DEMO_AI_MESSAGE || "").trim();
+    if (text) showDemoNote(text);
+  }
+
   function bindChatActions() {
     /* Bản demo Pages không có máy chủ: ba đường JSON ở đây chỉ tổ báo lỗi mạng, mà chữ demo lại
        được châm vào CUỐI <head> nên phải đọc lúc BẤM chứ không đọc lúc gắn listener (ngay đầu tệp
@@ -1854,7 +1865,7 @@
       ev.preventDefault();
       var modal = modalOf("ps-reset-modal");
       if (modal && modal.show) { modal.show(); return; }
-      newForm.submit();          // không mở được hộp thoại: mở cuộc thẳng như bản cũ
+      submitOrNote(newForm);     // không mở được hộp thoại: bản tĩnh in chữ demo, đừng POST vào tệp
     });
 
     var resetForm = byId("ps-reset-form");
@@ -1867,7 +1878,7 @@
       closeResetModal();
       if (!chatAction(urls.restart, { mode: pickedMode(resetForm) }, function (data) {
         afterChatAction(data, true);
-      })) resetForm.submit();
+      })) submitOrNote(resetForm);
     });
   }
 
