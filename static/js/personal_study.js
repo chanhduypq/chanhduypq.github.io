@@ -1828,11 +1828,13 @@
     focusChat();
   }
 
-  /* `form.submit()` BỎ QUA sự kiện submit, nên mọi listener chặn phía trên đều vô hiệu: trên bản
-     Pages lối đó đưa trình duyệt thẳng tới trang "405 Not Allowed" của GitHub (đo thật 16-12 — gỡ
-     `#ps-reset-modal` rồi bấm "Cuộc trò chuyện mới" là rơi đúng vào đó). Bản tĩnh không có máy chủ
-     để POST, nên in chữ demo ngay trong trang, cùng khuôn với `applyModeDemo`; ứng dụng trên máy
-     vẫn nộp form như cũ. Chữ đọc trễ: `DEMO_AI_MESSAGE` được châm vào cuối <head>. */
+  /* Ba nhánh dự phòng của `bindChatActions` (đổi cách hỏi / mở cuộc / làm lại cuộc) từng gọi thẳng
+     `form.submit()`, mà lối đó BỎ QUA sự kiện submit nên mọi listener chặn phía trên đều vô hiệu: trên
+     bản Pages nó đưa trình duyệt thẳng tới trang "405 Not Allowed" của GitHub (đo thật 16-12 — gỡ
+     `#ps-reset-modal` rồi bấm "Cuộc trò chuyện mới" là rơi đúng vào đó). Bản tĩnh không có máy chủ để
+     POST, nên in chữ demo ngay trong trang, cùng khuôn với `applyModeDemo`; ứng dụng trên máy — không
+     bao giờ được châm `DEMO_STATIC_AUTH` — vẫn nộp form như cũ. Chữ đọc trễ: `DEMO_AI_MESSAGE` nằm ở
+     cuối <head>, sau khi tệp này bắt đầu chạy. */
   function submitOrNote(form) {
     if (!window.DEMO_STATIC_AUTH) { form.submit(); return; }
     var text = demoNote() || String(window.DEMO_AI_MESSAGE || "").trim();
@@ -1851,7 +1853,7 @@
       if (chatAction(urls.setMode, { mode: pickedMode(modeForm) }, function (data) {
         afterChatAction(data, false);
       })) return;
-      modeForm.submit();          // JS không nối được đường JSON: nộp form như cũ
+      submitOrNote(modeForm);     // JS không nối được đường JSON: bản tĩnh in chữ, máy thật nộp form
     });
 
     /* Nút "Cuộc trò chuyện mới" (yêu cầu người dùng 10-12): hai lối cũ gộp thành MỘT nút, nên bấm
