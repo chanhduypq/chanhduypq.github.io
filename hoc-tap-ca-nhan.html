@@ -71,6 +71,7 @@
   window.DEMO_STATIC_AUTH = true;
 </script>
 <script src="/static/js/demo_tracking.js"></script>
+<script src="/static/js/pages_mirror.js"></script>
 </head>
 <body data-vi-thousands="1">
   
@@ -634,6 +635,16 @@
    Ép về kích thước nội dung để bộ ba nằm liền nhau từ mép trái; dấu `>` hạn chế luật vào đúng
    thanh của ô hỏi đáp nên chẳng ảnh hưởng ô tự luận nào khác. */
 #personal-study-chat .ck.ck-toolbar > .ck-toolbar__items { flex: 0 0 auto }
+  /* Hàng "Nhớ" của ba hộp thoại phải KHÁC hẳn các radio phía trên (yêu cầu
+     17-12): cùng nét chữ đen trên nền trắng thì người đọc không phân biệt được dòng nào là
+     lựa chọn, dòng nào là thiết lập dùng lâu dài. Nền tím nhạt + chữ chàm đậm lấy đúng hai
+     màu khối tài khoản đang dùng nên không phải mở bảng màu mới. */
+  .ps-remember { background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px;
+                 padding: .5rem .75rem }
+  .ps-remember .form-check-label { color: #3730a3; font-weight: 600 }
+  .ps-remember .form-check-input { border-color: #a5b4fc }
+  .ps-remember .form-check-input:checked { background-color: #4f46e5;
+                                           border-color: #4f46e5 }
 </style>
 
 
@@ -692,7 +703,7 @@
           </p>
           
         </div>
-        <form method="get" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="HrWSzsFEF9y4hOks76D4ZQ">
+        <form method="get" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="BxAnK4tancyxok-fmxnd9Q">
           
           
           <div class="ps-box ps-box-quick">
@@ -732,7 +743,7 @@
         </form>
         
         <form method="get" action="/hoc-tap-ca-nhan.html" class="mt-1"
-              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="06cPn7UuOH1C_1X6VEM_0Q">
+              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="U9yFIFIUguLpPJdwPC4zXQ">
           
           <input type="hidden" name="action" value="cuoc_moi">
           <button class="btn btn-sm ps-new-chat" type="submit" id="ps-new-chat"
@@ -781,9 +792,14 @@
   </div>
 
   
+  
+
+  
   <div class="modal fade" id="ps-step-modal" tabindex="-1" role="dialog"
        aria-labelledby="ps-step-modal-title" aria-hidden="true"
-       data-remember-scope="ps-step" data-remember-group="ps-step-action">
+       data-remember-scope="ps-step" data-remember-group="ps-step-action"
+       data-remember-value=""
+       data-remember-endpoint="">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
@@ -803,7 +819,7 @@
             <label class="form-check-label" for="ps-step-exercise">
               Cho một bài tập về bước này để tôi có thể hiểu sâu hơn</label>
           </div>
-          <div class="form-check border-top mt-2 pt-2">
+          <div class="form-check ps-remember mt-2" data-remember-row>
             <input class="form-check-input" type="checkbox" id="ps-step-remember"
                    data-remember-box>
             <label class="form-check-label" for="ps-step-remember">Nhớ chọn lựa này cho những lần sau</label>
@@ -819,9 +835,12 @@
 
   
   
+  
   <div class="modal fade" id="ps-listen-modal" tabindex="-1" role="dialog"
        aria-labelledby="ps-listen-modal-title" aria-hidden="true"
-       data-remember-scope="ps-voice" data-remember-group="ps-voice">
+       data-remember-scope="ps-voice" data-remember-group="ps-voice"
+       data-remember-value=""
+       data-remember-endpoint="">
     <div class="modal-dialog modal-dialog-centered modal-sm">
       <div class="modal-content">
         <div class="modal-header">
@@ -839,7 +858,7 @@
                    id="ps-voice-nam" value="nam">
             <label class="form-check-label" for="ps-voice-nam">Giọng nam</label>
           </div>
-          <div class="form-check border-top mt-2 pt-2">
+          <div class="form-check ps-remember mt-2" data-remember-row>
             <input class="form-check-input" type="checkbox" id="ps-voice-remember"
                    data-remember-box>
             <label class="form-check-label" for="ps-voice-remember">Nhớ chọn lựa này cho những lần sau</label>
@@ -856,12 +875,15 @@
   
 
   
+  
   <div class="modal fade" id="ps-reset-modal" tabindex="-1" role="dialog"
        aria-labelledby="ps-reset-modal-title" aria-hidden="true"
-       data-remember-scope="ps-mode" data-remember-group="mode">
+       data-remember-scope="ps-mode" data-remember-group="mode"
+       data-remember-value=""
+       data-remember-endpoint="">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="kJ2E9sjjaQgro0TIcpI0sw">
+        <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="aDRQEffKumCDbJXj05bvrA">
           
           <input type="hidden" name="action" value="khoi_dong_lai">
           <div class="modal-header">
@@ -884,7 +906,7 @@
               <label class="form-check-label" for="ps-reset-toi_hoi">Tôi hỏi trước</label>
             </div>
             
-            <div class="form-check border-top mt-2 pt-2">
+            <div class="form-check ps-remember mt-2" data-remember-row>
               <input class="form-check-input" type="checkbox" id="ps-mode-remember"
                      data-remember-box>
               <label class="form-check-label" for="ps-mode-remember">Nhớ chọn lựa này cho những lần sau</label>

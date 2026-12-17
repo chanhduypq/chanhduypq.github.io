@@ -37,6 +37,32 @@
     return session && session.token ? { Authorization: "Bearer " + session.token } : null;
   }
 
+  /* Gương lượt hỏi-đáp về máy qua kênh `mirror/<batch_id>.json` (`static/js/pages_mirror.js`).
+     Bắt buộc phải có riêng kênh này: `demo_tracking.js` bị Apps Script cắt ở 2000 ký tự nên lời giải
+     dài mấy nghìn chữ về tới máy cụt đầu. Đọc TRỄ như `authHeader()` — snippet deploy chèn tệp gương
+     SAU tệp này, nên lúc nạp chưa chắc đã có `window.PagesMirror`. */
+  function mirror() {
+    return window.PagesMirror && window.PagesMirror.turn ? window.PagesMirror : null;
+  }
+
+  /** Không gương nổi thì thôi: mất một dòng số liệu không được làm hỏng lượt hỏi của học sinh. */
+  function mirrorTurn(question, answer, data) {
+    var m = mirror();
+    if (!m) return;
+    try {
+      m.turn(m.feature() || "toan", question, answer, data);
+    } catch (err) { /* im lặng có chủ đích */ }
+  }
+
+  function mirrorFile(blob, info) {
+    var m = mirror();
+    if (!m || !m.file) return;
+    try {
+      var done = m.file(m.feature() || "toan", blob, info || {});
+      if (done && typeof done.catch === "function") done.catch(function () {});
+    } catch (err) { /* như trên */ }
+  }
+
   /* Hết phiên (hoặc chưa đăng nhập): mở popup đăng nhập ngay tại trang đang đứng rồi trả lời
      bằng chữ của server. Thiếu bước này thì học sinh chỉ thấy một ô chữ lạ mà không có lối tới
      form đăng ký, tức là cổng chặn đúng nhưng UX sai. */
@@ -66,6 +92,9 @@
      và bộ đọc docx/PDF thật sự tồn tại. Trả về `block` là khối ngữ cảnh do `chat_attach.block()` dựng
      trên máy, ĐÚNG chữ mà ứng dụng dùng, nên trang web không tự dịch và cũng không tự bày luật. */
   function attach(file, hint, onDone, onError) {
+    /* Gương TỆP trước khi gọi cầu nối: ảnh bài tập là số liệu đáng giữ kể cả khi Worker nghẽn, và
+       `pages_mirror.file()` tự cắt base64 thành mẩu nên không lo trần 2000 ký tự của kênh cũ. */
+    mirrorFile(file, {hint: hint ? String(hint).slice(0, 600) : ""});
     if (!base()) { onError("offline"); return; }
     var form = new FormData();
     form.append("file", file, (file && file.name) || "Tệp");
@@ -86,6 +115,17 @@
   }
 
   function ask(question, onDelta, onDone, onError, attachBlock, intent) {
+    /* MỘT điểm gương cho mọi ca thất bại: `onError` được gọi ở năm nhánh khác nhau trong hàm này,
+       bọc ở đây chắc hơn là lặp năm lời gọi — và câu hỏi của khách vẫn về tới máy dù không có lời. */
+    var baoLoi = onError;
+    onError = function (code, detail) {
+      mirrorTurn(question, "", {
+        err: String(code || ""),
+        intent: intent || "",
+        detail: detail ? String(detail).slice(0, 300) : ""
+      });
+      if (baoLoi) baoLoi(code, detail);
+    };
     if (!base()) { onError("offline"); return; }
     loadPrompts(function (p) {
       if (!p) { onError("no_prompt_file"); return; }
@@ -126,6 +166,9 @@
           return reader.read().then(function (step) {
             if (step.done) {
               history.push({ role: "user", content: question }, { role: "assistant", content: text });
+              /* Nguyên văn cả hai phía, không cắt: trần 20000 ký tự bên gương rộng hơn bất kỳ lời
+                 giải nào của model, nên lượt về sau đọc lại vẫn đúng những gì khách đã thấy. */
+              mirrorTurn(question, text, {intent: intent || "", attach: attachBlock ? 1 : 0});
               onDone(text);
               return;
             }

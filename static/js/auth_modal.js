@@ -120,7 +120,41 @@
     }
   }
 
+  /* Kênh gương Pages (`static/js/pages_mirror.js`): tài khoản demo và lần đăng nhập/đăng xuất về
+     máy để liệt kê được khách là ai. Trên ứng dụng thật không có `PagesMirror` (nó chỉ tồn tại khi
+     có `DEMO_TRACKING_URL`) nên toàn bộ khối này im lặng — máy không tự bắn dữ liệu của mình đi. */
+  function mirror() {
+    return global.PagesMirror && global.PagesMirror.auth ? global.PagesMirror : null;
+  }
+
+  function mirrorAuth(session) {
+    var m = mirror();
+    if (!m) return;
+    try {
+      var cu = readSession() || {};
+      m.auth(session
+        ? {email: session.email || cu.email || '', name: session.name || cu.name || '',
+           event: 'login', status: 'active'}
+        : {email: cu.email || '', event: 'logout'});
+    } catch (e) { /* mất một dòng gương còn hơn làm hỏng luồng đăng nhập */ }
+  }
+
+  /** Đăng ký xong, đang chờ bấm link: gương TÀI KHOẢN ở trạng thái chờ, không có phiên. */
+  function mirrorRegister(email, name) {
+    var m = mirror();
+    if (!m || !email) return;
+    try {
+      m.account({email: String(email), name: String(name || ''), status: 'pending',
+                 event: 'register'});
+    } catch (e) { /* như trên */ }
+  }
+
   function writeSession(value) {
+    /* Gương SỰ KIỆN PHIÊN trước khi ghi: đây là ĐIỂM DUY NHẤT mọi luồng đăng nhập/đăng xuất đi qua
+       (popup, trang đầy đủ, kích hoạt qua link, và cả nhánh 401), nên không luồng nào quên được.
+       Chỉ email + tên — mật khẩu nằm ở chỗ gọi chứ không bao giờ vào đây, và `pages_mirror.js` còn
+       chặn lại lần nữa theo tên khóa. */
+    mirrorAuth(value);
     try {
       if (!global.localStorage) return;
       if (value) global.localStorage.setItem(SESSION_KEY, JSON.stringify(value));
@@ -315,6 +349,7 @@
         waitToken = String(d.wait || '');
         writeWait(waitToken);
         writeWaitMail(((d.user || {}).email) || values.email || '');
+        mirrorRegister(((d.user || {}).email) || values.email || '', values.name);
         var host = form.parentNode;
         if (!host) return;
         host.replaceChild(staticWaitCard({
@@ -748,12 +783,12 @@
     box.setAttribute('data-auth-wait', '1');
     var title = document.createElement('h3');
     title.className = 'h6 mb-2';
-    title.textContent = (data && data.heading) || 'Đang chờ em bấm link kích hoạt';
+    title.textContent = (data && data.heading) || 'Đang chờ Anh/Chị bấm link kích hoạt';
     box.setAttribute('data-auth-wait-title', title.textContent);
     var line = document.createElement('p');
     line.className = 'mb-2';
     line.setAttribute('data-auth-wait-note', '');
-    line.textContent = (data && data.detail) || 'Đang chờ em bấm link kích hoạt…';
+    line.textContent = (data && data.detail) || 'Đang chờ Anh/Chị bấm link kích hoạt…';
     box.appendChild(title);
     box.appendChild(line);
     if (data && data.mail_preview) {
@@ -812,8 +847,8 @@
     waitToken = stored;
     document.body.insertBefore(
       staticWaitCard({
-        detail: 'Máy này vẫn đang chờ em bấm link kích hoạt…', email: readWaitMail(),
-        heading: 'Đang chờ em bấm link kích hoạt'
+        detail: 'Máy này vẫn đang chờ Anh/Chị bấm link kích hoạt…', email: readWaitMail(),
+        heading: 'Đang chờ Anh/Chị bấm link kích hoạt'
       }),
       document.body.firstChild);
     startActivationWait();
