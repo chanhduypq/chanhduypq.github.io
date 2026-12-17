@@ -213,9 +213,14 @@
       delete EDITORS[qid];
       try { old.destroy(); } catch (e) { /* textarea cũ đã bị mảnh AJAX gỡ khỏi trang */ }
     }
+    /* Ô nào tự khai `data-ck-toolbar="none"` thì CKEditor KHÔNG dựng một nút vốn có nào.
+       Đo 17-12 trên chính bundle này (`toolbar: []`): `.ck-toolbar` vẫn được tạo, vẫn
+       `display: flex` cao 38 px và có `.ck-toolbar__items`, nên nút "Gợi ý"/"Gửi"/"Đính kèm"
+       gắn thêm còn chỗ đứng; ô để trống thuộc tính này nguyên như cũ. */
+    var cfg = { licenseKey: 'GPL', language: { ui: 'vi', content: 'vi' } };
+    if (ta.dataset.ckToolbar === 'none') cfg.toolbar = [];
     window.ensureCKEditor().then(function () {
-      return window.ClassicEditor.create(ta,
-        { licenseKey: 'GPL', language: { ui: 'vi', content: 'vi' } });
+      return window.ClassicEditor.create(ta, cfg);
     }).then(function (editor) {
       EDITORS[qid] = editor;
       // Công thức $...$ từ bảng "Gợi ý" phải hiện đã render ngay trong ô (xem đầu file).

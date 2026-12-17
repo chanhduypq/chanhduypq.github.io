@@ -612,6 +612,28 @@
   .ps-attach-x { background: none; border: 0; padding: 0 2px; color: #b91c1c; font-size: .9rem;
                  line-height: 1; cursor: pointer }
   .ps-attach-note { color: #475569; flex: 1 1 100% }
+  /* Nhãn "Đính kèm tập tin" lúc nằm TRÊN thanh công cụ (personal_study.js dời chính cái nhãn đó vào,
+     mép trái ngoài cùng — yêu cầu 17-12). Vẫn là `<label for="ps-attach-file">` nên máy tắt JS vẫn mở
+     được hộp chọn file, và `attachPaint()` vẫn khoá nó bằng `.is-off` khi đang đọc tệp.
+     Selector có `#personal-study-chat .ck.ck-toolbar` đi đầu: `.ck-reset_all :not(.ck-reset_all-excluded *)`
+     (0,2,0) đè margin/padding lên mọi phần tử trong thanh nên `.ps-attach-btn` trần (0,1,0) thua — cùng
+     bẫy như nút "Gửi" ở đầu trang. `flex: 0 0 auto` + `white-space: nowrap`: thanh công cụ là hộp flex
+     mặc định CHO CO phần tử, nhãn dài sẽ bị cắt thành "Đính kèm …"; cỡ chữ nâng lên .9375rem cho đều
+     hai nút bên cạnh. */
+  #personal-study-chat .ck.ck-toolbar .ps-attach-btn { background: #e0e7ff; color: #3730a3;
+                                                       border-radius: .45rem; padding: .45rem .9rem;
+                                                       font-size: .9375rem; font-weight: 600;
+                                                       flex: 0 0 auto; white-space: nowrap;
+                                                       cursor: pointer; margin: 0 6px }
+  #personal-study-chat .ck.ck-toolbar .ps-attach-btn:hover { background: #c7d2fe; color: #3730a3 }
+  /* Thanh này chỉ có ba nút riêng của trang, không còn nhóm mặc định nào để dồn vào "Xem thêm". */
+  #personal-study-chat .ck.ck-toolbar { flex-wrap: wrap }
+/* `toolbar: []` vẫn để lại `.ck-toolbar__items` — RỖNG (0 nút con) nhưng da CKEditor gán
+   `flex: 1 1 auto` (đo 17-12 trên bundle thật, khung 456 px: nó chiếm 137 px). Vì thế hai nút
+   "Gợi ý ∑"/"Gửi" bị đẩy sát mép phải và giữa thanh có một khoảng trống không ai dựng ra.
+   Ép về kích thước nội dung để bộ ba nằm liền nhau từ mép trái; dấu `>` hạn chế luật vào đúng
+   thanh của ô hỏi đáp nên chẳng ảnh hưởng ô tự luận nào khác. */
+#personal-study-chat .ck.ck-toolbar > .ck-toolbar__items { flex: 0 0 auto }
 </style>
 
 
@@ -670,7 +692,7 @@
           </p>
           
         </div>
-        <form method="get" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="W2cAKzsU_gGIt1snSn-EKQ">
+        <form method="get" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="HrWSzsFEF9y4hOks76D4ZQ">
           
           
           <div class="ps-box ps-box-quick">
@@ -683,7 +705,9 @@
           <div class="d-flex gap-2">
             
             <div class="ps-chat-editor ps-box ps-box-editor">
+              
               <textarea class="essay-box" id="ps-chat-text" data-editor-key="ps-chat"
+                        data-ck-toolbar="none"
                         rows="3" placeholder="Câu hỏi của bạn" aria-label="Câu hỏi"></textarea>
               <button class="ps-clear" type="button" id="ps-editor-clear"
                       title="Xoá hết nội dung ô này" aria-label="Xoá hết nội dung ô soạn thảo">&#10005;</button>
@@ -708,7 +732,7 @@
         </form>
         
         <form method="get" action="/hoc-tap-ca-nhan.html" class="mt-1"
-              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="NP_YXIq5tau9QZNpfMUO7Q">
+              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="06cPn7UuOH1C_1X6VEM_0Q">
           
           <input type="hidden" name="action" value="cuoc_moi">
           <button class="btn btn-sm ps-new-chat" type="submit" id="ps-new-chat"
@@ -837,7 +861,7 @@
        data-remember-scope="ps-mode" data-remember-group="mode">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="ZkDJy_L_SjBxn2CipjUDpw">
+        <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="kJ2E9sjjaQgro0TIcpI0sw">
           
           <input type="hidden" name="action" value="khoi_dong_lai">
           <div class="modal-header">

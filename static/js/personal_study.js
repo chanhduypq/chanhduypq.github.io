@@ -1973,6 +1973,21 @@
     if (form) form.classList.add("ps-has-editor");
   }
 
+  /* Nhãn "Đính kèm tập tin" lên CÙNG thanh công cụ, mép trái ngoài cùng (yêu cầu 17-12). Dời CHÍNH
+     CÁI nhãn của hàng đính kèm chứ không tạo nút mới: `for="ps-attach-file"` vẫn mở hộp chọn file kể
+     cả khi tắt JS, `attachParts()` tra theo id nên không có hai ô trùng id, và `attachPaint()` vẫn
+     khoá/nhả `.is-off` đúng nhãn đó lúc đang đọc tệp. `insertBefore(..., firstChild)` chứ không
+     append: essay_editor.js đã gắn "Gợi ý ∑" TRƯỚC khi báo sự kiện `essay-editor` còn mountSendButton
+     vừa nối "Gửi" vào cuối, nên nối tiếp sẽ rơi về phía phải. CKEditor không tải được thì hàm này
+     không chạy — nhãn ở lại hàng cũ ngay dưới ô gõ. */
+  function mountAttachButton(editor) {
+    var p = attachParts();
+    if (!p || !p.label) return;            // trang không có lối đọc tệp thật: hàng đính kèm không vẽ
+    var bar = toolbarOf(editor);
+    if (!bar || bar === p.label.parentNode) return;
+    bar.insertBefore(p.label, bar.firstChild);
+  }
+
   /* ---- Tab "Lịch sử trò chuyện" (yêu cầu người dùng 10-12) ----
 
      Máy chủ in ra MỌI cuộc của máy này; bộ lọc THEO NGÀY / THEO TUẦN / THEO THÁNG chạy bằng JS
@@ -2421,6 +2436,7 @@
       chatEditor = d.editor || null;
       if (chatEditor) attachMathPaste(chatEditor);
       if (chatEditor) mountSendButton(chatEditor);
+      if (chatEditor) mountAttachButton(chatEditor);
       syncBoxLock();
       chatGrow(byId("ps-chat-text"));
     });
