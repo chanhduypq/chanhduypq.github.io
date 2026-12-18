@@ -101,6 +101,12 @@
     show('al-notice', !!detail);
   }
 
+  /** Vỏ trang quản trị do bộ xuất trang tĩnh in sẵn trong HTML; rỗng là bản xuất chưa dựng vỏ nào. */
+  function hasShellLinks() {
+    var ul = el('al-adminlist');
+    return !!(ul && ul.children && ul.children.length);
+  }
+
   /** Vẽ lại toàn trang từ ĐÚNG những ô có sẵn trong HTML — không chèn thẻ mới. */
   function paint(st) {
     var state = st || {};
@@ -117,6 +123,7 @@
     show('al-row-device', !!(state.session_live && state.session_device));
     show('al-row-nosession', !state.session_live);
     show('al-logout', !!state.this_device);
+    show('al-adminlinks', !!state.session_live && hasShellLinks());
     show('al-getcode', !!state.waiting && !state.this_device);
     show('al-modal', !!state.modal);
     if (state.modal_note) text('al-modal-note', state.modal_note);

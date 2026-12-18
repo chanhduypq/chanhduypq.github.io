@@ -439,6 +439,8 @@
   /* Yêu cầu 3 (18-12): chữ báo xuất hiện SAU khi Worker trả lời. Chỗ trống đã dành sẵn chiều cao
      nên dòng dưới không nhảy — khách không thấy "giật chữ" như bản 12-12. */
   .al-slot { min-height: 2.6rem }
+  .al-adminlist { margin: 6px 0 0; padding-left: 1.1rem; font-size: .9rem }
+  .al-adminlist li { margin: 2px 0 }
 </style>
 
 <div class="al-wrap" id="al-root">
@@ -472,6 +474,14 @@
       <button type="button" class="btn btn-outline-secondary btn-sm" id="al-btn-logout">
         Kết thúc phiên quản trị
       </button>
+    </div>
+
+    
+    
+    
+    <div class="al-slot" id="al-adminlinks" hidden>
+      <p class="al-note">Bản xem trước giao diện quản trị — khung thật, không có dòng dữ liệu nào:</p>
+      <ul class="al-adminlist" id="al-adminlist"><li><a href="/admin_exams.html">Quản lý đề thi</a></li><li><a href="/admin_similar_exams.html">Sinh đề tương tự</a></li><li><a href="/admin_uploads.html">Nạp bài tập</a></li><li><a href="/admin_diagnosis.html">Chẩn đoán năng lực</a></li><li><a href="/admin_settings.html">Cài đặt hệ thống</a></li><li><a href="/admin_ui.html">Giao diện</a></li></ul>
     </div>
 
     
