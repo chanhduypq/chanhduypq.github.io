@@ -110,7 +110,8 @@
   /** Vẽ lại toàn trang từ ĐÚNG những ô có sẵn trong HTML — không chèn thẻ mới. */
   function paint(st) {
     var state = st || {};
-    text('al-armed', state.armed ? 'Đang bật' : 'Chưa bật');
+    text('al-armed', (state.lockOn === undefined ? last.lockOn : state.lockOn)
+      ? 'Đang bật' : 'Chưa bật');
     text('al-mail', state.masked_mail || '—');
     text('al-smtp', state.mail_ready ? 'sẵn sàng' : 'chưa cấu hình SMTP');
     if (state.session_live) {
@@ -124,7 +125,10 @@
     show('al-row-nosession', !state.session_live);
     show('al-logout', !!state.this_device);
     show('al-adminlinks', !!state.session_live && hasShellLinks());
-    show('al-getcode', !!state.waiting && !state.this_device);
+    // Khong co phien thi PHAI con loi xin ma: `armed` cua Worker chi "co ma dang cho" (het 5 phut
+     // hoặc sau khi Dong bang thi no = 0), nen neu lay no lam dieu kien an nut thi khach dung trang
+     // trang khong lam duoc gi nua. Modal van chi mo khi that su co ma cho.
+    show('al-getcode', !state.session_live && (!!state.waiting || !state.armed));
     show('al-modal', !!state.modal);
     if (state.modal_note) text('al-modal-note', state.modal_note);
   }
@@ -157,9 +161,11 @@
       var panel = st.panel || read(PANEL_KEY);
       if (panel) save(PANEL_KEY, panel);
       last.signed = signed;
-      var waiting = !signed && !st.armed ? false : (!!read(SKIP_KEY) && !signed);
+      var waiting = !!read(SKIP_KEY) && !signed;
+      last.lockOn = !!st.configured;
       paint({
-        armed: st.armed, masked_mail: st.masked_mail, mail_ready: st.mail_ready,
+        armed: st.armed, lockOn: !!st.configured,
+        masked_mail: st.masked_mail, mail_ready: st.mail_ready,
         session_live: signed, this_device: signed,
         session_since: st.session_since, session_expires: st.session_expires,
         session_device: st.session_device,
@@ -183,7 +189,8 @@
       save(SKIP_KEY, '');
       draw(res.code, res.detail);
       if (res.ok && res.panel) {
-        paint({ armed: 1, modal: true, masked_mail: res.masked_mail || last.masked_mail,
+        paint({ armed: 1, lockOn: true, modal: true,
+                masked_mail: res.masked_mail || last.masked_mail,
                 modal_note: 'Mã 6 chữ số đã gởi tới ' + (res.masked_mail || 'hộp thư quản trị')
                   + ' ngay khi bạn mở trang này.' });
         focusOtp();
@@ -263,7 +270,7 @@
   }
 
   refresh(true).then(function (r) {
-    if (r && !r.signed && !r.waiting && r.st && r.st.armed && !r.st.panel_open) guiOtp();
+    if (r && !r.signed && !r.waiting && r.st && r.st.configured && !r.st.armed) guiOtp();
     if (r && r.st) last.masked_mail = r.st.masked_mail;
   }, function () {
     show('al-offline', true);
