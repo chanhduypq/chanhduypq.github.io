@@ -796,10 +796,32 @@ function renderPageKatex(root) {
     node.parentNode.replaceChild(frag, node);
   });
 }
-document.addEventListener('DOMContentLoaded', function() {
-  window.renderStoredSolutions(document.body);
-  window.renderPageMath(document.body);
-});
+/* 18-12 (yêu cầu "JS xử lý xong TRƯỚC khi trình duyệt hiển thị, không giật màn hình, giật chữ"):
+   `templates/base/head.html` gắn lớp `js-boot` lên <html> lúc đầu trang mới được phân tích — tức
+   trước cả nét vẽ đầu — và `static/css/common.css` ẩn #page-body khi còn lớp ấy. Hai lượt dưới đây
+   chính là thứ đổi chữ sau vẽ (bung lời giải đã lưu + biến `$…$` thành công thức), nên gỡ lớp sau
+   khi chúng xong: người dùng chỉ thấy MỘT bản, bản cuối. `visibility` chứ không phải `display` nên
+   mọi phép đo cao độ (--fixed-top, ResizeObserver) vẫn chạy đúng lúc chữ đang ẩn. */
+function revealPageBody() {
+  var e = document.documentElement;
+  if (e.classList) e.classList.remove('js-boot');
+}
+window.revealPageBody = revealPageBody;
+
+function typesetPage() {
+  try {
+    window.renderStoredSolutions(document.body);
+    window.renderPageMath(document.body);
+  } finally {
+    /* KaTeX thiếu tệp hay chữ độc làm hỏng một công thức cũng KHÔNG được phép giữ cả trang ẩn:
+       chỗ này luôn gỡ lớp, kể cả khi hai lượt trên bắn lỗi. */
+    revealPageBody();
+  }
+}
+/* Chỉ nghe DOMContentLoaded — common.js nằm trong <head> nên lúc tài liệu còn đang phân tích.
+   Đừng gọi tại chỗ: nạp muộn nghĩa là chữ ĐÃ vẽ rồi, ẩn lại rồi hiện còn tệ hơn chỗ giật cũ;
+   trường hợp đó đã có lưới an toàn 1,5 s ở head.html lo. */
+document.addEventListener('DOMContentLoaded', typesetPage);
 
 /* -----------------------------------------------------------------------
    SSE streaming cho AI explain

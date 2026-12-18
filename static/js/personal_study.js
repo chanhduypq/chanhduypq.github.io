@@ -1153,7 +1153,12 @@
     var holder = document.getElementById("ps-step-text");
     if (holder) { holder.textContent = text; mathIn(holder); }
     var el = document.getElementById("ps-step-modal");
-    if (el && window.RememberChoice) window.RememberChoice.apply(el);
+    /* Lần không phải lần đầu (máy đã nhớ chọn lựa): chạy thẳng điều đã chọn, hộp thoại
+       hiện ra rồi đóng ngay chỉ tổ giật màn hình (yêu cầu 17-12). */
+    if (el && window.RememberChoice && window.RememberChoice.apply(el)) {
+      askAboutStep(chosenStepAction(), stepCurrent);
+      return;
+    }
     var modal = stepModal();
     if (modal) modal.show();
   }
@@ -1506,15 +1511,11 @@
     window.speechSynthesis.speak(utter);
   }
 
-  function startListen() {
-    var modal = listenModal();
-    if (window.RememberChoice) {
-      window.RememberChoice.save(document.getElementById("ps-listen-modal"));
-    }
-    var voice = chosenVoice();
+  /* Phần PHÁT tiếng tách riêng khỏi `startListen`: hộp thoại mà máy ĐÃ nhớ chọn lựa thì bỏ
+     qua luôn bước hỏi, tiếng lên ngay theo đúng giọng đã cất (yêu cầu 17-12). */
+  function playVoice(voice) {
     var mid = listenMsg;
     var text = listenText;
-    if (modal) modal.hide();          // YÊU CẦU: chọn xong là hộp thoại đóng, tiếng lên luôn
     stopListen();
     /* Mở khoá NGAY TẠI ĐÂY, lúc cú bấm còn hiệu lực: hai luồng dưới đều phát tiếng sau khi chờ
        máy đọc (7-11 s), nên nếu để dành tới lúc MP3 về thì quyền phát đã hết hạn. */
@@ -1540,6 +1541,17 @@
     streamSpeak(src);
   }
 
+  /* Nút "Bắt đầu nghe" trong hộp thoại: cất chọn lựa rồi phát. */
+  function startListen() {
+    var modal = listenModal();
+    if (window.RememberChoice) {
+      window.RememberChoice.save(document.getElementById("ps-listen-modal"));
+    }
+    var voice = chosenVoice();
+    if (modal) modal.hide();          // YÊU CẦU: chọn xong là hộp thoại đóng, tiếng lên luôn
+    playVoice(voice);
+  }
+
   document.addEventListener("click", function (event) {
     var btn = event.target && event.target.closest
       ? event.target.closest(".ps-listen") : null;
@@ -1552,10 +1564,14 @@
     listenNote(staticSite()
       ? (bridgeBase() ? "" : "Trang web dùng giọng nói của trình duyệt, không phải giọng của hệ thống.")
       : "");
-    var modal = listenModal();
-    if (window.RememberChoice) {
-      window.RememberChoice.apply(document.getElementById("ps-listen-modal"));
+    /* Máy đã nhớ giọng đọc thì KHÔNG mở hộp thoại nữa (yêu cầu 17-12): `apply` tick sẵn ô
+       radio và trả `true`, nên phát luôn bằng đúng giọng đó, khỏi một lần bấm thừa. */
+    if (window.RememberChoice &&
+        window.RememberChoice.apply(document.getElementById("ps-listen-modal"))) {
+      playVoice(chosenVoice());
+      return;
     }
+    var modal = listenModal();
     if (modal) modal.show();
   });
 
@@ -1865,6 +1881,16 @@
     var newForm = byId("ps-new-form");
     if (newForm) newForm.addEventListener("submit", function (ev) {
       ev.preventDefault();
+      /* Yêu cầu 17-12: đã bấm "Nhớ chọn lựa này" một lần thì lần sau KHÔNG hỏi lại. Bấm nút
+         này là mở cuộc mới thẳng theo chế độ đã cất — `apply` tick sẵn radio nên `pickedMode`
+         đọc đúng giá trị nhớ, còn `#ps-reset-apply` (.click) đưa lượt nộp đi qua ĐÚNG mạch xử lý
+         sẵn có (JSON `/khoi-dong-lai`, bản tĩnh thì `applyModeDemo`), không tự chế request mới. */
+      var reset = byId("ps-reset-modal");
+      var applyBtn = byId("ps-reset-apply");
+      if (reset && applyBtn && window.RememberChoice && window.RememberChoice.apply(reset)) {
+        applyBtn.click();
+        return;
+      }
       var modal = modalOf("ps-reset-modal");
       if (modal && modal.show) { modal.show(); return; }
       submitOrNote(newForm);     // không mở được hộp thoại: bản tĩnh in chữ demo, đừng POST vào tệp

@@ -209,6 +209,14 @@ img, video, audio { max-width: 100%; }
    che như khi cột từng `position: fixed` theo phép tính vh.
    width + margin auto: cột vẫn rộng --page-width và thẳng hàng menu.
    display:flex cột dọc là bệ cho .fill/.scroll-area bên dưới. */
+/* ---- 18-12: hiện chữ MUỘN NHẤT MỘT NHỊP, hiện nguyên vẹn ----
+   Yêu cầu của người dùng: "xử lý js cho tốt trước khi browser hiển thị nội dung cho người dùng
+   xem, để không bị giật màn hình, giật chữ". `templates/base/head.html` gắn lớp `js-boot` lên
+   <html> trước cả lần vẽ đầu, common.js gỡ sau khi vẽ xong lời giải + công thức. `visibility` chứ
+   không phải `display`/`opacity`: khối vẫn chiếm chỗ nên mọi phép đo chiều cao (--fixed-top,
+   ResizeObserver, `fitOne`) chạy đúng như lúc chữ đã hiện, và khi gỡ lớp không có nét vẽ lại nào
+   dịch chữ. Dải menu + footer đứng NGOÀI #page-body nên khách vẫn thấy khung trang ngay. */
+html.js-boot #page-body { visibility: hidden; }
 #page-body {
   width: min(var(--page-width), 100%);
   margin: 0 auto;
