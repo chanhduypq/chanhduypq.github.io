@@ -348,13 +348,13 @@
     <div class="tab-pane fade" id="settings-pane-admin" role="tabpanel"
          aria-labelledby="settings-tab-admin" tabindex="0">
       <p class="text-muted small">
-        Quyền quản trị gắn với <strong>nền đang chạy ứng dụng</strong>: mở bằng
-        <strong>trình duyệt</strong> trên máy phục vụ là có quyền quản trị, còn mở bằng
-        <strong>bản cài đặt (.exe)</strong> thì không có trang quản trị nào — vào thẳng đường
-        dẫn cũng bị chặn <strong>403</strong>. Không còn tài khoản nào để mà đăng nhập, nên cũng
-        không có việc "đăng nhập để lấy quyền" — mọi bài làm của máy đứng dưới một danh tính
-        chung. Tab này vì vậy chỉ còn tác dụng <strong>thu hẹp phạm vi</strong>
-        trên nền trình duyệt — ví dụ tạm ngưng sinh câu hỏi AI khi máy đang chạy job.
+        Quyền quản trị gắn với <strong>tài khoản đang đăng nhập</strong>: cột
+        <code>users.is_admin</code> của người đó phải bằng 1, và chỉ có hiệu lực khi mở
+        bằng <strong>trình duyệt</strong> trên máy phục vụ. Bản cài đặt <strong>(.exe)</strong>
+        thì không có trang quản trị nào — vào thẳng đường dẫn cũng bị chặn <strong>403</strong>.
+        Ai có quyền là do cột <code>is_admin</code> trong bảng <code>users</code>, cấp bằng
+        SQL; khách chưa đăng nhập và tài khoản thường nhận <strong>403</strong>. Tab này
+        vì vậy chỉ còn tác dụng <strong>thu hẹp phạm vi</strong>: tạm ngưng một trang.
       </p>
       <div class="alert alert-warning small">
         Hai ô khác nhau: <strong>Menu hiện</strong> chỉ ẩn nút trên thanh menu, còn
