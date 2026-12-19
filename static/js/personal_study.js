@@ -964,7 +964,20 @@
       mathIn(target);
       scrollDown();
     }, function (full) {
-      var clean = stripFigureFence(full);
+      /* Dựng SVG NGAY TRONG trình duyệt: máy làm việc đó bằng Python ở
+         `figure_from_answer`; trang tĩnh không có Flask nên phải có bản JS
+         (`DemoAI.figureFromAnswer`, cùng số đo đọc từ `figure_law`). Chỉ cắt khối
+         `hinh` rồi bỏ thì học sinh trên Pages không bao giờ thấy hình vẽ. Ảnh gắn SAU
+         khi chữ đã chốt nên không đụng lượt quét KaTeX, bóng nói không giật thêm nhịp. */
+      var drawn = window.DemoAI.figureFromAnswer
+        ? window.DemoAI.figureFromAnswer(full, question)
+        : {clean: stripFigureFence(full), src: ""};
+      var clean = drawn.clean;
+      if (target.textContent !== clean) {
+        target.textContent = clean;
+        mathIn(target);
+      }
+      mountFigure(target, drawn.src);
       recordTurn("bot", clean);
       /* Chữ thật vừa dứt điểm: bóng nói chờ trở thành nội dung nghe được, nên phải cập nhật cả bản
          chữ (`_psText`) lẫn nút 🔊 — KaTeX đã thay text node nên đọc từ màn hình không còn đúng. */
@@ -1013,6 +1026,13 @@
       if (!asked && payload.step) {
         asked = window.DemoAI.stepQuestion
           ? window.DemoAI.stepQuestion(intent, payload.step.text) : (payload.step.text || "");
+      }
+      /* Luật nhận xin vẽ của máy (`personal_chat.ask_prepare` đặt `intent_used` =
+         ACTION_DRAW khi học sinh xin vẽ): cầu nối không trả ý định nên trang tự nhận
+         bằng đúng hai mẫu regex trong `draw_law`, rồi chọn lời dẫn `ve_hinh`. Thiếu
+         bước này thì trên Pages, câu "vẽ cho em tam giác ABC" vẫn chỉ được giảng bằng chữ. */
+      if (asked && !intent && window.DemoAI.wantsFigure) {
+        intent = window.DemoAI.wantsFigure(asked) ? window.DemoAI.drawAction() : intent;
       }
       if (asked) {
         /* Bản máy thì server trả lại `question` để thay dấu "…" (khung của `askAboutStep`); cầu nối

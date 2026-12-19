@@ -335,6 +335,677 @@
     return body || "";
   }
 
+  /* ===== BỘ DỰNG HÌNH SVG cho trang tĩnh (port của `services/figure_gen.py`) =====
+     Máy dựng SVG bằng Python rồi đưa `data:image/svg+xml;base64` cho `<img>`; Pages không có Flask
+     nên phải dựng lại đúng bộ đó ở đây. Không chép tay số đo: khung vẽ, màu, bốn ngưỡng và mọi mẫu
+     regex đọc từ `ai-prompts.json` (`figure_law` do `figure_gen.figure_law_payload()` viết ra), sửa
+     luật trong Python là trang web đổi theo — cùng khuôn với `step_law` ở trên.
+     `tests/test_figure_parity.py` chạy cả hai bản trên CÙNG một cảnh và so chuỗi SVG từng byte:
+     học sinh hỏi một bài trên máy và trên Pages phải thấy MỘT hình, lệch một chữ số là hai bản
+     thật sự khác nhau dù không ai báo. */
+  var FIG_FALLBACK = {
+    canvas: 400, pad: 34, stroke: "#1a3e8c", fill_poly: "#e8f0fe", ink: "#0b3d91",
+    right_tol: 0.02, parallel_tol: 0.02, equal_tol: 0.05, length_tol: 0.08, ratio_tol: 0.15,
+    need_axes: "do_thi", need_dashed: "khoi",
+    unsupported: [["bieu do", "bieu_do"], ["do thi", "do_thi"], ["ham so", "do_thi"],
+                  ["parabol", "do_thi"], ["hinh chop", "khoi"], ["tu dien", "khoi"],
+                  ["hinh lang tru", "khoi"], ["khoi tru", "khoi"], ["khoi cau", "khoi"],
+                  ["hinh lap phuong", "khoi"], ["lang kinh", "khoi"]],
+    dash_words: ["d", "dis", "dashed", "khu", "netkhu", "hidden", "tokhu"],
+    fence_closed: "[ \\t]*```[ \\t]*(?:hinh|hình|scene|json)?[ \\t]*\\r?\\n([\\s\\S]*?)\\r?\\n?[ \\t]*```[ \\t]*",
+    fence_open: "[ \\t]*```[ \\t]*(?:hinh|hình|scene|json)?[ \\t]*\\r?\\n([\\s\\S]*)$",
+    length_pair: "\\b([A-Z]{2})\\s*=\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:cm|dm|mm)?",
+    live_svg: "<\\s*(?:script|foreignobject|use|animate|set|handler|iframe|embed|object)\\b" +
+              "|on[a-z]+\\s*=|<!ENTITY|xlink:href"
+  };
+
+  function fig(key) {
+    var raw = prompts && prompts.figure_law;
+    if (raw && raw[key] !== undefined && raw[key] !== null) return raw[key];
+    return FIG_FALLBACK[key];
+  }
+
+  var figReCache = {};
+  function figRe(key, flags) {
+    var ck = key + "|" + (flags || "");
+    if (Object.prototype.hasOwnProperty.call(figReCache, ck)) return figReCache[ck];
+    var src = fig(key), built = null;
+    try { built = src ? new RegExp(String(src), flags || "") : null; } catch (e) { built = null; }
+    figReCache[ck] = built;
+    return built;
+  }
+
+  /* Python xét "có/không" theo truthiness: rỗng, 0, '' và `{}` đều là sai. JS thì `{}` luôn đúng,
+     mà cảnh lại dùng `axes: {}` để nói "model xin trục nhưng không cho khoảng" — phải có hàm này
+     thì hai bản mới xử lý cùng một cảnh như nhau. */
+  function truthy(v) {
+    if (v === null || v === undefined || v === false) return false;
+    if (typeof v === "number") return v !== 0 && !isNaN(v);
+    if (typeof v === "string") return v.length > 0;
+    if (Array.isArray(v)) return v.length > 0;
+    if (v instanceof Map) return v.size > 0;
+    if (typeof v === "object") return Object.keys(v).length > 0;
+    return true;
+  }
+
+  function pmod(a, b) { return a - b * Math.floor(a / b); }          // `%` của Python, không phải của JS
+  function toList(v) { return Array.isArray(v) ? v : []; }
+  function isObj(v) { return Boolean(v) && typeof v === "object" && !Array.isArray(v); }
+  function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+
+  /* Bản gấp dấu của `figure_gen._fold`: NFD + bỏ mọi dấu thanh/dấu mũ, rồi thay `đ` bằng `d`
+     (chữ đ không có dạng tách NFD). Luật nhận xin vẽ và luật kiểu hình đều so trên bản này. */
+  var MN_RE = null, MN_FAIL = false;
+  function fold(text) {
+    var s = String(text == null ? "" : text).toLowerCase();
+    try { s = s.normalize("NFD"); } catch (e) { /* máy cổ: bỏ qua bước tách dấu */ }
+    if (!MN_RE && !MN_FAIL) {
+      try { MN_RE = new RegExp("\\p{Mn}", "gu"); } catch (e) { MN_FAIL = true; }
+    }
+    s = MN_RE ? s.replace(MN_RE, "") : s.replace(/[\u0300-\u036f]/g, "");
+    return s.replace(/đ/g, "d");
+  }
+
+  function isDash(word) {
+    var w = fold(word).replace(/[^a-z0-9]/g, "");
+    return toList(fig("dash_words")).indexOf(w) >= 0;
+  }
+
+  /* `_num` của máy: số thật thì giữ nguyên (kể cả NaN), chữ thì parse, bool/null/khối là hỏng. */
+  function num(v) {
+    if (typeof v === "boolean") return null;
+    if (typeof v === "number") return v;
+    if (typeof v !== "string") return null;
+    var s = v.trim().replace(/,/g, ".");
+    if (!/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?$/.test(s)) return null;
+    var n = parseFloat(s);
+    return isNaN(n) ? null : n;
+  }
+
+  function vsub(a, b) { return [a[0] - b[0], a[1] - b[1]]; }
+  function vdot(u, v) { return u[0] * v[0] + u[1] * v[1]; }
+  function vcross(u, v) { return u[0] * v[1] - u[1] * v[0]; }
+  function vlen(u) { return Math.hypot(u[0], u[1]); }
+  function vunit(u) { var n = vlen(u); return n <= 1e-9 ? null : [u[0] / n, u[1] / n]; }
+  function tol(key) { return Number(fig(key)); }
+
+  /* Điểm lạ tên (model khai `right_angles` bằng số hoặc thừa dấu cách) phải NỔ như KeyError của
+     Python, nếu không hai bản vẽ hai hình khác nhau trên cùng một cảnh hỏng. */
+  function ptOf(points, name) {
+    var p = points.get(name);
+    if (!p) throw new Error("diem khong ton tai: " + String(name));
+    return p;
+  }
+
+  function cosAt(points, a, vertex, c) {
+    var u = vunit(vsub(ptOf(points, a), ptOf(points, vertex)));
+    var v = vunit(vsub(ptOf(points, c), ptOf(points, vertex)));
+    return (u === null || v === null) ? null : vdot(u, v);
+  }
+
+  function isPerp(points, triple) {
+    var cos = cosAt(points, triple[0], triple[1], triple[2]);
+    return cos !== null && Math.abs(cos) <= tol("right_tol");
+  }
+
+  function pairSeq(seq, points) {
+    var out = [];
+    toList(seq).forEach(function (item) {
+      if (!Array.isArray(item)) return;
+      var names = [];
+      item.forEach(function (n) {
+        var s = String(n == null ? "" : n).trim();
+        if (points.has(s)) names.push(s);
+      });
+      if (names.length < 2) return;
+      var extra = item.length > 2 ? String(item[2]).trim().toLowerCase() : "";
+      out.push(extra ? [names[0], names[1], extra] : [names[0], names[1]]);
+    });
+    return out;
+  }
+
+  function markGroups(seq, points) {
+    var out = [];
+    toList(seq).forEach(function (grp) {
+      if (!Array.isArray(grp)) return;
+      var pairs = pairSeq(grp, points).map(function (pr) { return [pr[0], pr[1]]; });
+      if (pairs.length >= 2) out.push(pairs);
+    });
+    return out;
+  }
+
+  /** Chuỗi/đối tượng -> cảnh đã làm sạch; null khi hỏng hoặc không còn gì để vẽ. */
+  function parseScene(raw) {
+    var text = String(raw == null ? "" : raw);
+    var m = text.match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    var data;
+    try { data = JSON.parse(m[0]); } catch (e) { return null; }
+    if (!isObj(data)) return null;
+
+    var points = new Map();
+    toList(data.points).forEach(function (p) {
+      if (!isObj(p)) return;
+      var name = String(p.name || "").trim().slice(0, 12);
+      var x = num(p.x), y = num(p.y);
+      if (name && x !== null && y !== null) points.set(name, [x, y]);
+    });
+    if (!points.size) return null;
+
+    function names(seq) {
+      var out = [];
+      toList(seq).forEach(function (n) {
+        var s = String(n == null ? "" : n).trim();
+        if (points.has(s)) out.push(s);
+      });
+      return out;
+    }
+
+    var segments = pairSeq(data.segments, points);
+    var polygons = [];
+    toList(data.polygons).forEach(function (poly) {
+      if (!Array.isArray(poly)) return;
+      var ns = names(poly);
+      if (ns.length >= 3) polygons.push(ns);
+    });
+    var circles = [];
+    toList(data.circles).forEach(function (c) {
+      if (!isObj(c)) return;
+      var center = String(c.center || "").trim();
+      var r = num(c.r);
+      if (center && points.has(center) && r !== null && r > 0) circles.push({center: center, r: r});
+    });
+    var rightAngles = [];
+    toList(data.right_angles).forEach(function (tr) {
+      if (!Array.isArray(tr)) return;
+      // Giữ tên điểm ĐÃ cắt khoảng trắng và CÓ THẬT trong `points` (như `_names` bên máy), không giữ
+      // giá trị thô: model viết tên bằng số hay thừa dấu cách thì hai bản vẫn vẽ một hình.
+      if (names(tr).length === 3) rightAngles.push(names(tr));
+    });
+    var labels = [];
+    toList(data.labels).forEach(function (lb) {
+      if (!isObj(lb)) return;
+      var at = String(lb.at || "").trim();
+      if (at && points.has(at)) {
+        labels.push({at: at, text: String(lb.text || lb.at).trim().slice(0, 24)});
+      }
+    });
+    if (!labels.length) {
+      points.forEach(function (_p, name) { labels.push({at: name, text: name}); });
+    }
+    var arcs = [];
+    toList(data.arcs).forEach(function (a) {
+      if (!isObj(a)) return;
+      var f = String(a.from || "").trim(), t = String(a.to || "").trim();
+      var c = String(a.center || "").trim();
+      if (points.has(f) && points.has(t) && points.has(c) && f !== t) {
+        var rf = dist(points.get(f), points.get(c));
+        var rt = dist(points.get(t), points.get(c));
+        if (rf > 1e-9 && Math.abs(rf - rt) / Math.max(rf, rt) <= tol("equal_tol")) {
+          arcs.push({from: f, to: t, center: c});
+        }
+      }
+    });
+    var curves = [];
+    toList(data.curves).forEach(function (cv) {
+      var pts = [];
+      toList(cv).forEach(function (xy) {
+        if (Array.isArray(xy) && xy.length >= 2) {
+          var x = num(xy[0]), y = num(xy[1]);
+          if (x !== null && y !== null) pts.push([x, y]);
+        }
+      });
+      if (pts.length >= 2) curves.push(pts);
+    });
+    var axes = null;
+    if (isObj(data.axes)) {
+      var win = {xmin: num(data.axes.xmin), xmax: num(data.axes.xmax),
+                 ymin: num(data.axes.ymin), ymax: num(data.axes.ymax)};
+      if (win.xmin !== null && win.xmax !== null && win.ymin !== null && win.ymax !== null &&
+          win.xmax > win.xmin && win.ymax > win.ymin) axes = win;
+      else axes = {};
+    }
+    var parallel = markGroups(data.parallel, points);
+    var equal = markGroups(data.equal, points);
+    if (!(segments.length || polygons.length || circles.length || curves.length)) return null;
+    return {points: points, segments: segments, polygons: polygons, circles: circles,
+            right_angles: rightAngles, labels: labels, arcs: arcs, curves: curves, axes: axes,
+            parallel: parallel, equal: equal};
+  }
+
+  /** Đề bài thuộc kiểu hình không dựng được: '' | 'do_thi' | 'khoi' | 'bieu_do'. */
+  function figureKind(prompt) {
+    var folded = fold(prompt);
+    var pairs = toList(fig("unsupported"));
+    for (var i = 0; i < pairs.length; i++) {
+      if (folded.indexOf(String(pairs[i][0])) >= 0) return String(pairs[i][1]);
+    }
+    return "";
+  }
+
+  function declaredLengths(prompt) {
+    var out = {};
+    var re = figRe("length_pair", "gi");
+    if (!re) return out;
+    var text = String(prompt == null ? "" : prompt), hit;
+    while ((hit = re.exec(text)) !== null) {
+      if (hit.index === re.lastIndex) re.lastIndex += 1;
+      var value = num(hit[2]);
+      if (value && value > 0) {
+        var key = String(hit[1]).toUpperCase();
+        if (!Object.prototype.hasOwnProperty.call(out, key)) out[key] = value;
+      }
+    }
+    return out;
+  }
+
+  /** [số cặp đo được, sai số tương đối lớn nhất so với tỷ lệ chung tốt nhất]. */
+  function lengthMismatch(scene, prompt) {
+    var declared = declaredLengths(prompt), points = scene.points, pairs = [];
+    Object.keys(declared).forEach(function (name) {
+      var a = name.charAt(0), b = name.charAt(1);
+      if (points.has(a) && points.has(b)) {
+        var got = dist(points.get(a), points.get(b));
+        if (got > 1e-9) pairs.push([name, declared[name], got]);
+      }
+    });
+    if (pairs.length < 2) return [pairs.length, 0.0];
+    var scales = pairs.map(function (p) { return p[2] / p[1]; }).sort(function (x, y) { return x - y; });
+    var best = scales[Math.floor(scales.length / 2)], worst = 0.0;
+    pairs.forEach(function (p) {
+      var gap = Math.abs(p[2] / p[1] / best - 1.0);
+      if (gap > worst) worst = gap;
+    });
+    return [pairs.length, worst];
+  }
+
+  /** Nắn tọa độ cho khớp chính những quan hệ model đã khai; trả số cạnh đã sửa. */
+  function repairScene(scene) {
+    var points = scene.points, fixed = 0, T = tol("equal_tol");
+    toList(scene.right_angles).forEach(function (triple) {
+      var a = triple[0], vertex = triple[1], c = triple[2];
+      if (isPerp(points, triple)) return;
+      var edge = vunit(vsub(ptOf(points, a), ptOf(points, vertex)));
+      var toC = vsub(ptOf(points, c), ptOf(points, vertex));
+      if (edge === null || vlen(toC) <= 1e-9) return;
+      var side = vcross(edge, toC) >= 0 ? 1.0 : -1.0;
+      var n = vlen(toC), pv = ptOf(points, vertex);
+      var perp = [-edge[1] * side, edge[0] * side];
+      points.set(c, [pv[0] + perp[0] * n, pv[1] + perp[1] * n]);
+      fixed += 1;
+    });
+    toList(scene.parallel).forEach(function (group) {
+      var base = group[0];
+      var lead = vunit(vsub(ptOf(points, base[1]), ptOf(points, base[0])));
+      if (lead === null) return;
+      group.slice(1).forEach(function (pair) {
+        var u = ptOf(points, pair[0]), v = ptOf(points, pair[1]);
+        var keep = vlen(vsub(v, u));
+        if (keep <= 1e-9) return;
+        var mid = [(u[0] + v[0]) / 2.0, (u[1] + v[1]) / 2.0];
+        points.set(pair[0], [mid[0] - lead[0] * keep / 2.0, mid[1] - lead[1] * keep / 2.0]);
+        points.set(pair[1], [mid[0] + lead[0] * keep / 2.0, mid[1] + lead[1] * keep / 2.0]);
+        fixed += 1;
+      });
+    });
+    toList(scene.equal).forEach(function (group) {
+      var lens = [];
+      group.forEach(function (pair) {
+        var n = vlen(vsub(ptOf(points, pair[1]), ptOf(points, pair[0])));
+        if (n > 1e-9) lens.push([n, pair]);
+      });
+      if (lens.length < 2) return;
+      var target = 0;
+      lens.forEach(function (it) { if (it[0] > target) target = it[0]; });
+      lens.forEach(function (it) {
+        var n = it[0], pair = it[1];
+        if (Math.abs(n - target) / target <= T) return;
+        var u = ptOf(points, pair[0]), v = ptOf(points, pair[1]);
+        var dirn = vunit(vsub(v, u));
+        if (dirn === null) return;
+        var mid = [(u[0] + v[0]) / 2.0, (u[1] + v[1]) / 2.0];
+        points.set(pair[0], [mid[0] - dirn[0] * target / 2.0, mid[1] - dirn[1] * target / 2.0]);
+        points.set(pair[1], [mid[0] + dirn[0] * target / 2.0, mid[1] + dirn[1] * target / 2.0]);
+        fixed += 1;
+      });
+    });
+    return fixed;
+  }
+
+  /** Cảnh + đề -> [cảnh đã nắn, lý do từ chối hoặc '']; không sửa cảnh gốc. */
+  function validateScene(scene, prompt) {
+    if (!scene) return [null, "khong_co_canh"];
+    var rep = cloneScene(scene);
+    if (!rep.points.size) return [null, "khong_co_diem"];
+    var kind = figureKind(prompt);
+    if (kind === "bieu_do") return [null, "khong_ve_duoc_bieu_do"];
+    if (kind === fig("need_axes") && rep.axes === null) return [null, "do_thi_can_truc_toa_do"];
+    var hasDash = toList(rep.segments).some(function (s) { return s.length > 2; });
+    if (kind === fig("need_dashed") && !hasDash) return [null, "khoi_3d_can_net_khu"];
+    repairScene(rep);
+    var PT = tol("parallel_tol"), ET = tol("equal_tol");
+    rep.right_angles = toList(rep.right_angles).filter(function (t) {
+      return isPerp(rep.points, t);
+    });
+    rep.parallel = toList(rep.parallel).filter(function (group) {
+      var lead = vunit(vsub(ptOf(rep.points, group[0][1]), ptOf(rep.points, group[0][0])));
+      if (lead === null) return false;
+      return group.slice(1).every(function (pair) {
+        var v = vunit(vsub(ptOf(rep.points, pair[1]), ptOf(rep.points, pair[0])));
+        return v !== null && Math.abs(vcross(lead, v)) <= PT;
+      });
+    });
+    rep.equal = toList(rep.equal).filter(function (group) {
+      var lens = [];
+      group.forEach(function (pair) {
+        var n = vlen(vsub(ptOf(rep.points, pair[1]), ptOf(rep.points, pair[0])));
+        if (n > 1e-9) lens.push(n);
+      });
+      if (lens.length < 2) return false;
+      var big = 0;
+      lens.forEach(function (n) { if (n > big) big = n; });
+      return lens.every(function (n) { return Math.abs(n - big) / big <= ET; });
+    });
+    var mm = lengthMismatch(rep, prompt);
+    if (mm[0] >= 2 && mm[1] > tol("ratio_tol")) return [null, "ty_le_do_dai_sai"];
+    if (!(toList(rep.segments).length || toList(rep.polygons).length ||
+          toList(rep.circles).length || toList(rep.curves).length)) {
+      return [null, "khong_con_gi_de_ve"];
+    }
+    return [rep, ""];
+  }
+
+  function cloneScene(sc) {
+    var points = new Map();
+    sc.points.forEach(function (p, k) { points.set(k, [p[0], p[1]]); });
+    function cp(v) { return v === null || v === undefined ? null : JSON.parse(JSON.stringify(v)); }
+    return {points: points, segments: cp(sc.segments), polygons: cp(sc.polygons),
+            circles: cp(sc.circles), right_angles: cp(sc.right_angles), labels: cp(sc.labels),
+            arcs: cp(sc.arcs), curves: cp(sc.curves), axes: cp(sc.axes),
+            parallel: cp(sc.parallel), equal: cp(sc.equal)};
+  }
+
+  /* `("%.2f" % v).rstrip("0").rstrip(".")` của Python. Không dùng `toFixed(2)`: JS làm tròn
+     .5 lên, Python làm tròn số chẵn — 34.125 ra "34.12" bên máy nhưng "34.13" bên trang. */
+  function fmt(v) {
+    var n = Number(v);
+    if (isNaN(n)) return "nan";
+    if (n === Infinity) return "inf";
+    if (n === -Infinity) return "-inf";
+    var neg = n < 0 || Object.is(n, -0);
+    var scaled = Math.abs(n) * 100;
+    var r = Math.round(scaled);
+    if (scaled - Math.floor(scaled) === 0.5) {
+      var fl = Math.floor(scaled);
+      r = (fl % 2 === 0) ? fl : fl + 1;                        // ties -> số chẵn, đúng như C
+    }
+    var s = r < 1e21 ? String(r) : n.toFixed(0);
+    while (s.length < 3) s = "0" + s;
+    var text = (neg ? "-" : "") + s.slice(0, s.length - 2) + "." + s.slice(-2);
+    return text.replace(/0+$/, "").replace(/\.$/, "");
+  }
+
+  function fmtPair(p) { return fmt(p[0]) + "," + fmt(p[1]); }
+
+  /** Khung bao của cảnh: có trục thì lấy CỬA SỔ TRỤC, không phải khung bao các điểm. */
+  function windowOf(scene) {
+    var xs = [], ys = [];
+    scene.points.forEach(function (p) { xs.push(p[0]); ys.push(p[1]); });
+    toList(scene.circles).forEach(function (c) {
+      var p = ptOf(scene.points, c.center);
+      xs.push(p[0] - c.r, p[0] + c.r);
+      ys.push(p[1] - c.r, p[1] + c.r);
+    });
+    toList(scene.curves).forEach(function (cv) {
+      cv.forEach(function (xy) { xs.push(xy[0], xy[0]); ys.push(xy[1], xy[1]); });
+    });
+    var axes = scene.axes;
+    if (truthy(axes)) {
+      xs = [axes.xmin, axes.xmax, 0.0];
+      ys = [axes.ymin, axes.ymax, 0.0];
+      return [Math.min.apply(null, xs), Math.min.apply(null, ys),
+              (axes.xmax - axes.xmin) || 1.0, (axes.ymax - axes.ymin) || 1.0];
+    }
+    return [Math.min.apply(null, xs), Math.min.apply(null, ys),
+            (Math.max.apply(null, xs) - Math.min.apply(null, xs)) || 1.0,
+            (Math.max.apply(null, ys) - Math.min.apply(null, ys)) || 1.0];
+  }
+
+  function makeMapper(scene) {
+    var CANVAS = Number(fig("canvas")), PADN = Number(fig("pad"));
+    var w = windowOf(scene), minX = w[0], minY = w[1], spanX = w[2], spanY = w[3];
+    var inner = CANVAS - 2 * PADN;
+    var scale = Math.min(inner / spanX, inner / spanY);
+    var offX = (CANVAS - spanX * scale) / 2.0, offY = (CANVAS - spanY * scale) / 2.0;
+    function toPx(x, y) { return [offX + (x - minX) * scale, CANVAS - offY - (y - minY) * scale]; }
+    return {toPx: toPx, meta: {scale: scale, min_x: minX, min_y: minY, span_x: spanX, span_y: spanY,
+                               origin: toPx(0.0, 0.0), axes: truthy(scene.axes)}};
+  }
+
+  /* `html.escape(s, quote=True)`: thứ tự thay thế phải giữ nguyên, không con dấu nào được escape hai lần. */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
+  }
+
+  function axesSvg(meta, toPx) {
+    var STROKE = String(fig("stroke")), INK = String(fig("ink"));
+    var p1 = toPx(meta.min_x, 0.0), p2 = toPx(meta.min_x + meta.span_x, 0.0);
+    var p3 = toPx(0.0, meta.min_y), p4 = toPx(0.0, meta.min_y + meta.span_y);
+    var x0 = p1[0], y0 = p1[1], x1 = p2[0], y1 = p2[1];
+    var vx0 = p3[0], vy0 = p3[1], vx1 = p4[0], vy1 = p4[1];
+    var ox = meta.origin[0], oy = meta.origin[1];
+    return ['<g stroke="' + STROKE + '" stroke-width="1.2" fill="' + STROKE + '">',
+            '<line x1="' + fmt(x0) + '" y1="' + fmt(y0) + '" x2="' + fmt(x1) + '" y2="' + fmt(y1) + '"/>',
+            '<line x1="' + fmt(vx0) + '" y1="' + fmt(vy0) + '" x2="' + fmt(vx1) + '" y2="' + fmt(vy1) + '"/>',
+            '<polygon points="' + fmtPair([x1, y1]) + " " + fmtPair([x1 - 9, y1 - 4]) + " " +
+              fmtPair([x1 - 9, y1 + 4]) + '"/>',
+            '<polygon points="' + fmtPair([vx1, vy1]) + " " + fmtPair([vx1 - 4, vy1 + 9]) + " " +
+              fmtPair([vx1 + 4, vy1 + 9]) + '"/>',
+            '</g>',
+            '<text x="' + fmt(x1 - 14) + '" y="' + fmt(y1 + 16) +
+              '" font-family="Arial, sans-serif" font-size="14" fill="' + INK + '">x</text>',
+            '<text x="' + fmt(vx1 + 8) + '" y="' + fmt(vy1 + 12) +
+              '" font-family="Arial, sans-serif" font-size="14" fill="' + INK + '">y</text>',
+            '<text x="' + fmt(ox - 14) + '" y="' + fmt(oy + 15) +
+              '" font-family="Arial, sans-serif" font-size="14" fill="' + INK + '">O</text>'
+            ].join("");
+  }
+
+  function arcSvg(arc, pxOf) {
+    var STROKE = String(fig("stroke"));
+    var c = pxOf(arc.center), f = pxOf(arc.from), t = pxOf(arc.to);
+    var r = Math.hypot(f[0] - c[0], f[1] - c[1]);
+    if (r <= 1e-6) return "";
+    var a1 = Math.atan2(f[1] - c[1], f[0] - c[0]);
+    var a2 = Math.atan2(t[1] - c[1], t[0] - c[0]);
+    var delta = pmod(a2 - a1 + Math.PI, 2 * Math.PI) - Math.PI;
+    return '<path d="M ' + fmtPair(f) + ' A ' + fmt(r) + ' ' + fmt(r) + ' 0 0 ' +
+           (delta >= 0 ? "1" : "0") + ' ' + fmtPair(t) + '" fill="none" stroke="' + STROKE +
+           '" stroke-width="1.6"/>';
+  }
+
+  function rightAngleSvg(pb, pv, pc) {
+    var STROKE = String(fig("stroke"));
+    var ub = vunit(vsub(pb, pv)), uc = vunit(vsub(pc, pv));
+    if (ub === null || uc === null) return "";
+    var s = 9.0;
+    var q1 = [pv[0] + ub[0] * s, pv[1] + ub[1] * s];
+    var q2 = [q1[0] + uc[0] * s, q1[1] + uc[1] * s];
+    var q3 = [pv[0] + uc[0] * s, pv[1] + uc[1] * s];
+    return '<polyline points="' + [q1, q2, q3].map(fmtPair).join(" ") +
+           '" fill="none" stroke="' + STROKE + '" stroke-width="1.2"/>';
+  }
+
+  /** Dấu trên cạnh: `tick` = gạch ngang (bằng nhau), `chevron` = mũi tên (song song). */
+  function markSvg(p, q, kind, count) {
+    var STROKE = String(fig("stroke"));
+    var u = vunit(vsub(q, p));
+    if (u === null) return [];
+    var mid = [(p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0];
+    var perp = [-u[1], u[0]];
+    var out = [], spread = 3.4, shown = Math.max(1, Math.min(3, count));
+    for (var i = 0; i < shown; i++) {
+      var shift = (i - (Math.min(3, count) - 1) / 2.0) * spread;
+      var c = [mid[0] + u[0] * shift, mid[1] + u[1] * shift];
+      if (kind === "tick") {
+        var a = [c[0] - perp[0] * 5.0, c[1] - perp[1] * 5.0];
+        var b = [c[0] + perp[0] * 5.0, c[1] + perp[1] * 5.0];
+        out.push('<line x1="' + fmt(a[0]) + '" y1="' + fmt(a[1]) + '" x2="' + fmt(b[0]) +
+                 '" y2="' + fmt(b[1]) + '" stroke="' + STROKE + '" stroke-width="1.4"/>');
+      } else {
+        var back = [c[0] - u[0] * 5.0, c[1] - u[1] * 5.0];
+        var left = [back[0] + perp[0] * 4.0, back[1] + perp[1] * 4.0];
+        var right = [back[0] - perp[0] * 4.0, back[1] - perp[1] * 4.0];
+        out.push('<polyline points="' + fmtPair(left) + " " + fmtPair(c) + " " + fmtPair(right) +
+                 '" fill="none" stroke="' + STROKE + '" stroke-width="1.4"/>');
+      }
+    }
+    return out;
+  }
+
+  /** Cảnh đã qua cổng -> chuỗi SVG tất định, từng byte một như bản Python. */
+  function renderScene(scene) {
+    var CANVAS = Number(fig("canvas"));
+    var STROKE = String(fig("stroke")), FILLP = String(fig("fill_poly")), INK = String(fig("ink"));
+    var map = makeMapper(scene), toPx = map.toPx, meta = map.meta, points = scene.points;
+    function pxOf(name) { return toPx.apply(null, ptOf(points, name)); }
+    function ptAttr(name) { return fmtPair(pxOf(name)); }
+    var parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + CANVAS + ' ' + CANVAS +
+                 '" width="' + CANVAS + '" height="' + CANVAS + '" role="img">',
+                 '<rect width="' + CANVAS + '" height="' + CANVAS + '" fill="#ffffff"/>'];
+    if (meta.axes) parts.push(axesSvg(meta, toPx));
+    toList(scene.polygons).forEach(function (poly) {
+      parts.push('<polygon points="' + poly.map(ptAttr).join(" ") + '" fill="' + FILLP +
+                 '" stroke="' + STROKE + '" stroke-width="1.6"/>');
+    });
+    toList(scene.circles).forEach(function (c) {
+      var q = pxOf(c.center);
+      parts.push('<circle cx="' + fmt(q[0]) + '" cy="' + fmt(q[1]) + '" r="' +
+                 fmt(c.r * meta.scale) + '" fill="none" stroke="' + STROKE + '" stroke-width="1.6"/>');
+    });
+    toList(scene.curves).forEach(function (cv) {
+      var pts = cv.map(function (xy) { return fmtPair(toPx(xy[0], xy[1])); }).join(" ");
+      parts.push('<polyline points="' + pts + '" fill="none" stroke="' + STROKE +
+                 '" stroke-width="1.8"/>');
+    });
+    toList(scene.segments).forEach(function (seg) {
+      var dashed = seg.length > 2 && isDash(seg[2]);
+      var a = pxOf(seg[0]), b = pxOf(seg[1]);
+      parts.push('<line x1="' + fmt(a[0]) + '" y1="' + fmt(a[1]) + '" x2="' + fmt(b[0]) +
+                 '" y2="' + fmt(b[1]) + '" stroke="' + STROKE + '" stroke-width="1.6"' +
+                 (dashed ? ' stroke-dasharray="6 5"' : "") + '/>');
+    });
+    toList(scene.arcs).forEach(function (arc) { parts.push(arcSvg(arc, pxOf)); });
+    toList(scene.right_angles).forEach(function (tr) {
+      var sq = rightAngleSvg(pxOf(tr[0]), pxOf(tr[1]), pxOf(tr[2]));
+      if (sq) parts.push(sq);
+    });
+    toList(scene.parallel).forEach(function (group) {
+      group.forEach(function (pair, i) {
+        markSvg(pxOf(pair[0]), pxOf(pair[1]), "chevron", i + 1).forEach(function (s) { parts.push(s); });
+      });
+    });
+    toList(scene.equal).forEach(function (group) {
+      group.forEach(function (pair, i) {
+        markSvg(pxOf(pair[0]), pxOf(pair[1]), "tick", i + 1).forEach(function (s) { parts.push(s); });
+      });
+    });
+    points.forEach(function (_p, name) {
+      var q = pxOf(name);
+      parts.push('<circle cx="' + fmt(q[0]) + '" cy="' + fmt(q[1]) + '" r="2.6" fill="' + INK + '"/>');
+    });
+    toList(scene.labels).forEach(function (lb) {
+      var q = pxOf(lb.at);
+      parts.push('<text x="' + fmt(q[0] + 7) + '" y="' + fmt(q[1] - 7) +
+                 '" font-family="Arial, sans-serif" font-size="15" fill="' + INK + '">' +
+                 esc(lb.text) + '</text>');
+    });
+    parts.push("</svg>");
+    return parts.join("");
+  }
+
+  /* Cắt khối ```hinh``` khỏi chữ hiển thị + lấy cảnh, đúng `figure_gen.scene_from_answer`:
+     khối không có chữ `points` thì để nguyên (đó là chữ model viết, không phải chỉ dẫn vẽ hình),
+     chắn MỞ không đóng cũng bị cắt vì model hay hết cửa sổ sinh chữ giữa chứng JSON. */
+  function sceneFromAnswer(text) {
+    var body = String(text == null ? "" : text);
+    var blocks = [];
+    var closed = figRe("fence_closed", "gi");
+    var clean = closed ? body.replace(closed, function (whole, inner) {
+      if (String(inner).indexOf("points") < 0) return whole;
+      blocks.push(inner);
+      return "";
+    }) : body;
+    var openRe = figRe("fence_open", "i");
+    if (openRe) {
+      var om = clean.match(openRe);
+      if (om && om.index !== undefined && String(om[1]).indexOf("points") >= 0) {
+        blocks.push(om[1]);
+        clean = clean.slice(0, om.index);
+      }
+    }
+    var scene = null;
+    for (var i = 0; i < blocks.length; i++) {
+      scene = parseScene(blocks[i]);
+      if (scene !== null) break;
+    }
+    return {clean: clean.trim(), scene: scene};
+  }
+
+  function b64utf8(text) {
+    var bytes = new TextEncoder().encode(text), bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  /** Chuỗi SVG -> `data:image/svg+xml;base64,...`; rỗng khi chuỗi rỗng hoặc có thành phần sống. */
+  function dataUri(svg) {
+    var text = String(svg == null ? "" : svg);
+    if (!text.trim()) return "";
+    var live = figRe("live_svg", "i");
+    if (live && live.test(text)) return "";
+    return "data:image/svg+xml;base64," + b64utf8(text);
+  }
+
+  /** Một câu trả lời của gia sư -> {clean, src}: src '' khi cảnh bị cổng từ chối. */
+  function figureFromAnswer(text, prompt) {
+    var got = sceneFromAnswer(text);
+    if (got.scene === null) return {clean: got.clean, src: ""};
+    var ok = validateScene(got.scene, prompt || "");
+    if (ok[0] === null) return {clean: got.clean, src: ""};
+    try {
+      return {clean: got.clean, src: dataUri(renderScene(ok[0]))};
+    } catch (e) {
+      return {clean: got.clean, src: ""};
+    }
+  }
+
+  /* Khoá lời dẫn cho lượt xin vẽ: lấy từ `draw_law.action` (nguyên văn
+     `personal_chat.ACTION_DRAW`) nên JS không chép tay chữ "ve_hinh". */
+  function drawAction() {
+    var raw = prompts && prompts.draw_law;
+    return String((raw && raw.action) || ("ve_hinh"));
+  }
+
+  var drawReCache = {};
+  function drawRe(key) {
+    var raw = prompts && prompts.draw_law, src = raw && raw[key];
+    if (!src) return null;
+    if (Object.prototype.hasOwnProperty.call(drawReCache, key)) return drawReCache[key];
+    var built = null;
+    try { built = new RegExp(String(src)); } catch (e) { built = null; }   // máy cổ không có lookbehind
+    drawReCache[key] = built;
+    return built;
+  }
+
+  /** Lượt hỏi có phải xin VẼ HÌNH không — cùng hai mẫu regex với `personal_chat.wants_figure`. */
+  function wantsFigure(text) {
+    var folded = fold(text);
+    var ask = drawRe("ask"), noun = drawRe("noun");
+    return Boolean((ask && ask.test(folded)) || (noun && noun.test(folded)));
+  }
+
   window.DemoAI = {
     online: function () { return Boolean(base()); },
     /* Trang web tĩnh chỉ đi được luồng hỏi đáp tự do; các ô cần dữ liệu trong cơ sở dữ liệu
@@ -345,6 +1016,21 @@
     attach: attach,
     reset: reset,
     splitSteps: splitSteps,
-    stepQuestion: stepQuestion
+    stepQuestion: stepQuestion,
+    /* MỘT lượt trả về của gia sư -> (chữ hiển thị, ảnh SVG dựng tại trình bày). Trang tĩnh
+       không có Flask nên không nhận được `figure` từ server: phải tự đọc khối ```hinh``` và
+       tự dựng, nếu không học sinh thấy JSON thay vì hình. */
+    figureFromAnswer: figureFromAnswer,
+    /* Nhận lời xin vẽ theo đúng hai mẫu regex của `personal_chat.wants_figure` (đọc từ
+       `draw_law`), để lượt đó dùng lời dẫn `system_step[ve_hinh]` như bản máy. */
+    wantsFigure: wantsFigure,
+    drawAction: drawAction,
+    /* `loadPrompts` đóng kín trong tệp này; ai cần luật vẽ trước khi hỏi thì chờ qua đây. */
+    prompts: function (done) { loadPrompts(done); },
+    /* Chỉ cho tests/test_figure_parity.py so từng byte với bản Python. */
+    figureInternals: {fold: fold, parseScene: parseScene, validateScene: validateScene,
+                      renderScene: renderScene, figureKind: figureKind,
+                      repairScene: repairScene, dataUri: dataUri,
+                      sceneFromAnswer: sceneFromAnswer}
   };
 })();
