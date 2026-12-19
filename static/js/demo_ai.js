@@ -298,26 +298,30 @@
       var body = String(m[2] || "").trim();
       if (body.length < L.minChars) return;
       if (isInviteLine(L, ln)) return;
-      found.push([titleWord(m[1]), body]);
+      found.push([titleWord(m[1]), body, L.evidence.test(body)]);
     });
-    // Lối dự phòng: model viết trần không đánh số thì lấy dòng mang bằng chứng Toán (số, dấu so
-    // sánh, \frac) — cùng điều kiện với nhánh `if len(found) < MIN_STEPS` bên Python.
+    // Tầng 2 (khuôn CHUẨN từ 19-12): model không viết nhãn nữa nên MỖI DÒNG dài đủ là một mục.
+    // Bỏ qua dòng dẫn trơ kiểu "Ta làm như sau:" — mở đầu cho phần dưới chứ không phải một ý.
     if (found.length < L.minSteps) {
       found = [];
       lines.forEach(function (ln) {
-        if (ln.length >= L.minChars && L.evidence.test(ln) && !isInviteLine(L, ln)) {
-          found.push(["", ln]);
-        }
+        if (ln.length < L.minChars || isInviteLine(L, ln)) return;
+        var hasMath = L.evidence.test(ln);
+        if (!hasMath && /:\s*$/.test(ln)) return;
+        found.push(["", ln, hasMath]);
       });
     }
     found = found.slice(0, L.maxSteps);
     if (found.length < L.minSteps) return [];
-    var ly = 0, bai = 0;
+    var ly = 0, bai = 0, math = 0;
     found.forEach(function (item) {
       if (item[0] === L.ly) ly++;
       if (item[0] === L.bai) bai++;
+      if (item[2]) math++;
     });
-    var kind = ly > bai ? L.ly : L.bai;          // hoà hoặc không có nhãn nào -> "Bước"
+    // Không nhãn nào: lời đầy số và dấu so sánh là BÀI GIẢI, lời chỉ có chữ là LÝ THUYẾT.
+    var kind = (ly || bai) ? (ly > bai ? L.ly : L.bai)
+                           : (math * 2 >= found.length ? L.bai : L.ly);
     var steps = [];
     found.forEach(function (item, i) {
       steps.push({ n: i + 1, text: clipTail(item[1], L.maxChars), label: stepLabel(L, item[1]),
@@ -346,6 +350,7 @@
   var FIG_FALLBACK = {
     canvas: 400, pad: 34, stroke: "#1a3e8c", fill_poly: "#e8f0fe", ink: "#0b3d91",
     right_tol: 0.02, parallel_tol: 0.02, equal_tol: 0.05, length_tol: 0.08, ratio_tol: 0.15,
+    sag_tol: 0.08, named_pair: "(?<![A-Z])([A-Z][0-9]?)([A-Z][0-9]?)(?![A-Z])",
     need_axes: "do_thi", need_dashed: "khoi",
     unsupported: [["bieu do", "bieu_do"], ["do thi", "do_thi"], ["ham so", "do_thi"],
                   ["parabol", "do_thi"], ["hinh chop", "khoi"], ["tu dien", "khoi"],
@@ -459,7 +464,10 @@
       });
       if (names.length < 2) return;
       var extra = item.length > 2 ? String(item[2]).trim().toLowerCase() : "";
-      out.push(extra ? [names[0], names[1], extra] : [names[0], names[1]]);
+      // Chuỗi >= 3 ten la duong gay model viet tat ("A","C","E" = AC roi CE): no thanh tung doan.
+      for (var i = 0; i + 1 < names.length; i++) {
+        out.push(extra ? [names[i], names[i + 1], extra] : [names[i], names[i + 1]]);
+      }
     });
     return out;
   }
@@ -490,7 +498,9 @@
       var x = num(p.x), y = num(p.y);
       if (name && x !== null && y !== null) points.set(name, [x, y]);
     });
-    if (!points.size) return null;
+    /* Đồ thị hàm số thường không có điểm nào tên: đường cong và khung trục đủ cho học sinh đọc,
+       nên điều kiện "phải có điểm" chỉ đặt ra khi cảnh cũng chẳng có gì khác để vẽ. */
+    if (!points.size && !toList(data.curves).length && !truthy(data.axes)) return null;
 
     function names(seq) {
       var out = [];
@@ -548,13 +558,21 @@
     });
     var curves = [];
     toList(data.curves).forEach(function (cv) {
-      var pts = [];
+      var pts = [], flat = false;
       toList(cv).forEach(function (xy) {
         if (Array.isArray(xy) && xy.length >= 2) {
           var x = num(xy[0]), y = num(xy[1]);
           if (x !== null && y !== null) pts.push([x, y]);
+        } else if (num(xy) !== null) {
+          flat = true;
         }
       });
+      if (flat) {
+        var nums = [];
+        toList(cv).forEach(function (v) { if (num(v) !== null) nums.push(num(v)); });
+        pts = [];
+        for (var i = 0; i + 1 < nums.length; i += 2) pts.push([nums[i], nums[i + 1]]);
+      }
       if (pts.length >= 2) curves.push(pts);
     });
     var axes = null;
@@ -620,8 +638,9 @@
   }
 
   /** Nắn tọa độ cho khớp chính những quan hệ model đã khai; trả số cạnh đã sửa. */
-  function repairScene(scene) {
-    var points = scene.points, fixed = 0, T = tol("equal_tol");
+  function repairScene(scene, plan) {
+    var points = scene.points, T = tol("equal_tol");
+    var fixed = bisectMarks(points, plan, scene.equal);
     toList(scene.right_angles).forEach(function (triple) {
       var a = triple[0], vertex = triple[1], c = triple[2];
       if (isPerp(points, triple)) return;
@@ -676,13 +695,20 @@
   function validateScene(scene, prompt) {
     if (!scene) return [null, "khong_co_canh"];
     var rep = cloneScene(scene);
-    if (!rep.points.size) return [null, "khong_co_diem"];
+    /* Cùng điều kiện với parseScene: cảnh đồ thị chỉ có đường cong và trục vẫn hợp lệ. */
+    if (!rep.points.size && !(toList(rep.curves).length && truthy(rep.axes))) {
+      return [null, "khong_co_diem"];
+    }
     var kind = figureKind(prompt);
     if (kind === "bieu_do") return [null, "khong_ve_duoc_bieu_do"];
     if (kind === fig("need_axes") && rep.axes === null) return [null, "do_thi_can_truc_toa_do"];
     var hasDash = toList(rep.segments).some(function (s) { return s.length > 2; });
     if (kind === fig("need_dashed") && !hasDash) return [null, "khoi_3d_can_net_khu"];
-    repairScene(rep);
+    // Ý đồ điểm phụ thuộc chỉ đọc được từ toạ độ GỐC, nên lập bảng trước khi nắn.
+    var plan = derivedPlan(rep);
+    repairScene(rep, plan);
+    relocateDerived(rep, plan);
+    completeNamedPairs(rep, prompt);
     var PT = tol("parallel_tol"), ET = tol("equal_tol");
     rep.right_angles = toList(rep.right_angles).filter(function (t) {
       return isPerp(rep.points, t);
@@ -808,7 +834,8 @@
             '<text x="' + fmt(vx1 + 8) + '" y="' + fmt(vy1 + 12) +
               '" font-family="Arial, sans-serif" font-size="14" fill="' + INK + '">y</text>',
             '<text x="' + fmt(ox - 14) + '" y="' + fmt(oy + 15) +
-              '" font-family="Arial, sans-serif" font-size="14" fill="' + INK + '">O</text>'
+              '" font-family="Arial, sans-serif" font-size="14" fill="' + INK + '">O</text>',
+            ticksSvg(meta, toPx, true), ticksSvg(meta, toPx, false)
             ].join("");
   }
 
@@ -970,16 +997,818 @@
 
   /** Một câu trả lời của gia sư -> {clean, src}: src '' khi cảnh bị cổng từ chối. */
   function figureFromAnswer(text, prompt) {
-    var got = sceneFromAnswer(text);
+    var got = sceneFromMessage(text, prompt || "");
     if (got.scene === null) return {clean: got.clean, src: ""};
-    var ok = validateScene(got.scene, prompt || "");
-    if (ok[0] === null) return {clean: got.clean, src: ""};
     try {
-      return {clean: got.clean, src: dataUri(renderScene(ok[0]))};
+      return {clean: got.clean, src: dataUri(renderScene(got.scene))};
     } catch (e) {
       return {clean: got.clean, src: ""};
     }
   }
+
+  /* ===== Đồ thị hàm số tất định + điểm phụ thuộc =====
+     Bản gấp của `services/figure_fn.py` và các helper điểm của `services/figure_gen.py`. Trang tĩnh
+     không gọi được Flask nên MỌI chữ số phải tính ra y như máy: `tests/test_figure_parity.py` chạy
+     cả hai bản trên cùng một đề và so chuỗi SVG từng ký tự. Mẫu regex, bảng đổi ký tự, số điểm lấy
+     mẫu đều đọc từ `figure_law.fn` (nguồn duy nhất là Python); chỉ `fnNorm`, `fnValue` và phép kiểm
+     "y =" là chép tay vì Python giấu những mẫu đó trong hàm. */
+  var FN_FALLBACK = {
+    "samples": 97,
+    "quant": 1000000.0,
+    "clip": 3.0,
+    "min_half": 3.0,
+    "max_half": 10.0,
+    "tick_max": 12,
+    "head_re": "(?:^|[\\s(\\[\\-,;:!/])(y|f\\(x\\))\\s*=",
+    "stop_re": "[\\n;]|\\.\\s|\\s(?=[a-z\\u00c0-\\u1ef9])",
+    "forms": [
+      [
+        "poly",
+        "^([+-]?)((?:\\d+(?:\\.\\d+)?|\\d+/\\d+))?\\*?x(?:(\\^)(\\d+))?(?:/((?:\\d+(?:\\.\\d+)?|\\d+/\\d+)))?$"
+      ],
+      [
+        "inv",
+        "^([+-]?)((?:\\d+(?:\\.\\d+)?|\\d+/\\d+))?\\*?/x$"
+      ],
+      [
+        "abs",
+        "^([+-]?)((?:\\d+(?:\\.\\d+)?|\\d+/\\d+))?\\*?\\|([^|]+)\\|$"
+      ],
+      [
+        "const",
+        "^([+-]?)((?:\\d+(?:\\.\\d+)?|\\d+/\\d+))$"
+      ]
+    ],
+    "rat_re": "^(\\([^()]*\\)|\\[[^\\[\\]]*\\]|[+-]?(?:(?:\\d+(?:\\.\\d+)?|\\d+/\\d+))?x?(?:[+-](?:\\d+(?:\\.\\d+)?|\\d+/\\d+))?)/(\\([^()]*\\)|\\[[^\\[\\]]*\\]|[+-]?(?:(?:\\d+(?:\\.\\d+)?|\\d+/\\d+))?x(?:[+-](?:\\d+(?:\\.\\d+)?|\\d+/\\d+))?)$",
+    "max_len": 40,
+    "swap": [
+      [
+        "\u2212",
+        "-"
+      ],
+      [
+        "\u2013",
+        "-"
+      ],
+      [
+        "\u2014",
+        "-"
+      ],
+      [
+        "\u00a0",
+        ""
+      ],
+      [
+        "\u00b2",
+        "^2"
+      ],
+      [
+        "\u00b3",
+        "^3"
+      ],
+      [
+        "\u00b7",
+        "*"
+      ],
+      [
+        "\u00d7",
+        "*"
+      ],
+      [
+        "\u00f7",
+        "/"
+      ],
+      [
+        "\uff08",
+        "("
+      ],
+      [
+        "\uff09",
+        ")"
+      ]
+    ],
+    "follow_re": "^[^A-Z.?!]{0,20}([A-Z])(?:[^A-Z.?!]{0,6}(?:va|&|,|;)[^A-Z.?!]{0,6}([A-Z]))?(?:[^A-Z.?!]{0,6}(?:va|&|,|;)[^A-Z.?!]{0,6}([A-Z]))?",
+    "fold_strip": "[\\u0300-\\u036f]",
+    "fold_map": [
+      [
+        "\u0110",
+        "d"
+      ],
+      [
+        "\u0111",
+        "d"
+      ]
+    ],
+    "roles": [
+      [
+        "ox",
+        "(?:giao|cat)[^a-z.?!]{0,24}(?:ox|truc hoanh)"
+      ],
+      [
+        "oy",
+        "(?:giao|cat)[^a-z.?!]{0,24}(?:oy|truc tung)"
+      ],
+      [
+        "dinh",
+        "dinh"
+      ]
+    ]
+  };
+
+  var fnReCache = {};
+
+  function fnLaw(key) {
+    var raw = prompts && prompts.figure_law && prompts.figure_law.fn;
+    if (raw && raw[key] !== undefined && raw[key] !== null) return raw[key];
+    return FN_FALLBACK[key];
+  }
+
+  function fnRe(key, flags) {
+    var ck = "fn:" + key + "|" + (flags || "");
+    if (Object.prototype.hasOwnProperty.call(fnReCache, ck)) return fnReCache[ck];
+    var src = fnLaw(key), built = null;
+    try { built = src ? new RegExp(String(src), flags || "") : null; } catch (e) { built = null; }
+    fnReCache[ck] = built;
+    return built;
+  }
+
+  /* `_norm`: LaTeX/Unicode/phẩy thập phân -> chuỗi gọn để tách số hạng. */
+  function fnNorm(expr) {
+    var s = String(expr == null ? "" : expr);
+    s = s.replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "($1)/($2)");
+    s = s.replace(/\\(?:left|right|,|;)/g, "");
+    s = s.replace(/\\(?:cdot|times|div)/g, function (hit) { return hit === "\\div" ? "/" : "*"; });
+    s = s.replace(/\\[a-zA-Z]+/g, "");
+    var swap = toList(fnLaw("swap"));
+    for (var i = 0; i < swap.length; i++) s = s.split(String(swap[i][0])).join(String(swap[i][1]));
+    s = s.split("{").join("(").split("}").join(")").split("$").join("")
+         .split("`").join("").split(" ").join("");
+    s = s.replace(/(\d),(\d)/g, "$1.$2");
+    s = s.replace(/\*+/g, "*");
+    return s.toLowerCase();
+  }
+
+  /* `_fold` của figure_fn: bỏ dấu thanh nhưng GIỮ chữ hoa, vì đề gọi tên điểm bằng A, B, C. */
+  function fnFold(text) {
+    var s = String(text == null ? "" : text);
+    try { s = s.normalize("NFD"); } catch (e) { /* máy cổ: không tách được dấu thì bỏ bước này */ }
+    var src = fnLaw("fold_strip"), re = null;
+    if (src) { try { re = new RegExp(String(src), "g"); } catch (e) { re = null; } }
+    if (re) s = s.replace(re, "");
+    var map = toList(fnLaw("fold_map"));
+    for (var i = 0; i < map.length; i++) s = s.split(String(map[i][0])).join(String(map[i][1]));
+    return s;
+  }
+
+  function fnUnparen(text) {
+    var out = String(text == null ? "" : text).trim();
+    while (out.length > 2 && out.charAt(0) === "(" && out.charAt(out.length - 1) === ")") {
+      var depth = 0, keep = false;
+      for (var i = 0; i < out.length; i++) {
+        var ch = out.charAt(i);
+        if (ch === "(") depth += 1;
+        else if (ch === ")") {
+          depth -= 1;
+          if (depth === 0 && i !== out.length - 1) { keep = true; break; }
+        }
+      }
+      if (keep) return out;
+      out = out.slice(1, -1).trim();
+    }
+    return out;
+  }
+
+  /* `float()` của Python khắt khe hơn `parseFloat`: "1.2.3" phải trả None chứ không ra 1.2. */
+  var NUMSTRICT = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?$/;
+  function fnValue(text, def) {
+    var raw = String(text == null ? "" : text).trim();
+    if (!raw) return def;
+    var sign = raw.charAt(0) === "-" ? -1.0 : 1.0;
+    var body = raw.replace(/^[+-]+/, "");
+    var at = body.indexOf("/");
+    if (at >= 0) {
+      var top = body.slice(0, at), bottom = body.slice(at + 1);
+      if (!NUMSTRICT.test(top) || !NUMSTRICT.test(bottom)) return null;
+      var den = parseFloat(bottom);
+      if (den === 0) return null;
+      return sign * (parseFloat(top) / den);
+    }
+    if (!NUMSTRICT.test(body)) return null;
+    return sign * parseFloat(body);
+  }
+
+  /* Tách số hạng theo +/- ở CẤP NGOÀI CÙNG: ngoặc và |…| che chở cho dấu bên trong. */
+  function fnSplitTerms(rhs) {
+    var text = String(rhs == null ? "" : rhs), out = [], buf = "", depth = 0, bars = 0;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i), prev = i ? text.charAt(i - 1) : "";
+      if (ch === "(" || ch === "[") depth += 1;
+      else if (ch === ")" || ch === "]") depth = Math.max(0, depth - 1);
+      else if (ch === "|") bars = 1 - bars;
+      if (depth === 0 && bars === 0 && (ch === "+" || ch === "-") && i &&
+          prev !== "^" && prev !== "e" && prev !== "E") {
+        if (buf) out.push(buf);
+        buf = ch;
+        continue;
+      }
+      buf += ch;
+    }
+    if (buf) out.push(buf);
+    return out.filter(function (t) { return Boolean(t); });
+  }
+
+  /* Một số hạng -> [a2, a1, a0, k, av, vh]; null khi dạng ngoài ngôn ngữ hỗ trợ. */
+  function fnPolyTerm(term) {
+    var forms = toList(fnLaw("forms"));
+    for (var i = 0; i < forms.length; i++) {
+      var name = String(forms[i][0]), re = null;
+      try { re = new RegExp(String(forms[i][1])); } catch (e) { continue; }
+      var m = term.match(re);
+      if (!m) continue;
+      var numv = fnValue(m[2], name === "const" ? 0.0 : 1.0);
+      if (numv === null) return null;
+      var head = (m[1] === "-" ? -1.0 : 1.0) * numv;
+      if (name === "const") return [0.0, 0.0, head, 0.0, 0.0, 0.0];
+      if (name === "inv") return [0.0, 0.0, 0.0, head, 0.0, 0.0];
+      if (name === "abs") {
+        var inner = m[3];
+        if (String(inner == null ? "" : inner).indexOf("x") < 0) {
+          var c = fnValue(inner, 0.0);
+          return c === null ? null : [0.0, 0.0, head * Math.abs(c), 0.0, 0.0, 0.0];
+        }
+        var got = fnPoly(inner);
+        if (got === null || got[0] || got[3] || got[4]) return null;   // |x²|, |1/x|: dựng không nổi
+        var b1 = got[1], b0 = got[2];
+        if (Math.abs(b1) <= 1e-12) return [0.0, 0.0, head * Math.abs(b0), 0.0, 0.0, 0.0];
+        return [0.0, 0.0, 0.0, 0.0, head * Math.abs(b1), -b0 / b1];
+      }
+      if (m[3]) {
+        if (fnValue(m[4]) === 2.0) return [head, 0.0, 0.0, 0.0, 0.0, 0.0];
+        return null;                                     // bậc 3 trở lên: luật này dựng không nổi
+      }
+      if (m[5]) {
+        var den = fnValue(m[5]);
+        if (den === null || Math.abs(den) <= 1e-12) return null;
+        return [0.0, head / den, 0.0, 0.0, 0.0, 0.0];
+      }
+      return [0.0, head, 0.0, 0.0, 0.0, 0.0];
+    }
+    return null;
+  }
+
+  /* Hai nhánh chữ V có đỉnh khác nhau cộng lại thì KHÔNG diễn được bằng bộ hệ số này -> từ chối. */
+  function fnPoly(rhs) {
+    var total = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], terms = fnSplitTerms(rhs);
+    for (var i = 0; i < terms.length; i++) {
+      var got = fnPolyTerm(terms[i]);
+      if (got === null) return null;
+      if (got[4] && total[4] && Math.abs(got[5] - total[5]) > 1e-9) return null;
+      if (got[4]) total[5] = got[5];
+      for (var j = 0; j < 5; j++) total[j] += got[j];
+    }
+    return total;
+  }
+
+  /** Một công thức -> {a2,a1,a0,k,av,vh,kind} hoặc {num,den,…}; null khi đọc không ra. */
+  function fnParse(expr) {
+    var rhs = fnNorm(expr).replace(/^=+/, "");
+    if (!rhs || rhs.length > Number(fnLaw("max_len")) || rhs.indexOf("=") >= 0) return null;
+    if (/(?:sqrt|sin|cos|log|tan|pi|\^\()/.test(rhs)) return null;
+    var rat = fnRe("rat_re", ""), hit = rat ? rhs.match(rat) : null;
+    if (hit && String(hit[2]).indexOf("x") >= 0) {
+      var tu = fnPoly(fnUnparen(hit[1])), mau = fnPoly(fnUnparen(hit[2]));
+      if (tu === null || mau === null || tu[0] || tu[3] || tu[4] ||
+          mau[0] || mau[3] || mau[4]) return null;
+      if (Math.abs(mau[1]) <= 1e-12) return null;
+      return {num: [tu[1], tu[2]], den: [mau[1], mau[2]], a2: 0.0, a1: 0.0, a0: 0.0,
+              k: 0.0, av: 0.0, vh: 0.0, kind: "nhat_bien"};
+    }
+    var poly = fnPoly(rhs);
+    if (poly === null) return null;
+    var a2 = poly[0], a1 = poly[1], k = poly[3], av = poly[4];
+    var kind = a2 ? "bac_hai" : (k ? "nghich_bien" : (av ? "gia_tri_tuyet_doi"
+                                   : (a1 ? "bac_nhat" : "hang_so")));
+    return {a2: a2, a1: a1, a0: poly[2], k: k, av: av,
+            vh: av ? fnQuant(poly[5]) : 0.0, kind: kind};
+  }
+
+  /* Thứ tự phép tính PHẢI chép nguyên như Python: đổi chỗ là lệch chữ số cuối của mantissa. */
+  function fnEval(coef, x) {
+    var value;
+    if (coef.num) {
+      var d = coef.den[0] * x + coef.den[1];
+      if (Math.abs(d) <= 1e-9) return null;
+      value = (coef.num[0] * x + coef.num[1]) / d;
+    } else {
+      value = coef.a2 * x * x + coef.a1 * x + coef.a0;
+      if (Math.abs(coef.k) > 1e-12) {
+        if (Math.abs(x) <= 1e-9) return null;
+        value += coef.k / x;
+      }
+      if (Math.abs(coef.av) > 1e-12) value += coef.av * Math.abs(x - coef.vh);
+    }
+    return isFinite(value) ? value : null;
+  }
+
+  function fnQuant(v) {
+    var q = Number(fnLaw("quant"));
+    return Math.floor(Number(v) * q + 0.5) / q;
+  }
+
+  function fnNumAsc(a, b) { return a < b ? -1 : (a > b ? 1 : 0); }
+  function fnKeptX(v) { return isFinite(v) && Math.abs(v) <= 1e6; }
+
+  function fnPole(coef) {
+    if (coef.num) {
+      var b1 = coef.den[0], b0 = coef.den[1];
+      return Math.abs(b1) > 1e-12 ? -b0 / b1 : null;
+    }
+    return Math.abs(coef.k) > 1e-12 ? 0.0 : null;
+  }
+
+  /* `round(x, n)` của Python: làm tròn một lần theo decimal, ties -> số chẵn. */
+  function roundTo(v, nd) {
+    var n = Number(v);
+    if (!isFinite(n)) return n;
+    var s = Math.pow(10, nd), scaled = Math.abs(n) * s, floor = Math.floor(scaled), r;
+    if (scaled - floor === 0.5) r = (floor % 2 === 0) ? floor : floor + 1;
+    else r = Math.round(scaled);
+    return (n < 0 ? -r : r) / s;
+  }
+
+  function fnQuad(a, b, c) {
+    var delta = b * b - 4.0 * a * c;
+    if (delta < -1e-12) return [];
+    if (Math.abs(delta) <= 1e-12) return [fnQuant(-b / (2.0 * a))];
+    var root = Math.sqrt(delta);
+    return [fnQuant((-b - root) / (2.0 * a)), fnQuant((-b + root) / (2.0 * a))].sort(fnNumAsc);
+  }
+
+  /* Nghiệm của `a1*x + a0 + av|x - vh|`: hai tia, mỗi tia một phương trình bậc nhất. */
+  function fnAbsRoots(a1, a0, av, vh) {
+    var out = [], rows = [[a1 + av, a0 - av * vh, false], [a1 - av, a0 + av * vh, true]];
+    for (var i = 0; i < rows.length; i++) {
+      var slope = rows[i][0], konst = rows[i][1], left = rows[i][2];
+      if (Math.abs(slope) <= 1e-12) continue;
+      var x = -konst / slope;
+      if (left ? (x < vh) : (x >= vh)) out.push(fnQuant(x));
+    }
+    return out.sort(fnNumAsc);
+  }
+
+  /* Quét đổi dấu rồi chia đôi 40 vòng — tất định, không dùng hàm transcendental. */
+  function fnScanRoots(coef) {
+    var steps = 4000, half = Number(fnLaw("max_half"));
+    var step = (2.0 * half) / steps, out = [], prev = fnEval(coef, -half);
+    for (var i = 1; i <= steps; i++) {
+      var x = fnQuant(-half + step * i), cur = fnEval(coef, x);
+      if (cur === null || prev === null) { prev = cur; continue; }
+      if (prev === 0.0 || prev * cur < 0.0) {
+        var lo = x - step, hi = x, flo = prev;
+        for (var j = 0; j < 40; j++) {
+          var mid = (lo + hi) / 2.0, fm = fnEval(coef, mid);
+          if (fm === null) break;
+          if (flo === 0.0 || flo * fm <= 0.0) hi = mid;
+          else { lo = mid; flo = fm; }
+        }
+        var guess = fnQuant((lo + hi) / 2.0);
+        if (!out.length || Math.abs(out[out.length - 1] - guess) > 1e-6) out.push(guess);
+      }
+      prev = cur;
+    }
+    return out;
+  }
+
+  function fnRoots(coef) {
+    if (coef.num) {
+      var r1 = coef.num[0], r0 = coef.num[1];
+      return Math.abs(r1) > 1e-12 ? [fnQuant(-r0 / r1)] : [];
+    }
+    var a2 = coef.a2, a1 = coef.a1, a0 = coef.a0;
+    if (Math.abs(a2) > 1e-12) return Math.abs(coef.av) > 1e-12 ? fnScanRoots(coef) : fnQuad(a2, a1, a0);
+    if (Math.abs(coef.av) > 1e-12 && Math.abs(coef.k) <= 1e-12) {
+      return fnAbsRoots(a1, a0, coef.av, coef.vh);
+    }
+    if (Math.abs(a1) > 1e-12 && Math.abs(coef.k) <= 1e-12) return [fnQuant(-a0 / a1)];
+    if (Math.abs(coef.k) > 1e-12 || Math.abs(coef.av) > 1e-12) return fnScanRoots(coef);
+    return [];
+  }
+
+  function fnVertex(coef) {
+    if (coef.num) return null;
+    if (Math.abs(coef.av) > 1e-12) {
+      if (Math.abs(coef.a2) > 1e-12 || Math.abs(coef.k) > 1e-12) return null;
+      var xv = coef.vh, yv = fnEval(coef, xv);
+      return yv === null ? null : [xv, fnQuant(yv)];
+    }
+    if (Math.abs(coef.a2) <= 1e-12) return null;
+    var x = fnQuant(-coef.a1 / (2.0 * coef.a2)), y = fnEval(coef, x);
+    return y === null ? null : [x, fnQuant(y)];
+  }
+
+  function fnInteresting(coef) {
+    var xs = [0.0];
+    if (coef.num) {
+      var a1 = coef.num[0], a0 = coef.num[1];
+      if (Math.abs(a1) > 1e-12) xs.push(-a0 / a1);
+      var p = fnPole(coef);
+      if (p !== null) xs = xs.concat([p, p - 1.0, p + 1.0]);
+      return xs.filter(fnKeptX);
+    }
+    var rs = fnRoots(coef);
+    for (var i = 0; i < rs.length; i++) xs.push(rs[i]);
+    var top = fnVertex(coef);
+    if (top) xs = xs.concat([top[0], top[0] - 1.0, top[0] + 1.0]);
+    return xs.filter(fnKeptX);
+  }
+
+  function fnHalfWidth(coefs) {
+    var MIN = Number(fnLaw("min_half")), MAX = Number(fnLaw("max_half"));
+    var need = [MIN];
+    for (var i = 0; i < coefs.length; i++) {
+      var xs = fnInteresting(coefs[i]);
+      for (var j = 0; j < xs.length; j++) {
+        var y = fnEval(coefs[i], xs[j]);
+        if (y === null || Math.abs(y) > 1e6) continue;
+        need.push(Math.abs(xs[j]) + 1.0);
+      }
+    }
+    var big = need[0];
+    for (var k = 1; k < need.length; k++) if (need[k] > big) big = need[k];
+    return Math.max(MIN, Math.min(MAX, big * 1.25));
+  }
+
+  function fnSample(coef, half) {
+    var steps = Number(fnLaw("samples"));
+    if (!(half > 0)) return [];
+    var step = (2.0 * half) / (steps - 1);
+    var limit = Number(fnLaw("clip")) * half, curves = [], run = [];
+    for (var i = 0; i < steps; i++) {
+      var x = (i === steps - 1) ? half : fnQuant(-half + step * i);
+      var y = fnEval(coef, x);
+      if (y === null || Math.abs(y) > limit) {
+        if (run.length >= 2) curves.push(run);
+        run = [];
+        continue;
+      }
+      run.push([x, fnQuant(y)]);
+    }
+    if (run.length >= 2) curves.push(run);
+    return curves;
+  }
+
+  function fnRoleRe(slot) {
+    var roles = toList(fnLaw("roles"));
+    for (var i = 0; i < roles.length; i++) {
+      if (String(roles[i][0]) !== String(slot)) continue;
+      try { return new RegExp(String(roles[i][1]), "g"); } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  /** Tên điểm đề đã gọi cho giao trục/đỉnh -> [{"name","x","y"}]; không tự bịa chữ. */
+  function fnNamedPoints(text, coefs, half) {
+    var folded = fnFold(text), low = folded.toLowerCase();
+    var roles = toList(fnLaw("roles")), follow = fnRe("follow_re", ""), slots = {};
+    for (var r = 0; r < roles.length; r++) {
+      var slot = String(roles[r][0]), pat = fnRoleRe(slot);
+      if (!pat || !follow) continue;
+      var m;
+      while ((m = pat.exec(low)) !== null) {
+        if (m.index === pat.lastIndex) pat.lastIndex += 1;
+        var hit = folded.slice(m.index + m[0].length, m.index + m[0].length + 36).match(follow);
+        if (!hit) continue;
+        var list = slots[slot] || (slots[slot] = []);
+        for (var g = 1; g < hit.length && g <= 3; g++) {
+          var nm = hit[g];
+          if (nm && list.indexOf(nm) < 0) list.push(nm);
+        }
+      }
+    }
+    var out = [], used = {};
+    for (var c = 0; c < coefs.length; c++) {
+      var coef = coefs[c], rs = fnRoots(coef).slice().sort(fnNumAsc);
+      var pts = {ox: [], oy: [], dinh: []};
+      for (var i = 0; i < rs.length; i++) {
+        if (Math.abs(rs[i]) <= half) pts.ox.push([fnQuant(rs[i]), 0.0]);
+      }
+      var y0 = fnEval(coef, 0.0);
+      if (y0 !== null) pts.oy.push([0.0, fnQuant(y0)]);
+      var top = fnVertex(coef);
+      if (top) pts.dinh.push(top);
+      for (var s = 0; s < roles.length; s++) {
+        var slot2 = String(roles[s][0]), list2 = pts[slot2] || [];
+        for (var q = 0; q < list2.length; q++) {
+          var x = list2[q][0], y = list2[q][1], key = x + "\u0001" + y;
+          if (used[key]) continue;
+          var want = slots[slot2] || [], rest = [];
+          for (var w = 0; w < want.length; w++) {
+            var taken = false;
+            for (var o = 0; o < out.length; o++) if (out[o].name === want[w]) taken = true;
+            if (!taken) rest.push(want[w]);
+          }
+          if (!rest.length) continue;
+          used[key] = true;
+          out.push({name: rest[0], x: x, y: y});
+        }
+      }
+    }
+    return out;
+  }
+
+  /** Mọi công thức "y = …" trong đoạn chữ -> list hệ số theo thứ tự xuất hiện. */
+  function fnExpressions(text) {
+    var out = [], body = String(text == null ? "" : text);
+    var head = fnRe("head_re", "gi"), stop = fnRe("stop_re", "i");
+    if (!head) return out;
+    var m;
+    head.lastIndex = 0;
+    while ((m = head.exec(body)) !== null) {
+      if (m.index === head.lastIndex) head.lastIndex += 1;
+      var tail = body.slice(m.index + m[0].length, m.index + m[0].length + 60).trim();
+      var cut = stop ? tail.match(stop) : null;
+      var chunk = (cut ? tail.slice(0, cut.index) : tail).replace(/[. ]+$/, "");
+      chunk = chunk.split(/,(?!\d)/)[0].trim();
+      var coef = fnParse(chunk);
+      if (coef !== null) out.push(coef);
+    }
+    return out;
+  }
+
+  function hasGraph(text) { return fnExpressions(text).length > 0; }
+
+  function fnBuildScene(text) {
+    var coefs = fnExpressions(text);
+    if (!coefs.length) return null;
+    var half = fnHalfWidth(coefs), curves = [], ys = [];
+    for (var i = 0; i < coefs.length; i++) {
+      var runs = fnSample(coefs[i], half);
+      for (var j = 0; j < runs.length; j++) {
+        curves.push(runs[j]);
+        for (var k = 0; k < runs[j].length; k++) ys.push(runs[j][k][1]);
+      }
+    }
+    if (!curves.length) return null;
+    ys.push(0.0);
+    var ymin = ys[0], ymax = ys[0];
+    for (var y = 1; y < ys.length; y++) {
+      if (ys[y] < ymin) ymin = ys[y];
+      if (ys[y] > ymax) ymax = ys[y];
+    }
+    var height = Math.max(1.0, ymax - ymin);
+    return {points: fnNamedPoints(text, coefs, half), curves: curves,
+            axes: {xmin: fnQuant(-half), xmax: fnQuant(half),
+                   ymin: fnQuant(ymin - 0.10 * height), ymax: fnQuant(ymax + 0.16 * height)}};
+  }
+
+  /** Cảnh đồ thị tất định từ công thức trong đề; null khi đọc không ra. */
+  function graphScene(text) {
+    var built = null;
+    try { built = fnBuildScene(text); } catch (e) { return null; }
+    if (!built) return null;
+    try { return parseScene(JSON.stringify(built)); } catch (e) { return null; }
+  }
+
+  function fnTickStep(span) {
+    var raw = Math.abs(Number(span)) / Number(fnLaw("tick_max")), step = 1.0;
+    while (step * 5.0 < raw) step *= 10.0;
+    var mults = [1.0, 2.0, 5.0];
+    for (var i = 0; i < mults.length; i++) if (step * mults[i] >= raw - 1e-12) return step * mults[i];
+    return step * 10.0;
+  }
+
+  /* ===== Điểm phụ thuộc: giao điểm và trung điểm ===== */
+
+  function lineHit(p1, p2, p3, p4) {
+    var d1 = vsub(p2, p1), d2 = vsub(p4, p3), den = vcross(d1, d2);
+    if (Math.abs(den) <= 1e-9) return null;
+    var t = vcross(vsub(p3, p1), d2) / den;
+    return [p1[0] + d1[0] * t, p1[1] + d1[1] * t];
+  }
+
+  function project(p, a, b) {
+    var ab = vsub(b, a), den = vdot(ab, ab);
+    if (den <= 1e-12) return a;
+    var t = vdot(vsub(p, a), ab) / den;
+    return [a[0] + ab[0] * t, a[1] + ab[1] * t];
+  }
+
+  function hasPair(group, x, y) {
+    for (var i = 0; i < group.length; i++) {
+      var p = group[i];
+      if (p.length < 2) continue;
+      if ((p[0] === x && p[1] === y) || (p[0] === y && p[1] === x)) return true;
+    }
+    return false;
+  }
+
+  /* Ý đồ đọc từ TỌA ĐỘ GỐC: thẳng hàng ở bản gốc là chữ ký của đường chéo thật, không cần parse
+     tiếng Việt — vì vậy Pages cũng suy ra được đúng như máy. */
+  function derivedPlan(scene) {
+    var points = scene.points, back = new Map();
+    toList(scene.segments).forEach(function (seg) {
+      if (seg.length < 2) return;
+      if (!back.has(seg[0])) back.set(seg[0], new Set());
+      if (!back.has(seg[1])) back.set(seg[1], new Set());
+      back.get(seg[0]).add(seg[1]);
+      back.get(seg[1]).add(seg[0]);
+    });
+    var sag = tol("sag_tol"), out = new Map();
+    back.forEach(function (neighbours, mid) {
+      if (!points.has(mid) || neighbours.size < 2) return;
+      var names = Array.from(neighbours).sort(), lines = [];
+      for (var i = 0; i < names.length; i++) {
+        for (var j = 0; j < names.length; j++) {
+          var a = names[i], b = names[j];
+          if (a >= b || a === mid || b === mid) continue;
+          var u = points.get(a), v = points.get(b), p = points.get(mid);
+          if (!u || !v || vlen(vsub(v, u)) <= 1e-9) continue;
+          if (vlen(vsub(project(p, u, v), p)) <= sag * vlen(vsub(v, u))) lines.push([a, b]);
+        }
+      }
+      if (lines.length) out.set(mid, lines);
+    });
+    return out;
+  }
+
+  /* Hai đường chéo cắt nhau -> đặt lại tại giao điểm; chỉ một đường -> chiếu xuống đường đó. */
+  function relocateDerived(scene, plan) {
+    var points = scene.points, moved = 0;
+    if (!plan) return 0;
+    plan.forEach(function (lines, mid) {
+      if (!points.has(mid)) return;
+      var kept = [];
+      for (var i = 0; i < lines.length; i++) {
+        var a = lines[i][0], b = lines[i][1];
+        if (!points.has(a) || !points.has(b) || a === mid || b === mid) continue;
+        var u = points.get(a), v = points.get(b);
+        if (vlen(vsub(v, u)) <= 1e-9) continue;
+        kept.push([u, v]);
+      }
+      var spot = null;
+      if (kept.length >= 2) spot = lineHit(kept[0][0], kept[0][1], kept[1][0], kept[1][1]);
+      else if (kept.length === 1) spot = project(points.get(mid), kept[0][0], kept[0][1]);
+      else return;
+      if (spot === null) return;
+      var at = points.get(mid);
+      if (Math.max(Math.abs(spot[0] - at[0]), Math.abs(spot[1] - at[1])) <= 1e-12) return;
+      points.set(mid, spot);
+      moved += 1;
+    });
+    return moved;
+  }
+
+  /* Hai nửa đường chéo bằng nhau quanh E => E là trung điểm thật: suy D đối xứng qua E. */
+  function bisectMarks(points, plan, groups) {
+    var moved = 0;
+    if (!plan) return 0;
+    plan.forEach(function (lines, mid) {
+      if (!points.has(mid) || lines.length < 2) return;
+      var a = lines[0][0], c = lines[0][1], b = lines[1][0], d = lines[1][1];
+      if (!points.has(a) || !points.has(b) || !points.has(c) || !points.has(d)) return;
+      var first = false, second = false;
+      toList(groups).forEach(function (g) {
+        if (hasPair(g, a, mid) && hasPair(g, mid, c)) first = true;
+        if (hasPair(g, b, mid) && hasPair(g, mid, d)) second = true;
+      });
+      if (!(first && second)) return;
+      var pa = points.get(a), pc = points.get(c), pb = points.get(b);
+      var half = [(pa[0] + pc[0]) / 2.0, (pa[1] + pc[1]) / 2.0];
+      points.set(d, [2.0 * half[0] - pb[0], 2.0 * half[1] - pb[1]]);
+      points.set(mid, half);
+      moved += 2;
+    });
+    return moved;
+  }
+
+  function fnReNamedPair() {
+    if (Object.prototype.hasOwnProperty.call(fnReCache, "named_pair")) return fnReCache.named_pair;
+    var src = fig("named_pair"), built = null;
+    try { built = src ? new RegExp(String(src), "g") : null; } catch (e) { built = null; }
+    fnReCache.named_pair = built;
+    return built;
+  }
+
+  /* Tên đoạn thẳng đề NÊU RÕ mà hai đầu đã có trong cảnh: "AC", "BD", "A1B1". */
+  function namedPairs(prompt, points) {
+    var re = fnReNamedPair();
+    if (!re) return [];
+    var letter = {};
+    points.forEach(function (_p, name) { if (/^[A-Z][0-9]?$/.test(name)) letter[name] = name; });
+    var out = [], text = String(prompt == null ? "" : prompt), m;
+    re.lastIndex = 0;
+    while ((m = re.exec(text)) !== null) {
+      if (m.index === re.lastIndex) re.lastIndex += 1;
+      var na = letter[m[1]], nb = letter[m[2]];
+      if (!na || !nb || na === nb) continue;
+      var dup = false;
+      for (var i = 0; i < out.length; i++) {
+        if ((out[i][0] === na && out[i][1] === nb) || (out[i][0] === nb && out[i][1] === na)) {
+          dup = true;
+          break;
+        }
+      }
+      if (!dup) out.push([na, nb]);
+    }
+    return out;
+  }
+
+  /* Chỉ vẽ khi hai đầu ĐÃ có toạ độ; đã thông qua điểm trung gian thẳng hàng thì coi như đủ nét. */
+  function completeNamedPairs(scene, prompt) {
+    var points = scene.points, added = [];
+    if (!scene.segments) scene.segments = [];
+    var segs = scene.segments, sag = tol("sag_tol");
+    namedPairs(prompt, points).forEach(function (pr) {
+      var a = pr[0], b = pr[1];
+      var lo = a < b ? a : b, hi = a < b ? b : a;
+      var direct = segs.some(function (s) {
+        if (s.length < 2) return false;
+        var x = s[0] < s[1] ? s[0] : s[1], y = s[0] < s[1] ? s[1] : s[0];
+        return x === lo && y === hi;
+      });
+      if (direct) return;
+      var hops = {};
+      segs.forEach(function (s) {
+        if (s.length < 2) return;
+        if (s[1] === a) hops[s[0]] = true;
+        if (s[0] === a) hops[s[1]] = true;
+      });
+      var joined = false, pa = points.get(a), pb = points.get(b);
+      Object.keys(hops).some(function (x) {
+        if (x === b || !points.has(x)) return false;
+        var reach = {};
+        segs.forEach(function (s) {
+          if (s.length < 2) return;
+          if (s[0] === x) reach[s[1]] = true;
+          if (s[1] === x) reach[s[0]] = true;
+        });
+        if (!reach[b]) return false;
+        if (vlen(vsub(project(points.get(x), pa, pb), points.get(x))) > sag * vlen(vsub(pb, pa))) {
+          return false;
+        }
+        joined = true;
+        return true;
+      });
+      if (joined) return;
+      segs.push([a, b]);
+      added.push([a, b]);
+    });
+    return added;
+  }
+
+  /* Vạch chia + chữ số trên một trục; trục nằm ngoài khung thì không vẽ gì. */
+  function ticksSvg(meta, toPx, horizontal) {
+    var span = horizontal ? meta.span_x : meta.span_y;
+    var base = horizontal ? meta.min_x : meta.min_y;
+    var low = base, high = base + span;
+    var ox = meta.origin[0], oy = meta.origin[1];
+    if (low > 0.0 || high < 0.0) return "";
+    var step = fnTickStep(span);
+    var STROKE = String(fig("stroke")), INK = String(fig("ink"));
+    var parts = ['<g stroke="' + STROKE + '" stroke-width="1.1" fill="none">'];
+    var texts = [];
+    var start = Math.ceil(low / step - 1e-9) * step, k = 0;
+    while (start + k * step <= high + 1e-9) {
+      var value = roundTo(start + k * step, 6);
+      k += 1;
+      if (Math.abs(value) <= 1e-9) continue;
+      if (horizontal) {
+        var px = toPx(value, 0.0);
+        parts.push('<line x1="' + fmt(px[0]) + '" y1="' + fmt(px[1] - 4) + '" x2="' +
+                   fmt(px[0]) + '" y2="' + fmt(px[1] + 4) + '"/>');
+        texts.push('<text x="' + fmt(px[0]) + '" y="' + fmt(oy + 16) +
+                   '" font-family="Arial, sans-serif" font-size="11" text-anchor="middle" fill="' +
+                   INK + '">' + fmt(value) + '</text>');
+      } else {
+        var py = toPx(0.0, value);
+        parts.push('<line x1="' + fmt(py[0] - 4) + '" y1="' + fmt(py[1]) + '" x2="' +
+                   fmt(py[0] + 4) + '" y2="' + fmt(py[1]) + '"/>');
+        texts.push('<text x="' + fmt(ox - 7) + '" y="' + fmt(py[1] + 4) +
+                   '" font-family="Arial, sans-serif" font-size="11" text-anchor="end" fill="' +
+                   INK + '">' + fmt(value) + '</text>');
+      }
+      if (k > 400) break;
+    }
+    parts.push("</g>");
+    return parts.join("") + texts.join("");
+  }
+
+  /** Câu trả lời -> (chữ hiển thị, cảnh ĐÃ QUA CỔNG); đúng thứ tự `figure_gen.scene_from_message`. */
+  function sceneFromMessage(text, prompt) {
+    var got = sceneFromAnswer(text), kind = figureKind(prompt);
+    if (kind === fig("need_axes")) {
+      var block = graphScene(prompt);
+      if (block === null) block = graphScene(text);
+      if (block !== null) {
+        var okg = validateScene(block, prompt);
+        if (okg[0] !== null) return {clean: got.clean, scene: okg[0]};
+      }
+    }
+    if (got.scene === null) return {clean: got.clean, scene: null};
+    var ok = validateScene(got.scene, prompt);
+    return {clean: got.clean, scene: ok[0]};
+  }
+
 
   /* Khoá lời dẫn cho lượt xin vẽ: lấy từ `draw_law.action` (nguyên văn
      `personal_chat.ACTION_DRAW`) nên JS không chép tay chữ "ve_hinh". */
@@ -1031,6 +1860,10 @@
     figureInternals: {fold: fold, parseScene: parseScene, validateScene: validateScene,
                       renderScene: renderScene, figureKind: figureKind,
                       repairScene: repairScene, dataUri: dataUri,
-                      sceneFromAnswer: sceneFromAnswer}
+                      sceneFromAnswer: sceneFromAnswer,
+                      sceneFromMessage: sceneFromMessage, graphScene: graphScene,
+                      hasGraph: hasGraph, derivedPlan: derivedPlan,
+                      namedPairs: namedPairs, completeNamedPairs: completeNamedPairs,
+                      fnParse: fnParse, fnExpressions: fnExpressions}
   };
 })();
