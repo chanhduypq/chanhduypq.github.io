@@ -37,6 +37,7 @@
 .site-top[data-nav-active="admin_demo_users"] [data-nav="admin_demo_users"],
 .site-top[data-nav-active="admin_user_profiles"] [data-nav="admin_user_profiles"],
 .site-top[data-nav-active="admin_similar_exams"] [data-nav="admin_similar_exams"],
+.site-top[data-nav-active="admin_topic_tree"] [data-nav="admin_topic_tree"],
 .site-top[data-nav-active="ai_generate"] [data-nav="ai_generate"],
 .site-top[data-nav-active="settings"] [data-nav="settings"] {
   background: #0b3d91; border-color: #0b3d91; color: #fff; font-weight: 700;
