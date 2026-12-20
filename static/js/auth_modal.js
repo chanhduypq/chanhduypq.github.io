@@ -814,7 +814,7 @@
       waitNote(card, 'Em điền lại email vào ô đăng ký rồi bấm Gửi lại mã nhé.');
       return;
     }
-    authFetch('/api/activate-resend', { method: 'POST', body: JSON.stringify({ email: email }) })
+    authFetch('/api/activate-resend', { method: 'POST', body: JSON.stringify({ email: email, wait: waitToken || readWait() }) })
       .then(function (res) { return res.json(); })
       .then(function (d) {
         if (d && d.wait) {
