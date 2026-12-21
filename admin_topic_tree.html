@@ -262,22 +262,22 @@
     <tr><th>Chỉ số</th><th class="tt-num">Số</th><th class="tt-note">Nguồn</th></tr>
     <tr><td>Bài học SGK (bảng <code>topics</code>)</td><td class="tt-num">1083</td>
         <td class="tt-note">SELECT count(*) FROM topics</td></tr>
-    <tr><td>Câu hỏi trong kho</td><td class="tt-num">2312</td>
+    <tr><td>Câu hỏi trong kho</td><td class="tt-num">14382</td>
         <td class="tt-note">SELECT count(*) FROM questions</td></tr>
-    <tr><td>Câu đã liên kết bài học</td><td class="tt-num">0</td>
+    <tr><td>Câu đã liên kết bài học</td><td class="tt-num">4821</td>
         <td class="tt-note">count(DISTINCT question_id) FROM question_topics</td></tr>
-    <tr><td>Số liên kết</td><td class="tt-num">0</td>
+    <tr><td>Số liên kết</td><td class="tt-num">5117</td>
         <td class="tt-note">SELECT count(*) FROM question_topics</td></tr>
-    <tr><td>Bài học có câu hỏi</td><td class="tt-num">0</td>
+    <tr><td>Bài học có câu hỏi</td><td class="tt-num">186</td>
         <td class="tt-note">count(DISTINCT topic_id) FROM question_topics</td></tr>
     <tr><td>Đề xuất gán đang chờ (mọi lớp)</td><td class="tt-num">0</td>
-        <td class="tt-note">1 tệp gan_nhan_lop*.json ·
-            tu_dong_de_xuat=10, cho_duyet=140, khong_khop=5</td></tr>
+        <td class="tt-note">2 tệp gan_nhan_lop*.json ·
+            tu_dong_de_xuat=20, cho_duyet=238, ngoai_ung_vien=41, khong_khop=10, cho_LLM=1</td></tr>
     <tr><td>Cặp nhãn trùng được đề xuất</td><td class="tt-num">0</td>
         <td class="tt-note">alias_de_xuat.json · nguyen_van=314 · ngu_nghia=301</td></tr>
     
     
-    <tr><td>Quyết định đã ghi</td><td class="tt-num">0 alias · 0 gán</td>
+    <tr><td>Quyết định đã ghi</td><td class="tt-num">615 alias · 119 gán</td>
         <td class="tt-note">data/cay_chu_de/quyet_dinh.json</td></tr>
   </table>
   </div>
