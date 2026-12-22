@@ -64,11 +64,18 @@
      cỡ gốc nên vùng cuộn còn nguyên khoảng trống ảo và thanh cuộn hiện ra như chưa sửa
      gì. `zoom` co cả khung nên số đo thật thay đổi theo.
 
-     Tìm tỉ lệ bằng nhị phân 5 bước vì quan hệ không tuyến tính: chữ nhỏ lại thì hàng
+     Tìm tỉ lệ bằng nhị phân 6 bước vì quan hệ không tuyến tính: chữ nhỏ lại thì hàng
      dài trải ra ÍT dòng hơn, câu co nhanh hơn đúng tỉ lệ. Trần 1 — không bao giờ phóng
      to quá cỡ gốc. Sàn MIN_ZOOM: dưới mức đó chữ không còn đọc được, câu nào vẫn dài
-     thì vùng đọc tự cuộn, thà cuộn một vùng nhỏ còn hơn mất chữ. */
-  var MIN_ZOOM = 0.7;
+     thì vùng đọc tự cuộn, thà cuộn một vùng nhỏ còn hơn mất chữ.
+
+     Hai con số đi CÙNG mức sàn 120px của `#exam-form > .scroll-area` (exam.css): ngưỡng bỏ
+     cuộc cũ 200px cao hơn chính mức sàn đó, nên mọi cửa sổ thấp (vùng đọc 120–199px) không
+     bao giờ được co và người làm bài phải kéo lên kéo xuống. Ngưỡng nay là MIN_AREA = 110px
+     (dưới mức sàn — tức chỉ bỏ khi bố cục chưa xong), sàn chữ 0,55 vẫn đọc được trên màn
+     hình máy tính (chữ 16px còn ~9px). Tìm 6 bước nhị phân để độ phân giải vẫn ~0,01. */
+  var MIN_ZOOM = 0.55;
+  var MIN_AREA = 110;
 
   function zoomable() {
     return !!(window.CSS && CSS.supports && CSS.supports('zoom', '0.5'));
@@ -82,12 +89,12 @@
     if (!block || !area) return;
     block.style.zoom = '';                       // tỉ lệ cũ của câu này không còn đúng
     var have = area.clientHeight;
-    if (!zoomable() || !have || have < 200) return;   // chỗ quá hẹp: để nguyên cho cuộn
+    if (!zoomable() || !have || have < MIN_AREA) return;   // chưa bố cục xong: để nguyên
     if (shown(block) <= have) return;            // đã khít rồi
     block.style.zoom = String(MIN_ZOOM);
     if (shown(block) > have) return;             // tới sàn vẫn chưa đủ: giữ sàn, cuộn tiếp
     var lo = MIN_ZOOM, hi = 1;
-    for (var k = 0; k < 5; k++) {                // `lo` luôn vừa, `hi` luôn chưa vừa
+    for (var k = 0; k < 6; k++) {                // `lo` luôn vừa, `hi` luôn chưa vừa
       var mid = (lo + hi) / 2;
       block.style.zoom = String(mid);
       if (shown(block) <= have) lo = mid; else hi = mid;

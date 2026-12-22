@@ -60,7 +60,8 @@
   
   <script src="/static/js/demo_ai.js"></script>
   <script src="/static/js/remember_choice.js"></script>
-<script src="/static/js/personal_study.js"></script><link rel="stylesheet" href="/static/css/learning.css">
+<script src="/static/js/personal_study.js"></script>
+<script src="/static/js/personal_hub.js"></script><link rel="stylesheet" href="/static/css/learning.css">
 <script src="/static/js/learning.js"></script>
 <script src="/static/js/nav_activity.js"></script><link rel="stylesheet" href="/static/css/admin_shell.css">
 <script src="/static/js/admin_solution.js"></script>
@@ -255,11 +256,11 @@
   <div class="scroll-area">
   <div class="dx-data">
     <strong>Hồ sơ dữ liệu:</strong>
-    0 lượt làm · 0 người làm ·
+    11 lượt làm · 1 người làm ·
     
-    0 câu hỏi · 0 bài học SGK
+    10 câu hỏi · 0 bài học SGK
     (0 bài học SGK đủ 3 lượt) ·
-    0 lượt làm đưa vào dự đoán câu kế tiếp
+    11 lượt làm đưa vào dự đoán câu kế tiếp
   </div>
 
   <div class="table-responsive">
@@ -287,7 +288,7 @@
         <td>
           <span class="badge bg-secondary">
             thiếu dữ liệu</span>
-          <div class="dx-note">cần ≥2 người làm để so năng lực giữa các học sinh, đang có 0. Máy này chỉ có một danh tính dùng chung nên model này không chạy được</div>
+          <div class="dx-note">cần ≥2 người làm để so năng lực giữa các học sinh, đang có 1. Máy này chỉ có một danh tính dùng chung nên model này không chạy được</div>
         </td>
       </tr>
       
@@ -307,9 +308,9 @@
         <td><code>dkt</code></td>
         <td>Khả năng làm đúng câu kế tiếp theo chuỗi lượt vừa làm</td>
         <td>
-          <span class="badge bg-secondary">
-            thiếu dữ liệu</span>
-          <div class="dx-note">chuỗi lượt làm quá ngắn để huấn luyện (cần ≥5 lượt, đang có 0)</div>
+          <span class="badge bg-warning">
+            chờ hiệu chuẩn</span>
+          <div class="dx-note">đủ dữ liệu nhưng chưa huấn luyện — bấm Tính lại để chạy DKT</div>
         </td>
       </tr>
       
@@ -410,7 +411,7 @@
     <div class="form-check">
       <input class="form-check-input" type="checkbox" id="dx-model-dkt"
              name="dkt" value="1"
-             >
+             checked>
       <label class="form-check-label" for="dx-model-dkt">
         <code>dkt</code> — Khả năng làm đúng câu kế tiếp theo chuỗi lượt vừa làm
       </label>

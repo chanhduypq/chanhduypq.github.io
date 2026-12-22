@@ -4,13 +4,11 @@
    nhìn nút quay 20–60 giây thay vì thấy máy viết từng chữ. Gom về một chỗ để luật hiển thị
    (nhịp vẽ, markdown giữa dòng, huỷ khi mảnh trang bị thay) chỉ viết một lần, hỏng thì sửa một chỗ.
 
-   Hai đường truyền, một khuôn gọi:
-     - Ứng dụng trên máy: POST JSON tới route Flask, server trả SSE khung JSON
-       (`services/ai_stream.py`): `{"delta":...}` rồi `{"done":true,...}`.
-     - Bản Pages (trang tĩnh, không có Flask): POST `{messages, stream:true}` tới cầu nối
-       `workers/ai-proxy/worker.js`, cầu nối trả NDJSON của Ollama (`{"message":{"content":...}}`).
-       Chỉ luồng nào đưa trước `messages` mới đi được đường này; luồng nào cần dữ liệu trong
-       database thì bản Pages vẫn do `AIWait.demoText()` chặn.
+   Đường truyền: POST JSON tới route Flask, server trả SSE khung JSON (`services/ai_stream.py`):
+   `{"delta":...}` rồi `{"done":true,...}`. Model đứng sau là API Claude hoặc Ollama trên máy, tuỳ
+   admin chọn ở trang Cài đặt — tệp này không cần biết. Bản Pages (trang tĩnh) không có AI từ 22-12
+   (cầu nối Worker chỉ còn chở tài khoản), nên `bridgeReady()` luôn false và các chatbox để
+   `AIWait.demoText()` nói câu "chỉ có trong ứng dụng".
 
    Sao không dùng `EventSource` (như `startSSE` trong common.js)? Vì EventSource chỉ gọi được GET
    và không tự đặt `Content-Type: application/json`, còn các cổng này là POST; fetch +
@@ -165,47 +163,29 @@
       return pump();
     }
 
-    var demo = String(global.DEMO_AI_PROXY_URL || '').replace(/\/+$/, '');
-    var useBridge = Boolean(demo && opts.messages && opts.messages.length);
-    var init;
     /* `global.fetch` chứ không gọi trần: trong trình duyệt thì hai cái là một, còn tests
        (tests/test_ai_stream.py) chạy tệp này trong node với DOM giả thì fetch giả phải cắm được
        vào — gọi trần là node lấy fetch THẬT của mình, mọi ca đều sai mà không ai biết. */
-    if (useBridge) {
-      /* Điều luật 14-12 bản trang tĩnh: Worker chặn `/api/chat` khi không có phiên demo, nên phải
-         gửi kèm token mà `static/js/auth_modal.js` giữ trong `localStorage`. Đọc lúc gửi chứ không
-         đọc lúc nạp: thứ tự hai tệp script không ai bảo đảm. */
-      var demoHeaders = { 'Content-Type': 'application/json' };
-      var session = global.authStatic && global.authStatic.read ? global.authStatic.read() : null;
-      if (session && session.token) demoHeaders.Authorization = 'Bearer ' + session.token;
-      init = global.fetch(demo + '/api/chat', {
-        method: 'POST',
-        headers: demoHeaders,
-        body: JSON.stringify({ messages: opts.messages, stream: true }),
-        signal: controller ? controller.signal : undefined
-      });
-    } else {
-      init = global.fetch(opts.url, {
-        method: opts.method || 'POST',
-        /* `credentials` để nguyên khi module không nói gì (mặc định trình duyệt là same-origin, đủ
-           cho cookie phiên), nhưng trang nào quen gửi tường minh thì khỏi phải tự viết fetch. */
-        credentials: opts.credentials,
-        /* `Content-Type` + `X-Requested-With` cố định (server phân biệt gọi thật với dán URL),
-           còn token CSRF thì mỗi trang một kiểu ô ẩn nên để module truyền vào — thiếu thì route
-           `_guard()` trả "Mã xác nhận form không hợp lệ" và người dùng chẳng hiểu sao. */
-        headers: Object.assign(
-          { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-          opts.headers || {}),
-        body: JSON.stringify(opts.body || {}),
-        signal: controller ? controller.signal : undefined
-      });
-    }
+    var init = global.fetch(opts.url, {
+      method: opts.method || 'POST',
+      /* `credentials` để nguyên khi module không nói gì (mặc định trình duyệt là same-origin, đủ
+         cho cookie phiên), nhưng trang nào quen gửi tường minh thì khỏi phải tự viết fetch. */
+      credentials: opts.credentials,
+      /* `Content-Type` + `X-Requested-With` cố định (server phân biệt gọi thật với dán URL),
+         còn token CSRF thì mỗi trang một kiểu ô ẩn nên để module truyền vào — thiếu thì route
+         `_guard()` trả "Mã xác nhận form không hợp lệ" và người dùng chẳng hiểu sao. */
+      headers: Object.assign(
+        { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        opts.headers || {}),
+      body: JSON.stringify(opts.body || {}),
+      signal: controller ? controller.signal : undefined
+    });
 
     init.then(function (resp) {
       if (!resp.ok) {
         return resp.json().catch(function () { return {}; }).then(function (data) {
-          /* 401 của cả hai nửa cổng: HTTP (cầu nối Pages chặn khách chưa đăng nhập) lẫn mẩu tin
-             cuối luồng (`settle` xử ở trên). Không mở popup ở đây thì học sinh chỉ thấy chữ lỗi. */
+          /* 401 của cả hai nửa cổng: HTTP (route chặn khách chưa đăng nhập) lẫn mẩu tin cuối
+             luồng (`settle` xử ở trên). Không mở popup ở đây thì học sinh chỉ thấy chữ lỗi. */
           if (data && data.error === 'login_required' && data.redirect &&
               typeof global.authModalOpen === 'function') {
             global.authModalOpen(data.redirect, 'Đăng nhập');
@@ -223,7 +203,7 @@
           settle();
         });
       }
-      return consume(resp.body.getReader(), !useBridge);
+      return consume(resp.body.getReader(), true);
     }).catch(function (err) {
       if (err && err.name === 'AbortError') { settled = true; stopWait(); detach(); return; }
       fail();
@@ -282,9 +262,9 @@
 
   global.AiStream = {
     run: run,
-    /* Trang Pages có cầu nối thật thì các luồng đưa `messages` chạy được; hỏi trước để module tự
-       chọn in chữ hay để AIWait nói câu "chưa nối được máy chủ". */
-    bridgeReady: function () { return Boolean(global.DEMO_AI_PROXY_URL); },
+    /* Trang Pages không có AI từ 22-12 (cầu nối chỉ chở tài khoản): luôn false để module để
+       AIWait nói câu "chỉ có trong ứng dụng" thay vì gọi một đường không tồn tại. */
+    bridgeReady: function () { return false; },
     /* systemPrompt('legal_chat', function (chu) {...}) — chữ dẫn của MỘT chức năng, hoặc null khi
        trang chưa có tệp lời dẫn (bản xuất thiếu). `key` khớp khoá trong `export_ai_prompts`. */
     systemPrompt: function (key, done) {

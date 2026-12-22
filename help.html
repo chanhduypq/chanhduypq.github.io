@@ -60,7 +60,8 @@
   
   <script src="/static/js/demo_ai.js"></script>
   <script src="/static/js/remember_choice.js"></script>
-<script src="/static/js/personal_study.js"></script><link rel="stylesheet" href="/static/css/learning.css">
+<script src="/static/js/personal_study.js"></script>
+<script src="/static/js/personal_hub.js"></script><link rel="stylesheet" href="/static/css/learning.css">
 <script src="/static/js/learning.js"></script>
 <script src="/static/js/nav_activity.js"></script><link rel="stylesheet" href="/static/css/admin_shell.css">
 <script src="/static/js/admin_solution.js"></script>
@@ -544,7 +545,7 @@
                   data-bs-target="#help-luyen-thi">Luyện thi theo cấu trúc đề thi</button>
           
           <button type="button" class="help-item" data-bs-toggle="modal"
-                  data-bs-target="#help-giao-vien-1-kem-1">Giáo viên 1 kèm 1: hỏi đáp Toán và lịch sử trò chuyện của máy</button>
+                  data-bs-target="#help-giao-vien-1-kem-1">Giáo viên 1 kèm 1: hỏi đáp, bài tập, vẽ hình, sơ đồ chủ đề, kho đề và tiến độ</button>
           
           <button type="button" class="help-item" data-bs-toggle="modal"
                   data-bs-target="#help-loi-thuong-gap">Lỗi thường gặp và cách xử lý</button>
@@ -722,10 +723,10 @@
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Giáo viên 1 kèm 1: hỏi đáp Toán và lịch sử trò chuyện của máy</h5>
+          <h5 class="modal-title">Giáo viên 1 kèm 1: hỏi đáp, bài tập, vẽ hình, sơ đồ chủ đề, kho đề và tiến độ</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
         </div>
-        <div class="modal-body help-body"><p>Trang <a href="/hoc-tap-ca-nhan.html">Giáo viên 1 kèm 1</a> dành cho riêng tài khoản bạn đang đăng nhập, gồm hai tab.</p><ul><li><strong>Hỏi đáp Toán</strong>: gõ câu hỏi vào ô <em>Gõ nhanh rồi nhấn Enter</em>, hoặc soạn dài hơn (có công thức) trong khung bên dưới rồi bấm <strong>Gửi</strong>. Chọn được cách hỏi: em hỏi trước, hoặc <strong>Giáo viên hỏi trước</strong> để máy mở lời bằng một câu vừa sức với lớp em đang học.</li><li><strong>Lịch sử trò chuyện (N)</strong>: mọi cuộc của bạn, lọc theo ngày, bấm vào một cuộc để mở lại, xoá được từng cuộc. Câu lạc môn Toán bị chặn bằng một câu trả lời duy nhất.</li></ul><p>Trang này gắn với tài khoản bạn đăng nhập: lời chào và lịch sử nói chuyện theo đúng tài khoản, nên đổi máy vẫn mở lại được. Ở bản cài trên máy tính, chưa đăng nhập thì chuyện trò vẫn được lưu riêng cho máy đó. Riêng bản demo trên GitHub Pages tự nhận diện trình duyệt nên không phải đăng nhập.</p></div>
+        <div class="modal-body help-body"><p>Trang <a href="/hoc-tap-ca-nhan.html">Giáo viên 1 kèm 1</a> dành cho riêng tài khoản bạn đang đăng nhập. Phía trên có ô chọn <strong>Lớp</strong> và <strong>Bộ sách</strong> (Kết nối tri thức, Chân trời sáng tạo, Cánh diều); trình duyệt nhớ lựa chọn này. Bên dưới là bảy tab.</p><ul><li><strong>Hỏi đáp Toán</strong>: gõ câu hỏi vào ô <em>Gõ nhanh rồi nhấn Enter</em>, hoặc soạn dài hơn (có công thức) trong khung bên dưới rồi bấm <strong>Gửi</strong>. Chọn được cách hỏi: em hỏi trước, hoặc <strong>Giáo viên hỏi trước</strong> để máy mở lời bằng một câu vừa sức với lớp em đang học.</li><li><strong>Bài tập</strong>: chọn chủ đề, mức độ (Dễ, Trung bình, Khó, Rất khó) và số bài rồi bấm <strong>Nhờ Giáo viên ra bài</strong>. Bài hiện ở tab Hỏi đáp Toán; làm xong em gửi bài làm ngay ở đó để Giáo viên chấm.</li><li><strong>Vẽ hình</strong>: mô tả hình cần vẽ (tam giác, đồ thị hàm số…) rồi bấm <strong>Nhờ Giáo viên vẽ hình</strong>.</li><li><strong>Sơ đồ chủ đề</strong>: các bài học SGK của lớp đã chọn, xếp theo mạch kiến thức. Mỗi bài có nút <strong>Hỏi</strong> (nhờ Giáo viên giảng), <strong>Ra bài</strong> (sang tab Bài tập) và <strong>Lý thuyết</strong> khi kho đã có.</li><li><strong>Kiểm tra</strong>: kho đề thi của lớp, mỗi loại đề (giữa kì, cuối kì…) kèm cấu trúc, số đề trong kho và số đề em đã làm. Bấm <strong>Làm đề</strong> để vào phòng thi có tính giờ.</li><li><strong>Tiến độ</strong>: các bài em đã nộp và tỉ lệ đúng của những bài đã chấm.</li><li><strong>Lịch sử trò chuyện (N)</strong>: mọi cuộc của bạn, lọc theo ngày, bấm vào một cuộc để mở lại, xoá được từng cuộc. Câu lạc môn Toán bị chặn bằng một câu trả lời duy nhất.</li></ul><p>Trang này gắn với tài khoản bạn đăng nhập: lời chào và lịch sử nói chuyện theo đúng tài khoản, nên đổi máy vẫn mở lại được. Ở bản cài trên máy tính, chưa đăng nhập thì chuyện trò vẫn được lưu riêng cho máy đó. Riêng bản demo trên GitHub Pages tự nhận diện trình duyệt nên không phải đăng nhập.</p></div>
         <div class="modal-footer">
           <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
         </div>
@@ -785,7 +786,7 @@
           <h5 class="modal-title">PDF ↔ Word: chuyển tài liệu hai chiều</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
         </div>
-        <div class="modal-body help-body"><p>Trang <a href="/document-converter.html">PDF ↔ Word</a> chuyển tài liệu hai chiều, ai cũng dùng được, không cần quyền quản trị:</p><ul><li><strong>PDF → Word (.docx)</strong>: mô hình đọc ảnh từng trang rồi dựng lại chữ; OCR tiếng Việt là bước bổ trợ khi có sẵn, không bắt buộc. Mỗi trang có thể mất vài phút.</li><li><strong>Word (.docx) → PDF</strong>: dựng lại tài liệu bằng trình duyệt Edge trên máy.</li><li>File tải lên tối đa <strong>12 MiB</strong>.</li></ul><p>Đây là công cụ chuyển tài liệu học tập, không phải lối nạp câu hỏi vào kho đề.</p></div>
+        <div class="modal-body help-body"><p>Trang <a href="/document-converter.html">PDF ↔ Word</a> chuyển tài liệu hai chiều, ai cũng dùng được, không cần quyền quản trị:</p><ul><li><strong>PDF → Word (.docx)</strong>: dựng lại đoạn văn, cột, bảng, hình và công thức đúng vị trí như trên trang PDF; mỗi trang PDF là một trang Word. Trang quét được nhận dạng chữ tiếng Việt (OCR), con dấu và chữ ký giữ nguyên dạng hình.</li><li><strong>Word (.docx) → PDF</strong>: giữ kiểu chữ, đánh số, bảng, hình, công thức và đầu/chân trang của Word; in bằng trình duyệt Edge/Chrome trên máy (không có thì dùng bộ dựng dự phòng).</li><li>File tải lên tối đa <strong>12 MiB</strong>.</li></ul><p>Đây là công cụ chuyển tài liệu học tập, không phải lối nạp câu hỏi vào kho đề.</p></div>
         <div class="modal-footer">
           <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
         </div>

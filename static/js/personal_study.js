@@ -635,9 +635,8 @@
   var attachBlock = "";
   var attachBusy = false;
 
-  /* Cầu nối Pages (`static/js/demo_ai.js`) có đọc tệp được không — kiểm từng nấc vì trang tĩnh chưa
-     trỏ `window.DEMO_AI_PROXY_URL`, hoặc Worker bản cũ chưa có `/api/attach`, thì phải rơi về lối
-     cũ thay vì bấm nút rồi im lặng. */
+  /* Cầu nối Pages (`static/js/demo_ai.js`) có đọc tệp được không. Từ 22-12 `DemoAI.online()` luôn
+     false (trang tĩnh không có AI) nên hàm này luôn false; giữ để lỡ trang cũ còn trong bộ đệm. */
   function attachViaBridge() {
     return !!(window.DemoAI && window.DemoAI.online && window.DemoAI.online()
               && window.DemoAI.attach);
@@ -1459,9 +1458,9 @@
   }
 
   /* Trang tĩnh trên Pages không có Flask để sinh MP3. Có cầu nối (`window.DEMO_AI_PROXY_URL`,
-     cũng chính lối mà demo_ai.js dùng cho hỏi đáp) thì nhờ cầu nối đọc: nó trả đúng giọng
-     Hoài My/Nam Minh như ứng dụng trên máy bạn. Không có cầu nối thì mới mượn giọng của trình
-     duyệt — và hộp thoại phải nói thật rằng đó KHÔNG phải giọng của hệ thống. */
+     cầu nối tài khoản Worker) thì nhờ cầu nối đọc bằng giọng tiếng Việt của Google. Không có cầu
+     nối thì mới mượn giọng của trình duyệt — và hộp thoại phải nói thật rằng đó KHÔNG phải giọng
+     của hệ thống. */
   function bridgeBase() {
     return String(window.DEMO_AI_PROXY_URL || "").replace(/\/+$/, "");
   }
@@ -1495,12 +1494,11 @@
       var el = audioElement();
       el.src = audioPut(key, URL.createObjectURL(got.blob)).url;
       setBusy(false);
-      /* Cầu nối có hai nguồn, và chúng KHÔNG giống nhau: giọng Google chỉ có MỘT tiếng Việt nên ô
-         "Giọng đọc" mất tác dụng mà không báo. Im lặng phát thì khách tưởng hệ thống đổi giọng; nói
-         rõ ra mới đúng cái khách đang nghe. */
+      /* Cầu nối đọc bằng giọng Google, chỉ có MỘT tiếng Việt nên ô "Giọng đọc" mất tác dụng mà
+         không báo. Im lặng phát thì khách tưởng hệ thống đổi giọng; nói rõ ra mới đúng cái khách
+         đang nghe. (Nguồn "may" — edge-tts qua đường hầm — đã gỡ 22-12.) */
       if (got.source && got.source !== "may") {
-        chatNotice("Máy đọc của hệ thống đang bận: lượt này là giọng Google, không phân biệt nam/nữ.",
-                   true);
+        chatNotice("Trang web đọc bằng giọng Google, không phân biệt nam/nữ.", true);
       }
       var run = el.play();
       if (run && run.catch) {
@@ -1750,6 +1748,9 @@
     var f = ev.target;
     if (!f || !f.closest || !f.closest("section[aria-labelledby='personal-study-title']")) return;
     if (f.id === "ps-chat-form") return;   // form hỏi đáp đã có send() lo
+    /* Hai form của tab "Bài tập"/"Vẽ hình" (21-12) không nộp gì lên máy chủ: personal_hub.js chặn
+       rồi chuyển câu nhờ sang ô hỏi đáp, nơi send() đã tự lo cả bản demo. */
+    if (f.id === "ps-ex-form" || f.id === "ps-draw-form") return;
     /* "Nhớ chọn lựa này" (12-13) phải kịp cất TRƯỚC khi nhánh demo chặn nộp form: bỏ qua đây thì
        bản Pages tick ô nhớ mà chẳng lưu gì. */
     if (f.id === "ps-reset-form" && window.RememberChoice) {
