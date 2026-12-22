@@ -1,12 +1,13 @@
-/* Common-page assessment UI. All response text is rendered with textContent. */
+/* Trang "Đánh giá con người". Mọi chữ từ máy chủ/người dùng được vẽ bằng textContent. */
 (function (window) {
   'use strict';
 
   if (window.__humanAssessmentWired) return;
   window.__humanAssessmentWired = true;
 
-  /* common.js nap TRƯỚC mọi script module (base/head.html) và đưa hàm chung `safeHref`;
-     nhánh dự phòng chỉ nhận http/https, dùng cho trường hợp tệp cache cũ chưa có hàm. */
+  var doc = window.document;
+  /* common.js nạp TRƯỚC mọi script module và đưa hàm chung `safeHref`; nhánh dự phòng chỉ
+     nhận http/https, dùng khi tệp cache cũ chưa có hàm. */
   var guardHref = (typeof window !== 'undefined' && window.safeHref) || function (u) {
     return /^https?:\/\//i.test(String(u === null || u === undefined ? '' : u).trim())
       ? String(u).trim() : '';
@@ -14,25 +15,16 @@
   var MAX_URL_LENGTH = 2048;
   var MAX_POLLS = 300;
   var POLL_MS = 2000;
+  var MAX_CHAT_TURNS = 8;
+  var WEEKDAYS = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ nhật'];
   var busy = false;
-  // Nút "Đánh giá" chỉ mở khi nền tảng đang chọn đã có khóa (bố trí như trang Livestream).
+  var lastAction = null;
+  var state = {answers: null, quiz: null, analysis: null, plan: null, chat: []};
+  // Nút "Phân tích" của nguồn "Kênh của tôi" chỉ mở khi nền tảng đã có khóa và đã xác nhận.
   var refreshGate = function () {};
 
-  var TRAITS = {
-    calm: 'Điềm tĩnh',
-    hot_tempered: 'Dễ nóng giận',
-    kind: 'Tử tế',
-    patriotic: 'Yêu nước',
-    loyal: 'Trung thành',
-    deceitful: 'Có dấu hiệu lừa dối',
-    respectful: 'Tôn trọng người khác',
-    aggressive: 'Có lời lẽ gây hại',
-    optimistic: 'Lạc quan',
-    responsible: 'Có trách nhiệm'
-  };
-
   function el(tag, className, text) {
-    var node = window.document.createElement(tag);
+    var node = doc.createElement(tag);
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
     return node;
@@ -42,121 +34,124 @@
     while (node && node.firstChild) node.removeChild(node.firstChild);
   }
 
-  /* Nền tảng đang chọn: nhóm nút radio là kiểu hiện tại, ô chọn cũ vẫn đọc được để mảnh
-     HTML nào còn dùng select thì không hỏng. */
+  function byId(id) { return doc.getElementById(id); }
+
+  function root() { return byId('ha-root'); }
+
+  function isDemo() {
+    var host = root();
+    if (host && host.getAttribute && host.getAttribute('data-demo') === '1') return true;
+    return !!(window.AIWait && window.AIWait.demoText && window.AIWait.demoText());
+  }
+
+  function csrf() {
+    var host = root();
+    var token = host && host.getAttribute ? host.getAttribute('data-csrf-token') : '';
+    if (token) return token;
+    var form = byId('ha-form');
+    var node = form && form.querySelector ? form.querySelector('[name="csrf_token"]') : null;
+    return node ? node.value : (form && form.getAttribute ? form.getAttribute('data-csrf-token') : '');
+  }
+
+  function radioValue(form, name) {
+    if (!form || !form.querySelector) return '';
+    var node = form.querySelector('select[name="' + name + '"]') ||
+      form.querySelector('input[name="' + name + '"]:checked');
+    return node ? String(node.value || '') : '';
+  }
+
   function platformField(form) {
-    if (!form) return null;
+    if (!form || !form.querySelector) return null;
     return form.querySelector('select[name="platform"]') ||
       form.querySelector('input[name="platform"]:checked');
   }
 
-  /* Khuôn URL từng nền tảng — máy chủ cũng chỉ nhận đúng khuôn này (parse_account_url).
-     Chữ mờ phải đổi theo nền tảng vì dán URL Facebook vào lúc đang chọn YouTube thì chỉ
-     tổ bị từ chối ở bước kiểm tra. */
+  function currentSource(form) {
+    return radioValue(form, 'source') || 'text';
+  }
+
+  /* Khuôn địa chỉ từng nền tảng — máy chủ cũng chỉ nhận đúng khuôn này (parse_account_url). */
   var URL_HINT = {
-    facebook: 'https://www.facebook.com/ten-trang-cong-khai',
-    youtube: 'https://www.youtube.com/@ten-kenh',
-    tiktok: 'https://www.tiktok.com/@ten-tai-khoan'
+    facebook: 'https://www.facebook.com/ten-trang-cua-ban',
+    youtube: 'https://www.youtube.com/@ten-kenh-cua-ban',
+    tiktok: 'https://www.tiktok.com/@ten-tai-khoan-cua-ban'
   };
 
   function applyPlatformHint(selected) {
-    var input = window.document.getElementById('ha-account-url');
+    var input = byId('ha-account-url');
     if (!selected || !input) return;
     var hint = URL_HINT[selected.value];
     if (hint) input.placeholder = hint;
     input.value = '';
   }
 
-  /* Khi có kết quả thì đưa người dùng sang tab "Kết quả"; trang dựng bằng Bootstrap,
-     còn môi trường không có Bootstrap (đơn thử nghiệm JS) thì bỏ qua, chữ vẫn hiển thị. */
-  function revealResultsTab() {
-    var button = window.document.getElementById('ha-tab-results');
+  function showTab(id) {
+    var button = byId(id);
     if (!button || !window.bootstrap || !window.bootstrap.Tab) return;
     try { new window.bootstrap.Tab(button).show(); } catch (err) { /* tab chưa sẵn sàng */ }
   }
 
   function setStatus(text, kind, retry) {
-    var status = window.document.getElementById('ha-status');
-    var button = window.document.getElementById('ha-retry');
-    if (!status || !button) return;
+    var status = byId('ha-status');
+    var button = byId('ha-retry');
+    if (!status) return;
     status.hidden = false;
     status.className = 'mt-3 mb-2 alert alert-' + (kind || 'info');
     status.textContent = text;
-    button.hidden = !retry;
+    if (button) button.hidden = !retry;
+  }
+
+  function clearStatus() {
+    var status = byId('ha-status');
+    if (status) { status.hidden = true; status.textContent = ''; }
+    var button = byId('ha-retry');
+    if (button) button.hidden = true;
   }
 
   function showProgress(progress) {
     if (!progress || typeof progress.percent !== 'number') return;
     var percent = Math.max(0, Math.min(100, Math.round(progress.percent)));
-    var bar = window.document.getElementById('ha-progress-bar');
-    var label = window.document.getElementById('ha-progress-label');
+    var bar = byId('ha-progress-bar');
+    var label = byId('ha-progress-label');
     var line = (progress.message || 'Đang xử lý…') + ' ' + percent + '%';
     if (bar) {
       bar.style.width = percent + '%';
       bar.setAttribute('aria-valuenow', String(percent));
     }
     if (label) label.textContent = line;
-    /* Phần trăm vẫn đọc được nhưng bằng ĐÚNG lớp phủ chờ AI của "Trợ giúp"
-       (static/js/ai_wait.js) — trang không tự vẽ kiểu chờ riêng nữa. */
+    /* Phần trăm đi qua ĐÚNG lớp phủ chờ AI dùng chung (static/js/ai_wait.js). */
     if (window.AIWait) window.AIWait.setText(line);
   }
 
-  /* Lúc đợi thì lớp phủ lo phần chữ, nên khỏi để lại câu "đang…" chết trong ô trạng thái
-     (ô này chỉ dành cho thông báo thành công/thất bại). */
-  function clearStatus() {
-    var status = window.document.getElementById('ha-status');
-    if (status) { status.hidden = true; status.textContent = ''; }
-    var button = window.document.getElementById('ha-retry');
-    if (button) button.hidden = true;
+  function syncHint(resultId, hintId) {
+    var results = byId(resultId);
+    var hint = byId(hintId);
+    if (hint) hint.hidden = !!(results && !results.hidden);
   }
 
-  /* Dòng "chưa có kết quả" chỉ hiện khi khung kết quả đang trống. */
-  function syncResultsHint() {
-    var results = window.document.getElementById('ha-results');
-    var hint = window.document.getElementById('ha-results-empty');
-    if (!hint) return;
-    hint.hidden = !!(results && !results.hidden);
+  function setBusy(flag) {
+    busy = flag;
+    ['ha-submit', 'ha-plan-btn', 'ha-save-btn', 'ha-chat-send'].forEach(function (id) {
+      var button = byId(id);
+      if (button) button.disabled = flag;
+    });
+    if (!flag) refreshGate();
   }
 
-  function setBusy(state) {
-    busy = state;
-    var form = window.document.getElementById('ha-form');
-    var button = window.document.getElementById('ha-submit');
-    var input = window.document.getElementById('ha-account-url');
-    /* Nút chỉ bị khoá, không đổi chữ: câu "đang đánh giá" đã có lớp phủ chờ AI dùng chung
-       lo — hai kiểu chờ trên cùng một màn hình là thứ người dùng thấy ngay. */
-    if (button) button.disabled = state;
-    if (input) input.disabled = state;
-    if (form) {
-      Array.prototype.forEach.call(
-        form.querySelectorAll('select[name="platform"], input[name="platform"]'),
-        function (field) {
-          field.disabled = state;
-        });
-    }
-    if (!state && input) input.focus();
-    if (!state) refreshGate();
+  function finishWait() {
+    if (window.AIWait) window.AIWait.hide();
+    setBusy(false);
   }
 
   function showError(message) {
-    /* Lối thoát lỗi (máy chủ từ chối, hết lượt hỏi, mất kết nối, kết quả hỏng) — gỡ lớp phủ
-       chờ AI để trang không bao giờ còn khoá. */
-    if (window.AIWait) window.AIWait.hide();
-    setBusy(false);
-    var results = window.document.getElementById('ha-results');
-    if (results) {
-      clear(results);
-      results.hidden = true;
-      syncResultsHint();
-    }
-    setStatus(message || 'Chưa hoàn tất đánh giá. Bạn có thể thử lại.', 'danger', true);
+    /* Mọi lối ra lỗi gỡ lớp phủ chờ AI để trang không bao giờ còn khoá. */
+    finishWait();
+    setStatus(message || 'Chưa hoàn tất. Bạn có thể thử lại.', 'danger', !!lastAction);
   }
 
   function requestJson(url, options) {
-    /* Bản demo (GitHub Pages) không có máy chủ của hệ thống nên việc đánh giá không chạy
-       được. Có cờ DEMO_AI_MESSAGE thì trả về ngay câu giải thích — mọi chỗ gọi bên dưới
-       vốn in `data.message` khi việc không thành — thay vì gửi yêu cầu rồi báo lỗi mạng.
-       Ứng dụng thật không có cờ này nên mọi thứ y hệt như trước. */
+    /* Bản xem thử trên web không có máy chủ: có cờ DEMO thì trả ngay câu giải thích (mọi chỗ
+       gọi đều in `data.message` khi việc không thành) thay vì gửi yêu cầu rồi báo lỗi mạng. */
     var demoText = window.AIWait ? window.AIWait.demoText() : '';
     if (demoText) {
       return Promise.resolve({status: 200,
@@ -169,49 +164,35 @@
     });
   }
 
-  function safeEvidenceUrl(platform, value) {
+  function postJson(url, body) {
+    return requestJson(url, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json', 'X-Requested-With': 'fetch',
+                'X-CSRF-Token': csrf() || ''},
+      body: JSON.stringify(body)
+    });
+  }
+
+  /* Liên kết nguồn chỉ có ở nguồn "Kênh của tôi": đúng khuôn bài đăng của nền tảng. */
+  function safeEvidenceUrl(value) {
     if (typeof value !== 'string' || !value || value.length > MAX_URL_LENGTH) return null;
     var url;
-    try {
-      url = new URL(value);
-    } catch (err) {
-      return null;
-    }
+    try { url = new URL(value); } catch (err) { return null; }
     if (url.protocol !== 'https:' || url.username || url.password || url.port || url.hash) return null;
-
-    if (platform === 'facebook') {
-      if (url.hostname !== 'www.facebook.com') return null;
-      var match = url.pathname.match(/^\/([A-Za-z0-9][A-Za-z0-9._-]{0,79})\/(posts|videos|reel)\/([A-Za-z0-9][A-Za-z0-9_-]{0,99})$/);
-      if (match) {
-        return 'https://www.facebook.com/' + match[1].toLowerCase() + '/' + match[2] + '/' + match[3];
-      }
-      match = url.pathname.match(/^\/reel\/([A-Za-z0-9][A-Za-z0-9_-]{0,99})$/);
-      if (match && !url.search) return 'https://www.facebook.com/reel/' + match[1];
-      match = url.search.match(/^\?v=([A-Za-z0-9][A-Za-z0-9_-]{0,99})$/);
-      if (url.pathname === '/watch' && match) {
-        return 'https://www.facebook.com/watch?v=' + match[1];
-      }
+    if (url.hostname === 'www.facebook.com') {
+      if (/^\/[A-Za-z0-9][A-Za-z0-9._-]{0,79}\/(posts|videos|reel)\/[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(url.pathname) && !url.search) return value;
+      if (/^\/reel\/[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(url.pathname) && !url.search) return value;
+      if (url.pathname === '/watch' && /^\?v=[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(url.search)) return value;
       return null;
     }
-
-    if (platform === 'youtube') {
-      if (url.hostname !== 'www.youtube.com') return null;
-      match = url.pathname.match(/^\/(live|shorts)\/([A-Za-z0-9_-]{11})$/);
-      if (match && !url.search) return 'https://www.youtube.com/' + match[1] + '/' + match[2];
-      match = url.search.match(/^\?v=([A-Za-z0-9_-]{11})$/);
-      if (url.pathname === '/watch' && match) {
-        return 'https://www.youtube.com/watch?v=' + match[1];
-      }
+    if (url.hostname === 'www.youtube.com') {
+      if (/^\/(live|shorts)\/[A-Za-z0-9_-]{11}$/.test(url.pathname) && !url.search) return value;
+      if (url.pathname === '/watch' && /^\?v=[A-Za-z0-9_-]{11}$/.test(url.search)) return value;
       return null;
     }
-
-    if (platform === 'tiktok') {
-      if (url.hostname !== 'www.tiktok.com' || url.search) return null;
-      match = url.pathname.match(/^\/@([A-Za-z0-9_][A-Za-z0-9_.]{0,23})\/video\/([0-9]{1,30})$/);
-      if (match && match[1].slice(-1) !== '.') {
-        return 'https://www.tiktok.com/@' + match[1] + '/video/' + match[2];
-      }
-    }
+    if (url.hostname === 'www.tiktok.com' && !url.search &&
+        /^\/@[A-Za-z0-9_][A-Za-z0-9_.]{0,23}\/video\/[0-9]{1,30}$/.test(url.pathname)) return value;
     return null;
   }
 
@@ -220,121 +201,274 @@
       !/<\s*\/?\s*[A-Za-z!][^>]*>|(?:javascript|vbscript|data)\s*:/i.test(value);
   }
 
-  function validateResult(data) {
-    if (!data || data.ok !== true || !data.result ||
-        !Array.isArray(data.result.evidence) || !data.result.evidence.length ||
-        data.result.evidence.length > 100) return null;
-    var result = data.result;
-    if (result.scope !== 'published_content' || result.evidence_count !== result.evidence.length ||
-        !result.assessment || !isPlainText(result.assessment.summary) || !isPlainText(result.assessment.limitations) ||
-        (result.assessment.overall_confidence !== 'low' &&
-         result.assessment.overall_confidence !== 'medium') ||
-        !Array.isArray(result.assessment.observations) || !result.assessment.observations.length ||
-        result.assessment.observations.length > 12) return null;
+  /* ----------------------------------------------------------- bảng tự trả lời */
 
-    var byId = Object.create(null);
-    result.evidence.forEach(function (item) {
-      if (!item || item.platform !== result.platform ||
-          (item.kind !== 'post' && item.kind !== 'livestream') ||
-          typeof item.content_id !== 'string' || !item.content_id ||
-          Object.prototype.hasOwnProperty.call(byId, item.content_id) ||
-          typeof item.author !== 'string' || !item.author ||
-          typeof item.published_at !== 'string' ||
-          typeof item.text !== 'string' || typeof item.transcript !== 'string' ||
-          (!item.text.trim() && !item.transcript.trim()) ||
-          safeEvidenceUrl(item.platform, item.canonical_url) !== item.canonical_url) {
-        throw new Error('invalid evidence');
-      }
-      byId[item.content_id] = item;
+  function quizAspects() {
+    var host = byId('ha-quiz-aspects');
+    var out = [];
+    if (!host || !host.querySelectorAll) return out;
+    Array.prototype.forEach.call(host.querySelectorAll('[data-aspect-key]'), function (node) {
+      out.push({key: node.getAttribute('data-aspect-key'),
+                label: node.getAttribute('data-aspect-label')});
     });
+    return out;
+  }
 
-    var seen = {};
-    result.assessment.observations.forEach(function (observation) {
-      if (!observation || !Object.prototype.hasOwnProperty.call(TRAITS, observation.trait) ||
-          seen[observation.trait] || !isPlainText(observation.assessment) ||
-          (observation.confidence !== 'low' && observation.confidence !== 'medium') ||
-          !Array.isArray(observation.citations) || !observation.citations.length ||
-          observation.citations.length > 10) throw new Error('invalid observation');
-      seen[observation.trait] = true;
-      observation.citations.forEach(function (citation) {
-        var source = citation && byId[citation.evidence_id];
-        if (!source || typeof citation.quote !== 'string' || !citation.quote ||
-            !(source.text.indexOf(citation.quote) >= 0 ||
-              source.transcript.indexOf(citation.quote) >= 0)) {
-          throw new Error('invalid citation');
+  function quizQuestions() {
+    var form = byId('ha-quiz-form');
+    if (!form || !form.querySelectorAll) return [];
+    return Array.prototype.map.call(form.querySelectorAll('.ha-question'), function (node) {
+      return {id: node.getAttribute('data-qid'), aspect: node.getAttribute('data-aspect'),
+              reverse: node.getAttribute('data-reverse') === '1'};
+    });
+  }
+
+  function collectAnswers() {
+    var form = byId('ha-quiz-form');
+    var answers = {};
+    quizQuestions().forEach(function (q) {
+      var value = parseInt(radioValue(form, q.id), 10);
+      if (value >= 1 && value <= 5) answers[q.id] = value;
+    });
+    return answers;
+  }
+
+  function levelOf(score) {
+    if (score >= 70) return 'Điểm mạnh';
+    if (score >= 45) return 'Đang phát triển';
+    return 'Nên ưu tiên rèn luyện';
+  }
+
+  /* Cùng công thức với self_assessment.score_questionnaire: câu đảo chiều tính 6 - x, điểm
+     khía cạnh = (trung bình - 1) / 4 × 100. Dùng ở bản xem thử trên web (không có máy chủ). */
+  function scoreLocal(answers, questions, aspects) {
+    var sums = {};
+    aspects.forEach(function (a) { sums[a.key] = []; });
+    var missing = 0;
+    questions.forEach(function (q) {
+      var value = answers[q.id];
+      if (!(value >= 1 && value <= 5)) { missing += 1; return; }
+      if (sums[q.aspect]) sums[q.aspect].push(q.reverse ? 6 - value : value);
+    });
+    if (missing) return {error: 'Bạn còn ' + missing + ' câu chưa chọn mức. Hãy trả lời đủ ' + questions.length + ' câu.'};
+    var rows = aspects.map(function (a) {
+      var list = sums[a.key];
+      var mean = list.reduce(function (s, v) { return s + v; }, 0) / list.length;
+      var score = Math.round((mean - 1) / 4 * 100);
+      return {key: a.key, label: a.label, score: score, level: levelOf(score)};
+    });
+    var ordered = rows.slice().sort(function (x, y) {
+      return x.score - y.score || (x.key < y.key ? -1 : 1);
+    });
+    var overall = Math.round(rows.reduce(function (s, r) { return s + r.score; }, 0) / rows.length);
+    return {version: 1, aspects: rows, overall: overall,
+            strongest: ordered[ordered.length - 1].key,
+            focus: [ordered[0].key, ordered[1] ? ordered[1].key : ordered[0].key]};
+  }
+
+  function quizMessage(text, kind) {
+    var msg = byId('ha-quiz-msg');
+    if (!msg) return;
+    msg.hidden = !text;
+    msg.className = 'small mt-2 mb-0' + (text ? ' alert alert-' + (kind || 'info') + ' py-1 px-2' : '');
+    msg.textContent = text || '';
+  }
+
+  function scoreBar(score) {
+    var bar = el('div', 'ha-bar');
+    var fill = el('span');
+    fill.style.width = Math.max(0, Math.min(100, score)) + '%';
+    bar.appendChild(fill);
+    return bar;
+  }
+
+  function labelFor(key) {
+    var found = quizAspects().filter(function (a) { return a.key === key; })[0];
+    return found ? found.label : key;
+  }
+
+  function renderQuiz(result) {
+    var host = byId('ha-quiz-result');
+    if (!host || !result || !Array.isArray(result.aspects)) return;
+    clear(host);
+    host.hidden = false;
+    syncHint('ha-quiz-result', 'ha-quiz-empty');
+    host.appendChild(el('p', 'mb-2', 'Điểm chung: ' + result.overall + '/100'));
+    result.aspects.forEach(function (row) {
+      var block = el('div', 'mb-2');
+      block.appendChild(el('div', 'small fw-semibold', row.label + ': ' + row.score + '/100 · ' + row.level));
+      block.appendChild(scoreBar(row.score));
+      host.appendChild(block);
+    });
+    host.appendChild(el('p', 'small mt-2 mb-0',
+      'Nên ưu tiên rèn luyện: ' + (result.focus || []).map(labelFor).join(', ') +
+      '. Thế mạnh hiện tại: ' + labelFor(result.strongest) + '.'));
+    host.appendChild(el('p', 'small text-muted mb-0',
+      'Điểm phản ánh cảm nhận của bạn lúc này, không phải thước đo cố định — làm lại sau vài tuần để thấy thay đổi.'));
+  }
+
+  function submitQuiz() {
+    var answers = collectAnswers();
+    var questions = quizQuestions();
+    var local = scoreLocal(answers, questions, quizAspects());
+    if (local.error) { quizMessage(local.error, 'warning'); return; }
+    function accept(result) {
+      state.answers = answers;
+      state.quiz = result;
+      renderQuiz(result);
+      showCoach();
+      quizMessage('Đã chấm xong. Xem kết quả ở tab “Kết quả và Robot”.', 'success');
+      showTab('ha-tab-results');
+    }
+    if (isDemo()) { accept(local); return; }
+    postJson('/human-assessment/questionnaire', {answers: answers}).then(function (response) {
+      var data = response.data || {};
+      if (response.status === 200 && data.ok && data.questionnaire) accept(data.questionnaire);
+      else quizMessage(data.message || 'Chưa chấm được. Bạn có thể thử lại.', 'danger');
+    }).catch(function () {
+      quizMessage('Không nối được tới máy chủ. Kiểm tra lại rồi thử lại.', 'danger');
+    });
+  }
+
+  /* ----------------------------------------------------------- phân tích bài viết */
+
+  function validateResult(data) {
+    if (!data || data.ok !== true || !data.result) return null;
+    var result = data.result;
+    if ((result.scope !== 'own_content' && result.scope !== 'public_content') ||
+        !Array.isArray(result.evidence) ||
+        !result.evidence.length || result.evidence.length > 100 || !result.analysis ||
+        !isPlainText(result.analysis.summary) || !isPlainText(result.analysis.limitations) ||
+        !result.stats) return null;
+    var byIdMap = Object.create(null);
+    result.evidence.forEach(function (item) {
+      if (!item || typeof item.id !== 'string' || !/^m\d{1,4}$/.test(item.id) ||
+          byIdMap[item.id] || typeof item.text !== 'string') throw new Error('invalid evidence');
+      byIdMap[item.id] = item;
+    });
+    function checkIds(ids) {
+      if (!Array.isArray(ids) || !ids.length) throw new Error('missing citation');
+      ids.forEach(function (id) { if (!byIdMap[id]) throw new Error('unknown citation'); });
+    }
+    var a = result.analysis;
+    if (a.communication_style) {
+      if (!isPlainText(a.communication_style.text)) throw new Error('invalid style');
+      checkIds(a.communication_style.evidence_ids);
+    }
+    ['strengths', 'improvements', 'interests'].forEach(function (name) {
+      if (!Array.isArray(a[name])) throw new Error('invalid list');
+      a[name].forEach(function (row) {
+        if (!row || !(isPlainText(row.title) || isPlainText(row.topic)) || !isPlainText(row.detail)) {
+          throw new Error('invalid row');
         }
+        checkIds(row.evidence_ids);
       });
     });
+    result.byId = byIdMap;
     return result;
   }
 
   function formatDate(value) {
+    if (!value) return '';
     var date = new Date(value);
-    if (isNaN(date.getTime())) return value;
+    if (isNaN(date.getTime())) return String(value);
     return date.toLocaleString('vi-VN');
   }
 
-  function renderResult(data) {
-    var result = validateResult(data);
-    if (!result) throw new Error('invalid result');
-    var host = window.document.getElementById('ha-results');
-    if (!host) return;
-    clear(host);
-    host.hidden = false;
-    syncResultsHint();
-    revealResultsTab();
-
-    host.appendChild(el('p', 'text-muted small',
-      'Đã phân tích ' + result.evidence_count + ' bài viết/livestream công khai.'));
-    host.appendChild(el('h2', 'h5 mt-3', 'Nhận xét tổng quan'));
-    host.appendChild(el('p', 'ha-content', result.assessment.summary));
-
-    var list = el('div');
-    result.assessment.observations.forEach(function (observation) {
-      var block = el('article', 'ha-observation mt-3');
-      block.appendChild(el('h3', 'h6 mb-1', TRAITS[observation.trait]));
-      block.appendChild(el('p', 'small text-muted mb-2',
-        'Mức tin cậy: ' + (observation.confidence === 'low' ? 'thấp' : 'trung bình')));
-      block.appendChild(el('p', 'ha-content', observation.assessment));
-
-      var citations = el('div', 'mt-2');
-      observation.citations.forEach(function (citation) {
-        var source = result.evidence.filter(function (item) {
-          return item.content_id === citation.evidence_id;
-        })[0];
-        if (!source) return;
-        var quote = el('blockquote', 'ha-citation ha-content mb-2');
-        quote.textContent = '“' + citation.quote + '”';
-        citations.appendChild(quote);
-        citations.appendChild(el('p', 'ha-evidence-meta small mb-1',
-          source.author + ' · ' + formatDate(source.published_at) + ' · ' +
-          (source.kind === 'livestream' ? 'Livestream' : 'Bài viết')));
-        /* URL nguồn tới từ dữ liệu đã nạp: chỉ mở thẻ <a> khi scheme đi qua cổng
-           của common.js (http/https/nội bộ), scheme lạ thì bỏ hẳn liên kết. */
-        var sourceUrl = guardHref(source.canonical_url);
-        if (!sourceUrl) return;
-        var link = el('a', 'small', 'Xem nguồn công khai');
-        link.href = sourceUrl;
+  function citations(result, ids) {
+    var box = el('div', 'mt-1');
+    (ids || []).forEach(function (id) {
+      var source = result.byId[id];
+      if (!source) return;
+      var snippet = source.text.length > 220 ? source.text.slice(0, 220) + '…' : source.text;
+      box.appendChild(el('blockquote', 'ha-citation ha-content small mb-1', '“' + snippet + '”'));
+      var meta = 'Mục ' + id + (source.time ? ' · ' + formatDate(source.time) : '');
+      box.appendChild(el('p', 'ha-evidence-meta small mb-1', meta));
+      var href = safeEvidenceUrl(source.url) ? guardHref(source.url) : '';
+      if (href) {
+        var link = el('a', 'small', 'Xem bài trên kênh của bạn');
+        link.href = href;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        citations.appendChild(link);
-      });
-      block.appendChild(citations);
-      list.appendChild(block);
+        box.appendChild(link);
+      }
     });
-    host.appendChild(list);
-
-    var details = el('details', 'mt-3');
-    details.appendChild(el('summary', 'fw-semibold', 'Giới hạn và điểm không chắc chắn'));
-    details.appendChild(el('p', 'ha-content mt-2 small', result.assessment.limitations));
-    host.appendChild(details);
-    host.appendChild(el('p', 'text-muted small mt-3 mb-0',
-      'Kết quả chỉ phản ánh nội dung đã đăng trong phạm vi bằng chứng; không phải chẩn đoán hay kết luận về toàn bộ con người.'));
+    return box;
   }
 
-  function poll(form, jobId, attempts) {
+  function section(host, title, rows, result, render) {
+    if (!rows || !rows.length) return;
+    host.appendChild(el('h3', 'h6 mt-3', title));
+    rows.forEach(function (row) {
+      var block = el('article', 'ha-observation mt-2');
+      render(block, row);
+      block.appendChild(citations(result, row.evidence_ids));
+      host.appendChild(block);
+    });
+  }
+
+  function statsLine(stats) {
+    var bits = ['Số mục: ' + stats.count];
+    if (stats.avg_chars) bits.push('dài trung bình ' + stats.avg_chars + ' ký tự (' + stats.avg_words + ' từ)');
+    if (stats.per_week) bits.push('khoảng ' + stats.per_week + ' mục/tuần');
+    if (typeof stats.top_hour === 'number') bits.push('hay viết lúc ' + (stats.top_hour < 10 ? '0' : '') + stats.top_hour + ':00');
+    if (typeof stats.top_weekday === 'number') bits.push('nhiều nhất vào ' + WEEKDAYS[stats.top_weekday]);
+    if (stats.first && stats.last) bits.push('từ ' + stats.first + ' đến ' + stats.last);
+    return bits.join(' · ');
+  }
+
+  function renderAnalysis(data) {
+    var result = validateResult(data);
+    if (!result) throw new Error('invalid result');
+    var host = byId('ha-results');
+    if (!host) return result;
+    clear(host);
+    host.hidden = false;
+    syncHint('ha-results', 'ha-results-empty');
+    var a = result.analysis;
+    host.appendChild(el('p', 'text-muted small',
+      'Đã đọc ' + result.item_count + ' mục, AI nhận xét trên ' + result.analyzed_count + ' mục tiêu biểu.'));
+    host.appendChild(el('p', 'small mb-2', 'Thói quen: ' + statsLine(result.stats)));
+    host.appendChild(el('h3', 'h6 mt-2', 'Tóm tắt'));
+    host.appendChild(el('p', 'ha-content', a.summary));
+    if (a.communication_style) {
+      host.appendChild(el('h3', 'h6 mt-3', 'Phong cách giao tiếp'));
+      var style = el('article', 'ha-observation');
+      style.appendChild(el('p', 'ha-content mb-1', a.communication_style.text));
+      style.appendChild(citations(result, a.communication_style.evidence_ids));
+      host.appendChild(style);
+    }
+    section(host, 'Điểm mạnh', a.strengths, result, function (block, row) {
+      block.appendChild(el('p', 'fw-semibold mb-1', row.title));
+      block.appendChild(el('p', 'ha-content mb-1', row.detail));
+    });
+    section(host, 'Điều nên cải thiện', a.improvements, result, function (block, row) {
+      block.appendChild(el('p', 'fw-semibold mb-1', row.title));
+      block.appendChild(el('p', 'ha-content mb-1', row.detail));
+      if (row.tip) block.appendChild(el('p', 'small mb-1', 'Gợi ý: ' + row.tip));
+    });
+    var title = byId('ha-results-title');
+    if (title) title.textContent = result.scope === 'public_content'
+      ? 'Phân tích trang/kênh công khai' : 'Phân tích bài viết';
+    section(host, result.scope === 'public_content' ? 'Chủ đề chính' : 'Chủ đề bạn quan tâm',
+            a.interests, result, function (block, row) {
+      block.appendChild(el('p', 'fw-semibold mb-1', row.topic));
+      block.appendChild(el('p', 'ha-content mb-1', row.detail));
+    });
+    var details = el('details', 'mt-3');
+    details.appendChild(el('summary', 'fw-semibold', 'Giới hạn của nhận xét'));
+    details.appendChild(el('p', 'ha-content mt-2 small', a.limitations));
+    host.appendChild(details);
+    if (a.removed) {
+      host.appendChild(el('p', 'small text-muted mt-2 mb-0',
+        'Đã bỏ ' + a.removed + ' nhận xét không có dẫn chứng hợp lệ hoặc chạm tới chủ đề riêng tư.'));
+    }
+    return result;
+  }
+
+  function pollJob(jobId, attempts, onDone) {
     if (attempts >= MAX_POLLS) {
-      showError('Quá trình đánh giá kéo dài quá lâu. Bạn hãy thử lại.');
+      showError('Việc xử lý kéo dài quá lâu. Bạn hãy thử lại.');
       return;
     }
     requestJson('/human-assessment?job_id=' + encodeURIComponent(jobId), {
@@ -344,107 +478,373 @@
     }).then(function (response) {
       var data = response.data || {};
       if (response.status === 202 && (data.status === 'queued' || data.status === 'running')) {
-        /* Chữ chờ và phần trăm nằm trên lớp phủ AIWait (showProgress lo hết) — ô trạng thái
-           để trống cho tới khi có kết quả hay lỗi. */
         showProgress(data.progress);
-        window.setTimeout(function () { poll(form, jobId, attempts + 1); }, POLL_MS);
+        window.setTimeout(function () { pollJob(jobId, attempts + 1, onDone); }, POLL_MS);
         return;
       }
       if (response.status === 200 && data.status === 'completed') {
         showProgress(data.progress);
-        try {
-          renderResult(data);
-          if (window.AIWait) window.AIWait.hide();
-          setBusy(false);
-          setStatus('Đã hoàn tất đánh giá. Hãy đọc cùng phần giới hạn và trích dẫn.', 'success', false);
-        } catch (err) {
-          showError('Kết quả không hợp lệ nên hệ thống không hiển thị. Bạn có thể thử lại.');
-        }
+        onDone(data);
         return;
       }
-      showError(data.message || 'Không lấy được kết quả đánh giá. Bạn có thể thử lại.');
+      showError(data.message || 'Không lấy được kết quả. Bạn có thể thử lại.');
     }).catch(function () {
       showError('Không nối được tới máy chủ. Kiểm tra lại rồi thử lại.');
     });
+  }
+
+  function startJob(request, onDone) {
+    setBusy(true);
+    clearStatus();
+    if (window.AIWait && !window.AIWait.demoBlocked()) window.AIWait.show();
+    request.then(function (response) {
+      var data = response.data || {};
+      if (response.status === 202 && data.job_id) {
+        pollJob(data.job_id, 0, onDone);
+        return;
+      }
+      if (response.status === 200 && data.ok && data.result) {
+        onDone(data);
+        return;
+      }
+      showError(data.message || 'Chưa thực hiện được. Bạn có thể thử lại sau ít phút.');
+    }).catch(function () {
+      showError('Không nối được tới máy chủ. Kiểm tra lại rồi thử lại.');
+    });
+  }
+
+  function onAnalysisDone(data) {
+    try {
+      var result = renderAnalysis(data);
+      state.analysis = {analysis: result.analysis, stats: result.stats, scope: result.scope};
+      var planBtn = byId('ha-plan-btn');
+      if (planBtn) planBtn.hidden = result.scope === 'public_content';
+      finishWait();
+      showCoach();
+      showTab('ha-tab-results');
+      setStatus('Đã phân tích xong. Hãy đọc cùng phần dẫn chứng và giới hạn.', 'success', false);
+    } catch (err) {
+      var host = byId('ha-results');
+      if (host) { clear(host); host.hidden = true; syncHint('ha-results', 'ha-results-empty'); }
+      showError('Kết quả không hợp lệ nên hệ thống không hiển thị. Bạn có thể thử lại.');
+    }
   }
 
   function run(form) {
     if (!form || busy) return;
-    if (form.reportValidity && !form.reportValidity()) return;
-    var selected = platformField(form);
-    var input = window.document.getElementById('ha-account-url');
-    var url = input ? String(input.value || '').trim() : '';
-    if (!selected || !url) {
-      showError('Hãy chọn nền tảng và nhập URL tài khoản công khai.');
-      return;
+    var source = currentSource(form);
+    var request;
+    if (source === 'text') {
+      var box = byId('ha-text');
+      var text = box ? String(box.value || '') : '';
+      if (!text.trim()) { setStatus('Hãy dán bài viết hoặc bình luận của bạn.', 'warning', false); return; }
+      request = function () { return postJson('/human-assessment', {source: 'text', text: text}); };
+    } else if (source === 'file') {
+      var input = byId('ha-file');
+      var file = input && input.files && input.files[0];
+      if (!file) { setStatus('Hãy chọn tệp dữ liệu của bạn.', 'warning', false); return; }
+      var limit = parseInt((root() && root().getAttribute('data-max-upload-mb')) || '20', 10);
+      if (file.size > limit * 1024 * 1024) {
+        setStatus('Tệp quá lớn; tối đa ' + limit + ' MB.', 'warning', false);
+        return;
+      }
+      request = function () {
+        var body = new window.FormData();
+        body.append('source', 'file');
+        body.append('csrf_token', csrf() || '');
+        body.append('file', file, file.name);
+        return requestJson('/human-assessment', {
+          method: 'POST', credentials: 'same-origin',
+          headers: {'X-Requested-With': 'fetch', 'X-CSRF-Token': csrf() || ''},
+          body: body
+        });
+      };
+    } else {
+      var selected = platformField(form);
+      var urlBox = byId('ha-account-url');
+      var url = urlBox ? String(urlBox.value || '').trim() : '';
+      var isPublic = source === 'public';
+      var confirm = byId(isPublic ? 'ha-public-confirm' : 'ha-own-confirm');
+      if (!confirm || !confirm.checked) {
+        setStatus(isPublic
+          ? 'Hãy đánh dấu ô xác nhận đây là trang/kênh công khai của tổ chức hoặc người của công chúng.'
+          : 'Hãy đánh dấu ô “Tôi xác nhận đây là tài khoản/kênh của chính tôi”.', 'warning', false);
+        return;
+      }
+      if (!selected || !url) { setStatus('Hãy chọn nền tảng và nhập địa chỉ trang/kênh.', 'warning', false); return; }
+      if (url.length > MAX_URL_LENGTH) { setStatus('Địa chỉ quá dài; tối đa 2048 ký tự.', 'warning', false); return; }
+      request = function () {
+        var body = {source: isPublic ? 'public' : 'channel', platform: selected.value, url: url};
+        if (isPublic) body.public_confirmed = true; else body.own_confirmed = true;
+        return postJson('/human-assessment', body);
+      };
     }
-    if (url.length > MAX_URL_LENGTH) {
-      showError('URL quá dài; tối đa 2048 ký tự.');
-      return;
-    }
-    var tokenNode = form.querySelector('[name="csrf_token"]');
-    var token = tokenNode ? tokenNode.value : form.getAttribute('data-csrf-token');
-    var results = window.document.getElementById('ha-results');
-    if (results) {
-      clear(results);
-      results.hidden = true;
-      syncResultsHint();
-    }
-    setBusy(true);
-    clearStatus();
+    lastAction = function () { startJob(request(), onAnalysisDone); };
+    lastAction();
+  }
 
-    /* Kiểu chờ của mọi nơi có AI: lớp phủ + khoá trang do static/js/ai_wait.js dựng.
-       Bản demo (GitHub Pages) không có máy chủ — `requestJson` trả lời tại chỗ nên đừng
-       khoá trang chờ một thứ sẽ không tới. */
-    if (window.AIWait && !window.AIWait.demoBlocked()) window.AIWait.show();
-    requestJson('/human-assessment', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Requested-With': 'fetch',
-        'X-CSRF-Token': token || ''
-      },
-      body: JSON.stringify({platform: selected.value, url: url})
-    }).then(function (response) {
-      var data = response.data || {};
-      if (response.status === 202 && data.job_id) {
-        poll(form, data.job_id, 0);
-        return;
-      }
-      if (response.status === 200 && data.ok && data.result) {
+  /* ----------------------------------------------------------- Robot huấn luyện */
+
+  function currentReport() {
+    return {answers: state.answers,
+            analysis: state.analysis ? state.analysis.analysis : null,
+            stats: state.analysis ? state.analysis.stats : null};
+  }
+
+  function showCoach() {
+    var coach = byId('ha-coach');
+    if (coach) coach.hidden = !(state.quiz || state.analysis);
+  }
+
+  function coachMessage(text, kind) {
+    var msg = byId('ha-coach-msg');
+    if (!msg) return;
+    msg.hidden = !text;
+    msg.className = 'small mb-2' + (text ? ' alert alert-' + (kind || 'info') + ' py-1 px-2' : '');
+    msg.textContent = text || '';
+  }
+
+  function renderPlan(plan) {
+    var host = byId('ha-plan');
+    if (!host || !plan || !Array.isArray(plan.weeks)) throw new Error('invalid plan');
+    clear(host);
+    host.hidden = false;
+    host.appendChild(el('h3', 'h6', plan.title || 'Kế hoạch 30 ngày'));
+    plan.weeks.forEach(function (week) {
+      var block = el('section', 'ha-observation mt-2');
+      block.appendChild(el('p', 'fw-semibold mb-1', 'Tuần ' + week.week + ': ' + week.goal));
+      if (week.focus) block.appendChild(el('p', 'small text-muted mb-1', 'Tập trung: ' + week.focus));
+      var list = el('ul', 'small mb-1');
+      (week.days || []).forEach(function (day) {
+        list.appendChild(el('li', '', 'Ngày ' + day.day + ': ' + day.task));
+      });
+      block.appendChild(list);
+      host.appendChild(block);
+    });
+    if (plan.note) host.appendChild(el('p', 'small mt-2 mb-0', plan.note));
+  }
+
+  function makePlan() {
+    if (busy) return;
+    if (!(state.quiz || state.analysis)) { coachMessage('Hãy có kết quả trước khi lập kế hoạch.', 'warning'); return; }
+    coachMessage('', '');
+    lastAction = function () {
+      startJob(postJson('/human-assessment/plan', {report: currentReport()}), function (data) {
         try {
-          renderResult(data);
-          if (window.AIWait) window.AIWait.hide();
-          setBusy(false);
-          setStatus('Đã hoàn tất đánh giá. Hãy đọc cùng phần giới hạn và trích dẫn.', 'success', false);
+          renderPlan(data.result && data.result.plan);
+          state.plan = data.result.plan;
+          finishWait();
+          setStatus('Robot đã lập xong kế hoạch 30 ngày.', 'success', false);
         } catch (err) {
-          showError('Kết quả không hợp lệ nên hệ thống không hiển thị. Bạn có thể thử lại.');
+          showError('Kế hoạch không hợp lệ nên hệ thống không hiển thị. Bạn có thể thử lại.');
         }
+      });
+    };
+    lastAction();
+  }
+
+  function appendChat(role, text) {
+    var log = byId('ha-chat-log');
+    if (!log) return null;
+    var line = el('div', 'ha-chat-msg ' + (role === 'user' ? 'ha-chat-user' : 'ha-chat-bot'));
+    line.appendChild(el('div', 'small fw-semibold', role === 'user' ? 'Bạn' : 'Robot'));
+    var body = el('div', 'ha-content', text);
+    line.appendChild(body);
+    log.appendChild(line);
+    if (typeof log.scrollHeight === 'number') log.scrollTop = log.scrollHeight;
+    return {line: line, body: body};
+  }
+
+  function sendChat() {
+    if (busy) return;
+    var input = byId('ha-chat-input');
+    var message = input ? String(input.value || '').trim() : '';
+    if (!message) return;
+    if (!(state.quiz || state.analysis)) { coachMessage('Hãy có kết quả trước khi hỏi Robot.', 'warning'); return; }
+    var demoText = window.AIWait ? window.AIWait.demoText() : '';
+    if (demoText) { coachMessage(demoText, 'info'); return; }
+    appendChat('user', message);
+    if (input) input.value = '';
+    var history = state.chat.slice(-MAX_CHAT_TURNS);
+    setBusy(true);
+    if (window.AIWait) window.AIWait.show();
+    /* Bóng nói chờ lấy chữ từ AIWait.PLACEHOLDER_TEXT (khuôn chung của mọi chatbox). */
+    var pending = appendChat('assistant', window.AIWait ? window.AIWait.PLACEHOLDER_TEXT : '…');
+    function dropPending() {
+      var log = byId('ha-chat-log');
+      if (pending && log) log.removeChild(pending.line);
+    }
+    postJson('/human-assessment/chat', {report: currentReport(), history: history, message: message})
+      .then(function (response) {
+        var data = response.data || {};
+        if (window.AIWait) window.AIWait.hide();
+        setBusy(false);
+        if (response.status === 200 && data.ok && typeof data.reply === 'string') {
+          if (pending) pending.body.textContent = data.reply;
+          state.chat.push({role: 'user', content: message});
+          state.chat.push({role: 'assistant', content: data.reply});
+          state.chat = state.chat.slice(-MAX_CHAT_TURNS);
+          return;
+        }
+        dropPending();
+        coachMessage(data.message || 'Robot chưa trả lời được. Bạn có thể thử lại.', 'danger');
+      }).catch(function () {
+        if (window.AIWait) window.AIWait.hide();
+        setBusy(false);
+        dropPending();
+        coachMessage('Không nối được tới máy chủ. Kiểm tra lại rồi thử lại.', 'danger');
+      });
+  }
+
+  /* ----------------------------------------------------------- lưu báo cáo + tiến bộ */
+
+  function deltaText(value) {
+    if (typeof value !== 'number') return '';
+    if (value > 0) return ' (+' + value + ')';
+    if (value < 0) return ' (' + value + ')';
+    return ' (=)';
+  }
+
+  function renderHistory(data) {
+    var host = byId('ha-history');
+    var empty = byId('ha-history-empty');
+    var clearAll = byId('ha-history-clear');
+    if (!host) return;
+    clear(host);
+    var reports = (data && Array.isArray(data.reports)) ? data.reports : [];
+    var progress = (data && Array.isArray(data.progress)) ? data.progress : [];
+    if (empty) empty.hidden = reports.length > 0;
+    if (clearAll) clearAll.hidden = reports.length === 0;
+    if (progress.length) {
+      host.appendChild(el('h3', 'h6', 'Điểm bảng tự trả lời theo thời gian'));
+      var aspects = quizAspects();
+      progress.forEach(function (row) {
+        var block = el('div', 'ha-observation mt-2');
+        block.appendChild(el('p', 'small fw-semibold mb-1',
+          formatDate(row.created) + ' · điểm chung ' + row.overall + '/100'));
+        aspects.forEach(function (a) {
+          var score = row.scores ? row.scores[a.key] : null;
+          if (typeof score !== 'number') return;
+          block.appendChild(el('div', 'small', a.label + ': ' + score + deltaText(row.delta ? row.delta[a.key] : null)));
+          block.appendChild(scoreBar(score));
+        });
+        host.appendChild(block);
+      });
+    }
+    if (reports.length) {
+      host.appendChild(el('h3', 'h6 mt-3', 'Báo cáo đã lưu'));
+      reports.forEach(function (report) {
+        var row = el('div', 'd-flex gap-2 align-items-start border-bottom py-2');
+        var text = el('div', 'flex-grow-1 small');
+        text.appendChild(el('div', 'fw-semibold', formatDate(report.created)));
+        if (report.questionnaire) text.appendChild(el('div', '', 'Bảng tự trả lời: ' + report.questionnaire.overall + '/100'));
+        if (report.summary) text.appendChild(el('div', 'ha-content text-muted', report.summary));
+        row.appendChild(text);
+        var remove = el('button', 'btn btn-outline-danger btn-sm ha-history-delete', 'Xóa');
+        remove.type = 'button';
+        remove.setAttribute('data-report-id', report.id);
+        row.appendChild(remove);
+        host.appendChild(row);
+      });
+    }
+  }
+
+  function loadHistory() {
+    if (isDemo() || !byId('ha-history')) return;
+    requestJson('/human-assessment/reports', {
+      method: 'GET', credentials: 'same-origin', headers: {'X-Requested-With': 'fetch'}
+    }).then(function (response) {
+      if (response.status === 200 && response.data && response.data.ok) renderHistory(response.data);
+    }).catch(function () { /* trang vẫn dùng được khi chưa đọc được lịch sử */ });
+  }
+
+  function saveReport() {
+    if (busy) return;
+    if (!(state.quiz || state.analysis)) { coachMessage('Chưa có kết quả để lưu.', 'warning'); return; }
+    postJson('/human-assessment/reports', {report: currentReport()}).then(function (response) {
+      var data = response.data || {};
+      if (response.status === 200 && data.ok) {
+        renderHistory(data);
+        coachMessage(data.message || 'Đã lưu báo cáo.', 'success');
         return;
       }
-      showError(data.message || 'Chưa thể đánh giá. Bạn có thể thử lại sau ít phút.');
+      coachMessage(data.message || 'Chưa lưu được báo cáo.', 'danger');
     }).catch(function () {
-      showError('Không nối được tới máy chủ. Kiểm tra lại rồi thử lại.');
+      coachMessage('Không nối được tới máy chủ. Kiểm tra lại rồi thử lại.', 'danger');
     });
   }
 
-  window.document.addEventListener('submit', function (event) {
+  function deleteReports(body) {
+    postJson('/human-assessment/reports/delete', body).then(function (response) {
+      var data = response.data || {};
+      if (response.status === 200 && data.ok) renderHistory(data);
+      setStatus(data.message || 'Chưa xóa được báo cáo.', response.status === 200 && data.ok ? 'info' : 'danger', false);
+    }).catch(function () {
+      setStatus('Không nối được tới máy chủ. Kiểm tra lại rồi thử lại.', 'danger', false);
+    });
+  }
+
+  /* ----------------------------------------------------------- nối dây */
+
+  function syncSourcePanels(form) {
+    var source = currentSource(form);
+    if (!form || !form.querySelectorAll) return;
+    Array.prototype.forEach.call(form.querySelectorAll('.ha-source-panel'), function (panel) {
+      panel.hidden = (' ' + (panel.getAttribute('data-source') || '') + ' ').indexOf(' ' + source + ' ') < 0;
+    });
+    var isPublic = source === 'public';
+    var own = byId('ha-own-confirm-row');
+    var pub = byId('ha-public-confirm-row');
+    if (own) own.hidden = isPublic;
+    if (pub) pub.hidden = !isPublic;
+    var label = byId('ha-url-label');
+    if (label) label.textContent = isPublic ? 'Địa chỉ trang/kênh công khai' : 'Địa chỉ trang/kênh của bạn';
+    var help = byId('ha-url-help');
+    if (help) {
+      if (!help.getAttribute('data-own')) help.setAttribute('data-own', help.textContent);
+      help.textContent = isPublic
+        ? 'Dán địa chỉ trang Facebook của tổ chức, kênh YouTube dạng /channel hoặc /@tên, hoặc tài khoản TikTok dạng /@tên của người của công chúng. Không nhập mật khẩu.'
+        : help.getAttribute('data-own');
+    }
+    var input = byId('ha-account-url');
+    if (input) input.placeholder = isPublic ? 'https://www.youtube.com/@ten-kenh-cong-khai'
+      : (URL_HINT[(platformField(form) || {}).value] || input.placeholder);
+  }
+
+  doc.addEventListener('submit', function (event) {
     var form = event.target;
-    if (!form || form.id !== 'ha-form') return;
-    event.preventDefault();
-    run(form);
+    if (!form) return;
+    if (form.id === 'ha-form') { event.preventDefault(); run(form); }
+    else if (form.id === 'ha-quiz-form') { event.preventDefault(); submitQuiz(); }
+    else if (form.id === 'ha-chat-form') { event.preventDefault(); sendChat(); }
   });
 
-  window.document.addEventListener('click', function (event) {
-    if (!event.target || event.target.id !== 'ha-retry') return;
-    event.preventDefault();
-    run(window.document.getElementById('ha-form'));
+  doc.addEventListener('click', function (event) {
+    var target = event.target;
+    if (!target) return;
+    if (target.id === 'ha-retry') {
+      event.preventDefault();
+      if (lastAction && !busy) lastAction();
+      return;
+    }
+    if (target.id === 'ha-plan-btn') { event.preventDefault(); makePlan(); return; }
+    if (target.id === 'ha-save-btn') { event.preventDefault(); saveReport(); return; }
+    if (target.id === 'ha-history-clear') {
+      event.preventDefault();
+      if (!window.confirm || window.confirm('Xóa tất cả báo cáo đã lưu? Không khôi phục được.')) {
+        deleteReports({all: true});
+      }
+      return;
+    }
+    if (target.classList && target.classList.contains('ha-history-delete')) {
+      event.preventDefault();
+      deleteReports({id: target.getAttribute('data-report-id')});
+    }
   });
 
   /* --- Mục "Kết nối nền tảng": máy báo đang thiếu gì, mở đúng trang của nền tảng,
          người dùng dán khóa; giá trị khóa không bao giờ hiện lại trên màn hình. --- */
-  function setupHost() { return window.document.getElementById('ha-setup'); }
+  function setupHost() { return byId('ha-setup'); }
 
   function setupRow(platform) {
     var host = setupHost();
@@ -583,25 +983,36 @@
   }
 
   refreshGate = function () {
-    var host = setupHost();
-    var submit = window.document.getElementById('ha-submit');
-    if (!host || !submit) return;
-    var form = window.document.getElementById('ha-form');
+    var submit = byId('ha-submit');
+    var form = byId('ha-form');
+    if (!submit || !form) return;
+    var help = byId('ha-submit-help');
+    var src = currentSource(form);
+    if (src !== 'channel' && src !== 'public') {
+      if (!busy) submit.disabled = false;
+      if (help) help.hidden = true;
+      return;
+    }
     var selected = platformField(form);
     var row = setupRow(selected ? selected.value : '');
     var ready = !!(row && row.getAttribute('data-ready') === '1');
-    if (!busy) submit.disabled = !ready;
-    var help = window.document.getElementById('ha-submit-help');
+    var confirm = byId(src === 'public' ? 'ha-public-confirm' : 'ha-own-confirm');
+    var confirmed = !!(confirm && confirm.checked);
+    if (!busy) submit.disabled = !(ready && confirmed);
     if (help) {
-      help.hidden = ready;
-      if (!ready && row) {
-        help.textContent = 'Kết nối ' + row.getAttribute('data-label') +
+      help.hidden = ready && confirmed;
+      if (!ready) {
+        help.textContent = 'Kết nối ' + (row ? row.getAttribute('data-label') : 'nền tảng này') +
           ' chưa có khóa. Hãy bấm “Cài đặt” của nền tảng đó ở tab “Kết nối nền tảng”.';
+      } else if (!confirmed) {
+        help.textContent = src === 'public'
+          ? 'Hãy đánh dấu ô xác nhận đây là trang/kênh công khai của tổ chức hoặc người của công chúng.'
+          : 'Hãy đánh dấu ô xác nhận đây là tài khoản/kênh của chính bạn.';
       }
     }
   };
 
-  window.document.addEventListener('click', function (event) {
+  doc.addEventListener('click', function (event) {
     var target = event.target && event.target.closest ? event.target : null;
     if (!target) return;
     var button = target.closest('.ha-setup-row button');
@@ -620,13 +1031,24 @@
     else if (button.classList.contains('ha-setup-check')) checkKeys(row, platform);
   });
 
-  /* Đổi nền tảng = đổi khuôn URL, nên nội dung đang gõ bị xóa luôn (giữ lại chỉ chuốc lỗi
-     "URL không thuộc nền tảng đã chọn") rồi mở khóa nút "Đánh giá" theo nền tảng mới. */
-  window.document.addEventListener('change', function (event) {
-    if (!event.target || event.target.name !== 'platform') return;
-    applyPlatformHint(event.target);
-    refreshGate();
+  doc.addEventListener('change', function (event) {
+    var target = event.target;
+    if (!target) return;
+    if (target.name === 'platform') {
+      applyPlatformHint(target);
+      refreshGate();
+    } else if (target.name === 'source') {
+      syncSourcePanels(byId('ha-form'));
+      refreshGate();
+    } else if (target.id === 'ha-own-confirm' || target.id === 'ha-public-confirm') {
+      refreshGate();
+    }
   });
 
+  syncSourcePanels(byId('ha-form'));
   refreshGate();
+  loadHistory();
+
+  /* Cho bộ thử nghiệm: chấm bảng hỏi phía trình duyệt cùng công thức với máy chủ. */
+  window.HumanAssessment = {scoreLocal: scoreLocal};
 })(window);

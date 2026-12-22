@@ -476,10 +476,16 @@
     box.scrollTop = box.scrollHeight;
     return bubble;
   }
-  function renderChatBases(bases) {
+  function renderChatBases(bases, missing) {
     var box = doc.getElementById('legal-chat-bases');
     if (!box) return;
     clear(box);
+    if ((missing || []).length) {
+      /* Kho chưa có văn bản cốt lõi của chủ đề: nói thẳng để người dùng biết vì sao câu trả lời
+         còn thiếu căn cứ, và để quản trị viên bấm "Cập nhật kho". */
+      box.appendChild(el('div', 'small text-warning', 'Kho chưa có văn bản cốt lõi cho câu hỏi này: ' +
+        missing.map(function (m) { return m.ten; }).join('; ') + '.'));
+    }
     if (!(bases || []).length) return;
     box.appendChild(el('div', 'text-muted small', 'Căn cứ tham khảo đã tìm thấy:'));
     (bases || []).forEach(function (b) {
@@ -571,7 +577,7 @@
           // bản Pages có), không phải dòng thô vừa chảy trên màn hình.
           var answer = meta.answer || plainAnswer(text) || '';
           if (bubble) bubble.textContent = answer;
-          renderChatBases(meta.bases || []);
+          renderChatBases(meta.bases || [], meta.missing_core || []);
           chatHistory.push({role: 'user', content: question});
           chatHistory.push({role: 'assistant', content: answer});
           if (chatHistory.length > 8) chatHistory = chatHistory.slice(-8);

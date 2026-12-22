@@ -79,9 +79,8 @@
   window.DEMO_AI_PROXY_URL = 'https://softmath-demo-ai.softmath.workers.dev';
   window.DEMO_AI_MESSAGE = "Trợ lý Toán cần nối máy chủ AI của hệ thống, mà trang web này đang chưa nối được. Quý vị xem giao diện và nội dung đã có sẵn; cần hỗ trợ thì liên hệ em Trần Công Tuệ.";
   window.DEMO_STATIC_AUTH = true;
+  window.HUB_CFG = {base: 'https://softmath-demo-ai.softmath.workers.dev', channel: 1, admin: false};
 </script>
-<script src="/static/js/demo_tracking.js"></script>
-<script src="/static/js/pages_mirror.js"></script>
 </head>
 <body data-vi-thousands="0">
   
@@ -109,7 +108,7 @@
   
 <div class="notif-shell" id="notif-shell">
   <button type="button" class="corner-icon notif-bell" id="notif-bell"
-          title="Góp ý" aria-label="Góp ý" aria-haspopup="true"
+          title="Thông báo" aria-label="Thông báo" aria-haspopup="true"
           aria-expanded="false" aria-controls="notif-panel">
     
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
@@ -122,9 +121,9 @@
   </button>
 
   
-  <div class="notif-panel" id="notif-panel" role="dialog" aria-label="Góp ý" hidden>
+  <div class="notif-panel" id="notif-panel" role="dialog" aria-label="Thông báo" hidden>
     <div class="notif-head">
-      <span class="notif-heading">Góp ý</span>
+      <span class="notif-heading">Thông báo</span>
       <button type="button" class="notif-mark-all" id="notif-mark-all" hidden
               title="Đánh dấu tất cả đã đọc">Đánh dấu tất cả đã đọc</button>
     </div>
@@ -325,7 +324,8 @@
     
     <span class="nav-bar-label nav-label-other">Chức năng cao cấp</span>
     
-    
+    <link rel="stylesheet" href="/static/menu_danh_gia_con_nguoi.css">
+    <a href="/human-assessment.html" class="btn btn-outline-info btn-sm" data-nav="human_assessment"><i class="fa fa-user nav-icon" aria-hidden="true"></i>Đánh giá con người</a>
     
     <link rel="stylesheet" href="/static/menu_pdf_word.css">
     <a href="/document-converter.html" class="btn btn-outline-primary btn-sm" data-nav="document_converter"><i class="fa fa-exchange nav-icon" aria-hidden="true"></i>PDF ↔ Word</a>
@@ -348,13 +348,16 @@
     <link rel="stylesheet" href="/static/menu_tu_lieu_lich_su.css">
     <a href="/tu-lieu-lich-su.html" class="btn btn-outline-info btn-sm" data-nav="history_materials"><i class="fa fa-history nav-icon" aria-hidden="true"></i>Tư liệu lịch sử</a>
     
+    <link rel="stylesheet" href="/static/menu_luat_su.css">
+    <a href="/luat-su.html" class="btn btn-outline-info btn-sm" data-nav="legal"><i class="fa fa-gavel nav-icon" aria-hidden="true"></i>Luật Sư</a>
+    
+    <link rel="stylesheet" href="/static/menu_bat_dong_san.css">
+    <a href="/bat-dong-san.html" class="btn btn-outline-info btn-sm" data-nav="real_estate"><i class="fa fa-home nav-icon" aria-hidden="true"></i>Bất động sản</a>
     
     
     
-    
-    
-    
-    
+    <link rel="stylesheet" href="/static/menu_livestream.css">
+    <a href="/livestream.html" class="btn btn-outline-danger btn-sm" data-nav="livestream"><i class="fa fa-video-camera nav-icon" aria-hidden="true"></i>Livestream</a>
     
   </div>
   </div>
@@ -373,7 +376,7 @@
   
   
   <div class="page-upgrade stage-0" id="page-upgrade" role="status" hidden></div>
-  <script type="application/json" id="upgrade-stages">{"baby_care": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "capability": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "document_converter": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "document_draft": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "exams": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "facebook_post": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "finance": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "history": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "history_materials": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "human_assessment": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "investment": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "legal": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "livestream": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "outreach": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "personal_study": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "real_estate": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "today": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "video": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "weekly_report": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}}</script>
+  <script type="application/json" id="upgrade-stages">{"baby_care": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "capability": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "document_converter": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "document_draft": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "exams": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "facebook_post": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "finance": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "history": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "history_materials": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "human_assessment": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "investment": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "legal": {"s": 2, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n nh\u01b0ng ch\u01b0a ho\u00e0n thi\u1ec7n v\u1ec1 ch\u1ee9c n\u0103ng"}, "livestream": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "outreach": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "personal_study": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "real_estate": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "today": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "video": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "weekly_report": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}}</script>
   
   
   
@@ -414,7 +417,7 @@
   
   <div class="feature-theme" id="feature-theme" hidden>
   </div>
-  <script type="application/json" id="feature-theme-map">{"baby_care": {"accent": "#8b2357", "icon": "fa fa-child", "key": "baby_care", "label": "M\u1eb9 v\u00e0 b\u00e9", "note": "Theo d\u00f5i ch\u0103m s\u00f3c m\u1eb9 v\u00e0 b\u00e9 t\u1eeb 0 \u0111\u1ebfn 18 tu\u1ed5i theo t\u1eebng nh\u00f3m tu\u1ed5i", "path": "feature_theme/baby_care.svg", "url": "/static/feature_theme/baby_care.svg"}, "document_converter": {"accent": "#2b5b82", "icon": "fa fa-exchange", "key": "document_converter", "label": "PDF \u2194 Word", "note": "", "path": "feature_theme/document_converter.svg", "url": "/static/feature_theme/document_converter.svg"}, "document_draft": {"accent": "#3f2786", "icon": "fa fa-pencil-square-o", "key": "document_draft", "label": "So\u1ea1n v\u0103n b\u1ea3n", "note": "So\u1ea1n v\u0103n b\u1ea3n theo m\u1eabu c\u00f3 s\u1eb5n", "path": "feature_theme/document_draft.svg", "url": "/static/feature_theme/document_draft.svg"}, "facebook_post": {"accent": "#23478b", "icon": "fa fa-facebook-square", "key": "facebook_post", "label": "T\u1ea1o b\u00e0i \u0111\u0103ng Facebook", "note": "So\u1ea1n b\u00e0i \u0111\u0103ng Facebook theo ch\u1ee7 \u0111\u1ec1", "path": "feature_theme/facebook_post.svg", "url": "/static/feature_theme/facebook_post.svg"}, "finance": {"accent": "#21734a", "icon": "fa fa-money", "key": "finance", "label": "Qu\u1ea3n l\u00fd t\u00e0i ch\u00ednh", "note": "H\u1ed3 s\u01a1 thu chi h\u1ed9 gia \u0111\u00ecnh v\u00e0 k\u1ebf ho\u1ea1ch chi ti\u00eau", "path": "feature_theme/finance.svg", "url": "/static/feature_theme/finance.svg"}, "history_materials": {"accent": "#784e36", "icon": "fa fa-history", "key": "history_materials", "label": "T\u01b0 li\u1ec7u l\u1ecbch s\u1eed", "note": "T\u01b0 li\u1ec7u l\u1ecbch s\u1eed Vi\u1ec7t Nam", "path": "feature_theme/history_materials.svg", "url": "/static/feature_theme/history_materials.svg"}, "human_assessment": {"accent": "#24657b", "icon": "fa fa-user", "key": "human_assessment", "label": "\u0110\u00e1nh gi\u00e1 con ng\u01b0\u1eddi", "note": "Quan s\u00e1t n\u0103ng l\u1ef1c v\u00e0 h\u00e0nh vi theo ti\u00eau ch\u00ed", "path": "feature_theme/human_assessment.svg", "url": "/static/feature_theme/human_assessment.svg"}, "investment": {"accent": "#1f6b61", "icon": "fa fa-line-chart", "key": "investment", "label": "\u0110\u1ea7u t\u01b0 t\u00e0i ch\u00ednh", "note": "K\u1ebf ho\u1ea1ch \u0111\u1ea7u t\u01b0, l\u00e3i su\u1ea5t v\u00e0 d\u00f2ng ti\u1ec1n", "path": "feature_theme/investment.svg", "url": "/static/feature_theme/investment.svg"}, "legal": {"accent": "#273486", "icon": "fa fa-gavel", "key": "legal", "label": "Lu\u1eadt S\u01b0", "note": "Kho v\u0103n b\u1ea3n ph\u00e1p lu\u1eadt v\u00e0 so\u1ea1n th\u1ea3o h\u1ed3 s\u01a1", "path": "feature_theme/legal.svg", "url": "/static/feature_theme/legal.svg"}, "livestream": {"accent": "#8b2323", "icon": "fa fa-video-camera", "key": "livestream", "label": "Livestream", "note": "Ph\u00e1t tr\u1ef1c ti\u1ebfp t\u1edbi nhi\u1ec1u n\u1ec1n t\u1ea3ng c\u00f9ng l\u00fac", "path": "feature_theme/livestream.svg", "url": "/static/feature_theme/livestream.svg"}, "outreach": {"accent": "#8c5c21", "icon": "fa fa-bullhorn", "key": "outreach", "label": "Ti\u1ebfp c\u1eadn kh\u00e1ch h\u00e0ng", "note": "L\u00ean danh s\u00e1ch v\u00e0 li\u00ean h\u1ec7 kh\u00e1ch h\u00e0ng", "path": "feature_theme/outreach.svg", "url": "/static/feature_theme/outreach.svg"}, "real_estate": {"accent": "#7a631f", "icon": "fa fa-home", "key": "real_estate", "label": "B\u1ea5t \u0111\u1ed9ng s\u1ea3n", "note": "S\u1ed5 tay nh\u00e0 \u0111\u1ea5t: di\u1ec7n t\u00edch, chi ph\u00ed, gi\u1ea5y t\u1edd", "path": "feature_theme/real_estate.svg", "url": "/static/feature_theme/real_estate.svg"}, "video": {"accent": "#632786", "icon": "fa fa-film", "key": "video", "label": "Video AI", "note": "D\u1ef1ng video thuy\u1ebft minh ngay tr\u00ean m\u00e1y", "path": "feature_theme/video.svg", "url": "/static/feature_theme/video.svg"}}</script>
+  <script type="application/json" id="feature-theme-map">{"baby_care": {"accent": "#8b2357", "icon": "fa fa-child", "key": "baby_care", "label": "M\u1eb9 v\u00e0 b\u00e9", "note": "Theo d\u00f5i ch\u0103m s\u00f3c m\u1eb9 v\u00e0 b\u00e9 t\u1eeb 0 \u0111\u1ebfn 18 tu\u1ed5i theo t\u1eebng nh\u00f3m tu\u1ed5i", "path": "feature_theme/baby_care.svg", "url": "/static/feature_theme/baby_care.svg"}, "document_converter": {"accent": "#2b5b82", "icon": "fa fa-exchange", "key": "document_converter", "label": "PDF \u2194 Word", "note": "", "path": "feature_theme/document_converter.svg", "url": "/static/feature_theme/document_converter.svg"}, "document_draft": {"accent": "#3f2786", "icon": "fa fa-pencil-square-o", "key": "document_draft", "label": "So\u1ea1n v\u0103n b\u1ea3n", "note": "So\u1ea1n v\u0103n b\u1ea3n theo m\u1eabu c\u00f3 s\u1eb5n", "path": "feature_theme/document_draft.svg", "url": "/static/feature_theme/document_draft.svg"}, "facebook_post": {"accent": "#23478b", "icon": "fa fa-facebook-square", "key": "facebook_post", "label": "T\u1ea1o b\u00e0i \u0111\u0103ng Facebook", "note": "So\u1ea1n b\u00e0i \u0111\u0103ng Facebook theo ch\u1ee7 \u0111\u1ec1", "path": "feature_theme/facebook_post.svg", "url": "/static/feature_theme/facebook_post.svg"}, "finance": {"accent": "#21734a", "icon": "fa fa-money", "key": "finance", "label": "Qu\u1ea3n l\u00fd t\u00e0i ch\u00ednh", "note": "H\u1ed3 s\u01a1 thu chi h\u1ed9 gia \u0111\u00ecnh v\u00e0 k\u1ebf ho\u1ea1ch chi ti\u00eau", "path": "feature_theme/finance.svg", "url": "/static/feature_theme/finance.svg"}, "history_materials": {"accent": "#784e36", "icon": "fa fa-history", "key": "history_materials", "label": "T\u01b0 li\u1ec7u l\u1ecbch s\u1eed", "note": "T\u01b0 li\u1ec7u l\u1ecbch s\u1eed Vi\u1ec7t Nam", "path": "feature_theme/history_materials.svg", "url": "/static/feature_theme/history_materials.svg"}, "human_assessment": {"accent": "#24657b", "icon": "fa fa-user", "key": "human_assessment", "label": "\u0110\u00e1nh gi\u00e1 con ng\u01b0\u1eddi", "note": "T\u1ef1 \u0111\u00e1nh gi\u00e1 \u0111\u1ec3 ph\u00e1t tri\u1ec3n b\u1ea3n th\u00e2n, c\u00f3 Robot hu\u1ea5n luy\u1ec7n", "path": "feature_theme/human_assessment.svg", "url": "/static/feature_theme/human_assessment.svg"}, "investment": {"accent": "#1f6b61", "icon": "fa fa-line-chart", "key": "investment", "label": "\u0110\u1ea7u t\u01b0 t\u00e0i ch\u00ednh", "note": "K\u1ebf ho\u1ea1ch \u0111\u1ea7u t\u01b0, l\u00e3i su\u1ea5t v\u00e0 d\u00f2ng ti\u1ec1n", "path": "feature_theme/investment.svg", "url": "/static/feature_theme/investment.svg"}, "legal": {"accent": "#273486", "icon": "fa fa-gavel", "key": "legal", "label": "Lu\u1eadt S\u01b0", "note": "Kho v\u0103n b\u1ea3n ph\u00e1p lu\u1eadt v\u00e0 so\u1ea1n th\u1ea3o h\u1ed3 s\u01a1", "path": "feature_theme/legal.svg", "url": "/static/feature_theme/legal.svg"}, "livestream": {"accent": "#8b2323", "icon": "fa fa-video-camera", "key": "livestream", "label": "Livestream", "note": "Ph\u00e1t tr\u1ef1c ti\u1ebfp t\u1edbi nhi\u1ec1u n\u1ec1n t\u1ea3ng c\u00f9ng l\u00fac", "path": "feature_theme/livestream.svg", "url": "/static/feature_theme/livestream.svg"}, "outreach": {"accent": "#8c5c21", "icon": "fa fa-bullhorn", "key": "outreach", "label": "Ti\u1ebfp c\u1eadn kh\u00e1ch h\u00e0ng", "note": "L\u00ean danh s\u00e1ch v\u00e0 li\u00ean h\u1ec7 kh\u00e1ch h\u00e0ng", "path": "feature_theme/outreach.svg", "url": "/static/feature_theme/outreach.svg"}, "real_estate": {"accent": "#7a631f", "icon": "fa fa-home", "key": "real_estate", "label": "B\u1ea5t \u0111\u1ed9ng s\u1ea3n", "note": "S\u1ed5 tay nh\u00e0 \u0111\u1ea5t: di\u1ec7n t\u00edch, chi ph\u00ed, gi\u1ea5y t\u1edd", "path": "feature_theme/real_estate.svg", "url": "/static/feature_theme/real_estate.svg"}, "video": {"accent": "#632786", "icon": "fa fa-film", "key": "video", "label": "Video AI", "note": "D\u1ef1ng video thuy\u1ebft minh ngay tr\u00ean m\u00e1y", "path": "feature_theme/video.svg", "url": "/static/feature_theme/video.svg"}}</script>
   <script type="application/json" id="feature-keys">["human_assessment", "document_converter", "document_draft", "baby_care", "finance", "outreach", "investment", "facebook_post", "history_materials", "legal", "real_estate", "video", "livestream"]</script>
   <div id="page-body">
   
@@ -451,6 +454,15 @@
     <strong>💬 Trợ giúp</strong> ở góc phải chân trang.
   </p>
 
+  
+  
+  
+  
+  
+  
+  
+  
+  
   
   
   
@@ -573,7 +585,16 @@
                   data-bs-target="#help-pdf-word">PDF ↔ Word: chuyển tài liệu hai chiều</button>
           
           <button type="button" class="help-item" data-bs-toggle="modal"
+                  data-bs-target="#help-danh-gia-con-nguoi">Đánh giá con người: tự đánh giá, mời người khác, trang công khai</button>
+          
+          <button type="button" class="help-item" data-bs-toggle="modal"
                   data-bs-target="#help-me-va-be">Mẹ và bé: cẩm nang từ 0 đến 18 tuổi</button>
+          
+          <button type="button" class="help-item" data-bs-toggle="modal"
+                  data-bs-target="#help-luat-su">Luật Sư: tra cứu, tư vấn và soạn văn bản</button>
+          
+          <button type="button" class="help-item" data-bs-toggle="modal"
+                  data-bs-target="#help-bat-dong-san">Bất động sản: tìm nhà và phân tích cơ hội</button>
           
         </div>
       </div>
@@ -591,7 +612,7 @@
           <h5 class="modal-title">Ứng dụng này làm được gì?</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
         </div>
-        <div class="modal-body help-body"><p>Ứng dụng Toán học là web luyện tập và học Toán theo chương trình SGK Việt Nam, chạy trên một Laptop: mở là làm được ngay, <strong>không bắt buộc đăng nhập</strong>. Ai muốn giữ bài của mình qua nhiều máy thì <a href="/register.html">đăng ký</a> rồi đăng nhập bằng email — xem mục <strong>Tài khoản</strong> dưới đây.</p><p>Trang <a href="/index.html">Chức năng Phần mềm</a> và trang <a href="/help.html">Hướng dẫn sử dụng</a> chia làm hai tab: <strong>Ứng dụng Toán học</strong> (học, làm bài, theo dõi) và <strong>Chức năng cao cấp</strong> (PDF ↔ Word, Soạn văn bản, Mẹ và bé, nội dung số và trợ giúp).</p><ul><li><strong>Lý thuyết</strong>: <a href="/study.html">Lý thuyết theo lớp</a> (bài học SGK, ví dụ, ảnh trang sách), <a href="/symbols.html">Ký hiệu toán học</a>.</li><li><strong>Bài tập</strong>: <a href="/exams.html">Luyện thi</a> theo cấu trúc đề thi.</li><li><strong>Chức năng cao cấp</strong>: <a href="/document-converter.html">PDF ↔ Word</a> chuyển tài liệu hai chiều.</li></ul><p>Muốn làm bài: mở <a href="/exams.html">Luyện thi</a>, chọn lớp rồi bấm vào một đề chưa làm. Không có bước trung gian nào: không cần tài khoản, không có màn hình nào hỏi tên hay mật khẩu trước khi vào bài.</p></div>
+        <div class="modal-body help-body"><p>Ứng dụng Toán học là web luyện tập và học Toán theo chương trình SGK Việt Nam, chạy trên một Laptop: mở là làm được ngay, <strong>không bắt buộc đăng nhập</strong>. Ai muốn giữ bài của mình qua nhiều máy thì <a href="/register.html">đăng ký</a> rồi đăng nhập bằng email — xem mục <strong>Tài khoản</strong> dưới đây.</p><p>Trang <a href="/index.html">Chức năng Phần mềm</a> và trang <a href="/help.html">Hướng dẫn sử dụng</a> chia làm hai tab: <strong>Ứng dụng Toán học</strong> (học, làm bài, theo dõi) và <strong>Chức năng cao cấp</strong> (PDF ↔ Word, Soạn văn bản, Mẹ và bé, Luật Sư, Bất động sản, nội dung số và trợ giúp).</p><ul><li><strong>Lý thuyết</strong>: <a href="/study.html">Lý thuyết theo lớp</a> (bài học SGK, ví dụ, ảnh trang sách), <a href="/symbols.html">Ký hiệu toán học</a>.</li><li><strong>Bài tập</strong>: <a href="/exams.html">Luyện thi</a> theo cấu trúc đề thi.</li><li><strong>Chức năng cao cấp</strong>: <a href="/document-converter.html">PDF ↔ Word</a> chuyển tài liệu hai chiều, <a href="/human-assessment.html">Đánh giá con người</a> giúp bạn tự đánh giá, mời người khác tự đánh giá qua link hoặc nhận xét trang/kênh công khai, có tiến độ và dẫn chứng.</li></ul><p>Muốn làm bài: mở <a href="/exams.html">Luyện thi</a>, chọn lớp rồi bấm vào một đề chưa làm. Không có bước trung gian nào: không cần tài khoản, không có màn hình nào hỏi tên hay mật khẩu trước khi vào bài.</p></div>
         <div class="modal-footer">
           <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
         </div>
@@ -794,6 +815,21 @@
     </div>
   </div>
   
+  <div class="modal fade" id="help-danh-gia-con-nguoi" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Đánh giá con người: tự đánh giá, mời người khác, trang công khai</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body help-body"><p>Trang <a href="/human-assessment.html">Đánh giá con người</a> có ba cách đánh giá: tự đánh giá <strong>chính mình</strong>, <strong>mời người khác</strong> tự đánh giá qua link, và nhận xét nội dung <strong>trang/kênh công khai</strong>. Hệ thống không tự lập hồ sơ tính cách về một người khi họ không biết.</p><ul><li><strong>Bảng tự trả lời</strong>: 20 câu, chọn mức 1-5, chấm ngay 5 khía cạnh: Giao tiếp, Kỷ luật và trách nhiệm, Cởi mở học hỏi, Quản lý cảm xúc, Hợp tác và đồng cảm.</li><li><strong>Bài viết của tôi</strong>: dán bài viết/bình luận của bạn, tải tệp xuất dữ liệu của chính bạn (Facebook, YouTube qua Google Takeout, TikTok; .txt/.csv/.json/.zip, tối đa 20 MB) hoặc chọn kênh của bạn (phải xác nhận là kênh của chính bạn). AI nhận xét phong cách giao tiếp, điểm mạnh, điều nên cải thiện và chủ đề quan tâm, mỗi nhận xét đều chỉ ra mục dẫn chứng; không chẩn đoán sức khỏe hay tâm lý.</li><li><strong>Robot huấn luyện</strong>: lập kế hoạch 30 ngày, trả lời câu hỏi về báo cáo, lưu báo cáo (chỉ tóm tắt và điểm) để xem tiến bộ qua các lần; có nút xóa.</li><li><strong>Mời người khác</strong>: nhập tên người được mời để tạo link riêng. Người đó mở link, đọc lời giải thích, tích ô đồng ý rồi tự trả lời bảng câu hỏi (có thể dán thêm bài viết của họ). Họ xem được kết quả và có thể rút lại bất cứ lúc nào; bạn xem kết quả trong tab Mời người khác. Link mở được trên máy này hoặc máy cùng mạng.</li><li><strong>Trang/kênh công khai</strong>: trang tổ chức, kênh của người của công chúng; AI nhận xét phong cách và chủ đề của nội dung đăng công khai, không gán nhãn tính cách.</li><li>Tệp tải lên chỉ được đọc rồi bỏ, không lưu lại.</li></ul></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
   <div class="modal fade" id="help-me-va-be" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content">
@@ -802,6 +838,36 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
         </div>
         <div class="modal-body help-body"><p>Trang <a href="/me-va-be.html">Mẹ và bé</a> có thư viện bài viết theo nhóm tuổi từ <strong>0 đến 18 tuổi</strong>, cùng chatbox AI để hỏi nhanh về chăm sóc và phát triển trẻ. Nội dung chỉ mang tính tham khảo; khi có dấu hiệu bất thường hoặc tình huống khẩn cấp, cần liên hệ nhân viên y tế.</p></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="modal fade" id="help-luat-su" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Luật Sư: tra cứu, tư vấn và soạn văn bản</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body help-body"><p>Trang <a href="/luat-su.html">Luật Sư</a> cho phép tra cứu văn bản pháp luật, hỏi đáp định hướng và dùng AI soạn bản nháp các văn bản như đơn kiện, tố giác, khiếu nại, kháng cáo hoặc bào chữa khi có đủ thông tin. Kho gồm Hiến pháp, Bộ luật, Luật, Nghị quyết, Nghị định, Thông tư, văn bản hành chính và Điều lệ Đảng từ năm 1975 đến nay, tải từ nguồn chính thức (Công báo Chính phủ, CSDL văn bản Quốc hội, Tư liệu văn kiện Đảng); đầu trang ghi kho đang có bao nhiêu văn bản. Quản trị viên bấm <strong>Cập nhật kho</strong> để tải thêm văn bản còn thiếu và văn bản mới ban hành: chạy nền nhiều giờ, nạp dần, bấm lại thì nạp tiếp. Chatbox chỉ hỗ trợ tham khảo, không thay thế luật sư; cần kiểm tra điều luật, thời hạn, thẩm quyền và hồ sơ thực tế trước khi nộp. <a href="/document_draft.html">Soạn văn bản</a> là công cụ riêng cho các mẫu hành chính, công việc và pháp lý.</p></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="modal fade" id="help-bat-dong-san" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Bất động sản: tìm nhà và phân tích cơ hội</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body help-body"><p>Trang <a href="/bat-dong-san.html">Bất động sản</a> tổng hợp nguồn cung, nhu cầu, tin thị trường và pháp lý từ dữ liệu công khai. Chatbox <strong>Chuyên gia Bất động sản</strong> giúp lọc nhà theo ngân sách, vị trí và tiêu chí; đồng thời phân tích cơ hội đầu tư theo lợi nhuận, dòng tiền và rủi ro. Tab <strong>Kinh doanh &amp; đầu tư</strong> có bảng giá/m² trung vị theo tỉnh và loại nhà đất, công cụ săn tin rao rẻ hơn mặt bằng khu vực, máy tính lợi nhuận thương vụ (vay ngân hàng, cho thuê, thuế phí, giá hoà vốn, độ nhạy giá bán), AI thẩm định thương vụ, AI viết tin đăng và danh mục kiểm tra pháp lý trước khi đặt cọc. Kết quả là gợi ý tham khảo: cần xác minh tin đăng, quy hoạch, giấy tờ, giá thực tế và tư vấn chuyên môn trước giao dịch.</p></div>
         <div class="modal-footer">
           <button type="button" class="btn btn-x btn-sm" data-bs-dismiss="modal">Đóng</button>
         </div>
@@ -831,7 +897,7 @@
   <footer class="footer-shell">
     <div class="footer-main">
       
-      <div class="footer-feedback" id="fb-slot"></div>
+      <div class="footer-feedback" aria-hidden="true"></div>
       
       <div class="footer-info">
         <div class="footer-line footer-copyright"><span>Bản quyền © Trần Công Tuệ</span><img class="footer-avatar" src="/static/images/tran-cong-tue.jpg" alt="Trần Công Tuệ" width="48" height="48"></div>
@@ -970,15 +1036,11 @@
   <script src="/static/js/chat_assistant.js"></script>
   
   
-  <link rel="stylesheet" href="/static/feedback.css">
-  <!-- Feedback: nut Gop y o mang trai chan trang, noi dung luu vao bang feedbacks de trang admin doc -->
-  <script src="/static/js/feedback.js"></script>
+  <script>window.HUB_CFG = window.HUB_CFG || {"admin": false, "base": "/hub", "channel": 2};</script>
+  <script src="/static/js/ua.js"></script>
   
-  
-  <link rel="stylesheet" href="/static/identity_gate.css">
-  
-  <script src="/static/js/device_identity.js"></script>
-  <script src="/static/js/identity_gate.js"></script>
+  <link rel="stylesheet" href="/static/hub_chat.css">
+  <script src="/static/js/hub_chat.js"></script>
   
   
   <link rel="stylesheet" href="/static/notifications.css">

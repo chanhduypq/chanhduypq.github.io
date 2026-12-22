@@ -51,8 +51,8 @@
    "label": "Đánh giá con người",
    "path": "/human-assessment.html",
    "linked": true,
-   "stage": 1,
-   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+   "stage": 3,
+   "stage_label": "Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng"
   },
   {
    "key": "document_converter",
@@ -123,8 +123,8 @@
    "label": "Luật Sư",
    "path": "/luat-su.html",
    "linked": true,
-   "stage": 1,
-   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+   "stage": 2,
+   "stage_label": "Đã hoàn thiện về giao diện nhưng chưa hoàn thiện về chức năng"
   },
   {
    "key": "real_estate",
@@ -155,8 +155,8 @@
    "label": "Livestream",
    "path": "/livestream.html",
    "linked": true,
-   "stage": 1,
-   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+   "stage": 3,
+   "stage_label": "Đã hoàn thiện về giao diện và chức năng, nhưng vẫn ở trong giai đoạn kiểm thử và chờ ý kiến phản hồi của Cộng đồng"
   },
   {
    "key": "help",

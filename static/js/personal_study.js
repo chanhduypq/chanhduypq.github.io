@@ -635,8 +635,9 @@
   var attachBlock = "";
   var attachBusy = false;
 
-  /* Cầu nối Pages (`static/js/demo_ai.js`) có đọc tệp được không. Từ 22-12 `DemoAI.online()` luôn
-     false (trang tĩnh không có AI) nên hàm này luôn false; giữ để lỡ trang cũ còn trong bộ đệm. */
+  /* Cầu nối Pages (`static/js/demo_ai.js`) có đọc tệp được không — kiểm từng nấc vì trang tĩnh chưa
+     trỏ `window.DEMO_AI_PROXY_URL`, hoặc Worker bản cũ chưa có `/api/attach`, thì phải rơi về lối
+     cũ thay vì bấm nút rồi im lặng. */
   function attachViaBridge() {
     return !!(window.DemoAI && window.DemoAI.online && window.DemoAI.online()
               && window.DemoAI.attach);
@@ -1458,9 +1459,9 @@
   }
 
   /* Trang tĩnh trên Pages không có Flask để sinh MP3. Có cầu nối (`window.DEMO_AI_PROXY_URL`,
-     cầu nối tài khoản Worker) thì nhờ cầu nối đọc bằng giọng tiếng Việt của Google. Không có cầu
-     nối thì mới mượn giọng của trình duyệt — và hộp thoại phải nói thật rằng đó KHÔNG phải giọng
-     của hệ thống. */
+     cũng chính lối mà demo_ai.js dùng cho hỏi đáp) thì nhờ cầu nối đọc: nó trả đúng giọng
+     Hoài My/Nam Minh như ứng dụng trên máy bạn. Không có cầu nối thì mới mượn giọng của trình
+     duyệt — và hộp thoại phải nói thật rằng đó KHÔNG phải giọng của hệ thống. */
   function bridgeBase() {
     return String(window.DEMO_AI_PROXY_URL || "").replace(/\/+$/, "");
   }
@@ -1494,11 +1495,12 @@
       var el = audioElement();
       el.src = audioPut(key, URL.createObjectURL(got.blob)).url;
       setBusy(false);
-      /* Cầu nối đọc bằng giọng Google, chỉ có MỘT tiếng Việt nên ô "Giọng đọc" mất tác dụng mà
-         không báo. Im lặng phát thì khách tưởng hệ thống đổi giọng; nói rõ ra mới đúng cái khách
-         đang nghe. (Nguồn "may" — edge-tts qua đường hầm — đã gỡ 22-12.) */
+      /* Cầu nối có hai nguồn, và chúng KHÔNG giống nhau: giọng Google chỉ có MỘT tiếng Việt nên ô
+         "Giọng đọc" mất tác dụng mà không báo. Im lặng phát thì khách tưởng hệ thống đổi giọng; nói
+         rõ ra mới đúng cái khách đang nghe. */
       if (got.source && got.source !== "may") {
-        chatNotice("Trang web đọc bằng giọng Google, không phân biệt nam/nữ.", true);
+        chatNotice("Máy đọc của hệ thống đang bận: lượt này là giọng Google, không phân biệt nam/nữ.",
+                   true);
       }
       var run = el.play();
       if (run && run.catch) {

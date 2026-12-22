@@ -145,12 +145,37 @@
     fill(el('video-rate'), CAT.rates.map(function (r) { return {id: r, label: r === '+0%' ? 'Bình thường' : r}; }), '+0%');
     fill(el('video-aspect'), CAT.aspects, '16:9');
     fill(el('video-theme'), CAT.themes, 'navy');
+    fill(el('video-length'), CAT.lengths || [{id: 'auto', label: 'Tự động'}], 'auto');
+    fill(el('video-visual'), CAT.visuals || [{id: 'slide', label: 'Slide chữ'}], 'slide');
+    fill(el('video-music'), CAT.music || [{id: 'none', label: 'Không nhạc'}], 'calm');
+    renderMediaNote();
     rebuildVoices();
     var lang = el('video-language');
     if (lang) lang.addEventListener('change', rebuildVoices);
   }
+  /* Ảnh/clip AI cần khoá Gemini: chưa có thì nói rõ ngay ở khung cấu hình, và cảnh chọn
+     ảnh/clip AI sẽ tự dùng slide khi dựng (máy chủ lùi về, không hỏng video). */
+  function renderMediaNote() {
+    var n = el('video-media-note'); if (!n) return;
+    var m = CAT.media || {};
+    if (!m.ready) {
+      n.className = 'small mt-2 mb-0 text-warning';
+      n.textContent = 'Ảnh AI và Video AI cần khoá Gemini API (tệp gemini_api_key.txt trong thư mục khoá). ' +
+        'Chưa có khoá thì các cảnh đó tự dùng slide chữ.';
+      return;
+    }
+    var u = m.usage || {}, l = m.limits || {};
+    n.className = 'small mt-2 mb-0 text-muted';
+    n.textContent = 'Tháng này đã dùng ' + (u.images || 0) + '/' + (l.images_per_month || 0) + ' ảnh AI và ' +
+      (u.clips || 0) + '/' + (l.clips_per_month || 0) + ' clip video AI (tối đa ' + (l.clips_per_video || 0) +
+      ' clip mỗi video).';
+  }
   function readOptions() {
     return {
+      length: (el('video-length') || {}).value || 'auto',
+      visual: (el('video-visual') || {}).value || 'slide',
+      music: (el('video-music') || {}).value || 'calm',
+      transitions: !!(el('video-transitions') || {}).checked,
       language: (el('video-language') || {}).value || 'vi',
       voice: (el('video-voice') || {}).value || '',
       rate: (el('video-rate') || {}).value || '+0%',
@@ -202,7 +227,41 @@
       bul.setAttribute('data-idx', i);
       var image = doc.createElement('input');
       image.type = 'hidden'; image.className = 'video-scene-image'; image.value = sc.image_data || '';
-      card.appendChild(head); card.appendChild(title); card.appendChild(narr); card.appendChild(bul); card.appendChild(image);
+      var row = doc.createElement('div'); row.className = 'row g-2 mt-1 align-items-start';
+      var c1 = doc.createElement('div'); c1.className = 'col-md-4';
+      var vis = doc.createElement('select');
+      vis.className = 'form-select form-select-sm video-scene-visual'; vis.setAttribute('data-idx', i);
+      vis.setAttribute('aria-label', 'Kiểu hình của cảnh ' + (i + 1));
+      (CAT.visuals || []).forEach(function (v) {
+        var o = doc.createElement('option'); o.value = v.id; o.textContent = v.label; vis.appendChild(o);
+      });
+      vis.value = sc.visual || (el('video-visual') || {}).value || 'slide';
+      c1.appendChild(vis);
+      var gen = doc.createElement('button');
+      gen.type = 'button'; gen.className = 'btn btn-outline-primary btn-sm mt-2 video-scene-genimg';
+      gen.setAttribute('data-idx', i); gen.textContent = sc.image_data ? 'Sinh lại ảnh AI' : 'Sinh ảnh AI xem trước';
+      gen.disabled = !(CAT.media || {}).ready;
+      c1.appendChild(gen);
+      if (sc.image_data) {
+        var pv = doc.createElement('img');
+        pv.className = 'img-fluid rounded mt-2 d-block'; pv.style.maxHeight = '120px';
+        pv.alt = 'Ảnh của cảnh ' + (i + 1); pv.src = sc.image_data;
+        c1.appendChild(pv);
+        var drop = doc.createElement('button');
+        drop.type = 'button'; drop.className = 'btn btn-link btn-sm p-0 text-danger video-scene-dropimg';
+        drop.setAttribute('data-idx', i); drop.textContent = 'Bỏ ảnh';
+        c1.appendChild(drop);
+      }
+      var c2 = doc.createElement('div'); c2.className = 'col-md-8';
+      var vp = doc.createElement('textarea');
+      vp.className = 'form-control form-control-sm video-scene-prompt'; vp.rows = 3; vp.maxLength = 600;
+      vp.placeholder = 'Mô tả hình cho AI (nên viết tiếng Anh): chủ thể, bối cảnh, ánh sáng, góc máy…';
+      vp.value = sc.visual_prompt || ''; vp.setAttribute('data-idx', i);
+      vp.setAttribute('aria-label', 'Mô tả hình của cảnh ' + (i + 1));
+      c2.appendChild(vp);
+      row.appendChild(c1); row.appendChild(c2);
+      card.appendChild(head); card.appendChild(title); card.appendChild(narr); card.appendChild(bul);
+      card.appendChild(row); card.appendChild(image);
       box.appendChild(card);
     });
     var outline = el('video-outline');
@@ -219,7 +278,11 @@
     var n = card.querySelector('.video-scene-narration');
     var b = card.querySelector('.video-scene-bullets');
     var image = card.querySelector('.video-scene-image');
+    var vis = card.querySelector('.video-scene-visual');
+    var vp = card.querySelector('.video-scene-prompt');
     scenes[idx] = {
+      visual: vis ? vis.value : 'slide',
+      visual_prompt: vp ? vp.value : '',
       title: t ? t.value : '',
       narration: n ? n.value : '',
       bullets: b ? b.value.split('\n').map(function (s) { return s.trim(); })
@@ -234,12 +297,18 @@
       var t = ev.target;
       var idx = t.getAttribute && t.getAttribute('data-idx');
       if (idx !== null && idx !== undefined &&
-          /video-scene-(title|narration|bullets)/.test(t.className)) syncScene(parseInt(idx, 10));
+          /video-scene-(title|narration|bullets|prompt|visual)/.test(t.className)) syncScene(parseInt(idx, 10));
+    });
+    box.addEventListener('change', function (ev) {
+      var t = ev.target;
+      if (t.classList && t.classList.contains('video-scene-visual')) syncScene(parseInt(t.getAttribute('data-idx'), 10));
     });
     box.addEventListener('click', function (ev) {
       var b = ev.target.closest ? ev.target.closest('button') : null;
       if (!b) return;
       var idx = parseInt(b.getAttribute('data-idx'), 10);
+      if (b.classList.contains('video-scene-genimg')) { genSceneImage(idx, b); return; }
+      if (b.classList.contains('video-scene-dropimg')) { syncScene(idx); scenes[idx].image_data = ''; renderOutline(); return; }
       if (b.classList.contains('video-scene-remove')) scenes.splice(idx, 1);
       else if (b.classList.contains('video-scene-up') && idx > 0) {
         scenes.splice(idx - 1, 0, scenes.splice(idx, 1)[0]);
@@ -251,11 +320,30 @@
     var add = el('video-add-scene');
     if (add) add.addEventListener('click', function () {
       if (scenes.length >= CAT.max_scenes) return;
-      scenes.push({title: '', narration: '', bullets: []});
+      scenes.push({title: '', narration: '', bullets: [], visual: (el('video-visual') || {}).value || 'slide'});
       renderOutline();
     });
   }
 
+  /* Sinh trước ảnh AI cho một cảnh: người dùng xem, giữ hoặc sinh lại trước khi dựng — đỡ tốn
+     lượt hơn dựng cả video rồi mới thấy ảnh không hợp. */
+  function genSceneImage(idx, btn) {
+    syncScene(idx);
+    if (demoAiText()) { setStatus(demoAiText(), 'info'); return; }
+    btn.disabled = true; var old = btn.textContent; btn.textContent = 'Đang sinh ảnh…';
+    post('/video/scene-image', {scene: scenes[idx], aspect: (el('video-aspect') || {}).value || '16:9'})
+      .then(function (r) {
+        if (r.data && r.data.ok) {
+          scenes[idx].image_data = r.data.image_data;
+          if (scenes[idx].visual === 'slide') scenes[idx].visual = 'image';
+          if (r.data.media) { CAT.media = r.data.media; renderMediaNote(); }
+          renderOutline();
+        } else {
+          btn.disabled = false; btn.textContent = old;
+          setStatus((r.data && r.data.message) || 'Chưa sinh được ảnh.', 'warning');
+        }
+      }).catch(function () { btn.disabled = false; btn.textContent = old; setStatus('Chưa sinh được ảnh.', 'danger'); });
+  }
   function addChat(text, who) {
     var box = el('video-chat-messages'); if (!box) return null;
     var p = doc.createElement('div'); p.className = 'mb-2 ' + (who === 'user' ? 'text-end' : '');
@@ -307,7 +395,7 @@
     var topic = readTopic();
     if (!topic) { setStatus('Cần có chủ đề trước khi bắt đầu.', 'warning'); return; }
     scenes = []; renderOutline(); setBusy(true); setProgress(0);
-    var opt = readOptions(); post('/video/draft', {topic: topic, language: opt.language}).then(function (draft) {
+    var opt = readOptions(); post('/video/draft', {topic: topic, language: opt.language, length: opt.length, visual: opt.visual}).then(function (draft) {
       if (draft.data && draft.data.ok) { rememberJob(draft.data.job_id, 'draft'); poll(draft.data.job_id, 0, 'draft'); }
       else { setStatus((draft.data && draft.data.message) || 'Chưa soạn được dàn ý.', 'danger'); setBusy(false); }
     });
@@ -459,7 +547,14 @@
       var del = doc.createElement('button');
       del.type = 'button'; del.className = 'btn btn-outline-danger btn-sm video-delete';
       del.textContent = 'Xóa'; del.setAttribute('data-file', v.file);
-      foot.appendChild(dl); foot.appendChild(del);
+      foot.appendChild(dl);
+      if (v.srt) {
+        var sub = doc.createElement('a');
+        sub.className = 'btn btn-outline-secondary btn-sm'; sub.textContent = 'Phụ đề';
+        sub.href = '/video/subtitle/' + encodeURIComponent(v.srt);
+        foot.appendChild(sub);
+      }
+      foot.appendChild(del);
       card.appendChild(play); card.appendChild(body); card.appendChild(foot);
       col.appendChild(card); box.appendChild(col);
     });
@@ -491,7 +586,7 @@
           forgetJob();
           scenes = (j.scenes || []).map(function (s) {
             return {title: s.title || '', narration: s.narration || '', bullets: s.bullets || [],
-                    image_data: s.image_data || ''};
+                    image_data: s.image_data || '', visual: s.visual || '', visual_prompt: s.visual_prompt || ''};
           });
           scenes.forEach(function (scene, index) {
             if (!scene.image_data && selectedImages[index]) scene.image_data = selectedImages[index];
@@ -559,7 +654,7 @@
       renderOutline();
       setBusy(true); setStatus('Đang soạn dàn ý…', 'info'); setProgress(0);
       var opt = readOptions();
-      post('/video/draft', {topic: topic, language: opt.language}).then(function (r) {
+      post('/video/draft', {topic: topic, language: opt.language, length: opt.length, visual: opt.visual}).then(function (r) {
         if (r.data && r.data.ok && r.data.job_id) {
           rememberJob(r.data.job_id, 'draft');
           poll(r.data.job_id, 0, 'draft');

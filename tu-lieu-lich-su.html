@@ -84,9 +84,8 @@
   window.DEMO_AI_PROXY_URL = 'https://softmath-demo-ai.softmath.workers.dev';
   window.DEMO_AI_MESSAGE = "Trợ lý Toán cần nối máy chủ AI của hệ thống, mà trang web này đang chưa nối được. Quý vị xem giao diện và nội dung đã có sẵn; cần hỗ trợ thì liên hệ em Trần Công Tuệ.";
   window.DEMO_STATIC_AUTH = true;
+  window.HUB_CFG = {base: 'https://softmath-demo-ai.softmath.workers.dev', channel: 1, admin: false};
 </script>
-<script src="/static/js/demo_tracking.js"></script>
-<script src="/static/js/pages_mirror.js"></script>
 </head>
 <body data-vi-thousands="0">
   
@@ -114,7 +113,7 @@
   
 <div class="notif-shell" id="notif-shell">
   <button type="button" class="corner-icon notif-bell" id="notif-bell"
-          title="Góp ý" aria-label="Góp ý" aria-haspopup="true"
+          title="Thông báo" aria-label="Thông báo" aria-haspopup="true"
           aria-expanded="false" aria-controls="notif-panel">
     
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
@@ -127,9 +126,9 @@
   </button>
 
   
-  <div class="notif-panel" id="notif-panel" role="dialog" aria-label="Góp ý" hidden>
+  <div class="notif-panel" id="notif-panel" role="dialog" aria-label="Thông báo" hidden>
     <div class="notif-head">
-      <span class="notif-heading">Góp ý</span>
+      <span class="notif-heading">Thông báo</span>
       <button type="button" class="notif-mark-all" id="notif-mark-all" hidden
               title="Đánh dấu tất cả đã đọc">Đánh dấu tất cả đã đọc</button>
     </div>
@@ -330,7 +329,8 @@
     
     <span class="nav-bar-label nav-label-other">Chức năng cao cấp</span>
     
-    
+    <link rel="stylesheet" href="/static/menu_danh_gia_con_nguoi.css">
+    <a href="/human-assessment.html" class="btn btn-outline-info btn-sm" data-nav="human_assessment"><i class="fa fa-user nav-icon" aria-hidden="true"></i>Đánh giá con người</a>
     
     <link rel="stylesheet" href="/static/menu_pdf_word.css">
     <a href="/document-converter.html" class="btn btn-outline-primary btn-sm" data-nav="document_converter"><i class="fa fa-exchange nav-icon" aria-hidden="true"></i>PDF ↔ Word</a>
@@ -353,13 +353,16 @@
     <link rel="stylesheet" href="/static/menu_tu_lieu_lich_su.css">
     <a href="/tu-lieu-lich-su.html" class="btn btn-outline-info btn-sm" data-nav="history_materials"><i class="fa fa-history nav-icon" aria-hidden="true"></i>Tư liệu lịch sử</a>
     
+    <link rel="stylesheet" href="/static/menu_luat_su.css">
+    <a href="/luat-su.html" class="btn btn-outline-info btn-sm" data-nav="legal"><i class="fa fa-gavel nav-icon" aria-hidden="true"></i>Luật Sư</a>
+    
+    <link rel="stylesheet" href="/static/menu_bat_dong_san.css">
+    <a href="/bat-dong-san.html" class="btn btn-outline-info btn-sm" data-nav="real_estate"><i class="fa fa-home nav-icon" aria-hidden="true"></i>Bất động sản</a>
     
     
     
-    
-    
-    
-    
+    <link rel="stylesheet" href="/static/menu_livestream.css">
+    <a href="/livestream.html" class="btn btn-outline-danger btn-sm" data-nav="livestream"><i class="fa fa-video-camera nav-icon" aria-hidden="true"></i>Livestream</a>
     
   </div>
   </div>
@@ -378,7 +381,7 @@
   
   
   <div class="page-upgrade stage-1" id="page-upgrade" role="status">Chưa hoàn thiện cả về giao diện và chức năng</div>
-  <script type="application/json" id="upgrade-stages">{"baby_care": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "capability": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "document_converter": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "document_draft": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "exams": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "facebook_post": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "finance": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "history": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "history_materials": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "human_assessment": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "investment": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "legal": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "livestream": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "outreach": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "personal_study": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "real_estate": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "today": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "video": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "weekly_report": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}}</script>
+  <script type="application/json" id="upgrade-stages">{"baby_care": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "capability": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "document_converter": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "document_draft": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "exams": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "facebook_post": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "finance": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "history": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "history_materials": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "human_assessment": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "investment": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "legal": {"s": 2, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n nh\u01b0ng ch\u01b0a ho\u00e0n thi\u1ec7n v\u1ec1 ch\u1ee9c n\u0103ng"}, "livestream": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "outreach": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "personal_study": {"s": 3, "t": "\u0110\u00e3 ho\u00e0n thi\u1ec7n v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng, nh\u01b0ng v\u1eabn \u1edf trong giai \u0111o\u1ea1n ki\u1ec3m th\u1eed v\u00e0 ch\u1edd \u00fd ki\u1ebfn ph\u1ea3n h\u1ed3i c\u1ee7a C\u1ed9ng \u0111\u1ed3ng"}, "real_estate": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "today": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "video": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}, "weekly_report": {"s": 1, "t": "Ch\u01b0a ho\u00e0n thi\u1ec7n c\u1ea3 v\u1ec1 giao di\u1ec7n v\u00e0 ch\u1ee9c n\u0103ng"}}</script>
   
   
   
@@ -422,7 +425,7 @@
     <span class="ft-name" style="color:#784e36">Tư liệu lịch sử</span>
     <span class="ft-note">Tư liệu lịch sử Việt Nam</span>
   </div>
-  <script type="application/json" id="feature-theme-map">{"baby_care": {"accent": "#8b2357", "icon": "fa fa-child", "key": "baby_care", "label": "M\u1eb9 v\u00e0 b\u00e9", "note": "Theo d\u00f5i ch\u0103m s\u00f3c m\u1eb9 v\u00e0 b\u00e9 t\u1eeb 0 \u0111\u1ebfn 18 tu\u1ed5i theo t\u1eebng nh\u00f3m tu\u1ed5i", "path": "feature_theme/baby_care.svg", "url": "/static/feature_theme/baby_care.svg"}, "document_converter": {"accent": "#2b5b82", "icon": "fa fa-exchange", "key": "document_converter", "label": "PDF \u2194 Word", "note": "", "path": "feature_theme/document_converter.svg", "url": "/static/feature_theme/document_converter.svg"}, "document_draft": {"accent": "#3f2786", "icon": "fa fa-pencil-square-o", "key": "document_draft", "label": "So\u1ea1n v\u0103n b\u1ea3n", "note": "So\u1ea1n v\u0103n b\u1ea3n theo m\u1eabu c\u00f3 s\u1eb5n", "path": "feature_theme/document_draft.svg", "url": "/static/feature_theme/document_draft.svg"}, "facebook_post": {"accent": "#23478b", "icon": "fa fa-facebook-square", "key": "facebook_post", "label": "T\u1ea1o b\u00e0i \u0111\u0103ng Facebook", "note": "So\u1ea1n b\u00e0i \u0111\u0103ng Facebook theo ch\u1ee7 \u0111\u1ec1", "path": "feature_theme/facebook_post.svg", "url": "/static/feature_theme/facebook_post.svg"}, "finance": {"accent": "#21734a", "icon": "fa fa-money", "key": "finance", "label": "Qu\u1ea3n l\u00fd t\u00e0i ch\u00ednh", "note": "H\u1ed3 s\u01a1 thu chi h\u1ed9 gia \u0111\u00ecnh v\u00e0 k\u1ebf ho\u1ea1ch chi ti\u00eau", "path": "feature_theme/finance.svg", "url": "/static/feature_theme/finance.svg"}, "history_materials": {"accent": "#784e36", "icon": "fa fa-history", "key": "history_materials", "label": "T\u01b0 li\u1ec7u l\u1ecbch s\u1eed", "note": "T\u01b0 li\u1ec7u l\u1ecbch s\u1eed Vi\u1ec7t Nam", "path": "feature_theme/history_materials.svg", "url": "/static/feature_theme/history_materials.svg"}, "human_assessment": {"accent": "#24657b", "icon": "fa fa-user", "key": "human_assessment", "label": "\u0110\u00e1nh gi\u00e1 con ng\u01b0\u1eddi", "note": "Quan s\u00e1t n\u0103ng l\u1ef1c v\u00e0 h\u00e0nh vi theo ti\u00eau ch\u00ed", "path": "feature_theme/human_assessment.svg", "url": "/static/feature_theme/human_assessment.svg"}, "investment": {"accent": "#1f6b61", "icon": "fa fa-line-chart", "key": "investment", "label": "\u0110\u1ea7u t\u01b0 t\u00e0i ch\u00ednh", "note": "K\u1ebf ho\u1ea1ch \u0111\u1ea7u t\u01b0, l\u00e3i su\u1ea5t v\u00e0 d\u00f2ng ti\u1ec1n", "path": "feature_theme/investment.svg", "url": "/static/feature_theme/investment.svg"}, "legal": {"accent": "#273486", "icon": "fa fa-gavel", "key": "legal", "label": "Lu\u1eadt S\u01b0", "note": "Kho v\u0103n b\u1ea3n ph\u00e1p lu\u1eadt v\u00e0 so\u1ea1n th\u1ea3o h\u1ed3 s\u01a1", "path": "feature_theme/legal.svg", "url": "/static/feature_theme/legal.svg"}, "livestream": {"accent": "#8b2323", "icon": "fa fa-video-camera", "key": "livestream", "label": "Livestream", "note": "Ph\u00e1t tr\u1ef1c ti\u1ebfp t\u1edbi nhi\u1ec1u n\u1ec1n t\u1ea3ng c\u00f9ng l\u00fac", "path": "feature_theme/livestream.svg", "url": "/static/feature_theme/livestream.svg"}, "outreach": {"accent": "#8c5c21", "icon": "fa fa-bullhorn", "key": "outreach", "label": "Ti\u1ebfp c\u1eadn kh\u00e1ch h\u00e0ng", "note": "L\u00ean danh s\u00e1ch v\u00e0 li\u00ean h\u1ec7 kh\u00e1ch h\u00e0ng", "path": "feature_theme/outreach.svg", "url": "/static/feature_theme/outreach.svg"}, "real_estate": {"accent": "#7a631f", "icon": "fa fa-home", "key": "real_estate", "label": "B\u1ea5t \u0111\u1ed9ng s\u1ea3n", "note": "S\u1ed5 tay nh\u00e0 \u0111\u1ea5t: di\u1ec7n t\u00edch, chi ph\u00ed, gi\u1ea5y t\u1edd", "path": "feature_theme/real_estate.svg", "url": "/static/feature_theme/real_estate.svg"}, "video": {"accent": "#632786", "icon": "fa fa-film", "key": "video", "label": "Video AI", "note": "D\u1ef1ng video thuy\u1ebft minh ngay tr\u00ean m\u00e1y", "path": "feature_theme/video.svg", "url": "/static/feature_theme/video.svg"}}</script>
+  <script type="application/json" id="feature-theme-map">{"baby_care": {"accent": "#8b2357", "icon": "fa fa-child", "key": "baby_care", "label": "M\u1eb9 v\u00e0 b\u00e9", "note": "Theo d\u00f5i ch\u0103m s\u00f3c m\u1eb9 v\u00e0 b\u00e9 t\u1eeb 0 \u0111\u1ebfn 18 tu\u1ed5i theo t\u1eebng nh\u00f3m tu\u1ed5i", "path": "feature_theme/baby_care.svg", "url": "/static/feature_theme/baby_care.svg"}, "document_converter": {"accent": "#2b5b82", "icon": "fa fa-exchange", "key": "document_converter", "label": "PDF \u2194 Word", "note": "", "path": "feature_theme/document_converter.svg", "url": "/static/feature_theme/document_converter.svg"}, "document_draft": {"accent": "#3f2786", "icon": "fa fa-pencil-square-o", "key": "document_draft", "label": "So\u1ea1n v\u0103n b\u1ea3n", "note": "So\u1ea1n v\u0103n b\u1ea3n theo m\u1eabu c\u00f3 s\u1eb5n", "path": "feature_theme/document_draft.svg", "url": "/static/feature_theme/document_draft.svg"}, "facebook_post": {"accent": "#23478b", "icon": "fa fa-facebook-square", "key": "facebook_post", "label": "T\u1ea1o b\u00e0i \u0111\u0103ng Facebook", "note": "So\u1ea1n b\u00e0i \u0111\u0103ng Facebook theo ch\u1ee7 \u0111\u1ec1", "path": "feature_theme/facebook_post.svg", "url": "/static/feature_theme/facebook_post.svg"}, "finance": {"accent": "#21734a", "icon": "fa fa-money", "key": "finance", "label": "Qu\u1ea3n l\u00fd t\u00e0i ch\u00ednh", "note": "H\u1ed3 s\u01a1 thu chi h\u1ed9 gia \u0111\u00ecnh v\u00e0 k\u1ebf ho\u1ea1ch chi ti\u00eau", "path": "feature_theme/finance.svg", "url": "/static/feature_theme/finance.svg"}, "history_materials": {"accent": "#784e36", "icon": "fa fa-history", "key": "history_materials", "label": "T\u01b0 li\u1ec7u l\u1ecbch s\u1eed", "note": "T\u01b0 li\u1ec7u l\u1ecbch s\u1eed Vi\u1ec7t Nam", "path": "feature_theme/history_materials.svg", "url": "/static/feature_theme/history_materials.svg"}, "human_assessment": {"accent": "#24657b", "icon": "fa fa-user", "key": "human_assessment", "label": "\u0110\u00e1nh gi\u00e1 con ng\u01b0\u1eddi", "note": "T\u1ef1 \u0111\u00e1nh gi\u00e1 \u0111\u1ec3 ph\u00e1t tri\u1ec3n b\u1ea3n th\u00e2n, c\u00f3 Robot hu\u1ea5n luy\u1ec7n", "path": "feature_theme/human_assessment.svg", "url": "/static/feature_theme/human_assessment.svg"}, "investment": {"accent": "#1f6b61", "icon": "fa fa-line-chart", "key": "investment", "label": "\u0110\u1ea7u t\u01b0 t\u00e0i ch\u00ednh", "note": "K\u1ebf ho\u1ea1ch \u0111\u1ea7u t\u01b0, l\u00e3i su\u1ea5t v\u00e0 d\u00f2ng ti\u1ec1n", "path": "feature_theme/investment.svg", "url": "/static/feature_theme/investment.svg"}, "legal": {"accent": "#273486", "icon": "fa fa-gavel", "key": "legal", "label": "Lu\u1eadt S\u01b0", "note": "Kho v\u0103n b\u1ea3n ph\u00e1p lu\u1eadt v\u00e0 so\u1ea1n th\u1ea3o h\u1ed3 s\u01a1", "path": "feature_theme/legal.svg", "url": "/static/feature_theme/legal.svg"}, "livestream": {"accent": "#8b2323", "icon": "fa fa-video-camera", "key": "livestream", "label": "Livestream", "note": "Ph\u00e1t tr\u1ef1c ti\u1ebfp t\u1edbi nhi\u1ec1u n\u1ec1n t\u1ea3ng c\u00f9ng l\u00fac", "path": "feature_theme/livestream.svg", "url": "/static/feature_theme/livestream.svg"}, "outreach": {"accent": "#8c5c21", "icon": "fa fa-bullhorn", "key": "outreach", "label": "Ti\u1ebfp c\u1eadn kh\u00e1ch h\u00e0ng", "note": "L\u00ean danh s\u00e1ch v\u00e0 li\u00ean h\u1ec7 kh\u00e1ch h\u00e0ng", "path": "feature_theme/outreach.svg", "url": "/static/feature_theme/outreach.svg"}, "real_estate": {"accent": "#7a631f", "icon": "fa fa-home", "key": "real_estate", "label": "B\u1ea5t \u0111\u1ed9ng s\u1ea3n", "note": "S\u1ed5 tay nh\u00e0 \u0111\u1ea5t: di\u1ec7n t\u00edch, chi ph\u00ed, gi\u1ea5y t\u1edd", "path": "feature_theme/real_estate.svg", "url": "/static/feature_theme/real_estate.svg"}, "video": {"accent": "#632786", "icon": "fa fa-film", "key": "video", "label": "Video AI", "note": "D\u1ef1ng video thuy\u1ebft minh ngay tr\u00ean m\u00e1y", "path": "feature_theme/video.svg", "url": "/static/feature_theme/video.svg"}}</script>
   <script type="application/json" id="feature-keys">["human_assessment", "document_converter", "document_draft", "baby_care", "finance", "outreach", "investment", "facebook_post", "history_materials", "legal", "real_estate", "video", "livestream"]</script>
   <div id="page-body" class="feature-page">
   
@@ -449,18 +452,18 @@
       <strong class="text-nowrap">749</strong> tư liệu
     </span>
     <span id="history-overview-characters">
-      <strong class="text-nowrap">18 579 614</strong> ký tự toàn văn
+      <strong class="text-nowrap">18 578 946</strong> ký tự toàn văn
     </span>
     
     <span id="history-overview-longest">
-      bài dài nhất <strong class="text-nowrap">101 829</strong> ký tự
+      bài dài nhất <strong class="text-nowrap">101 830</strong> ký tự
     </span>
     
     <span id="history-overview-images">
       <strong class="text-nowrap">380</strong> tư liệu có ảnh trang
     </span>
     <span id="history-overview-topics">
-      <strong class="text-nowrap">403</strong> tư liệu đã gắn chủ đề
+      <strong class="text-nowrap">483</strong> tư liệu đã gắn chủ đề
     </span>
     
     <span id="history-overview-grades">
@@ -477,49 +480,49 @@
     <span id="history-overview-source-1">
       <strong>Quốc sử quán triều Nguyễn — Đại Nam thực lục, bản dịch Viện Sử học, NXB Giáo dục (2007 theo giới thiệu của nguồn)</strong>:
       <span class="text-nowrap">369</span> tư liệu
-      (<span class="text-nowrap">14 387 829</span> ký tự)
+      (<span class="text-nowrap">14 387 844</span> ký tự)
     </span>
     
     <span id="history-overview-source-2">
       <strong>NXB Giáo dục — SGK giai đoạn 1990-2003 (thuongmaitruongxua.vn)</strong>:
       <span class="text-nowrap">186</span> tư liệu
-      (<span class="text-nowrap">1 812 042</span> ký tự)
+      (<span class="text-nowrap">1 811 846</span> ký tự)
     </span>
     
     <span id="history-overview-source-3">
       <strong>NXB Giáo dục — SGK giai đoạn 1980-1989 (thuongmaitruongxua.vn)</strong>:
       <span class="text-nowrap">114</span> tư liệu
-      (<span class="text-nowrap">1 361 021</span> ký tự)
+      (<span class="text-nowrap">1 360 725</span> ký tự)
     </span>
     
     <span id="history-overview-source-4">
       <strong>SGK cấp 1 thời VNCH — sách viện trợ (thuongmaitruongxua.vn)</strong>:
       <span class="text-nowrap">31</span> tư liệu
-      (<span class="text-nowrap">434 794</span> ký tự)
+      (<span class="text-nowrap">434 746</span> ký tự)
     </span>
     
     <span id="history-overview-source-5">
       <strong>SGK miền Nam giai đoạn 1950-1975 (thuongmaitruongxua.vn)</strong>:
       <span class="text-nowrap">25</span> tư liệu
-      (<span class="text-nowrap">178 030</span> ký tự)
+      (<span class="text-nowrap">177 954</span> ký tự)
     </span>
     
     <span id="history-overview-source-6">
       <strong>NXB Giáo dục — SGK giai đoạn 1976-1979 (thuongmaitruongxua.vn)</strong>:
       <span class="text-nowrap">15</span> tư liệu
-      (<span class="text-nowrap">77 936</span> ký tự)
+      (<span class="text-nowrap">77 914</span> ký tự)
     </span>
     
     <span id="history-overview-source-7">
       <strong>NXB Giáo dục — SGK giai đoạn 1990-2003 (cm.pek.edu.vn)</strong>:
       <span class="text-nowrap">9</span> tư liệu
-      (<span class="text-nowrap">327 962</span> ký tự)
+      (<span class="text-nowrap">327 917</span> ký tự)
     </span>
     
   </div>
   
 
-  <form id="history-filter-form" method="post" action="/tu-lieu-lich-su.html"><input type="hidden" name="_submit_ticket" value="VjD6ucNwE77K-IGUCksoAg">
+  <form id="history-filter-form" method="post" action="/tu-lieu-lich-su.html"><input type="hidden" name="_submit_ticket" value="BycDqFV1WQICgUK3U6UqIg">
     
     <fieldset id="history-fieldset" >
 
@@ -576,84 +579,84 @@
                 
                 <optgroup label="Nhà Nguyễn qua Đại Nam thực lục">
                   
-                  <option value="nha_nguyen" data-count="28" data-label="Về nhà Nguyễn">
-                    Về nhà Nguyễn (28 tư liệu)
+                  <option value="nha_nguyen" data-count="43" data-label="Về nhà Nguyễn">
+                    Về nhà Nguyễn (43 tư liệu)
                   </option>
                   
-                  <option value="gia_long" data-count="6" data-label="Về vua Gia Long">
-                    Về vua Gia Long (6 tư liệu)
+                  <option value="gia_long" data-count="40" data-label="Về vua Gia Long">
+                    Về vua Gia Long (40 tư liệu)
                   </option>
                   
-                  <option value="minh_mang" data-count="5" data-label="Về vua Minh Mạng">
-                    Về vua Minh Mạng (5 tư liệu)
+                  <option value="minh_mang" data-count="50" data-label="Về vua Minh Mạng">
+                    Về vua Minh Mạng (50 tư liệu)
                   </option>
                   
-                  <option value="thieu_tri" data-count="3" data-label="Về vua Thiệu Trị">
-                    Về vua Thiệu Trị (3 tư liệu)
+                  <option value="thieu_tri" data-count="12" data-label="Về vua Thiệu Trị">
+                    Về vua Thiệu Trị (12 tư liệu)
                   </option>
                   
-                  <option value="tu_duc" data-count="4" data-label="Về vua Tự Đức">
-                    Về vua Tự Đức (4 tư liệu)
+                  <option value="tu_duc" data-count="10" data-label="Về vua Tự Đức">
+                    Về vua Tự Đức (10 tư liệu)
                   </option>
                   
-                  <option value="trinh_nguyen_phan_tranh" data-count="19" data-label="Về cuộc Trịnh – Nguyễn phân tranh">
-                    Về cuộc Trịnh – Nguyễn phân tranh (19 tư liệu)
+                  <option value="trinh_nguyen_phan_tranh" data-count="29" data-label="Về cuộc Trịnh – Nguyễn phân tranh">
+                    Về cuộc Trịnh – Nguyễn phân tranh (29 tư liệu)
                   </option>
                   
-                  <option value="kinh_thanh_hue" data-count="17" data-label="Về kinh thành Huế – Phú Xuân">
-                    Về kinh thành Huế – Phú Xuân (17 tư liệu)
+                  <option value="kinh_thanh_hue" data-count="45" data-label="Về kinh thành Huế – Phú Xuân">
+                    Về kinh thành Huế – Phú Xuân (45 tư liệu)
                   </option>
                   
-                  <option value="quoc_su_quan" data-count="1" data-label="Về Quốc sử quán và lối chép sử triều Nguyễn">
-                    Về Quốc sử quán và lối chép sử triều Nguyễn (1 tư liệu)
+                  <option value="quoc_su_quan" data-count="13" data-label="Về Quốc sử quán và lối chép sử triều Nguyễn">
+                    Về Quốc sử quán và lối chép sử triều Nguyễn (13 tư liệu)
                   </option>
                   
                 </optgroup>
                 
                 <optgroup label="Thời phong kiến trước đó">
                   
-                  <option value="van_lang_au_lac" data-count="29" data-label="Về nước Văn Lang – Âu Lạc">
-                    Về nước Văn Lang – Âu Lạc (29 tư liệu)
+                  <option value="van_lang_au_lac" data-count="40" data-label="Về nước Văn Lang – Âu Lạc">
+                    Về nước Văn Lang – Âu Lạc (40 tư liệu)
                   </option>
                   
-                  <option value="hai_ba_trung" data-count="23" data-label="Về khởi nghĩa Hai Bà Trưng">
-                    Về khởi nghĩa Hai Bà Trưng (23 tư liệu)
+                  <option value="hai_ba_trung" data-count="28" data-label="Về khởi nghĩa Hai Bà Trưng">
+                    Về khởi nghĩa Hai Bà Trưng (28 tư liệu)
                   </option>
                   
-                  <option value="bac_thuoc_va_van_xuan" data-count="35" data-label="Về thời Bắc thuộc và nước Vạn Xuân">
-                    Về thời Bắc thuộc và nước Vạn Xuân (35 tư liệu)
+                  <option value="bac_thuoc_va_van_xuan" data-count="49" data-label="Về thời Bắc thuộc và nước Vạn Xuân">
+                    Về thời Bắc thuộc và nước Vạn Xuân (49 tư liệu)
                   </option>
                   
-                  <option value="ngo_quyen_bach_dang" data-count="18" data-label="Về Ngô Quyền và chiến thắng Bạch Đằng">
-                    Về Ngô Quyền và chiến thắng Bạch Đằng (18 tư liệu)
+                  <option value="ngo_quyen_bach_dang" data-count="21" data-label="Về Ngô Quyền và chiến thắng Bạch Đằng">
+                    Về Ngô Quyền và chiến thắng Bạch Đằng (21 tư liệu)
                   </option>
                   
-                  <option value="nha_dinh_tien_le" data-count="14" data-label="Về nhà Đinh – Tiền Lê">
-                    Về nhà Đinh – Tiền Lê (14 tư liệu)
+                  <option value="nha_dinh_tien_le" data-count="19" data-label="Về nhà Đinh – Tiền Lê">
+                    Về nhà Đinh – Tiền Lê (19 tư liệu)
                   </option>
                   
-                  <option value="nha_ly" data-count="10" data-label="Về nhà Lý">
-                    Về nhà Lý (10 tư liệu)
+                  <option value="nha_ly" data-count="15" data-label="Về nhà Lý">
+                    Về nhà Lý (15 tư liệu)
                   </option>
                   
-                  <option value="nha_tran" data-count="24" data-label="Về nhà Trần">
-                    Về nhà Trần (24 tư liệu)
+                  <option value="nha_tran" data-count="35" data-label="Về nhà Trần">
+                    Về nhà Trần (35 tư liệu)
                   </option>
                   
-                  <option value="nha_ho" data-count="8" data-label="Về nhà Hồ">
-                    Về nhà Hồ (8 tư liệu)
+                  <option value="nha_ho" data-count="13" data-label="Về nhà Hồ">
+                    Về nhà Hồ (13 tư liệu)
                   </option>
                   
-                  <option value="nha_le" data-count="31" data-label="Về nhà Lê">
-                    Về nhà Lê (31 tư liệu)
+                  <option value="nha_le" data-count="57" data-label="Về nhà Lê">
+                    Về nhà Lê (57 tư liệu)
                   </option>
                   
-                  <option value="tay_son" data-count="9" data-label="Về phong trào Tây Sơn">
-                    Về phong trào Tây Sơn (9 tư liệu)
+                  <option value="tay_son" data-count="32" data-label="Về phong trào Tây Sơn">
+                    Về phong trào Tây Sơn (32 tư liệu)
                   </option>
                   
-                  <option value="quang_trung" data-count="12" data-label="Về vua Quang Trung – Nguyễn Huệ">
-                    Về vua Quang Trung – Nguyễn Huệ (12 tư liệu)
+                  <option value="quang_trung" data-count="18" data-label="Về vua Quang Trung – Nguyễn Huệ">
+                    Về vua Quang Trung – Nguyễn Huệ (18 tư liệu)
                   </option>
                   
                 </optgroup>
@@ -664,32 +667,32 @@
                     Về kháng chiến chống Pháp (38 tư liệu)
                   </option>
                   
-                  <option value="cam_tu_quan" data-count="20" data-label="Về cảm tử quân">
-                    Về cảm tử quân (20 tư liệu)
+                  <option value="cam_tu_quan" data-count="16" data-label="Về cảm tử quân">
+                    Về cảm tử quân (16 tư liệu)
                   </option>
                   
                   <option value="dien_bien_phu" data-count="20" data-label="Về Chiến dịch Điện Biên Phủ">
                     Về Chiến dịch Điện Biên Phủ (20 tư liệu)
                   </option>
                   
-                  <option value="phap_chiem_dong_duong" data-count="67" data-label="Về Pháp xâm lược và chế độ Đông Dương">
-                    Về Pháp xâm lược và chế độ Đông Dương (67 tư liệu)
+                  <option value="phap_chiem_dong_duong" data-count="99" data-label="Về Pháp xâm lược và chế độ Đông Dương">
+                    Về Pháp xâm lược và chế độ Đông Dương (99 tư liệu)
                   </option>
                   
-                  <option value="viet_minh" data-count="17" data-label="Về Mặt trận Việt Minh">
-                    Về Mặt trận Việt Minh (17 tư liệu)
+                  <option value="viet_minh" data-count="22" data-label="Về Mặt trận Việt Minh">
+                    Về Mặt trận Việt Minh (22 tư liệu)
                   </option>
                   
-                  <option value="chien_dich_viet_bac" data-count="17" data-label="Về Chiến dịch Việt Bắc 1947">
-                    Về Chiến dịch Việt Bắc 1947 (17 tư liệu)
+                  <option value="chien_dich_viet_bac" data-count="23" data-label="Về Chiến dịch Việt Bắc 1947">
+                    Về Chiến dịch Việt Bắc 1947 (23 tư liệu)
                   </option>
                   
-                  <option value="chien_dich_bien_gioi_1950" data-count="12" data-label="Về Chiến dịch Biên giới 1950">
-                    Về Chiến dịch Biên giới 1950 (12 tư liệu)
+                  <option value="chien_dich_bien_gioi_1950" data-count="19" data-label="Về Chiến dịch Biên giới 1950">
+                    Về Chiến dịch Biên giới 1950 (19 tư liệu)
                   </option>
                   
-                  <option value="hiep_dinh_gieneva" data-count="15" data-label="Về Hiệp định Giơnevơ 1954">
-                    Về Hiệp định Giơnevơ 1954 (15 tư liệu)
+                  <option value="hiep_dinh_gieneva" data-count="19" data-label="Về Hiệp định Giơnevơ 1954">
+                    Về Hiệp định Giơnevơ 1954 (19 tư liệu)
                   </option>
                   
                 </optgroup>
@@ -700,8 +703,8 @@
                     Về kháng chiến chống Mỹ (17 tư liệu)
                   </option>
                   
-                  <option value="mau_than" data-count="35" data-label="Về Chiến dịch Mậu Thân">
-                    Về Chiến dịch Mậu Thân (35 tư liệu)
+                  <option value="mau_than" data-count="32" data-label="Về Chiến dịch Mậu Thân">
+                    Về Chiến dịch Mậu Thân (32 tư liệu)
                   </option>
                   
                   <option value="hiep_dinh_pari" data-count="12" data-label="Về Hiệp định Pari">
@@ -712,16 +715,16 @@
                     Về Tổng tiến công và nổi dậy Xuân 1975 (15 tư liệu)
                   </option>
                   
-                  <option value="chien_tranh_dac_biet" data-count="13" data-label="Về chiến tranh đặc biệt và ấp chiến lược">
-                    Về chiến tranh đặc biệt và ấp chiến lược (13 tư liệu)
+                  <option value="chien_tranh_dac_biet" data-count="19" data-label="Về chiến tranh đặc biệt và ấp chiến lược">
+                    Về chiến tranh đặc biệt và ấp chiến lược (19 tư liệu)
                   </option>
                   
-                  <option value="chien_tranh_pha_hoai_mien_bac" data-count="14" data-label="Về chiến tranh phá hoại ở miền Bắc">
-                    Về chiến tranh phá hoại ở miền Bắc (14 tư liệu)
+                  <option value="chien_tranh_pha_hoai_mien_bac" data-count="17" data-label="Về chiến tranh phá hoại ở miền Bắc">
+                    Về chiến tranh phá hoại ở miền Bắc (17 tư liệu)
                   </option>
                   
-                  <option value="duong_truong_son" data-count="9" data-label="Về Đường Trường Sơn – Hồ Chí Minh">
-                    Về Đường Trường Sơn – Hồ Chí Minh (9 tư liệu)
+                  <option value="duong_truong_son" data-count="13" data-label="Về Đường Trường Sơn – Hồ Chí Minh">
+                    Về Đường Trường Sơn – Hồ Chí Minh (13 tư liệu)
                   </option>
                   
                 </optgroup>
@@ -736,40 +739,40 @@
                     Về Xô viết Nghệ Tĩnh (6 tư liệu)
                   </option>
                   
-                  <option value="phong_trao_can_vuong" data-count="14" data-label="Về phong trào Cần Vương">
-                    Về phong trào Cần Vương (14 tư liệu)
+                  <option value="phong_trao_can_vuong" data-count="15" data-label="Về phong trào Cần Vương">
+                    Về phong trào Cần Vương (15 tư liệu)
                   </option>
                   
                   <option value="phong_trao_dong_du" data-count="16" data-label="Về phong trào Đông Du">
                     Về phong trào Đông Du (16 tư liệu)
                   </option>
                   
-                  <option value="thanh_lap_dang" data-count="23" data-label="Về việc thành lập Đảng">
-                    Về việc thành lập Đảng (23 tư liệu)
+                  <option value="thanh_lap_dang" data-count="30" data-label="Về việc thành lập Đảng">
+                    Về việc thành lập Đảng (30 tư liệu)
                   </option>
                   
-                  <option value="tuyen_ngon_doc_lap" data-count="35" data-label="Về Tuyên ngôn Độc lập và Nhà nước mới">
-                    Về Tuyên ngôn Độc lập và Nhà nước mới (35 tư liệu)
+                  <option value="tuyen_ngon_doc_lap" data-count="45" data-label="Về Tuyên ngôn Độc lập và Nhà nước mới">
+                    Về Tuyên ngôn Độc lập và Nhà nước mới (45 tư liệu)
                   </option>
                   
-                  <option value="quoc_hoi_va_hien_phap" data-count="26" data-label="Về Quốc hội và Hiến pháp">
-                    Về Quốc hội và Hiến pháp (26 tư liệu)
+                  <option value="quoc_hoi_va_hien_phap" data-count="42" data-label="Về Quốc hội và Hiến pháp">
+                    Về Quốc hội và Hiến pháp (42 tư liệu)
                   </option>
                   
                   <option value="xay_dung_cnxh" data-count="71" data-label="Về xây dựng chủ nghĩa xã hội">
                     Về xây dựng chủ nghĩa xã hội (71 tư liệu)
                   </option>
                   
-                  <option value="hop_tac_xa_va_nong_nghiep" data-count="62" data-label="Về nông nghiệp và hợp tác xã">
-                    Về nông nghiệp và hợp tác xã (62 tư liệu)
+                  <option value="hop_tac_xa_va_nong_nghiep" data-count="94" data-label="Về nông nghiệp và hợp tác xã">
+                    Về nông nghiệp và hợp tác xã (94 tư liệu)
                   </option>
                   
-                  <option value="doi_moi" data-count="96" data-label="Về công cuộc Đổi mới">
-                    Về công cuộc Đổi mới (96 tư liệu)
+                  <option value="doi_moi" data-count="78" data-label="Về công cuộc Đổi mới">
+                    Về công cuộc Đổi mới (78 tư liệu)
                   </option>
                   
-                  <option value="bao_ve_bien_gioi_tay_nam" data-count="6" data-label="Về bảo vệ biên giới Tây Nam">
-                    Về bảo vệ biên giới Tây Nam (6 tư liệu)
+                  <option value="bao_ve_bien_gioi_tay_nam" data-count="10" data-label="Về bảo vệ biên giới Tây Nam">
+                    Về bảo vệ biên giới Tây Nam (10 tư liệu)
                   </option>
                   
                 </optgroup>
@@ -780,108 +783,112 @@
                     Về Bác Hồ (71 tư liệu)
                   </option>
                   
-                  <option value="anh_hung_liet_si" data-count="6" data-label="Về anh hùng liệt sĩ">
-                    Về anh hùng liệt sĩ (6 tư liệu)
+                  <option value="anh_hung_liet_si" data-count="4" data-label="Về anh hùng liệt sĩ">
+                    Về anh hùng liệt sĩ (4 tư liệu)
                   </option>
                   
                   <option value="anh_hung_llvtnd" data-count="4" data-label="Về anh hùng lực lượng vũ trang nhân dân">
                     Về anh hùng lực lượng vũ trang nhân dân (4 tư liệu)
                   </option>
                   
-                  <option value="truong_dang_que" data-count="1" data-label="Về Trương Đăng Quế">
-                    Về Trương Đăng Quế (1 tư liệu)
+                  <option value="le_van_duyet" data-count="30" data-label="Về Lê Văn Duyệt">
+                    Về Lê Văn Duyệt (30 tư liệu)
                   </option>
                   
-                  <option value="nguyen_cong_tru" data-count="1" data-label="Về Nguyễn Công Trứ">
-                    Về Nguyễn Công Trứ (1 tư liệu)
+                  <option value="truong_dang_que" data-count="18" data-label="Về Trương Đăng Quế">
+                    Về Trương Đăng Quế (18 tư liệu)
                   </option>
                   
-                  <option value="le_van_khoi" data-count="1" data-label="Về Lê Văn Khôi">
-                    Về Lê Văn Khôi (1 tư liệu)
+                  <option value="nguyen_cong_tru" data-count="26" data-label="Về Nguyễn Công Trứ">
+                    Về Nguyễn Công Trứ (26 tư liệu)
                   </option>
                   
-                  <option value="phan_thanh_gian" data-count="2" data-label="Về Phan Thanh Giản">
-                    Về Phan Thanh Giản (2 tư liệu)
+                  <option value="le_van_khoi" data-count="7" data-label="Về Lê Văn Khôi">
+                    Về Lê Văn Khôi (7 tư liệu)
+                  </option>
+                  
+                  <option value="phan_thanh_gian" data-count="16" data-label="Về Phan Thanh Giản">
+                    Về Phan Thanh Giản (16 tư liệu)
                   </option>
                   
                 </optgroup>
                 
                 <optgroup label="Lịch sử thế giới">
                   
-                  <option value="chien_tranh_the_gioi_thu_nhat" data-count="20" data-label="Về Chiến tranh thế giới thứ nhất">
-                    Về Chiến tranh thế giới thứ nhất (20 tư liệu)
+                  <option value="chien_tranh_the_gioi_thu_nhat" data-count="30" data-label="Về Chiến tranh thế giới thứ nhất">
+                    Về Chiến tranh thế giới thứ nhất (30 tư liệu)
                   </option>
                   
-                  <option value="chien_tranh_the_gioi_thu_hai" data-count="25" data-label="Về Chiến tranh thế giới thứ hai">
-                    Về Chiến tranh thế giới thứ hai (25 tư liệu)
+                  <option value="chien_tranh_the_gioi_thu_hai" data-count="35" data-label="Về Chiến tranh thế giới thứ hai">
+                    Về Chiến tranh thế giới thứ hai (35 tư liệu)
                   </option>
                   
-                  <option value="cach_mang_thang_muoi_nga" data-count="31" data-label="Về Cách mạng tháng Mười Nga">
-                    Về Cách mạng tháng Mười Nga (31 tư liệu)
+                  <option value="cach_mang_thang_muoi_nga" data-count="41" data-label="Về Cách mạng tháng Mười Nga">
+                    Về Cách mạng tháng Mười Nga (41 tư liệu)
                   </option>
                   
-                  <option value="lien_xo_va_dong_au" data-count="52" data-label="Về Liên Xô và Đông Âu">
-                    Về Liên Xô và Đông Âu (52 tư liệu)
+                  <option value="lien_xo_va_dong_au" data-count="72" data-label="Về Liên Xô và Đông Âu">
+                    Về Liên Xô và Đông Âu (72 tư liệu)
                   </option>
                   
-                  <option value="cong_xa_pa_ri" data-count="16" data-label="Về Công xã Paris">
-                    Về Công xã Paris (16 tư liệu)
+                  <option value="cong_xa_pa_ri" data-count="18" data-label="Về Công xã Paris">
+                    Về Công xã Paris (18 tư liệu)
                   </option>
                   
-                  <option value="cach_mang_tu_san" data-count="22" data-label="Về các cuộc cách mạng tư sản">
-                    Về các cuộc cách mạng tư sản (22 tư liệu)
+                  <option value="cach_mang_tu_san" data-count="34" data-label="Về các cuộc cách mạng tư sản">
+                    Về các cuộc cách mạng tư sản (34 tư liệu)
                   </option>
                   
                 </optgroup>
                 
                 <optgroup label="Đời sống – văn hóa – giáo dục">
                   
-                  <option value="khoa_cu_va_hoc_quan" data-count="12" data-label="Về khoa cử và học quan">
-                    Về khoa cử và học quan (12 tư liệu)
+                  <option value="khoa_cu_va_hoc_quan" data-count="62" data-label="Về khoa cử và học quan">
+                    Về khoa cử và học quan (62 tư liệu)
                   </option>
                   
-                  <option value="nho_giao_va_chu_nho" data-count="17" data-label="Về Nho giáo và chữ Nho">
-                    Về Nho giáo và chữ Nho (17 tư liệu)
+                  <option value="nho_giao_va_chu_nho" data-count="35" data-label="Về Nho giáo và chữ Nho">
+                    Về Nho giáo và chữ Nho (35 tư liệu)
                   </option>
                   
-                  <option value="te_le_va_ton_that" data-count="5" data-label="Về tế lễ, tôn hiệu và tông miếu">
-                    Về tế lễ, tôn hiệu và tông miếu (5 tư liệu)
+                  <option value="te_le_va_ton_that" data-count="37" data-label="Về tế lễ, tôn hiệu và tông miếu">
+                    Về tế lễ, tôn hiệu và tông miếu (37 tư liệu)
                   </option>
                   
-                  <option value="phat_giao_va_chua_chien" data-count="15" data-label="Về Phật giáo và đình chùa">
-                    Về Phật giáo và đình chùa (15 tư liệu)
+                  <option value="phat_giao_va_chua_chien" data-count="31" data-label="Về Phật giáo và đình chùa">
+                    Về Phật giáo và đình chùa (31 tư liệu)
                   </option>
                   
-                  <option value="thuong_nghiep_giao_thong" data-count="56" data-label="Về buôn bán và giao thông">
-                    Về buôn bán và giao thông (56 tư liệu)
+                  <option value="thuong_nghiep_giao_thong" data-count="113" data-label="Về buôn bán và giao thông">
+                    Về buôn bán và giao thông (113 tư liệu)
                   </option>
                   
                 </optgroup>
                 
                 <optgroup label="Lãnh thổ và bang giao">
                   
-                  <option value="trung_quoc_va_bang_giao" data-count="71" data-label="Về Trung Quốc, người Hoa và bang giao phương Bắc">
-                    Về Trung Quốc, người Hoa và bang giao phương Bắc (71 tư liệu)
+                  <option value="trung_quoc_va_bang_giao" data-count="140" data-label="Về Trung Quốc, người Hoa và bang giao phương Bắc">
+                    Về Trung Quốc, người Hoa và bang giao phương Bắc (140 tư liệu)
                   </option>
                   
-                  <option value="chan_lap_va_cam_puchia" data-count="17" data-label="Về Chân Lạp, Campuchia và Ai Lao">
-                    Về Chân Lạp, Campuchia và Ai Lao (17 tư liệu)
+                  <option value="chan_lap_va_cam_puchia" data-count="78" data-label="Về Chân Lạp, Campuchia và Ai Lao">
+                    Về Chân Lạp, Campuchia và Ai Lao (78 tư liệu)
                   </option>
                   
-                  <option value="xiem_la" data-count="12" data-label="Về nước Xiêm và Miến Điện">
-                    Về nước Xiêm và Miến Điện (12 tư liệu)
+                  <option value="xiem_la" data-count="51" data-label="Về nước Xiêm và Miến Điện">
+                    Về nước Xiêm và Miến Điện (51 tư liệu)
                   </option>
                   
-                  <option value="cham_pa" data-count="10" data-label="Về Chiêm Thành – Champa">
-                    Về Chiêm Thành – Champa (10 tư liệu)
+                  <option value="cham_pa" data-count="25" data-label="Về Chiêm Thành – Champa">
+                    Về Chiêm Thành – Champa (25 tư liệu)
                   </option>
                   
-                  <option value="chu_quyen_bien_dao" data-count="4" data-label="Về chủ quyền biển đảo">
-                    Về chủ quyền biển đảo (4 tư liệu)
+                  <option value="chu_quyen_bien_dao" data-count="6" data-label="Về chủ quyền biển đảo">
+                    Về chủ quyền biển đảo (6 tư liệu)
                   </option>
                   
-                  <option value="nam_tien_va_khai_khan" data-count="34" data-label="Về khai khẩn, đồn điền và đất phương Nam">
-                    Về khai khẩn, đồn điền và đất phương Nam (34 tư liệu)
+                  <option value="nam_tien_va_khai_khan" data-count="67" data-label="Về khai khẩn, đồn điền và đất phương Nam">
+                    Về khai khẩn, đồn điền và đất phương Nam (67 tư liệu)
                   </option>
                   
                 </optgroup>
@@ -1445,7 +1452,7 @@
   <footer class="footer-shell">
     <div class="footer-main">
       
-      <div class="footer-feedback" id="fb-slot"></div>
+      <div class="footer-feedback" aria-hidden="true"></div>
       
       <div class="footer-info">
         <div class="footer-line footer-copyright"><span>Bản quyền © Trần Công Tuệ</span><img class="footer-avatar" src="/static/images/tran-cong-tue.jpg" alt="Trần Công Tuệ" width="48" height="48"></div>
@@ -1584,15 +1591,11 @@
   <script src="/static/js/chat_assistant.js"></script>
   
   
-  <link rel="stylesheet" href="/static/feedback.css">
-  <!-- Feedback: nut Gop y o mang trai chan trang, noi dung luu vao bang feedbacks de trang admin doc -->
-  <script src="/static/js/feedback.js"></script>
+  <script>window.HUB_CFG = window.HUB_CFG || {"admin": false, "base": "/hub", "channel": 2};</script>
+  <script src="/static/js/ua.js"></script>
   
-  
-  <link rel="stylesheet" href="/static/identity_gate.css">
-  
-  <script src="/static/js/device_identity.js"></script>
-  <script src="/static/js/identity_gate.js"></script>
+  <link rel="stylesheet" href="/static/hub_chat.css">
+  <script src="/static/js/hub_chat.js"></script>
   
   
   <link rel="stylesheet" href="/static/notifications.css">
