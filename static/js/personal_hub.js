@@ -6,6 +6,11 @@
    nhanh rồi nộp đúng form `#ps-chat-form`, nên mọi luật cũ (khoá hai ô, chờ trả lời, lưu lịch
    sử, nút Nghe, bước giải, vẽ hình) giữ nguyên.
 
+   23-12: (1) gọi Giáo viên từ tab nào thì GIỮ NGUYÊN tab đó — lời trả lời hiện ngay trong tab
+   (khối `[data-inline-answer]`, chép trực tiếp bóng nói đang chạy chữ ở khung hỏi đáp), không nhảy
+   sang "Hỏi đáp Toán"; (2) tab Vẽ hình vẽ tại chỗ qua `/ve-hinh`; (3) Sơ đồ chủ đề ba tầng
+   mạch -> chủ đề lớn -> bài.
+
    Quy ước của cả module: không dựng HTML từ chữ — mọi dữ liệu máy chủ trả về đi qua
    `textContent`. Sự kiện gắn ở `document` (uỷ quyền) nên trang chèn kiểu mảnh (ajax.js) hay
    nạp đầy đủ đều chạy như nhau, và không bao giờ gắn trùng hai lần. */
@@ -91,32 +96,117 @@
     slot.hidden = !text;
   }
 
-  function askTeacher(text) {
+  /* ---------- Lời Giáo viên hiện ngay trong tab đang mở ---------- */
+  var mirror = { observer: null, box: null, from: null };
+
+  function activePaneNode() {
+    return document.querySelector("#ps-hub-bar ~ .tab-content > .tab-pane.active");
+  }
+
+  function inlineBox(pane, anchor) {
+    var box = pane ? pane.querySelector("[data-inline-answer]") : null;
+    if (!box && pane) {
+      box = el("div", "ps-inline");
+      box.setAttribute("data-inline-answer", "");
+      pane.appendChild(box);
+    }
+    /* Bấm "Hỏi" ở một bài trong sơ đồ: lời hiện NGAY DƯỚI bài đó, khỏi cuộn tìm. */
+    if (box && anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    return box;
+  }
+
+  function inlineHead(box, busy) {
+    clear(box);
+    var head = el("div", "ps-inline-head");
+    if (busy) head.appendChild(el("span", "ps-inline-spin"));
+    head.appendChild(el("span", null, busy ? "Giáo viên đang trả lời…" : "Giáo viên trả lời"));
+    var open = el("button", "btn btn-outline-primary", "Mở trong Hỏi đáp");
+    open.type = "button";
+    open.title = "Sang tab Hỏi đáp Toán để hỏi tiếp, gửi bài làm hoặc nghe đọc";
+    open.addEventListener("click", function () { showTab("ps-tab-chat"); });
+    head.appendChild(open);
+    box.appendChild(head);
+    var body = el("div", "ps-inline-body");
+    box.appendChild(body);
+    box.hidden = false;
+    return body;
+  }
+
+  function lastBot(log) {
+    var all = log ? log.querySelectorAll(".ps-msg-bot") : [];
+    return all.length ? all[all.length - 1] : null;
+  }
+
+  /* Chép bóng nói mới nhất của khung hỏi đáp sang khối trong tab, mỗi lần nó đổi (chữ chạy dần,
+     công thức KaTeX, hình vẽ). Chép bằng `cloneNode` — cây nút đã dựng, không chữ thô nào vào DOM. */
+  function paintMirror() {
+    var log = byId("personal-study-log");
+    var box = mirror.box;
+    if (!log || !box) return;
+    var bot = lastBot(log);
+    if (!bot || bot === mirror.from) return;   // chưa có bóng nói mới của lượt này
+    var bubbleNode = bot.querySelector(".ps-bubble");
+    var waiting = bubbleNode && bubbleNode.classList.contains("text-muted");
+    var busy = waiting || (window.AIWait && window.AIWait.visible && window.AIWait.visible());
+    var body = inlineHead(box, busy);
+    if (bubbleNode) body.appendChild(bubbleNode.cloneNode(true));
+    var steps = bot.querySelector(".ps-steps");
+    if (steps) body.appendChild(steps.cloneNode(true));
+    /* Không tự ngắt khi hết "đang chờ": bản stream bỏ màu chờ ngay ở mẩu chữ đầu, chữ còn chạy
+       tiếp. Quan sát chỉ dừng khi em nhờ lượt mới hoặc trang được tráo. */
+  }
+
+  function stopMirror(hide) {
+    if (mirror.observer) mirror.observer.disconnect();
+    mirror.observer = null;
+    if (hide && mirror.box) mirror.box.hidden = true;
+  }
+
+  function startMirror(box) {
+    stopMirror(false);
+    var log = byId("personal-study-log");
+    mirror.box = box;
+    mirror.from = lastBot(log);                 // bóng nói CŨ: bỏ qua, chờ bóng của lượt này
+    inlineHead(box, true);
+    if (!log || !window.MutationObserver) return;
+    var queued = false;
+    mirror.observer = new MutationObserver(function () {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(function () { queued = false; paintMirror(); });
+    });
+    mirror.observer.observe(log, { childList: true, subtree: true, characterData: true,
+                                   attributes: true, attributeFilter: ["class", "src"] });
+  }
+
+  function askTeacher(text, anchor) {
     var quick = byId("ps-chat-quick");
     var form = byId("ps-chat-form");
-    showTab("ps-tab-chat");
-    if (!quick || !form) return false;
+    var pane = activePaneNode();
+    var stay = pane && pane.id !== "ps-chat";
+    if (!quick || !form) { showTab("ps-tab-chat"); return false; }
+    var box = stay ? inlineBox(pane, anchor) : null;
     if (quick.disabled) {
       /* Ô gõ nhanh bị khoá khi ô soạn thảo đang có chữ, hoặc Giáo viên đang trả lời câu trước.
          Gửi đè lúc này là xoá mất câu em đang viết dở, nên chỉ báo cho em biết. */
-      notice("Ô hỏi đáp đang bận (đang có câu em viết dở hoặc Giáo viên đang trả lời). " +
-             "Gửi hoặc xoá câu đó rồi bấm lại nhé.", true);
+      var msg = "Ô hỏi đáp đang bận (đang có câu em viết dở hoặc Giáo viên đang trả lời). " +
+                "Gửi hoặc xoá câu đó rồi bấm lại nhé.";
+      if (box) { inlineHead(box, false).textContent = msg; } else { notice(msg, true); }
       return false;
     }
+    /* Chưa chọn cách hỏi ("bạn hỏi trước" / "hệ thống hỏi trước") thì khung hỏi đáp còn ẩn. Nhờ
+       từ tab khác nghĩa là EM hỏi, nên vẫn gửi luôn (cuộc mặc định của máy chủ), không bắt em sang
+       tab Hỏi đáp chọn trước — đúng yêu cầu 23-12 "giữ tab đang chọn". */
     quick.value = text;
     try { quick.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) { /* trình duyệt cũ */ }
-    var main = byId("ps-chat-main");
-    if (main && main.hidden) {
-      notice("Câu nhờ đã điền sẵn ở ô gõ nhanh. Em chọn cách hỏi, bấm \u201cÁp dụng\u201d rồi nhấn " +
-             "Enter để gửi.", false);
-      return true;
-    }
     notice("", false);
+    if (box) startMirror(box);
     if (typeof form.requestSubmit === "function") {
       form.requestSubmit();
     } else {
       form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     }
+    if (box) paintMirror();
     return true;
   }
 
@@ -207,7 +297,9 @@
 
   function lessonRow(lesson, studyUrl) {
     var row = el("div", "ps-lesson");
+    row.setAttribute("data-fold", fold(lesson.name));
     row.appendChild(el("span", "ps-lesson-name", lesson.name));
+    if (lesson.practice) row.appendChild(el("span", "ps-badge-practice", "Luyện tập"));
     if (lesson.has_questions) row.appendChild(el("span", "ps-badge", "có câu trong kho"));
     var ask = el("button", "btn btn-outline-primary", "Hỏi");
     ask.type = "button";
@@ -215,7 +307,7 @@
     ask.addEventListener("click", function () {
       askTeacher("Em học " + context() + ". Thầy/cô giải thích giúp em bài \u201c" + lesson.name +
                  "\u201d: kiến thức chính, công thức cần nhớ, một ví dụ có lời giải từng bước và " +
-                 "những lỗi hay mắc.");
+                 "những lỗi hay mắc.", row);
     });
     var ex = el("button", "btn btn-outline-secondary", "Ra bài");
     ex.type = "button";
@@ -232,6 +324,44 @@
     return row;
   }
 
+  function fold(text) {
+    var t = String(text || "").toLowerCase();
+    try { t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) { /* cũ */ }
+    return t.replace(/\u0111/g, "d");
+  }
+
+  function topicBox(topic, data, open) {
+    var box = el("details", "ps-topic");
+    box.open = !!open;
+    box.setAttribute("data-fold", fold(topic.label));
+    var head = el("summary");
+    head.appendChild(el("span", "ps-topic-name", topic.label));
+    head.appendChild(el("span", "ps-strand-count", "(" + topic.lessons.length + " bài)"));
+    if (topic.key !== "khac") {
+      var ask = el("button", "btn btn-outline-primary", "Tổng quan");
+      ask.type = "button";
+      ask.title = "Nhờ Giáo viên tóm tắt cả chủ đề";
+      ask.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        var names = topic.lessons.filter(function (l) { return !l.practice; })
+          .map(function (l) { return l.name.replace(/^B\u00e0i\s*\d+\s*[.:]\s*/i, ""); });
+        askTeacher("Em học " + context() + ". Thầy/cô tóm tắt giúp em chủ đề \u201c" + topic.label +
+                   "\u201d: các chủ đề con (" + names.slice(0, 12).join("; ") + "), kiến thức trọng tâm " +
+                   "và công thức của từng phần, mối liên hệ giữa các phần, rồi cho một ví dụ tổng hợp " +
+                   "có lời giải từng bước.", box);
+      });
+      var ex = el("button", "btn btn-outline-secondary", "Ra bài");
+      ex.type = "button";
+      ex.title = "Nhờ Giáo viên ra bài tập tổng hợp cả chủ đề";
+      ex.addEventListener("click", function (ev) { ev.preventDefault(); practiceTopic(topic.label); });
+      head.appendChild(ask);
+      head.appendChild(ex);
+    }
+    box.appendChild(head);
+    topic.lessons.forEach(function (lesson) { box.appendChild(lessonRow(lesson, data.study_url)); });
+    return box;
+  }
+
   function drawMap(data) {
     var tree = byId("ps-map-tree");
     if (!tree) return;
@@ -241,20 +371,58 @@
       status("ps-map-status", "Kho chưa có bài học SGK nào của lớp " + data.grade + ".");
       return;
     }
-    var total = 0;
+    var total = 0, topicsCount = 0;
     strands.forEach(function (strand, index) {
       var box = el("details", "ps-strand");
       box.open = index === 0;
+      var topics = strand.topics || [{ key: "khac", label: "Các bài", lessons: strand.lessons || [] }];
       var head = el("summary", null, strand.label + " ");
-      head.appendChild(el("span", "ps-strand-count", "(" + strand.lessons.length + " bài)"));
+      head.appendChild(el("span", "ps-strand-count", "(" + topics.length + " chủ đề, " +
+                          strand.lessons.length + " bài)"));
       box.appendChild(head);
-      strand.lessons.forEach(function (lesson) { box.appendChild(lessonRow(lesson, data.study_url)); });
+      topics.forEach(function (topic, i) {
+        box.appendChild(topicBox(topic, data, index === 0 && i === 0));
+        topicsCount += topic.key === "khac" ? 0 : 1;
+      });
       total += strand.lessons.length;
       tree.appendChild(box);
     });
-    status("ps-map-status", "Lớp " + data.grade + ": " + total + " bài học SGK, xếp theo các mạch " +
-           "kiến thức của Chương trình GDPT 2018. Bấm \u201cHỏi\u201d để nhờ Giáo viên giảng, " +
+    status("ps-map-status", "Lớp " + data.grade + ": " + topicsCount + " chủ đề lớn, " + total +
+           " bài học SGK, xếp theo các mạch kiến thức của Chương trình GDPT 2018. Mở một chủ đề để " +
+           "xem các chủ đề con; \u201cTổng quan\u201d/\u201cHỏi\u201d để nhờ Giáo viên giảng, " +
            "\u201cRa bài\u201d để luyện tập.");
+    filterMap();
+  }
+
+  /* Ô tìm: giữ chủ đề/bài khớp chữ gõ (không dấu), tự mở nhánh chứa chỗ khớp. */
+  function filterMap() {
+    var input = byId("ps-map-filter");
+    var tree = byId("ps-map-tree");
+    if (!input || !tree) return;
+    var q = fold(input.value).trim();
+    [].forEach.call(tree.querySelectorAll(".ps-strand"), function (strand) {
+      var strandHit = false;
+      [].forEach.call(strand.querySelectorAll(".ps-topic"), function (topic) {
+        var topicHit = !q || topic.getAttribute("data-fold").indexOf(q) >= 0;
+        var any = false;
+        [].forEach.call(topic.querySelectorAll(".ps-lesson"), function (row) {
+          var hit = !q || topicHit || row.getAttribute("data-fold").indexOf(q) >= 0;
+          row.hidden = !hit;
+          any = any || hit;
+        });
+        topic.hidden = !any;
+        if (q && any) topic.open = true;
+        strandHit = strandHit || any;
+      });
+      strand.hidden = !strandHit;
+      if (q && strandHit) strand.open = true;
+    });
+  }
+
+  function toggleMap(open) {
+    var tree = byId("ps-map-tree");
+    if (!tree) return;
+    [].forEach.call(tree.querySelectorAll("details"), function (d) { d.open = open; });
   }
 
   /* ---------- Tab Kiểm tra: kho đề thi ---------- */
@@ -440,26 +608,187 @@
       askTeacher(exercisePrompt());
       return;
     }
-    var area = byId("ps-draw-text");
-    var what = String((area && area.value) || "").trim();
-    if (!what) { if (area) area.focus(); return; }
-    if (askTeacher("Vẽ hình minh họa giúp em (" + context() + "): " + what)) {
-      if (area) area.value = "";
-    }
+    drawNow();
   });
 
   document.addEventListener("click", function (ev) {
-    var chip = ev.target && ev.target.closest ? ev.target.closest("[data-draw-sample]") : null;
-    if (!chip) return;
-    var area = byId("ps-draw-text");
-    if (area) { area.value = chip.textContent.trim(); area.focus(); }
+    var t = ev.target;
+    var chip = t && t.closest ? t.closest("[data-draw-sample]") : null;
+    if (chip) {
+      var area = byId("ps-draw-text");
+      if (area) { area.value = chip.textContent.trim(); area.focus(); }
+      return;
+    }
+    var id = t && t.id;
+    if (id === "ps-draw-png") savePng();
+    else if (id === "ps-draw-again") drawNow();
+    else if (id === "ps-draw-ask" && drawState.text) {
+      askTeacher("Em vừa vẽ hình (" + context() + "): " + drawState.text + ". Thầy/cô giải thích " +
+                 "giúp em hình này: các yếu tố chính, tính chất cần nhớ, và gợi ý cách dùng hình để " +
+                 "giải bài.");
+    } else if (id === "ps-map-expand") toggleMap(true);
+    else if (id === "ps-map-collapse") toggleMap(false);
   });
+
+  document.addEventListener("input", function (ev) {
+    if (ev.target && ev.target.id === "ps-map-filter") filterMap();
+  });
+
+  /* ---------- Tab Vẽ hình: vẽ ngay trong tab ---------- */
+  var DRAW_KEY = "ps-draw-gallery";
+  var DRAW_KEEP = 8;
+  var drawState = { busy: false, text: "", figure: "", timer: null };
+
+  function drawStatus(text, isError) { status("ps-draw-status", text, isError); }
+
+  function drawCsrf() {
+    var input = document.querySelector('#ps-draw-form input[name="csrf_token"]');
+    return input ? input.value : "";
+  }
+
+  function showFigure(text, figure, commands) {
+    var box = byId("ps-draw-result"), img = byId("ps-draw-img"), svg = byId("ps-draw-svg");
+    if (!box || !img || !/^data:image\/svg\+xml;base64,/.test(figure || "")) return;
+    drawState.text = text;
+    drawState.figure = figure;
+    img.src = figure;
+    if (svg) svg.href = figure;
+    var cmds = byId("ps-draw-cmds"), cmdText = byId("ps-draw-cmds-text");
+    if (cmds && cmdText) {
+      cmdText.textContent = (commands || []).join("\n");
+      cmds.hidden = !(commands && commands.length);
+    }
+    box.hidden = false;
+  }
+
+  function galleryLoad() {
+    try { return JSON.parse(window.localStorage.getItem(DRAW_KEY) || "[]") || []; }
+    catch (e) { return []; }
+  }
+
+  function galleryAdd(text, figure, commands) {
+    var list = galleryLoad().filter(function (it) { return it && it.t !== text; });
+    list.unshift({ t: text, f: figure, c: commands || [] });
+    list = list.slice(0, DRAW_KEEP);
+    try { window.localStorage.setItem(DRAW_KEY, JSON.stringify(list)); } catch (e) { list.pop(); }
+    drawGallery();
+  }
+
+  function drawGallery() {
+    var wrap = byId("ps-draw-history"), grid = byId("ps-draw-gallery");
+    if (!wrap || !grid) return;
+    clear(grid);
+    var list = galleryLoad();
+    list.forEach(function (it) {
+      if (!it || !/^data:image\/svg\+xml;base64,/.test(it.f || "")) return;
+      var btn = el("button");
+      btn.type = "button";
+      btn.title = it.t;
+      var img = el("img");
+      img.alt = "";
+      img.src = it.f;
+      btn.appendChild(img);
+      btn.appendChild(el("span", null, it.t));
+      btn.addEventListener("click", function () {
+        var area = byId("ps-draw-text");
+        if (area) area.value = it.t;
+        showFigure(it.t, it.f, it.c);
+        drawStatus("", false);
+      });
+      grid.appendChild(btn);
+    });
+    wrap.hidden = !grid.firstChild;
+  }
+
+  function drawBusy(on) {
+    drawState.busy = on;
+    var go = byId("ps-draw-go");
+    if (go) { go.disabled = on; go.textContent = on ? "Đang vẽ…" : "Vẽ hình"; }
+    if (drawState.timer) { window.clearInterval(drawState.timer); drawState.timer = null; }
+    if (on) {
+      var started = Date.now();
+      drawStatus("Đang vẽ hình…", false);
+      drawState.timer = window.setInterval(function () {
+        var sec = Math.round((Date.now() - started) / 1000);
+        drawStatus("Giáo viên đang dựng hình… " + sec + " giây (em vẫn ở tab này, có thể xem tab khác " +
+                   "rồi quay lại).", false);
+      }, 1000);
+    }
+  }
+
+  function drawNow() {
+    var form = byId("ps-draw-form"), area = byId("ps-draw-text");
+    var what = String((area && area.value) || "").trim();
+    if (!what) { if (area) area.focus(); return; }
+    if (drawState.busy) return;
+    var url = form ? form.getAttribute("data-draw-url") : "";
+    if (!url || !window.fetch) {
+      /* Bản Pages (không có máy chủ vẽ): nhờ Giáo viên vẽ qua hỏi đáp, lời hiện ngay trong tab. */
+      askTeacher("Vẽ hình minh họa giúp em (" + context() + "): " + what);
+      return;
+    }
+    drawBusy(true);
+    window.fetch(url, {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "Accept": "application/json",
+                 "X-CSRF-Token": drawCsrf() },
+      body: JSON.stringify({ text: what, grade: grade() })
+    }).then(function (res) {
+      return res.json().catch(function () { return { ok: false }; }).then(function (body) {
+        return { status: res.status, body: body || {} };
+      });
+    }).then(function (r) {
+      drawBusy(false);
+      var body = r.body;
+      if (r.status === 404 || r.status === 405) {
+        askTeacher("Vẽ hình minh họa giúp em (" + context() + "): " + what);
+        drawStatus("", false);
+        return;
+      }
+      if (!body.ok || !body.figure) {
+        drawStatus(body.message || "Chưa vẽ được hình này. Em thử ghi rõ hơn rồi bấm vẽ lại nhé.", true);
+        return;
+      }
+      showFigure(what, body.figure, body.commands);
+      galleryAdd(what, body.figure, body.commands);
+      drawStatus(body.source === "cong_thuc"
+        ? "Đồ thị tính từ công thức (chính xác từng điểm)."
+        : "Hình do Giáo viên AI dựng, đã nắn đúng quan hệ vuông góc/song song/độ dài trong đề.", false);
+    }).catch(function () {
+      drawBusy(false);
+      drawStatus("Không kết nối được máy chủ để vẽ. Kiểm tra mạng rồi bấm vẽ lại nhé.", true);
+    });
+  }
+
+  /* PNG: vẽ ảnh SVG lên canvas gấp đôi kích thước để in rõ. */
+  function savePng() {
+    if (!drawState.figure) return;
+    var img = new Image();
+    img.onload = function () {
+      var scale = 2, canvas = document.createElement("canvas");
+      canvas.width = (img.naturalWidth || 400) * scale;
+      canvas.height = (img.naturalHeight || 400) * scale;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      var a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = "hinh-ve.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    };
+    img.src = drawState.figure;
+  }
 
   function boot() {
     if (!bar()) return;
     cache = { map: {}, exams: {} };
     progressLoaded = false;
+    stopMirror(false);
     restoreChoice();
+    drawGallery();
   }
 
   if (document.readyState === "loading") {
@@ -470,5 +799,6 @@
   document.addEventListener("ajax:swapped", boot);
 
   /* Lối cho test/công cụ khác: dựng câu nhờ mà không bấm nút. */
-  window.PersonalHub = { exercisePrompt: exercisePrompt, context: context, askTeacher: askTeacher };
+  window.PersonalHub = { exercisePrompt: exercisePrompt, context: context, askTeacher: askTeacher,
+                         fold: fold };
 })();

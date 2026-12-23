@@ -1217,7 +1217,8 @@
     return out.filter(function (t) { return Boolean(t); });
   }
 
-  /* Một số hạng -> [a2, a1, a0, k, av, vh]; null khi dạng ngoài ngôn ngữ hỗ trợ. */
+  /* Một số hạng -> [a2, a1, a0, k, av, vh, a3, a4]; null khi dạng ngoài ngôn ngữ hỗ trợ.
+     Hai ô cuối (bậc 3, bậc 4) thêm 23-12 cùng lúc với `services/figure_fn.py`. */
   function fnPolyTerm(term) {
     var forms = toList(fnLaw("forms"));
     for (var i = 0; i < forms.length; i++) {
@@ -1228,43 +1229,49 @@
       var numv = fnValue(m[2], name === "const" ? 0.0 : 1.0);
       if (numv === null) return null;
       var head = (m[1] === "-" ? -1.0 : 1.0) * numv;
-      if (name === "const") return [0.0, 0.0, head, 0.0, 0.0, 0.0];
-      if (name === "inv") return [0.0, 0.0, 0.0, head, 0.0, 0.0];
+      if (name === "const") return [0.0, 0.0, head, 0.0, 0.0, 0.0, 0.0, 0.0];
+      if (name === "inv") return [0.0, 0.0, 0.0, head, 0.0, 0.0, 0.0, 0.0];
       if (name === "abs") {
         var inner = m[3];
         if (String(inner == null ? "" : inner).indexOf("x") < 0) {
           var c = fnValue(inner, 0.0);
-          return c === null ? null : [0.0, 0.0, head * Math.abs(c), 0.0, 0.0, 0.0];
+          return c === null ? null : [0.0, 0.0, head * Math.abs(c), 0.0, 0.0, 0.0, 0.0, 0.0];
         }
         var got = fnPoly(inner);
-        if (got === null || got[0] || got[3] || got[4]) return null;   // |x²|, |1/x|: dựng không nổi
+        if (got === null || got[0] || got[3] || got[4] || got[6] || got[7]) return null;   // |x²|, |1/x|
         var b1 = got[1], b0 = got[2];
-        if (Math.abs(b1) <= 1e-12) return [0.0, 0.0, head * Math.abs(b0), 0.0, 0.0, 0.0];
-        return [0.0, 0.0, 0.0, 0.0, head * Math.abs(b1), -b0 / b1];
+        if (Math.abs(b1) <= 1e-12) return [0.0, 0.0, head * Math.abs(b0), 0.0, 0.0, 0.0, 0.0, 0.0];
+        return [0.0, 0.0, 0.0, 0.0, head * Math.abs(b1), -b0 / b1, 0.0, 0.0];
       }
       if (m[3]) {
-        if (fnValue(m[4]) === 2.0) return [head, 0.0, 0.0, 0.0, 0.0, 0.0];
-        return null;                                     // bậc 3 trở lên: luật này dựng không nổi
+        var power = fnValue(m[4]);
+        if (power === 2.0) return [head, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+        if (power === 3.0) return [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, head, 0.0];
+        if (power === 4.0) return [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, head];
+        if (power === 1.0) return [0.0, head, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+        return null;                                     // bậc 5 trở lên: luật này dựng không nổi
       }
       if (m[5]) {
         var den = fnValue(m[5]);
         if (den === null || Math.abs(den) <= 1e-12) return null;
-        return [0.0, head / den, 0.0, 0.0, 0.0, 0.0];
+        return [0.0, head / den, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
       }
-      return [0.0, head, 0.0, 0.0, 0.0, 0.0];
+      return [0.0, head, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
     }
     return null;
   }
 
   /* Hai nhánh chữ V có đỉnh khác nhau cộng lại thì KHÔNG diễn được bằng bộ hệ số này -> từ chối. */
   function fnPoly(rhs) {
-    var total = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0], terms = fnSplitTerms(rhs);
+    var total = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], terms = fnSplitTerms(rhs);
     for (var i = 0; i < terms.length; i++) {
       var got = fnPolyTerm(terms[i]);
       if (got === null) return null;
       if (got[4] && total[4] && Math.abs(got[5] - total[5]) > 1e-9) return null;
       if (got[4]) total[5] = got[5];
       for (var j = 0; j < 5; j++) total[j] += got[j];
+      total[6] += got[6];
+      total[7] += got[7];
     }
     return total;
   }
@@ -1278,18 +1285,22 @@
     if (hit && String(hit[2]).indexOf("x") >= 0) {
       var tu = fnPoly(fnUnparen(hit[1])), mau = fnPoly(fnUnparen(hit[2]));
       if (tu === null || mau === null || tu[0] || tu[3] || tu[4] ||
-          mau[0] || mau[3] || mau[4]) return null;
+          mau[0] || mau[3] || mau[4] || tu[6] || tu[7] || mau[6] || mau[7]) return null;
       if (Math.abs(mau[1]) <= 1e-12) return null;
       return {num: [tu[1], tu[2]], den: [mau[1], mau[2]], a2: 0.0, a1: 0.0, a0: 0.0,
               k: 0.0, av: 0.0, vh: 0.0, kind: "nhat_bien"};
     }
     var poly = fnPoly(rhs);
     if (poly === null) return null;
-    var a2 = poly[0], a1 = poly[1], k = poly[3], av = poly[4];
-    var kind = a2 ? "bac_hai" : (k ? "nghich_bien" : (av ? "gia_tri_tuyet_doi"
-                                   : (a1 ? "bac_nhat" : "hang_so")));
-    return {a2: a2, a1: a1, a0: poly[2], k: k, av: av,
-            vh: av ? fnQuant(poly[5]) : 0.0, kind: kind};
+    var a2 = poly[0], a1 = poly[1], k = poly[3], av = poly[4], a3 = poly[6], a4 = poly[7];
+    if ((a3 || a4) && (k || av)) return null;            // x³ + 1/x, x⁴ + |x|: ngoài ngôn ngữ
+    var kind = a4 ? "bac_bon" : (a3 ? "bac_ba" : (a2 ? "bac_hai" : (k ? "nghich_bien" :
+               (av ? "gia_tri_tuyet_doi" : (a1 ? "bac_nhat" : "hang_so")))));
+    var out = {a2: a2, a1: a1, a0: poly[2], k: k, av: av,
+               vh: av ? fnQuant(poly[5]) : 0.0, kind: kind};
+    if (a3) out.a3 = a3;
+    if (a4) out.a4 = a4;
+    return out;
   }
 
   /* Thứ tự phép tính PHẢI chép nguyên như Python: đổi chỗ là lệch chữ số cuối của mantissa. */
@@ -1301,6 +1312,9 @@
       value = (coef.num[0] * x + coef.num[1]) / d;
     } else {
       value = coef.a2 * x * x + coef.a1 * x + coef.a0;
+      if ("a3" in coef || "a4" in coef) {
+        value += (coef.a4 || 0.0) * x * x * x * x + (coef.a3 || 0.0) * x * x * x;
+      }
       if (Math.abs(coef.k) > 1e-12) {
         if (Math.abs(x) <= 1e-9) return null;
         value += coef.k / x;
@@ -1385,6 +1399,7 @@
       return Math.abs(r1) > 1e-12 ? [fnQuant(-r0 / r1)] : [];
     }
     var a2 = coef.a2, a1 = coef.a1, a0 = coef.a0;
+    if (fnHigh(coef)) return fnScanRoots(coef);
     if (Math.abs(a2) > 1e-12) return Math.abs(coef.av) > 1e-12 ? fnScanRoots(coef) : fnQuad(a2, a1, a0);
     if (Math.abs(coef.av) > 1e-12 && Math.abs(coef.k) <= 1e-12) {
       return fnAbsRoots(a1, a0, coef.av, coef.vh);
@@ -1394,8 +1409,18 @@
     return [];
   }
 
+  function fnHigh(coef) { return !coef.num && ("a3" in coef || "a4" in coef); }
+
+  /* Cực trị của đa thức bậc 3/4 = nghiệm đạo hàm (cùng thuật toán `critical_points` bên Python). */
+  function fnCritical(coef) {
+    if (!fnHigh(coef)) return [];
+    var deriv = {a2: 3.0 * (coef.a3 || 0.0), a1: 2.0 * coef.a2, a0: coef.a1, k: 0.0, av: 0.0, vh: 0.0};
+    if (coef.a4) deriv.a3 = 4.0 * coef.a4;
+    return fnScanRoots(deriv);
+  }
+
   function fnVertex(coef) {
-    if (coef.num) return null;
+    if (coef.num || fnHigh(coef)) return null;
     if (Math.abs(coef.av) > 1e-12) {
       if (Math.abs(coef.a2) > 1e-12 || Math.abs(coef.k) > 1e-12) return null;
       var xv = coef.vh, yv = fnEval(coef, xv);
@@ -1417,6 +1442,8 @@
     }
     var rs = fnRoots(coef);
     for (var i = 0; i < rs.length; i++) xs.push(rs[i]);
+    var cs = fnCritical(coef);
+    for (var c = 0; c < cs.length; c++) xs = xs.concat([cs[c], cs[c] - 1.0, cs[c] + 1.0]);
     var top = fnVertex(coef);
     if (top) xs = xs.concat([top[0], top[0] - 1.0, top[0] + 1.0]);
     return xs.filter(fnKeptX);
@@ -1438,11 +1465,23 @@
     return Math.max(MIN, Math.min(MAX, big * 1.25));
   }
 
+  /* Trần |y| — bậc 3/4 ôm sát cực trị (`y_limit` bên Python). */
+  function fnYLimit(coef, half) {
+    var limit = Number(fnLaw("clip")) * half;
+    if (!fnHigh(coef)) return limit;
+    var peak = 0.0, xs = fnInteresting(coef);
+    for (var i = 0; i < xs.length; i++) {
+      var y = fnEval(coef, xs[i]);
+      if (y !== null && Math.abs(xs[i]) <= half) peak = Math.max(peak, Math.abs(y));
+    }
+    return Math.min(limit, Math.max(Number(fnLaw("min_half")), 1.6 * peak));
+  }
+
   function fnSample(coef, half) {
     var steps = Number(fnLaw("samples"));
     if (!(half > 0)) return [];
     var step = (2.0 * half) / (steps - 1);
-    var limit = Number(fnLaw("clip")) * half, curves = [], run = [];
+    var limit = fnYLimit(coef, half), curves = [], run = [];
     for (var i = 0; i < steps; i++) {
       var x = (i === steps - 1) ? half : fnQuant(-half + step * i);
       var y = fnEval(coef, x);

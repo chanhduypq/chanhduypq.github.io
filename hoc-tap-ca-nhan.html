@@ -696,6 +696,46 @@
   .ps-prog-bar { height: 8px; background: #e2e8f0; border-radius: 6px; overflow: hidden;
                  min-width: 5rem }
   .ps-prog-bar i { display: block; height: 100% }
+
+  /* 23-12: chủ đề lớn -> chủ đề con trong "Sơ đồ chủ đề". */
+  .ps-topic { border-left: 3px solid #c7d2fe; margin: .35rem 0 .35rem .25rem; padding-left: .6rem }
+  .ps-topic > summary { cursor: pointer; font-weight: 600; padding: .25rem 0; display: flex;
+                        flex-wrap: wrap; gap: 6px; align-items: center }
+  .ps-topic > summary .ps-topic-name { flex: 1 1 12rem }
+  .ps-topic > summary .ps-strand-count { font-weight: 400; color: #64748b; font-size: .8125rem }
+  .ps-topic > summary .btn { font-size: .75rem; padding: .05rem .5rem }
+  .ps-lesson .ps-badge-practice { font-size: .75rem; color: #92400e; background: #fef3c7;
+                                  border-radius: 99px; padding: 0 .5rem }
+  .ps-map-tools { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .5rem }
+  .ps-map-tools input { max-width: 22rem }
+
+  /* 23-12: lời Giáo viên hiện NGAY trong tab đang mở (không nhảy sang "Hỏi đáp Toán"). */
+  .ps-inline { border: 1px solid #c7d2fe; background: #f8faff; border-radius: 10px;
+               padding: .6rem .75rem; margin: .5rem 0 }
+  .ps-inline-head { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center;
+                    font-size: .8125rem; color: #3730a3; font-weight: 600; margin-bottom: .35rem }
+  .ps-inline-head .ps-inline-spin { width: .9rem; height: .9rem; border: 2px solid #a5b4fc;
+                                    border-top-color: #4f46e5; border-radius: 50%;
+                                    animation: ps-spin .8s linear infinite }
+  .ps-inline-head .btn { font-size: .75rem; padding: .05rem .5rem; margin-left: auto }
+  .ps-inline-body { white-space: pre-wrap; font-size: .9375rem; overflow-x: auto }
+  .ps-inline-body img { max-width: 100%; background: #fff }
+  @keyframes ps-spin { to { transform: rotate(360deg) } }
+
+  /* 23-12: tab "Vẽ hình" vẽ ngay trong tab. */
+  .ps-draw-result { border: 1px solid #e2e8f0; border-radius: 10px; padding: .75rem; margin-top: .75rem;
+                    text-align: center; background: #fff }
+  .ps-draw-result img { max-width: min(100%, 32rem); height: auto }
+  .ps-draw-actions { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin-top: .5rem }
+  .ps-draw-actions .btn { font-size: .8125rem }
+  .ps-draw-cmds { text-align: left; font-size: .8125rem; margin-top: .5rem }
+  .ps-draw-cmds code { white-space: pre-wrap }
+  .ps-draw-gallery { display: grid; gap: .5rem; margin-top: .5rem;
+                     grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)) }
+  .ps-draw-gallery button { border: 1px solid #e2e8f0; border-radius: 8px; background: #fff;
+                            padding: .25rem; font-size: .75rem; color: #334155; text-align: left }
+  .ps-draw-gallery img { width: 100%; height: 5.5rem; object-fit: contain; display: block }
+  .ps-draw-gallery span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 </style>
 
 
@@ -795,7 +835,7 @@
           </p>
           
         </div>
-        <form method="get" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="xX5uROg885Wx2lzA4OVUwg">
+        <form method="get" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="DDyxpgBI8VtFCFXsg33VDA">
           
           
           <div class="ps-box ps-box-quick">
@@ -835,7 +875,7 @@
         </form>
         
         <form method="get" action="/hoc-tap-ca-nhan.html" class="mt-1"
-              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="QGYD554cOk21PcOih3Lvcg">
+              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="nf25AvbrTZPI-P8twCeE1A">
           
           <input type="hidden" name="action" value="cuoc_moi">
           <button class="btn btn-sm ps-new-chat" type="submit" id="ps-new-chat"
@@ -847,7 +887,7 @@
 
     
     <div class="tab-pane fade" id="ps-practice" role="tabpanel" aria-labelledby="ps-tab-practice">
-      <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-ex-form" class="row g-2 align-items-end" autocomplete="off"><input type="hidden" name="_submit_ticket" value="rthNCqK4nn6WjLkkyAZFfw">
+      <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-ex-form" class="row g-2 align-items-end" autocomplete="off"><input type="hidden" name="_submit_ticket" value="wihsr5iBg2bwuZDw5d8L2Q">
         
         <div class="col-12 col-md-6">
           <label class="form-label small mb-1" for="ps-ex-topic">Chủ đề / bài học</label>
@@ -874,33 +914,67 @@
         </div>
         <div class="col-12 d-flex flex-wrap gap-2 align-items-center">
           <button class="btn btn-primary btn-sm" type="submit" id="ps-ex-go">Nhờ Giáo viên ra bài</button>
-          <span class="small text-muted">Bài sẽ hiện ở tab "Hỏi đáp Toán". Làm xong, em gửi bài làm ngay ở đó để Giáo viên chấm.</span>
+          <span class="small text-muted">Bài hiện ngay bên dưới (em vẫn ở tab này). Cuộc trò chuyện cũng được lưu ở tab "Hỏi đáp Toán" — làm xong, em gửi bài làm ở đó để Giáo viên chấm.</span>
         </div>
       </form>
+      <div class="ps-inline" data-inline-answer hidden></div>
       <p class="small text-muted mt-3 mb-0">Muốn luyện bằng đề có sẵn trong kho? Sang tab "Kiểm tra".</p>
     </div>
 
     
     <div class="tab-pane fade" id="ps-draw" role="tabpanel" aria-labelledby="ps-tab-draw">
-      <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-draw-form" autocomplete="off"><input type="hidden" name="_submit_ticket" value="d7VddntDaB-pNAmrEyAYlw">
+      <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-draw-form" autocomplete="off"
+            data-draw-url="/hoc-tap-ca-nhan/ve-hinh"><input type="hidden" name="_submit_ticket" value="7MZm5dbIjNucAtkehz5_4A">
         
         <label class="form-label small mb-1" for="ps-draw-text">Em muốn vẽ hình gì?</label>
         <textarea class="form-control form-control-sm" id="ps-draw-text" rows="3"
                   placeholder="Ví dụ: Tam giác ABC vuông tại A, AB = 3 cm, AC = 4 cm, đường cao AH."></textarea>
         <div class="ps-hub-chips my-2">
           <button class="btn btn-outline-secondary btn-sm" type="button" data-draw-sample>Tam giác ABC vuông tại A, AB = 3 cm, AC = 4 cm, đường cao AH</button>
-          <button class="btn btn-outline-secondary btn-sm" type="button" data-draw-sample>Đồ thị hàm số y = 2x − 1</button>
           <button class="btn btn-outline-secondary btn-sm" type="button" data-draw-sample>Hình chữ nhật ABCD có AB = 6 cm, BC = 4 cm và đường chéo AC</button>
+          <button class="btn btn-outline-secondary btn-sm" type="button" data-draw-sample>Đường tròn tâm O bán kính 3 cm, dây cung AB = 4 cm</button>
+          <button class="btn btn-outline-secondary btn-sm" type="button" data-draw-sample>Đồ thị hàm số y = 2x − 1</button>
+          <button class="btn btn-outline-secondary btn-sm" type="button" data-draw-sample>Đồ thị hàm số y = x^2 − 4x + 3</button>
+          <button class="btn btn-outline-secondary btn-sm" type="button" data-draw-sample>Đồ thị hàm số y = x^3 − 3x</button>
+          <button class="btn btn-outline-secondary btn-sm" type="button" data-draw-sample>y = x^2; y = 2x + 3</button>
         </div>
-        <button class="btn btn-primary btn-sm" type="submit" id="ps-draw-go">Nhờ Giáo viên vẽ hình</button>
-        <span class="small text-muted ms-2">Hình hiện ở tab "Hỏi đáp Toán".</span>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <button class="btn btn-primary btn-sm" type="submit" id="ps-draw-go">Vẽ hình</button>
+          <span class="small text-muted">Đồ thị có công thức "y = …" ra ngay; hình hình học do Giáo viên AI dựng (khoảng 20–60 giây). Hình hiện ngay bên dưới.</span>
+        </div>
       </form>
+      <p class="ps-hub-status" id="ps-draw-status" role="status" hidden></p>
+      <div class="ps-draw-result" id="ps-draw-result" hidden>
+        <img id="ps-draw-img" alt="Hình vẽ theo đề em nhập">
+        <div class="ps-draw-actions">
+          <a class="btn btn-outline-primary btn-sm" id="ps-draw-svg" download="hinh-ve.svg" href="#">Tải SVG</a>
+          <button class="btn btn-outline-primary btn-sm" type="button" id="ps-draw-png">Tải PNG</button>
+          <button class="btn btn-outline-secondary btn-sm" type="button" id="ps-draw-ask">Nhờ Giáo viên giải thích hình</button>
+          <button class="btn btn-outline-secondary btn-sm" type="button" id="ps-draw-again">Vẽ lại</button>
+        </div>
+        <details class="ps-draw-cmds" id="ps-draw-cmds" hidden>
+          <summary>Lệnh dựng hình (dán vào GeoGebra)</summary>
+          <code id="ps-draw-cmds-text"></code>
+        </details>
+      </div>
+      <div class="ps-inline" data-inline-answer hidden></div>
+      <div id="ps-draw-history" hidden>
+        <p class="small text-muted mt-3 mb-0">Hình em vẽ gần đây (lưu trên trình duyệt này):</p>
+        <div class="ps-draw-gallery" id="ps-draw-gallery"></div>
+      </div>
     </div>
 
     
     <div class="tab-pane fade" id="ps-map" role="tabpanel" aria-labelledby="ps-tab-map">
+      <div class="ps-map-tools">
+        <input class="form-control form-control-sm" id="ps-map-filter" type="search"
+               placeholder="Tìm chủ đề hoặc bài, ví dụ: phân số" aria-label="Tìm trong sơ đồ chủ đề">
+        <button class="btn btn-outline-secondary btn-sm" type="button" id="ps-map-expand">Mở hết</button>
+        <button class="btn btn-outline-secondary btn-sm" type="button" id="ps-map-collapse">Thu gọn</button>
+      </div>
       <p class="ps-hub-status" id="ps-map-status" role="status">Chọn lớp ở thanh phía trên để xem sơ đồ.</p>
       <div id="ps-map-tree"></div>
+      <div class="ps-inline" data-inline-answer hidden></div>
     </div>
 
     
@@ -1055,7 +1129,7 @@
        data-remember-endpoint="">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="rhWjKv9bVYLIGt4Wi8c5XQ">
+        <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="WgL5PWhXH_eh0XBd97J0fQ">
           
           <input type="hidden" name="action" value="khoi_dong_lai">
           <div class="modal-header">
