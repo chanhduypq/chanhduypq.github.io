@@ -738,6 +738,9 @@
     }
     showFigure(what, body.figure, body.commands);
     galleryAdd(what, body.figure, body.commands);
+    /* Bộ dựng thấy hai điểm trùng nhau theo đúng dữ kiện (đề chép nhầm?): hình vẫn hiện, lời nhắc
+       đứng ở chỗ lời báo, tô màu cảnh báo để học sinh để ý. */
+    if (body.note) { drawStatus(String(body.note), true); return; }
     drawStatus(body.source === "cong_thuc"
       ? "Đồ thị tính từ công thức (chính xác từng điểm)."
       : (body.source === "quy_tac"

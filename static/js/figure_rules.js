@@ -34,7 +34,9 @@
 
   /** Bỏ dấu nhưng giữ chữ HOA (tên điểm) — "Góc B" -> "goc B". */
   function foldKeepCase(text) {
-    var t = String(text == null ? "" : text).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    // Cặp ký hiệu công thức ($...$, \(...\), \[...\]) bị bỏ như Python `_fold_keep_case`.
+    var t = String(text == null ? "" : text).replace(/\\[()\[\]]|\$/g, " ")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/\u0111/g, "d").replace(/\u0110/g, "D");
     return t.replace(/[A-Za-z]+/g, function (w) {
       return (w.length <= 4 && w === w.toUpperCase()) ? w : w.toLowerCase();
@@ -100,11 +102,33 @@
   }
   function uniq(arr) { return arr.filter(function (v, i) { return arr.indexOf(v) === i; }); }
 
+  var SAME = 1e-6;     // hai điểm gần hơn ngưỡng này (theo đơn vị đề) là MỘT điểm: "E trùng B"
+
   function Scene() {
     this.points = new Map();
     this.segments = []; this.polygons = [];
     this.circles = []; this.right_angles = []; this.equal = []; this.parallel = [];
+    this.aliases = {};                 // tên dựng ra -> tên điểm có sẵn trùng toạ độ
+    this.aliasOrder = [];
   }
+  Scene.prototype.name = function (n) { return has(this.aliases, n) ? this.aliases[n] : n; };
+  Scene.prototype.has = function (n) { return this.points.has(n) || has(this.aliases, n); };
+  Scene.prototype.add = function (n, xy) {
+    var hit = null;
+    this.points.forEach(function (q, old) {
+      if (hit === null &&
+          Math.hypot(q[0] - xy[0], q[1] - xy[1]) <= SAME * Math.max(1.0, Math.abs(q[0]) + Math.abs(q[1]))) {
+        hit = old;
+      }
+    });
+    if (hit !== null) {
+      this.aliases[n] = hit;
+      this.aliasOrder.push(n);
+      return hit;
+    }
+    this.points.set(n, [Number(xy[0]), Number(xy[1])]);
+    return n;
+  };
   Scene.prototype.seg = function (a, b, dashed) {
     if (a === b) return;
     var key = uniq([a, b]);
@@ -112,11 +136,24 @@
     this.segments.push(dashed ? [a, b, "d"] : [a, b]);
   };
   Scene.prototype.out = function () {
-    var labels = [];
-    this.points.forEach(function (_p, n) { labels.push({at: n, text: n}); });
-    return {points: this.points, segments: this.segments, polygons: this.polygons,
-            circles: this.circles, right_angles: this.right_angles, labels: labels,
-            arcs: [], curves: [], axes: null, parallel: this.parallel, equal: this.equal};
+    var labels = [], self = this;
+    this.points.forEach(function (_p, n) {
+      var same = self.aliasOrder.filter(function (a) { return self.aliases[a] === n; });
+      labels.push({at: n, text: [n].concat(same).join(" \u2261 ")});
+    });
+    var scene = {points: this.points, segments: this.segments, polygons: this.polygons,
+                 circles: this.circles, right_angles: this.right_angles, labels: labels,
+                 arcs: [], curves: [], axes: null, parallel: this.parallel, equal: this.equal};
+    if (this.aliasOrder.length) {
+      var al = {};
+      this.aliasOrder.forEach(function (a) { al[a] = self.aliases[a]; });
+      scene.aliases = al;
+      scene.note = "Theo đúng dữ kiện của đề, điểm " + this.aliasOrder.map(function (a) {
+        return a + " trùng " + self.aliases[a];
+      }).join(", ") + " — hình vẫn vẽ, nhưng em nên kiểm tra lại đề (có thể chép nhầm tên điểm " +
+        "hoặc tên tia).";
+    }
+    return scene;
   };
 
   /* ---------------------------------------------------------------- tam giác */
@@ -242,6 +279,7 @@
       s.equal.push([[names[0], names[1]], [names[0], names[2]], [names[1], names[2]]]);
     }
     triangleExtras(text, s, letters);
+    constructions(text, s);
     return s.out();
   }
 
@@ -322,6 +360,113 @@
       P.set(nm, [ix, iy]);
       s.circles.push({center: nm, r: 2 * area / per});
     }
+  }
+
+  /* ---------------------------------------------------------------- bước dựng theo lời đề
+     Bản JS của `_constructions` (services/figure_rules.py): trung điểm, tia đối, kẻ song song /
+     vuông góc cắt tại một điểm, giao điểm — theo ĐÚNG thứ tự đề viết. */
+  var C_MID = new RegExp("\\b([A-Z])\\s+la\\s+trung\\s*diem\\s+(?:cua\\s+)?(?:doan\\s+(?:thang\\s+)?)?([A-Z])([A-Z])\\b");
+  var C_EXT = new RegExp("tia\\s+doi\\s+cua\\s+tia\\s+([A-Z])([A-Z])\\s*,?\\s*(?:lay\\s+)?(?:diem\\s+)?([A-Z])\\s+" +
+                         "sao\\s+cho\\s+([A-Z])([A-Z])\\s*=\\s*(?:([A-Z])([A-Z])\\b|" + NUM + ")");
+  var C_LINE = new RegExp("qua\\s+([A-Z])\\s+ke\\s+(?:duong\\s+thang\\s+)?(song\\s*song|vuong\\s*goc)\\s+voi\\s+" +
+                          "(?:duong\\s+thang\\s+|canh\\s+)?([A-Z])([A-Z])\\s*,?\\s*(?:no\\s+)?cat\\s+" +
+                          "(?:duong\\s+thang\\s+|canh\\s+|tia\\s+|doan\\s+(?:thang\\s+)?)?([A-Z])([A-Z])\\s+" +
+                          "(?:o|tai)\\s+([A-Z])\\b");
+  var C_CUT = /\b([A-Z])([A-Z])\s+cat\s+([A-Z])([A-Z])\s+tai\s+([A-Z])\b/;
+
+  function constructions(text, s) {
+    var raw = foldKeepCase(text), steps = [];
+    [["mid", C_MID], ["ext", C_EXT], ["line", C_LINE], ["cut", C_CUT]].forEach(function (pair) {
+      findAll(pair[1], raw).forEach(function (m) {
+        steps.push({pos: m.index, kind: pair[0], g: m.slice(1)});
+      });
+    });
+    steps.sort(function (x, y) {
+      return x.pos - y.pos || (x.kind < y.kind ? -1 : (x.kind > y.kind ? 1 : 0));
+    });
+    var done = {};
+    for (var round = 0; round < 3; round++) {
+      var moved = false;
+      steps.forEach(function (st) {
+        var key = st.pos + "|" + st.kind;
+        if (done[key]) return;
+        if (construct(s, st.kind, st.g)) { done[key] = 1; moved = true; }
+      });
+      if (!moved) break;
+    }
+  }
+
+  function construct(s, kind, g) {
+    var P = s.points, got, i;
+    function pt(n) { return P.get(n); }
+    if (kind === "mid") {
+      var n = g[0], a = s.name(g[1]), b = s.name(g[2]);
+      if (s.has(n) || !P.has(a) || !P.has(b) || a === b) return false;
+      got = s.add(n, mid(pt(a), pt(b)));
+      s.seg(a, b);
+      if (got === n) s.equal.push([[a, n], [n, b]]);
+      return true;
+    }
+    if (kind === "ext") {
+      var x = s.name(g[0]), y = s.name(g[1]), ne = g[2], length;
+      if (s.has(ne) || !P.has(x) || !P.has(y) || x === y) return false;
+      if (g[5]) {
+        var p1 = s.name(g[5]), q1 = s.name(g[6]);
+        if (!P.has(p1) || !P.has(q1)) return false;
+        length = dist(pt(p1), pt(q1));
+      } else {
+        length = num(g[7]);
+      }
+      var d = dist(pt(x), pt(y));
+      if (!length || d <= 1e-12) return false;
+      var ux = (pt(x)[0] - pt(y)[0]) / d, uy = (pt(x)[1] - pt(y)[1]) / d;
+      got = s.add(ne, [pt(x)[0] + ux * length, pt(x)[1] + uy * length]);
+      s.seg(x, got);
+      return true;
+    }
+    if (kind === "line") {
+      var p = s.name(g[0]), how = g[1].replace(/\s+/g, ""), la = s.name(g[2]), lb = s.name(g[3]);
+      var c = s.name(g[4]), dd = s.name(g[5]), nn = g[6];
+      var need = [p, la, lb, c, dd];
+      for (i = 0; i < need.length; i++) if (!P.has(need[i])) return false;
+      if (s.has(nn) || la === lb || c === dd) return false;
+      var dx = pt(lb)[0] - pt(la)[0], dy = pt(lb)[1] - pt(la)[1];
+      if (how === "vuonggoc") { var t0 = dx; dx = -dy; dy = t0; }
+      var hit = intersect(pt(p), [pt(p)[0] + dx, pt(p)[1] + dy], pt(c), pt(dd));
+      if (hit === null) return false;
+      got = s.add(nn, hit);
+      if (got !== p) s.seg(p, got);
+      extend(s, c, dd, got);
+      if (got !== p && how === "songsong") {
+        if (uniq([la, lb, p, got]).length === 4) s.parallel.push([[la, lb], [p, got]]);
+      } else if (got !== p) {
+        s.right_angles.push([p, got, c !== got ? c : dd]);
+      }
+      return true;
+    }
+    if (kind === "cut") {
+      var A = s.name(g[0]), B = s.name(g[1]), C = s.name(g[2]), D = s.name(g[3]), nc = s.name(g[4]);
+      var all4 = [A, B, C, D];
+      for (i = 0; i < 4; i++) if (!P.has(all4[i])) return false;
+      if (s.has(nc) || A === B || C === D) return false;
+      var hc = intersect(pt(A), pt(B), pt(C), pt(D));
+      if (hc === null) return false;
+      got = s.add(nc, hc);
+      s.seg(A, B);
+      s.seg(C, D);
+      extend(s, A, B, got);
+      extend(s, C, D, got);
+      return true;
+    }
+    return false;
+  }
+
+  /** Điểm n trên ĐƯỜNG THẲNG ab nhưng ngoài đoạn ab: kéo dài bằng nét đứt tới n. */
+  function extend(s, a, b, n) {
+    if (n === a || n === b) return;
+    var t = foot(s.points.get(n), s.points.get(a), s.points.get(b))[1];
+    if (t < -1e-9) s.seg(a, n, true);
+    else if (t > 1 + 1e-9) s.seg(b, n, true);
   }
 
   /* ---------------------------------------------------------------- tứ giác */
@@ -425,6 +570,7 @@
         s.seg(B, D);
       }
     }
+    constructions(text, s);
     return s.out();
   }
 
@@ -495,6 +641,7 @@
       P.set(nm, [r, 0.0]);
       s.seg(center, nm);                            // vẽ một bán kính cho hình có điểm bám
     }
+    constructions(text, s);
     return s.out();
   }
 

@@ -1983,9 +1983,11 @@
     var ruled = null;
     try { ruled = window.FigureRules.build(text); } catch (e) { return null; }
     if (ruled === null) return null;
-    var built = ruled.points;
-    if (namedPoints(text).some(function (n) { return !built.has(n); })) return null;
-    return validateScene(ruled, text)[0];
+    var built = ruled.points, al = ruled.aliases || {};
+    if (namedPoints(text).some(function (n) { return !built.has(n) && !has(al, n); })) return null;
+    var ok = validateScene(ruled, text)[0];
+    if (ok !== null && ruled.note) ok.note = ruled.note;   // "E trùng B": vẽ, kèm lời nhắc
+    return ok;
   }
 
   /** Lệnh dựng hình dạng GeoGebra — `figure_gen._commands`. */
@@ -1999,9 +2001,12 @@
   }
 
   function drawOk(scene, source) {
-    return {ok: true, figure: dataUri(renderScene(scene)), source: source,
-            commands: scene.points && scene.points.size ? commands(scene) : []};
+    var out = {ok: true, figure: dataUri(renderScene(scene)), source: source,
+               commands: scene.points && scene.points.size ? commands(scene) : []};
+    if (scene.note) out.note = scene.note;
+    return out;
   }
+  function has(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
   function drawFail(reason, detail) {
     var out = {ok: false, reason: reason, message: drawMessage(reason)};
     if (detail) out.detail = detail;
