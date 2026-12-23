@@ -615,8 +615,7 @@
     var t = ev.target;
     var chip = t && t.closest ? t.closest("[data-draw-sample]") : null;
     if (chip) {
-      var area = byId("ps-draw-text");
-      if (area) { area.value = chip.textContent.trim(); area.focus(); }
+      drawWrite(chip.textContent.trim());
       return;
     }
     var id = t && t.id;
@@ -690,14 +689,26 @@
       btn.appendChild(img);
       btn.appendChild(el("span", null, it.t));
       btn.addEventListener("click", function () {
-        var area = byId("ps-draw-text");
-        if (area) area.value = it.t;
+        drawWrite(it.t);
         showFigure(it.t, it.f, it.c);
         drawStatus("", false);
       });
       grid.appendChild(btn);
     });
     wrap.hidden = !grid.firstChild;
+  }
+
+  /* Ô đề là CKEditor (giống ô Hỏi đáp) khi personal_study.js có mặt: đọc/ghi qua `PSDraw` để
+     công thức `$...$` trong ô thành chữ toán bộ vẽ hiểu; thiếu nó thì là textarea thường. */
+  function drawRead() {
+    if (window.PSDraw) return window.PSDraw.text();
+    var area = byId("ps-draw-text");
+    return String((area && area.value) || "").trim();
+  }
+  function drawWrite(text) {
+    if (window.PSDraw) { window.PSDraw.write(text); return; }
+    var area = byId("ps-draw-text");
+    if (area) { area.value = text; area.focus(); }
   }
 
   function drawBusy(on) {
@@ -716,11 +727,40 @@
     }
   }
 
+  /* Trang tĩnh GitHub Pages: bộ xuất chèn `window.DEMO_AI_PROXY_URL` (có thể rỗng) vào mọi trang. */
+  function staticPage() { return typeof window.DEMO_AI_PROXY_URL === "string"; }
+
+  /** Kết quả vẽ (route máy hoặc `DemoAI.draw`) -> hình + lời báo, một chỗ cho cả hai đường. */
+  function drawShow(what, body) {
+    if (!body.ok || !body.figure) {
+      drawStatus(body.message || "Chưa vẽ được hình này. Em thử ghi rõ hơn rồi bấm vẽ lại nhé.", true);
+      return;
+    }
+    showFigure(what, body.figure, body.commands);
+    galleryAdd(what, body.figure, body.commands);
+    drawStatus(body.source === "cong_thuc"
+      ? "Đồ thị tính từ công thức (chính xác từng điểm)."
+      : (body.source === "quy_tac"
+        ? "Hình dựng theo quy tắc hình học (đúng số đo trong đề)."
+        : "Hình do Giáo viên AI dựng, đã nắn đúng quan hệ vuông góc/song song/độ dài trong đề."), false);
+  }
+
   function drawNow() {
     var form = byId("ps-draw-form"), area = byId("ps-draw-text");
-    var what = String((area && area.value) || "").trim();
+    var what = drawRead();
     if (!what) { if (area) area.focus(); return; }
     if (drawState.busy) return;
+    /* Bản Pages: không có Flask nên `/ve-hinh` là 404. `DemoAI.draw` (static/js/demo_ai.js +
+       figure_rules.js) chạy ĐÚNG thứ tự của `figure_gen.draw`: đồ thị và hình quen dựng ngay
+       trong trình duyệt, hình cần AI thì gửi về máy qua cầu nối — kết quả cùng khuôn với route. */
+    if (staticPage() && window.DemoAI && typeof window.DemoAI.draw === "function") {
+      drawBusy(true);
+      window.DemoAI.draw(what, grade(), function (body) {
+        drawBusy(false);
+        drawShow(what, body || {});
+      });
+      return;
+    }
     var url = form ? form.getAttribute("data-draw-url") : "";
     if (!url || !window.fetch) {
       /* Bản Pages (không có máy chủ vẽ): nhờ Giáo viên vẽ qua hỏi đáp, lời hiện ngay trong tab. */
@@ -739,21 +779,12 @@
       });
     }).then(function (r) {
       drawBusy(false);
-      var body = r.body;
       if (r.status === 404 || r.status === 405) {
         askTeacher("Vẽ hình minh họa giúp em (" + context() + "): " + what);
         drawStatus("", false);
         return;
       }
-      if (!body.ok || !body.figure) {
-        drawStatus(body.message || "Chưa vẽ được hình này. Em thử ghi rõ hơn rồi bấm vẽ lại nhé.", true);
-        return;
-      }
-      showFigure(what, body.figure, body.commands);
-      galleryAdd(what, body.figure, body.commands);
-      drawStatus(body.source === "cong_thuc"
-        ? "Đồ thị tính từ công thức (chính xác từng điểm)."
-        : "Hình do Giáo viên AI dựng, đã nắn đúng quan hệ vuông góc/song song/độ dài trong đề.", false);
+      drawShow(what, r.body);
     }).catch(function () {
       drawBusy(false);
       drawStatus("Không kết nối được máy chủ để vẽ. Kiểm tra mạng rồi bấm vẽ lại nhé.", true);

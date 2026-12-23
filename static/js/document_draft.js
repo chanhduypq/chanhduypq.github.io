@@ -30,6 +30,8 @@
      Có cờ DEMO_AI_MESSAGE (tools/deploy_github_pages.py châm vào từng trang) thì nói
      ngay lý do. Ứng dụng thật không có cờ này nên mọi thứ y hệt như trước. */
   function demoAiText() {
+    // Có cầu nối ứng dụng (static/js/app_bridge.js, 23-12): soạn, xem trước, xuất tệp chạy trên máy.
+    if ((window.AppBridge && window.AppBridge.on())) return '';
     return window.AIWait ? window.AIWait.demoText() : '';
   }
   function setStatus(text, kind) {

@@ -23,6 +23,9 @@
   /* Bản demo (GitHub Pages) không có máy chủ: mọi route POST đều chết. Gặp cờ
      `DEMO_TRACKING_URL` thì cất điều khiển ghi và nói rõ thay vì để người xem nhận lỗi. */
   function demo() { return !!window.DEMO_TRACKING_URL; }
+  /* Cầu nối ứng dụng (static/js/app_bridge.js, 23-12): xếp hạng tin và hỏi Chuyên gia chạy trên máy.
+     Bộ lọc tin vẫn lọc tại trang (dữ liệu đã xuất sẵn), còn nút quét nguồn chỉ chạy trong ứng dụng. */
+  function bridged() { return (window.AppBridge && window.AppBridge.on()); }
 
   function token() {
     var n = doc.getElementById('real-estate-csrf');
@@ -266,7 +269,7 @@
   function advisorSearch() {
     /* Xếp hạng theo ngân sách cần cả kho; bản demo chỉ có vài chục tin đã vẽ, nên
        nói thẳng thay vì gọi API rồi báo "không tìm được". */
-    if (demo()) {
+    if (demo() && !bridged()) {
       var box = doc.getElementById('re-advisor-results');
       if (box) box.textContent = 'Trên trang web này, việc xếp hạng theo ngân sách chỉ chạy trong ứng dụng. ' +
                                  'Hãy dùng bộ lọc ở mục Nguồn cung để xem tin đã có.';
@@ -300,7 +303,7 @@
     if (question.length < 10) { setStatus('Hãy nhập câu hỏi cụ thể hơn.', 'warning'); return; }
     /* Bản Pages không có Flask và cũng không có kho tin rao để chấm điểm: `/advisor/chat` ở đó
        chỉ trả 404. Nói hết TRƯỚC khi khoá trang — khoá rồi thì không ai mở khoá ra. */
-    if (demo()) {
+    if (demo() && !bridged()) {
       appendChat('user', question);
       appendChat('assistant', window.AIWait ? window.AIWait.demoText()
         : 'Trang web này chỉ hiển thị giao diện; việc phân tích chạy trong ứng dụng.');

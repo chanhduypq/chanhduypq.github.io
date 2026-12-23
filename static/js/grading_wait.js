@@ -95,6 +95,12 @@
               /* `d.url` do server trả: nếu mang scheme lạ thì bỏ, ở lại trang lịch sử
                  của chính bài vừa chấm thay vì nhảy tới nơi dữ liệu chọn. */
               var destination = guardHref(d.url) || ('/history/detail/' + sid);
+              /* Trang Pages (cầu nối ứng dụng, 23-12): không có đường /history/... để chuyển tới —
+                 mở kết quả TẠI CHỖ qua cầu nối, địa chỉ trang giữ nguyên. */
+              if (window.AppBridge && window.AppBridge.on() && window.AJAX && window.AJAX.load) {
+                window.AJAX.load(destination, {history: 'none'});
+                return;
+              }
               window.location.href = destination;
             }, 500);
             return;

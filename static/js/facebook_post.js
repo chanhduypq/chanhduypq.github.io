@@ -41,7 +41,9 @@
   /* Bản demo (GitHub Pages) không có máy chủ: bài đăng nháp là dữ liệu riêng của
      người dùng nên không xuất lên mạng. Lệnh đọc trả danh sách rỗng để giữ nguyên
      form và các tab, lệnh ghi nói rõ không lưu được. */
-  function demo() { return !!window.DEMO_TRACKING_URL; }
+  /* Có cầu nối ứng dụng (static/js/app_bridge.js, 23-12) thì Pages chạy ĐÚNG route của máy — tạo,
+     lưu, mở, xoá nháp như ứng dụng (mỗi tài khoản web chỉ thấy nháp của mình). */
+  function demo() { return !!window.DEMO_TRACKING_URL && !(window.AppBridge && window.AppBridge.on()); }
   function demoEmpty() {
     return {ok: true, demo_empty: true, drafts: [], draft: null};
   }

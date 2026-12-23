@@ -58,7 +58,11 @@
   
   <script src="/static/js/ai_stream.js"></script>
   
+  
+  <script src="/static/js/figure_rules.js"></script>
   <script src="/static/js/demo_ai.js"></script>
+  
+  <script src="/static/js/app_bridge.js"></script>
   <script src="/static/js/remember_choice.js"></script>
 <script src="/static/js/personal_study.js"></script>
 <script src="/static/js/personal_hub.js"></script><link rel="stylesheet" href="/static/css/learning.css">
@@ -835,7 +839,7 @@
           </p>
           
         </div>
-        <form method="get" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="DDyxpgBI8VtFCFXsg33VDA">
+        <form method="get" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="2zm2bv8gml4RBLIMxxP15g">
           
           
           <div class="ps-box ps-box-quick">
@@ -875,7 +879,7 @@
         </form>
         
         <form method="get" action="/hoc-tap-ca-nhan.html" class="mt-1"
-              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="nf25AvbrTZPI-P8twCeE1A">
+              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="3MJyqovcjV75MrKQ9wJjJQ">
           
           <input type="hidden" name="action" value="cuoc_moi">
           <button class="btn btn-sm ps-new-chat" type="submit" id="ps-new-chat"
@@ -887,7 +891,7 @@
 
     
     <div class="tab-pane fade" id="ps-practice" role="tabpanel" aria-labelledby="ps-tab-practice">
-      <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-ex-form" class="row g-2 align-items-end" autocomplete="off"><input type="hidden" name="_submit_ticket" value="wihsr5iBg2bwuZDw5d8L2Q">
+      <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-ex-form" class="row g-2 align-items-end" autocomplete="off"><input type="hidden" name="_submit_ticket" value="x1jGI_5lgU_8DjucGH9J0w">
         
         <div class="col-12 col-md-6">
           <label class="form-label small mb-1" for="ps-ex-topic">Chủ đề / bài học</label>
@@ -924,10 +928,11 @@
     
     <div class="tab-pane fade" id="ps-draw" role="tabpanel" aria-labelledby="ps-tab-draw">
       <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-draw-form" autocomplete="off"
-            data-draw-url="/hoc-tap-ca-nhan/ve-hinh"><input type="hidden" name="_submit_ticket" value="7MZm5dbIjNucAtkehz5_4A">
+            data-draw-url="/hoc-tap-ca-nhan/ve-hinh"><input type="hidden" name="_submit_ticket" value="Ehw0d6SwkkLJkwhLKqn_aQ">
         
         <label class="form-label small mb-1" for="ps-draw-text">Em muốn vẽ hình gì?</label>
-        <textarea class="form-control form-control-sm" id="ps-draw-text" rows="3"
+        <textarea class="form-control form-control-sm essay-box" id="ps-draw-text" rows="3"
+                  data-editor-key="ps-draw" data-ck-toolbar="none"
                   placeholder="Ví dụ: Tam giác ABC vuông tại A, AB = 3 cm, AC = 4 cm, đường cao AH."></textarea>
         <div class="ps-hub-chips my-2">
           <button class="btn btn-outline-secondary btn-sm" type="button" data-draw-sample>Tam giác ABC vuông tại A, AB = 3 cm, AC = 4 cm, đường cao AH</button>
@@ -940,7 +945,7 @@
         </div>
         <div class="d-flex flex-wrap gap-2 align-items-center">
           <button class="btn btn-primary btn-sm" type="submit" id="ps-draw-go">Vẽ hình</button>
-          <span class="small text-muted">Đồ thị có công thức "y = …" ra ngay; hình hình học do Giáo viên AI dựng (khoảng 20–60 giây). Hình hiện ngay bên dưới.</span>
+          <span class="small text-muted">Đồ thị có công thức "y = …" ra ngay; hình hình học do Giáo viên AI dựng (khoảng 20–60 giây). Hình hiện ngay bên dưới. Có thể dán (Ctrl+V) ảnh chụp đề hoặc công thức copy từ trang web vào ô.</span>
         </div>
       </form>
       <p class="ps-hub-status" id="ps-draw-status" role="status" hidden></p>
@@ -1129,7 +1134,7 @@
        data-remember-endpoint="">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="WgL5PWhXH_eh0XBd97J0fQ">
+        <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="imgu3tsa6kuelKHTc0YsRg">
           
           <input type="hidden" name="action" value="khoi_dong_lai">
           <div class="modal-header">

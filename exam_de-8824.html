@@ -58,7 +58,11 @@
   
   <script src="/static/js/ai_stream.js"></script>
   
+  
+  <script src="/static/js/figure_rules.js"></script>
   <script src="/static/js/demo_ai.js"></script>
+  
+  <script src="/static/js/app_bridge.js"></script>
   <script src="/static/js/remember_choice.js"></script>
 <script src="/static/js/personal_study.js"></script>
 <script src="/static/js/personal_hub.js"></script><link rel="stylesheet" href="/static/css/learning.css">
@@ -1428,6 +1432,8 @@
   function block(event) {
     var form = event.target;
     if (!form || form.id !== 'exam-form') return;
+    /* Co cau noi ung dung (static/js/app_bridge.js, 23-12): de thi mo that tren may, nop that. */
+    if (window.AppBridge && window.AppBridge.on()) return;
     event.preventDefault();
     event.stopPropagation();
     var note = document.getElementById('demo-exam-note');

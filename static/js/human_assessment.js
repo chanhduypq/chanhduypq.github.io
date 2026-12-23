@@ -38,8 +38,13 @@
 
   function root() { return byId('ha-root'); }
 
+  /* Cầu nối ứng dụng (static/js/app_bridge.js, 23-12): trang Pages chạy route THẬT trên máy —
+     phân tích AI, Robot huấn luyện, lưu báo cáo của chính tài khoản web. */
+  function bridged() { return !!(window.AppBridge && window.AppBridge.on()); }
+
   function isDemo() {
     var host = root();
+    if (bridged()) return false;
     if (host && host.getAttribute && host.getAttribute('data-demo') === '1') return true;
     return !!(window.AIWait && window.AIWait.demoText && window.AIWait.demoText());
   }
@@ -1047,6 +1052,11 @@
 
   syncSourcePanels(byId('ha-form'));
   refreshGate();
+  if (bridged()) {
+    // Lời "bản xem thử, chỉ có trong ứng dụng" không còn đúng khi trang chạy route thật qua cầu nối.
+    var demoNote = byId('ha-demo-note');
+    if (demoNote) demoNote.hidden = true;
+  }
   loadHistory();
 
   /* Cho bộ thử nghiệm: chấm bảng hỏi phía trình duyệt cùng công thức với máy chủ. */

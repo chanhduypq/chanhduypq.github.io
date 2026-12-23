@@ -57,8 +57,13 @@
     return r.json().then(function (d) { return {status: r.status, data: d}; },
       function () { return {status: r.status, data: {ok: false, message: 'Máy chủ trả lời không đọc được (mã ' + r.status + ').'}}; });
   }
+  /* Robot gợi ý nội dung là phần DUY NHẤT của Livestream chạy được từ trang web (cầu nối ứng dụng,
+     static/js/app_bridge.js, 23-12): việc phát dùng máy, bộ mã hoá và kênh phát của chủ máy. */
+  function bridged(url) {
+    return !!(window.AppBridge && window.AppBridge.on() && window.AppBridge.allowed('POST', url));
+  }
   function post(url, body) {
-    if (demo()) return Promise.resolve(demoRefused());
+    if (demo() && !bridged(url)) return Promise.resolve(demoRefused());
     var multipart = window.FormData && body instanceof window.FormData;
     var headers = {'X-Requested-With': 'fetch', 'X-CSRF-Token': token()};
     if (!multipart) headers['Content-Type'] = 'application/json';
@@ -963,7 +968,7 @@
     }
   }
   function runSuggest() {
-    if (demo()) { setStatus(DEMO_MESSAGE, 'info'); return Promise.resolve(); }
+    if (demo() && !bridged('/livestream/robot/suggest')) { setStatus(DEMO_MESSAGE, 'info'); return Promise.resolve(); }
     var topic = ((doc.getElementById('live-robot-topic') || {}).value || '').trim();
     if (topic.length < 3) { setStatus('Hãy nhập chủ đề buổi phát để Robot gợi ý.', 'warning'); return Promise.resolve(); }
     var platforms = Array.prototype.map.call(doc.querySelectorAll('.live-robot-platform:checked'),

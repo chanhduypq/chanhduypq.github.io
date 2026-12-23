@@ -189,7 +189,15 @@
      "dinh"
     ]
    ]
-  }
+  },
+  "draw_messages": {
+   "trong": "Em ghi đề hình cần vẽ trước nhé.",
+   "bieu_do": "Bộ vẽ chưa dựng biểu đồ (cột, tròn, đoạn thẳng). Em nhờ Giáo viên ở tab “Hỏi đáp Toán” lập bảng số liệu và mô tả biểu đồ nhé.",
+   "do_thi_khong_doc_duoc": "Chưa đọc được công thức hàm số. Em ghi dạng y = 2x − 1, y = x^2 − 4x + 3 hoặc y = x^3 − 3x (nhiều hàm cách nhau dấu chấm phẩy).",
+   "ai_tat": "Giáo viên AI chưa sẵn sàng để dựng hình (máy chủ AI đang tắt hoặc bận). Em thử lại sau ít phút nhé.",
+   "canh_hong": "Giáo viên chưa dựng được hình đúng đề bài này. Em ghi rõ hơn: tên các điểm, độ dài, góc vuông, song song… rồi bấm vẽ lại nhé."
+  },
+  "point_token": "(?<![A-Za-z\\u00C0-\\u1EFF])([A-Z]{1,5})(?:'+)?(?![a-z\\u00C0-\\u1EFF])"
  },
  "step_ask": {
   "giai_thich": "Giải thích kỹ hơn bước này: {b}",

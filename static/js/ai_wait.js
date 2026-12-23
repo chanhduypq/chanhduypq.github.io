@@ -70,6 +70,9 @@
      mở lại trang, không thì mọi thứ y hệt như trong ứng dụng. Đọc trễ vì tệp này được nạp
      TRƯỚC đoạn châm chữ, nếu lấy ngay lúc chạy thì luôn thấy rỗng. */
   function demoMessage() {
+    /* Trang đã có cầu nối ứng dụng (static/js/app_bridge.js, đợt 2 ngày 23-12): việc chạy thật trên
+       máy qua đường hầm, nên lớp phủ chờ như trong ứng dụng chứ không đọc câu "chưa nối AI". */
+    if (global.AppBridge && global.AppBridge.pageBridged && global.AppBridge.pageBridged()) return '';
     return String(global.DEMO_AI_MESSAGE || '').trim();
   }
   var UNLOCK_MS = 1500;   // trang không bị khoá chờ mãi trên bản demo

@@ -13,7 +13,8 @@
   var busy = false;
 
   function $(id) { return doc.getElementById(id); }
-  function demo() { return !!window.DEMO_TRACKING_URL; }
+  // Cầu nối ứng dụng (static/js/app_bridge.js, 23-12): cả năm công cụ chạy trên máy như ứng dụng.
+  function demo() { return !!window.DEMO_TRACKING_URL && !(window.AppBridge && window.AppBridge.on()); }
   function token() { var n = $('real-estate-csrf'); return n ? n.value : ''; }
 
   function vnd(v) {

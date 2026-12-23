@@ -363,8 +363,18 @@
   /* Bọc các cụm toán trong một dòng dán thành $...$, chữ thường giữ nguyên. Trả về "" khi
      không có gì là toán (mặc định dán tiếp) hoặc khi nhiều dòng — dán nhiều dòng mà gộp về một
      đoạn thì mất ngắt đoạn, thà để CKEditor xử lý như trước. */
+  /* Mảnh dán từ trang dùng MathJax/Word/ChatGPT viết công thức bằng `\(...\)` hay `\[...\]`
+     (đo 23-12: đề hình chữ nhật dán vào ô Vẽ hình còn nguyên "\(ABCD\)"). Quy hết về `$...$` —
+     khuôn duy nhất mà ô soạn thảo, bóng nói và máy chủ cùng hiểu. */
+  function texDelims(text) {
+    return String(text == null ? "" : text)
+      .replace(/\\\(([\s\S]*?)\\\)/g, function (m, x) { return "$" + x.replace(/\s+/g, " ").trim() + "$"; })
+      .replace(/\\\[([\s\S]*?)\\\]/g, function (m, x) { return "$" + x.replace(/\s+/g, " ").trim() + "$"; })
+      .replace(/\$\$([^$]+)\$\$/g, function (m, x) { return "$" + x.replace(/\s+/g, " ").trim() + "$"; });
+  }
+
   function mathify(text) {
-    var src = String(text == null ? "" : text).replace(/\r/g, "").trim();
+    var src = texDelims(text).replace(/\r/g, "").trim();
     if (!src || /\n/.test(src)) return "";
     if (/\$[^$\n]+\$/.test(src)) return src;                  // clipboard đã mang $...$ sẵn
     var words = src.split(/\s+/), kind = [], i, j, w;
@@ -527,7 +537,8 @@
     return out.replace(/\s+/g, " ").trim();
   }
 
-  function attachMathPaste(editor) {
+  function attachMathPaste(editor, opts) {
+    opts = opts || {};
     var root = null;
     try { root = editor.editing.view.getDomRoot(); } catch (e) { return; }
     if (!root || root.__mathPasteBound) return;
@@ -537,8 +548,21 @@
        clipboardInput — plugin đó còn lo ảnh kéo-thả mà trang này không đụng tới. */
     root.addEventListener("paste", function (event) {
       if (editor.isReadOnly || !event.clipboardData) return;
-      if (takePastedImage(event)) return;      // ảnh dán vào = một lượt đính kèm, không phải chữ
+      if ((opts.image || takePastedImage)(event)) return;   // ảnh dán vào = một lượt đính kèm
       var html = event.clipboardData.getData("text/html");
+      var plainRaw = event.clipboardData.getData("text/plain") || "";
+      /* `\(...\)` nhiều dòng (đề chép từ trang MathJax): `mathify` bỏ qua chuỗi nhiều dòng nên
+         CKEditor sẽ dán nguyên ký hiệu — đi đường từng dòng như ô Vẽ hình. */
+      if (opts.lines || (/\\[(\[]/.test(plainRaw) && /\n/.test(plainRaw.trim()))) {
+        /* Ô "Vẽ hình": chép NHIỀU dòng (lời giải copy từ bóng nói) vẫn phải ra công thức từng
+           dòng — `mathify` một mình bỏ qua chuỗi nhiều dòng. */
+        var whole = texFromHtml(html) || event.clipboardData.getData("text/plain") || flatHtml(html);
+        if (!String(whole || "").trim()) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        insertMathLines(editor, whole);
+        return;
+      }
       /* Mã LaTeX gốc (nếu mảnh dán đến từ trang web có KaTeX/MathJax) thắng mọi đường khác; không
          có thì mới tới chữ thường: plain text, hoặc HTML làm phẳng — Word dán công thức thường
          trống plain nên phải đọc html. */
@@ -574,6 +598,273 @@
       el.value = val.slice(0, from) + clean + val.slice(to);
       try { el.setSelectionRange(from + clean.length, from + clean.length); } catch (e) { /* input number */ }
       el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+
+  /* ===== Ctrl+V ở ô "Vẽ hình" (yêu cầu 23-12): cùng logic với ô "Hỏi đáp toán" =====
+     Ba thứ học sinh hay dán, đi đúng ba đường của ô hỏi đáp:
+     (1) ẢNH chụp đề (Zalo, Print Screen) → cùng lối đọc tệp `/dinh-kem` (hoặc cầu nối Pages
+         `DemoAI.attach`) mà nút "Đính kèm tập tin" dùng; chữ đọc được chép thẳng vào ô;
+     (2) công thức copy từ trang web (KaTeX/MathJax/MathML) → `texFromHtml`, không ra chữ vụn;
+     (3) chữ thường mang ký hiệu (x², √, ⁴) → giữ, chỉ quy về cách viết bộ vẽ đọc được.
+     Khác ô hỏi đáp ở đúng một chỗ: ô này là textarea THƯỜNG và đề đi vào bộ dựng hình
+     (`figure_rules`/`figure_fn`) chứ không lên màn hình KaTeX, nên `$...$` được đổi về chữ toán
+     viết tay ("y = x^2 - 4x + 3", "(2x+1)/(x-3)") thay vì để nguyên mã LaTeX. */
+  var DRAW_IMG_READING = "Đang đọc chữ trong ảnh vừa dán...";
+  var DRAW_IMG_DONE = "Đã chép đề từ ảnh vào ô. Em xem lại rồi bấm \"Vẽ hình\" nhé.";
+  var DRAW_IMG_BAD = "Không đọc được chữ trong ảnh này. Em gõ đề vào ô nhé.";
+  var DRAW_IMG_OFF = "Trang này chưa đọc được ảnh dán vào. Em gõ đề vào ô nhé.";
+  var DRAW_IMG_WAIT = "Ảnh trước còn đang đọc, em chờ giây lát nhé.";
+
+  /* Lệnh LaTeX → ký tự: lật ngược bảng SYM (một nguồn luật cho cả hai chiều) rồi thêm các
+     tên dài hay gặp. Lệnh không có trong bảng thì bỏ tên lệnh, giữ phần chữ. */
+  var TEX_CHAR = (function () {
+    var map = { leq: "≤", geq: "≥", neq: "≠", cdot: "·", circ: "°", degree: "°", ne: "≠",
+                le: "≤", ge: "≥", lt: "<", gt: ">", quad: " ", qquad: " ", varnothing: "∅",
+                emptyset: "∅", hat: "", bar: "", vec: "" };
+    Object.keys(SYM).forEach(function (ch) {
+      var m = /^\\([A-Za-z]+)$/.exec(SYM[ch]);
+      if (m && m[1] !== "sqrt" && !map.hasOwnProperty(m[1])) map[m[1]] = ch;
+    });
+    return map;
+  })();
+
+  function texGroup(x) {
+    var t = String(x || "").trim();
+    return /^[A-Za-z0-9.,]+$/.test(t) || t.length <= 1 ? t : "(" + t + ")";
+  }
+
+  /** Một cụm LaTeX → chữ toán viết tay. Đi từ cặp ngoặc TRONG CÙNG ra ngoài cho tới khi đứng. */
+  function texPlain(tex) {
+    var s = String(tex || "").replace(/\\\{/g, "\u0002").replace(/\\\}/g, "\u0003");
+    s = s.replace(/\\(?:left|right|displaystyle|limits)\b/g, "").replace(/\\[,;:!]/g, " ")
+      .replace(/\\\\/g, "; ").replace(/&/g, " ").replace(/\^\s*\{\s*\\circ\s*\}/g, "°")
+      .replace(/\^\s*\\circ\b/g, "°");
+    for (var k = 0, prev = ""; k < 12 && prev !== s; k++) {
+      prev = s;
+      s = s.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, function (m, a, b) {
+          return texGroup(a) + "/" + texGroup(b);
+        })
+        .replace(/\\sqrt\s*\[([^\]]*)\]\s*\{([^{}]*)\}/g, function (m, n, x) {
+          return (String(n).trim() === "3" ? "∛" : "√[" + String(n).trim() + "]") + texGroup(x);
+        })
+        .replace(/\\sqrt\s*\{([^{}]*)\}/g, function (m, x) { return "√" + texGroup(x); })
+        .replace(/\\(?:overrightarrow|vec)\s*\{([^{}]*)\}/g, "vectơ $1")
+        .replace(/\\(?:widehat|angle)\s*\{([^{}]*)\}/g, "góc $1")
+        .replace(/\\(?:text|mathrm|mathbf|mathit|operatorname|overline|bar|hat|textbf)\s*\{([^{}]*)\}/g, "$1")
+        .replace(/\^\s*\{([^{}]*)\}/g, function (m, x) { return "^" + texGroup(x); })
+        .replace(/_\s*\{([^{}]*)\}/g, function (m, x) { return "_" + texGroup(x); });
+    }
+    s = s.replace(/\\([A-Za-z]+)\s?/g, function (m, cmd) {
+      return TEX_CHAR.hasOwnProperty(cmd) ? TEX_CHAR[cmd] + (/^[a-z]/.test(TEX_CHAR[cmd]) ? " " : "") : "";
+    });
+    s = s.replace(/[{}]/g, "").replace(/\u0002/g, "{").replace(/\u0003/g, "}");
+    /* `texify` đệm một khoảng sau mỗi ký hiệu nó dịch ("x− 3" → "x- 3"): dấu đứng sát chữ bên
+       trái thì cũng phải sát chữ bên phải, còn "x^2 - 4x" có khoảng hai bên thì giữ nguyên. */
+    return s.replace(/\s+([\^_])/g, "$1").replace(/(\S)([-+=])\s+/g, "$1$2")
+      .replace(/\s+/g, " ").trim();
+  }
+
+  /** Chữ dán cho ô "Vẽ hình": `$...$` → chữ toán, chỉ số trên/dưới Unicode → ^n/_n. */
+  function drawPlain(text) {
+    var s = texDelims(text).replace(/\r/g, "");
+    s = s.replace(/\$\$([^$]+)\$\$|\$([^$\n]+)\$/g, function (m, a, b) { return texPlain(a || b); });
+    var out = "", i = 0, ch;
+    while (i < s.length) {
+      ch = s.charAt(i);
+      var table = SUPER[ch] ? SUPER : (SUB[ch] ? SUB : null);
+      /* ² và ³ để nguyên: `figure_fn` đọc thẳng được, và học sinh đọc lại ô cũng dễ hơn. */
+      if (table && ch !== "²" && ch !== "³") {
+        var run = "";
+        while (i < s.length && table[s.charAt(i)]) { run += table[s.charAt(i)]; i++; }
+        out += (table === SUPER ? "^" : "_") + (run.length > 1 ? "(" + run + ")" : run);
+        continue;
+      }
+      out += ch;
+      i++;
+    }
+    return out.replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").trim();
+  }
+
+  function drawPasteStatus(text, isError) {
+    var node = byId("ps-draw-status");
+    if (!node) return;
+    node.textContent = text || "";
+    if (node.classList) node.classList.toggle("is-error", !!isError);
+    node.hidden = !text;
+  }
+
+  function drawInsert(el, text, from, to) {
+    var val = String(el.value || "");
+    if (from == null) from = val.length;
+    if (to == null) to = from;
+    var add = String(text || "");
+    el.value = val.slice(0, from) + add + val.slice(to);
+    try { el.setSelectionRange(from + add.length, from + add.length); } catch (e) { /* ô ẩn */ }
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  var drawReading = false;
+  var drawEditor = null;      // CKEditor của ô "Vẽ hình" (khi essay_editor.js dựng được)
+
+  /** Chữ đọc từ tệp → một đề liền mạch (vẫn là chữ thô, chưa đổi ký hiệu). */
+  function fileLines(raw) {
+    var s = String(raw || "").replace(/\r/g, "");
+    if (s.indexOf("=== ") === 0) {
+      var body = s.indexOf("\n\n");
+      s = body >= 0 ? s.slice(body + 2) : "";
+    }
+    s = s.replace(/\n?=== HẾT NỘI DUNG FILE ===\s*$/, "").replace(/^Trang \d+$/gm, "");
+    return s.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean).join(" ");
+  }
+
+  /**
+   * Chèn chữ (có thể nhiều dòng) vào CKEditor, mỗi dòng đi qua `mathify` như ô Hỏi đáp: cụm toán
+   * thành công thức đã vẽ, chữ thường giữ nguyên; giữa hai dòng là ngắt dòng mềm.
+   */
+  function insertMathLines(editor, text) {
+    var lines = texDelims(text).replace(/\r/g, "").split("\n")
+      .map(function (l) { return l.trim(); }).filter(Boolean);
+    if (!lines.length) return;
+    editor.model.change(function (w) {
+      lines.forEach(function (line, i) {
+        if (i) {
+          if (editor.commands && editor.commands.get && editor.commands.get("shiftEnter")) {
+            editor.execute("shiftEnter");
+          } else {
+            editor.model.insertContent(w.createText(" "));
+          }
+        }
+        var wrapped = /\$[^$]+\$/.test(line) ? line : (mathify(line) || line);
+        if (!(window.essayInsertMath && window.essayInsertMath(editor, wrapped))) {
+          editor.model.insertContent(w.createText(wrapped));
+        }
+      });
+    });
+  }
+
+  /** Ảnh dán vào ô "Vẽ hình": đọc chữ qua đúng lối đính kèm của ô hỏi đáp rồi đưa cho `sink`
+      (`lock(on)`, `insert(text)`, `hint()`) — một mạch cho cả CKEditor lẫn textarea dự phòng. */
+  function drawReadImage(file, sink) {
+    if (drawReading) { drawPasteStatus(DRAW_IMG_WAIT, false); return; }
+    if (!attachReady()) { drawPasteStatus(DRAW_IMG_OFF, true); return; }
+    drawReading = true;
+    sink.lock(true);
+    drawPasteStatus(DRAW_IMG_READING, false);
+    function done(text, message) {
+      drawReading = false;
+      sink.lock(false);
+      var clean = fileLines(text);
+      if (!clean) { drawPasteStatus(message || DRAW_IMG_BAD, true); return; }
+      sink.insert(clean);
+      drawPasteStatus(DRAW_IMG_DONE, false);
+    }
+    var hint = "Vẽ hình. " + sink.hint();
+    if (attachViaBridge()) {
+      window.DemoAI.attach(file, hint, function (data) {
+        data = data || {};
+        done(data.ok ? (data.block || data.text) : "", data.detail || data.message || data.error);
+      }, function () { done("", DRAW_IMG_BAD); });
+      return;
+    }
+    var form = new FormData();
+    form.append("csrf_token", csrf());
+    form.append("file", file);
+    form.append("text", hint);
+    fetch(urls.attach, {
+      method: "POST", body: form, credentials: "same-origin",
+      headers: { "X-CSRF-Token": csrf() }
+    }).then(function (resp) {
+      return resp.json().catch(function () { return {}; });
+    }).then(function (data) {
+      data = data || {};
+      done(data.ok ? data.text : "", data.message || data.error);
+    }).catch(function () { done("", DRAW_IMG_BAD); });
+  }
+
+  /** Sink cho CKEditor ô "Vẽ hình": khoá bằng chế độ chỉ đọc có khoá riêng (không gỡ khoá của
+      người khác), chèn qua `insertMathLines` nên chữ từ ảnh cũng hiện công thức. */
+  function editorSink(editor) {
+    return {
+      lock: function (on) {
+        try {
+          if (on) editor.enableReadOnlyMode("ps-draw-ocr");
+          else editor.disableReadOnlyMode("ps-draw-ocr");
+        } catch (e) { /* bản CKEditor cũ */ }
+      },
+      insert: function (text) {
+        insertMathLines(editor, text);
+        try { editor.editing.view.focus(); } catch (e) { /* view chưa dựng */ }
+      },
+      hint: function () { return window.essayText ? window.essayText(byId("ps-draw-text")) : ""; }
+    };
+  }
+
+  function drawEditorImage(editor) {
+    return function (event) {
+      var file = pasteImage(event);
+      if (!file) return false;
+      event.preventDefault();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      drawReadImage(file, editorSink(editor));
+      return true;
+    };
+  }
+
+  /* personal_hub.js (nút Vẽ hình, chip mẫu, thư viện hình) đọc/ghi ô qua đây: có CKEditor thì
+     đề nằm trong editor dưới dạng `$...$`, còn bộ vẽ cần chữ toán viết tay. */
+  window.PSDraw = {
+    text: function () {
+      var area = byId("ps-draw-text");
+      if (!area) return "";
+      var raw = drawEditor && window.essayText ? window.essayText(area) : String(area.value || "");
+      return drawPlain(raw).replace(/\s+/g, " ").trim();
+    },
+    write: function (text) {
+      var area = byId("ps-draw-text");
+      if (!area) return;
+      if (!drawEditor) { area.value = String(text || ""); area.focus(); return; }
+      try {
+        drawEditor.setData("");
+        insertMathLines(drawEditor, text);
+        drawEditor.editing.view.focus();
+      } catch (e) { if (window.essayWrite) window.essayWrite(area, text); }
+    }
+  };
+
+  function attachDrawPaste(el) {
+    if (!el || el.__drawPasteBound) return;
+    el.__drawPasteBound = 1;
+    el.addEventListener("paste", function (event) {
+      if (!event.clipboardData || el.disabled) return;
+      var from = el.selectionStart == null ? String(el.value || "").length : el.selectionStart;
+      var to = el.selectionEnd == null ? from : el.selectionEnd;
+      var file = pasteImage(event);
+      if (file) {
+        event.preventDefault();
+        drawReadImage(file, {
+          lock: function (on) { el.readOnly = on; },
+          hint: function () { return String(el.value || ""); },
+          insert: function (text) {
+            var val = String(el.value || "");
+            /* Đề chép vào không dính liền vào chữ đang gõ. */
+            var lead = from > 0 && !/\s$/.test(val.slice(0, from)) ? " " : "";
+            drawInsert(el, lead + drawPlain(text), from, to);
+            try { el.focus(); } catch (e) { /* trình duyệt cũ */ }
+          }
+        });
+        return;
+      }
+      if (el.readOnly) return;
+      var html = event.clipboardData.getData("text/html");
+      var plain = event.clipboardData.getData("text/plain") || "";
+      var tex = texFromHtml(html);
+      var raw = tex || plain || flatHtml(html);
+      var clean = drawPlain(raw);
+      /* Chữ thường không đổi gì thì để trình duyệt dán: giữ nguyên Ctrl+Z của textarea. */
+      if (!clean || (!tex && clean === plain.replace(/\r/g, "").trim() && plain)) return;
+      event.preventDefault();
+      drawInsert(el, clean, from, to);
     });
   }
 
@@ -969,8 +1260,12 @@
          (`DemoAI.figureFromAnswer`, cùng số đo đọc từ `figure_law`). Chỉ cắt khối
          `hinh` rồi bỏ thì học sinh trên Pages không bao giờ thấy hình vẽ. Ảnh gắn SAU
          khi chữ đã chốt nên không đụng lượt quét KaTeX, bóng nói không giật thêm nhịp. */
+      /* Cùng thuật toán với tab "Vẽ hình" (yêu cầu 23-12): học sinh xin vẽ thì đề đi qua bộ dựng
+         tất định trước (`want`), y như `figure_from_answer(..., want=wants_figure(question))`. */
+      var want = Boolean(window.DemoAI.wantsFigure && window.DemoAI.wantsFigure(question)) ||
+        intent === (window.DemoAI.drawAction ? window.DemoAI.drawAction() : "ve_hinh");
       var drawn = window.DemoAI.figureFromAnswer
-        ? window.DemoAI.figureFromAnswer(full, question)
+        ? window.DemoAI.figureFromAnswer(full, question, want)
         : {clean: stripFigureFence(full), src: ""};
       var clean = drawn.clean;
       if (target.textContent !== clean) {
@@ -978,6 +1273,13 @@
         mathIn(target);
       }
       mountFigure(target, drawn.src);
+      /* `personal_chat.ensure_figure`: xin vẽ mà lời đáp chưa ra hình -> nhờ bộ AI của tab Vẽ hình
+         trên máy (qua cầu nối). Ảnh gắn khi về tới, chữ đã chốt không đổi. */
+      if (want && !drawn.src && window.DemoAI.draw && clean !== "") {
+        window.DemoAI.draw(question, null, function (res) {
+          if (res && res.ok && res.figure) mountFigure(target, res.figure);
+        });
+      }
       recordTurn("bot", clean);
       /* Chữ thật vừa dứt điểm: bóng nói chờ trở thành nội dung nghe được, nên phải cập nhật cả bản
          chữ (`_psText`) lẫn nút 🔊 — KaTeX đã thay text node nên đọc từ màn hình không còn đúng. */
@@ -2467,6 +2769,7 @@
        `hidden.bs.modal` — bản chưa tải Bootstrap thì sự kiện đó không bao giờ nổ). */
     var listenBtn = byId("ps-listen-start");
     if (listenBtn) listenBtn.addEventListener("click", startListen);
+    attachDrawPaste(byId("ps-draw-text"));
     var area = byId("ps-chat-text");
     if (area) {
       attachPlainPaste(area);
@@ -2481,6 +2784,11 @@
        phụ thuộc editor — nên chờ sự kiện này chứ không đoán. */
     document.addEventListener("essay-editor", function (event) {
       var d = event && event.detail;
+      if (d && d.key === "ps-draw") {
+        drawEditor = d.editor || null;
+        if (drawEditor) attachMathPaste(drawEditor, { lines: true, image: drawEditorImage(drawEditor) });
+        return;
+      }
       if (!d || d.key !== "ps-chat") return;
       chatEditor = d.editor || null;
       if (chatEditor) attachMathPaste(chatEditor);
