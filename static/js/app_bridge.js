@@ -29,9 +29,23 @@
     ["GET", "/exam/\\d{1,9}"],
     ["POST", "/exam/\\d{1,9}/submit"],
     ["GET", "/grading_status/\\d{1,12}"],
-    ["POST", "/grading_retry"],
     ["GET", "/history/detail/\\d{1,12}"],
     ["GET", "/history"],
+    ["GET", "/luyen-cau/\\d{1,12}"],
+    ["POST", "/luyen-cau/\\d{1,12}"],
+    ["GET", "/today"],
+    ["POST", "/today"],
+    ["GET", "/today/on"],
+    ["POST", "/today/on"],
+    ["GET", "/capability"],
+    ["GET", "/weekly_report"],
+    ["GET", "/luyen-mach"],
+    ["POST", "/luyen-mach"],
+    ["GET", "/tiep-can-khach-hang/?"],
+    ["POST", "/tiep-can-khach-hang/?"],
+    ["POST", "/tiep-can-khach-hang/hanh-dong"],
+    ["GET", "/tiep-can-khach-hang/soan/\\d{1,9}"],
+    ["POST", "/tiep-can-khach-hang/soan/\\d{1,9}/lien-ket"],
     ["POST", "/luat-su/(?:draft|chat)"],
     ["POST", "/me-va-be/ask"],
     ["POST", "/human-assessment"],
@@ -55,7 +69,7 @@
   function on() { return staticPage() && Boolean(base()); }
 
   /* Trang của một chức năng đã nối cầu (lớp phủ chờ AI thôi đọc câu "chưa nối AI"). */
-  var BRIDGED_PAGES = /^\/(?:document-converter|document_draft|tao-bai-dang-facebook|bat-dong-san|livestream|luat-su|me-va-be|human-assessment|history|exams|exams_lop-\d+|exam_de-\d+)(?:\.html|\/.*)?$/;
+  var BRIDGED_PAGES = /^\/(?:document-converter|document_draft|tao-bai-dang-facebook|bat-dong-san|livestream|luat-su|me-va-be|human-assessment|history|today|capability|weekly_report|exams|tiep-can-khach-hang|exams_lop-\d+|exam_de-\d+)(?:\.html|\/.*)?$/;
   function pageBridged() {
     return on() && Boolean(global.location) && BRIDGED_PAGES.test(String(global.location.pathname || ""));
   }
@@ -157,7 +171,9 @@
   }
 
   /* Trang tĩnh có bản sống trên máy: mở lại ĐÚNG trang đó qua cầu nối (dữ liệu của tài khoản). */
-  var LIVE_PAGES = {"/history": "/history"};
+  var LIVE_PAGES = {"/history": "/history", "/today": "/today", "/capability": "/capability",
+                    "/weekly_report": "/weekly_report",
+                    "/tiep-can-khach-hang": "/tiep-can-khach-hang/"};
 
   function wireExam() {
     if (!on() || !pageBody()) return;

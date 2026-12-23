@@ -1,10 +1,12 @@
 /* ==========================================================================
    ajax.js — các hàm dùng cho THAO TÁC TRONG CÙNG MỘT TRANG
 
-   Mặc định của toàn bộ ứng dụng là HÀNH VI GỐC CỦA TRÌNH DUYỆT: bấm link là tải
-   trang mới, gửi form là chuyển trang. AJAX là OPT-IN — chỉ dùng khi kết quả của
-   thao tác vẫn nằm trong chính trang đang đứng (lọc danh sách, nạp lại khối hiện
-   tại), không phải để điều hướng.
+   Luật 23-12: MỌI lượt nộp biểu mẫu (POST) trong trang đi bằng AJAX — nội dung mới thay vào
+   `#page-body`, không tải lại cả trang (`wireAuto`). Bấm LINK vẫn là hành vi gốc của trình
+   duyệt trừ link khai báo `data-ajax`. Form vẫn nộp kiểu cũ khi: khai `data-ajax="off"`, có
+   `target` riêng, `data-ajax-download`, đi tới trang đăng nhập/tài khoản/cài đặt (đổi cả khung
+   trang), hoặc chức năng tự lo lượt nộp của nó (handler gọi `preventDefault` — `wireAuto`
+   nghe ở `window` nên chạy SAU mọi handler của trang). Phản hồi là tệp tải về thì lưu tệp.
 
    Cách dùng (khai báo ở template, không sửa JS từng trang):
      <form method="post" action="/history" data-ajax>Nộp bộ lọc giữ nguyên trang</form>
@@ -38,6 +40,11 @@
      server — không phải sửa JS từng nơi như các module cũ. */
   var CSRF_HEADER = 'X-CSRF-Token';
   var TIMEOUT_MS = 20000;   // mặc định; data-ajax-timeout ghi đè cho từng form/link
+  /* Form tự chuyển AJAX (không khai `data-ajax`) có thể là lượt nặng: chấm bài, gọi AI, chuyển
+     tệp. Chờ lâu hơn mặc định thay vì báo "hết giờ" khi máy chủ vẫn đang làm. */
+  var AUTO_TIMEOUT_MS = 300000;
+  /* Đích làm đổi cả khung trang (góc đăng nhập, menu theo quyền, cài đặt): nộp kiểu cũ. */
+  var NATIVE_PATH_RE = /^\/(?:login|register|logout|kich-hoat|doi-mat-khau|quen-mat-khau|tai-khoan|so-thich|admin_settings|admin_ui|cai-dat|admin_modules)(?:[\/?#]|$)/;
 
   function supported() {
     return typeof global.fetch === 'function' &&
@@ -111,12 +118,23 @@
     return global.fetch(url, init).then(function (res) {
       if (timer) clearTimeout(timer);
       var ctype = (res.headers && res.headers.get('content-type')) || '';
+      var disp = (res.headers && res.headers.get('content-disposition')) || '';
+      /* Lượt nộp trả về TỆP (xuất Word/PDF, tải bản sao lưu…): lưu tệp, giữ nguyên trang. */
+      if (res.ok && typeof res.blob === 'function' && (/attachment/i.test(disp) ||
+          (verb !== 'GET' && ctype && ctype.indexOf('text/html') < 0 &&
+           ctype.indexOf('application/json') < 0))) {
+        return res.blob().then(function (blob) {
+          saveBlob(blob, fileNameOf(disp));
+          return { ok: false, downloaded: true, status: res.status };
+        });
+      }
       if (ctype.indexOf('application/json') < 0) {
         /* Route chua chuyen sang page_or_json: tra ca trang HTML. Doc luon phan
            than de lay manh `#page-body` (xem extractPageBody) thay vi bat nguoi
            dung tai lai ca trang. Kieu khac (tai file, anh...) thi de trinh duyet
            xu ly nhu cu qua `native`. */
-        var info = { ok: false, native: res.url || url, status: res.status, htmlOnly: true };
+        var info = { ok: false, native: res.url || url, status: res.status, htmlOnly: true,
+                     redirected: !!res.redirected };
         if (ctype.indexOf('text/html') >= 0 && typeof res.text === 'function') {
           return res.text().then(function (text) {
             info.htmlText = text;
@@ -129,6 +147,7 @@
         d = d || {};
         d.status = res.status;
         d.url = d.url || res.url || url;
+        d.redirected = !!res.redirected;
         if (!d.ok && d.redirect) d.native = d.redirect;
         return d;
       });
@@ -138,6 +157,23 @@
         ? 'Hết thời gian chờ. Kiểm tra kết nối rồi thử lại.'
         : 'Không kết nối được server. Hãy thử lại.' };
     });
+  }
+
+  function fileNameOf(disp) {
+    var m = /filename\*=UTF-8''([^;]+)/i.exec(disp || '') || /filename="?([^";]+)"?/i.exec(disp || '');
+    if (!m) return 'tai-ve';
+    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+  }
+
+  function saveBlob(blob, name) {
+    var href = global.URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = href;
+    a.download = name || 'tai-ve';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    global.setTimeout(function () { global.URL.revokeObjectURL(href); }, 30000);
   }
 
   function getJSON(url, params) {
@@ -375,6 +411,10 @@
     return request(opts.params ? withParams(url, opts.params) : url, init, opts.timeout).then(function (d) {
       setBusy(false, target, opts.quiet);
       if (opts.button) opts.button.disabled = false;
+      if (d.downloaded) return null;           /* đã lưu tệp — trang giữ nguyên */
+      /* Lượt nộp bị máy chủ chuyển sang trang khác (nộp bài -> trang kết quả): địa chỉ theo trang
+         mới để F5/chia sẻ link đúng chỗ đang xem. */
+      if (opts.follow && d.redirected && d.url) opts = Object.assign({}, opts, { history: 'replace' });
       if (d.ok && d.html) {
         target.innerHTML = d.html;
         return afterSwap(target, opts, method, d.url);
@@ -385,6 +425,11 @@
           target.innerHTML = page.html;
           runPageScripts(page.doc);
           return afterSwap(target, opts, method, d.url);
+        }
+        if (method !== 'GET') {                /* trang lạ không có khung #page-body */
+          if (d.redirected && d.url) goto(d.url);
+          else message('Máy chủ trả về một trang không hiển thị được ở đây.', target);
+          return null;
         }
       }
       if (d.native) goto(d.native);            /* tai file / HTML khong co khung #page-body */
@@ -632,6 +677,48 @@
     });
   }
 
+  /* Luật 23-12: MỌI form POST còn lại cũng đi AJAX. Nghe ở `window` (pha nổi bọt cuối cùng) nên
+     handler của từng chức năng — kể cả handler gắn trên `document` — đã chạy xong: chức năng nào
+     tự lo lượt nộp (`preventDefault`) thì ở đây bỏ qua. */
+  function autoForm(form, submitter) {
+    if (!form || form.hasAttribute('data-ajax')) return false;     /* `wireSubmit` lo */
+    if ((form.getAttribute('method') || 'GET').toUpperCase() !== 'POST') return false;
+    if (form.hasAttribute('data-ajax-download')) return false;
+    if (form.hasAttribute('target') && form.getAttribute('target') !== '_self') return false;
+    if (submitter && submitter.hasAttribute && submitter.hasAttribute('formtarget')) return false;
+    var action = (submitter && submitter.getAttribute && submitter.getAttribute('formaction')) ||
+      form.getAttribute('action') || global.location.href;
+    if (!sameOrigin(action)) return false;
+    var path = new global.URL(action, global.location.href).pathname;
+    if (NATIVE_PATH_RE.test(path)) return false;
+    return body() !== null;
+  }
+
+  function wireAuto(ev) {
+    var form = ev.target && ev.target.closest ? ev.target.closest('form') : null;
+    if (ev.defaultPrevented || !autoForm(form, ev.submitter)) return;
+    if (form.getAttribute('data-ajax') === 'off') return;
+    if (demoPage() && !(global.AppBridge && global.AppBridge.on && global.AppBridge.on())) return;
+    ev.preventDefault();
+    var action = (ev.submitter && ev.submitter.getAttribute('formaction')) || null;
+    if (ev.submitter && ev.submitter.name) {
+      /* Nút có `name`/`value` (VD: action=xoa) — FormData(form) không tự kèm nút đã bấm. */
+      var hidden = document.createElement('input');
+      hidden.type = 'hidden';
+      hidden.name = ev.submitter.name;
+      hidden.value = ev.submitter.value || '';
+      form.appendChild(hidden);
+      global.setTimeout(function () { if (hidden.parentNode) hidden.parentNode.removeChild(hidden); }, 0);
+    }
+    submitForm(form, {
+      url: action,
+      timeout: timeoutOf(form) || AUTO_TIMEOUT_MS,
+      button: ev.submitter || null,
+      history: 'none',
+      follow: true
+    });
+  }
+
   /* Khối [data-ajax-get] tự nạp nội dung khi trang hiện ra (VD: hộp lời giải).
      Nạp ngầm (quiet) nên không bật lớp phủ khoá trang. */
   function fillSlots(root) {
@@ -656,6 +743,7 @@
     if (!supported()) return false;          /* không có fetch -> mặc hành vi cũ */
     document.addEventListener('click', wireClicks);
     document.addEventListener('submit', wireSubmit);
+    global.addEventListener('submit', wireAuto);
     /* CAPTURE: chạy trước handler của từng module nên một chỗ này phủ 65 form, không file nào
        trong modules/ phải thêm dòng chống bấm đúp. */
     document.addEventListener('submit', guardSubmit, true);

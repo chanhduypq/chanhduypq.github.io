@@ -91,16 +91,16 @@
    "label": "Tiếp cận khách hàng",
    "path": "/tiep-can-khach-hang.html",
    "linked": true,
-   "stage": 1,
-   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+   "stage": 2,
+   "stage_label": "Đã hoàn thiện về giao diện nhưng chưa hoàn thiện về chức năng"
   },
   {
    "key": "investment",
    "label": "Đầu tư tài chính",
    "path": "/dau-tu-tai-chinh.html",
    "linked": true,
-   "stage": 1,
-   "stage_label": "Chưa hoàn thiện cả về giao diện và chức năng"
+   "stage": 2,
+   "stage_label": "Đã hoàn thiện về giao diện nhưng chưa hoàn thiện về chức năng"
   },
   {
    "key": "facebook_post",
