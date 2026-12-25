@@ -322,7 +322,11 @@
   /* Bản demo tĩnh chỉ kèm tệp cho tab "Chủ đề" (`materials.json`, `material/<id>.json`).
      Bốn bảng tra cứu phải quét cả kho nên không có tệp tương ứng: gọi máy chủ thì người mở
      chỉ nhận một lỗi im lặng, vì vậy chặn ngay từ đầu và nói rõ bằng tiếng Việt. */
-  function demoStatic() { return !!window.DEMO_STATIC_DATA; }
+  /* Có cầu nối ứng dụng (trang Pages đã trỏ Worker, static/js/app_bridge.js) thì bốn bảng tra cứu,
+     hồ sơ nhân vật và nhận định AI gọi ĐÚNG route trên máy qua đường hầm — y như localhost. Chỉ khi
+     không có cầu nối mới chặn và nói rõ bằng tiếng Việt. */
+  function bridged() { return !!(window.AppBridge && window.AppBridge.on && window.AppBridge.on()); }
+  function demoStatic() { return !!window.DEMO_STATIC_DATA && !bridged(); }
 
   function val(id) {
     var n = doc.getElementById(id);
@@ -383,7 +387,163 @@
     card.appendChild(body);
     return card;
   }
-  function renderPerson(r) {
+  /* ------------------------------------------------------------ nhận định AI */
+  /* Hai tab người có công / phản quốc: bộ dò chữ chỉ tìm ứng viên, còn AI đọc chính các đoạn
+     trích của kho rồi kết luận + giải thích có dẫn [n]. Thẻ nào chưa có nhận định thì xếp
+     hàng gọi `/person_ai/<key>` LẦN LƯỢT (máy chạy model trên CPU, gọi song song chỉ làm
+     mọi thẻ cùng chậm). Mỗi lượt tìm mới tăng `aiGen` để bỏ hàng đợi của lượt cũ. */
+  var AI_STYLE = {co_cong: 'bg-success', phan_quoc: 'bg-danger',
+                  tranh_luan: 'bg-warning text-dark', khong_ro: 'bg-secondary'};
+  var SIDE_NAME = {merit: 'Những Vị có công với Tổ Quốc', traitor: 'Những người Phản Quốc'};
+  var aiQueue = [];
+  var aiBusy = false;
+  var aiGen = 0;
+
+  function csrfToken() {
+    var n = doc.getElementById('history-csrf');
+    return n ? n.value : '';
+  }
+  function postJson(url, body) {
+    return window.fetch(url, {method: 'POST', credentials: 'same-origin',
+      headers: {'X-Requested-With': 'fetch', 'Content-Type': 'application/json',
+                'Accept': 'application/json', 'X-CSRF-Token': csrfToken()},
+      body: JSON.stringify(body || {})})
+      .then(function (r) { return r.json(); });
+  }
+  /* Lời giải thích: "[2]" thành nút nhỏ cuộn tới đúng trích dẫn bên dưới. */
+  function explanationNode(text, cites, uid) {
+    var p = el('p', 'small mb-2');
+    var have = {};
+    (cites || []).forEach(function (c) { have[c.n] = true; });
+    String(text || '').split(/(\[\d{1,2}\])/).forEach(function (part) {
+      var m = /^\[(\d{1,2})\]$/.exec(part);
+      if (m && have[m[1]]) {
+        var a = el('a', 'history-ai-ref', '[' + m[1] + ']');
+        a.href = '#' + uid + '-c' + m[1];
+        a.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          var target = doc.getElementById(uid + '-c' + m[1]);
+          if (target) {
+            target.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+            target.classList.add('bg-warning-subtle');
+            window.setTimeout(function () { target.classList.remove('bg-warning-subtle'); }, 1600);
+          }
+        });
+        p.appendChild(a);
+      } else if (part) {
+        p.appendChild(doc.createTextNode(part));
+      }
+    });
+    return p;
+  }
+  function renderAI(box, ai, side) {
+    clear(box);
+    box.className = 'history-ai border rounded p-2 mb-2 bg-light';
+    var uid = box.getAttribute('data-uid');
+    var head = el('div', 'd-flex flex-wrap gap-2 align-items-center mb-1');
+    head.appendChild(el('span', 'fw-semibold small', 'AI nhận định:'));
+    head.appendChild(el('span', 'badge ' + (AI_STYLE[ai.verdict] || 'bg-secondary'),
+                        ai.label || ai.verdict));
+    if (typeof ai.confidence === 'number') {
+      head.appendChild(el('span', 'text-muted small',
+                          'độ tin cậy ' + Math.round(ai.confidence * 100) + '%'));
+    }
+    box.appendChild(head);
+    if (ai.identity) box.appendChild(el('p', 'small text-muted mb-1', ai.identity));
+    if (ai.summary) box.appendChild(el('p', 'small fw-semibold mb-1', ai.summary));
+    if (ai.explanation) box.appendChild(explanationNode(ai.explanation, ai.citations, uid));
+    var cites = ai.citations || [];
+    if (cites.length) {
+      box.appendChild(el('div', 'small fw-semibold mb-1', 'Dẫn tư liệu:'));
+      var list = el('ol', 'list-unstyled small mb-1 d-flex flex-column gap-1');
+      cites.forEach(function (c) {
+        var li = el('li', 'border-start ps-2');
+        li.id = uid + '-c' + c.n;
+        var top = el('div', 'd-flex flex-wrap gap-1 align-items-center');
+        top.appendChild(el('span', 'fw-semibold', '[' + c.n + ']'));
+        if (c.material_id) {
+          top.appendChild(materialButton({id: c.material_id, title: c.title}));
+        } else if (c.title) {
+          top.appendChild(el('span', '', c.title));
+        }
+        li.appendChild(top);
+        li.appendChild(el('div', 'text-muted fst-italic', '“' + c.quote + '”'));
+        list.appendChild(li);
+      });
+      box.appendChild(list);
+    }
+    if (side && ai.fits === false) {
+      var card = box.closest('.card');
+      if (card) card.classList.add('opacity-75');
+      box.appendChild(el('div', 'alert alert-warning small py-1 px-2 mb-1',
+        'AI kết luận người này không thuộc nhóm "' + SIDE_NAME[side] + '": tư liệu chỉ có ' +
+        'chữ trùng đứng gần tên. Lần tìm sau người này sẽ không hiện trong tab này nữa.'));
+    }
+    box.appendChild(el('div', 'text-muted', '')).appendChild(el('small', '',
+      'Nhận định do AI tổng hợp từ đoạn trích trên và hiểu biết sử học chung; hãy mở tư ' +
+      'liệu gốc để đối chiếu.'));
+  }
+  function aiPending(box, text, kind) {
+    clear(box);
+    box.className = 'history-ai border rounded p-2 mb-2 small ' +
+      (kind === 'error' ? 'border-danger-subtle text-danger' : 'text-muted');
+    if (kind !== 'error') {
+      var spin = el('span', 'spinner-border spinner-border-sm me-2');
+      spin.setAttribute('role', 'status');
+      box.appendChild(spin);
+    }
+    box.appendChild(doc.createTextNode(text));
+  }
+  function aiRetry(box, job, message) {
+    aiPending(box, message + ' ', 'error');
+    var b = el('button', 'btn btn-link btn-sm p-0 align-baseline', 'Phân tích lại');
+    b.type = 'button';
+    b.addEventListener('click', function () {
+      job.gen = aiGen;
+      aiPending(box, 'Đang chờ AI phân tích…');
+      aiQueue.push(job);
+      aiPump();
+    });
+    box.appendChild(b);
+  }
+  function aiPump() {
+    if (aiBusy) return;
+    var job = aiQueue.shift();
+    while (job && (job.gen !== aiGen || !doc.body.contains(job.box))) job = aiQueue.shift();
+    if (!job) return;
+    aiBusy = true;
+    aiPending(job.box, 'AI đang đọc tư liệu và phân tích…');
+    postJson(BASE + '/person_ai/' + encodeURIComponent(job.key) + '?side=' + job.side, {})
+      .then(function (d) {
+        aiBusy = false;
+        if (d && d.ok && d.ai) renderAI(job.box, d.ai, job.side);
+        else aiRetry(job.box, job, (d && d.message) || 'AI chưa phân tích được.');
+        aiPump();
+      }).catch(function () {
+        aiBusy = false;
+        aiRetry(job.box, job, 'Mất kết nối khi gọi AI.');
+        aiPump();
+      });
+  }
+  var aiSeq = 0;
+  function aiBox(r, side) {
+    var box = el('div', 'history-ai');
+    aiSeq += 1;
+    box.setAttribute('data-uid', 'hai' + aiSeq);
+    if (r.ai) {
+      renderAI(box, r.ai, side);
+    } else {
+      aiPending(box, 'Đang chờ AI phân tích…');
+      aiQueue.push({key: r.key, side: side, box: box, gen: aiGen});
+      window.setTimeout(aiPump, 0);
+    }
+    return box;
+  }
+  function personRenderer(side) {
+    return function (r) { return renderPerson(r, side); };
+  }
+
+  function renderPerson(r, side) {
     var body = el('div', 'card-body');
     body.appendChild(el('h3', 'h6 mb-1', r.name));
     var meta = [];
@@ -394,6 +554,10 @@
                 (r.years.length > 10 ? '…' : ''));
     }
     body.appendChild(el('p', 'text-muted small mb-2', meta.join(' — ')));
+    if (side) body.appendChild(aiBox(r, side));
+    if (side && (r.evidence || []).length) {
+      body.appendChild(el('div', 'small text-muted mt-1', 'Chữ tư liệu dùng quanh tên (bộ dò chữ):'));
+    }
     body.appendChild(evidenceBlocks(r.evidence));
     var silent = !(r.evidence || []).some(function (g) { return (g.quotes || []).length; });
     if (silent && (r.quotes || []).length) body.appendChild(quotesBlock(r.quotes, 2));
@@ -630,6 +794,7 @@
       state.busy = true;
       clearStatus();
       if (!append) state.offset = 0;
+      if (!append && cfg.side) { aiGen += 1; aiQueue = []; }
       window.AIWait.show(append ? cfg.waitMore : cfg.wait);
       var url = BASE + cfg.url + '?limit=' + ANAL_PAGE + '&offset=' + state.offset;
       var qs = annalsQuery(cfg);
@@ -652,6 +817,13 @@
         state.offset += rows.length;
         state.loaded = true;
         updateCount();
+        if (cfg.side && d.ai_excluded) {
+          var n = doc.getElementById(cfg.pre + '-count');
+          if (n) {
+            n.textContent += ' AI đã loại ' + d.ai_excluded + ' người tư liệu có chữ trùng ' +
+              'nhưng không thuộc nhóm này.';
+          }
+        }
       }).catch(function () {
         state.busy = false;
         window.AIWait.hide();
@@ -698,8 +870,8 @@
   var ANNALS = [
     {tab: 'history-tab-merit', pre: 'history-merit', url: '/meritorious', list: 'persons',
      select: 'history-merit-figure', groupsSelect: 'history-merit-cue',
-     loadOptions: loadMeritOptions,
-     unit: 'người', render: renderPerson,
+     loadOptions: loadMeritOptions, side: 'merit',
+     unit: 'người', render: personRenderer('merit'),
      wait: 'Đang tra cứu những Vị có công với Tổ Quốc.',
      waitMore: 'Đang nạp thêm những Vị có công với Tổ Quốc.',
      empty: 'Không tìm thấy ai được tài liệu xưng tụng trong bộ lọc này. Thử giảm số lần ' +
@@ -715,7 +887,7 @@
               {id: 'history-merit-grade', name: 'grade'},
               {id: 'history-merit-sort', name: 'sort', def: 'score'}]},
     {tab: 'history-tab-traitor', pre: 'history-traitor', url: '/traitors', list: 'persons',
-     unit: 'người', render: renderPerson,
+     side: 'traitor', unit: 'người', render: personRenderer('traitor'),
      wait: 'Đang tra cứu chữ mà tài liệu đã dùng.',
      waitMore: 'Đang nạp thêm kết quả.',
      empty: 'Không có người nào bị tài liệu gán chữ ấy trong bộ lọc này. Thử giảm số lần bị ' +

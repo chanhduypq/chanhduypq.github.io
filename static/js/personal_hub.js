@@ -477,6 +477,20 @@
       ? "Kho đề Toán lớp " + data.grade + ". Bấm nút trên mỗi loại đề: hệ thống bốc một đề em chưa làm " +
         "và mở phòng thi có tính giờ; nộp bài xong có điểm và lời giải."
       : "Kho chưa có đề nào cho lớp " + data.grade + ".");
+    var focus = data.focus || [];
+    if (focus.length) {
+      // Luyện tập trung: câu trong kho ĐÃ CÓ đáp án kiểm chứng, chấm ngay, có gợi ý từng nấc.
+      var box = el("div", "border rounded p-2 mt-2");
+      box.appendChild(el("div", "small fw-semibold mb-1", "Luyện tập trung theo mạch (câu đã có đáp án kiểm chứng, chấm ngay, có gợi ý):"));
+      var row = el("div", "d-flex flex-wrap gap-2");
+      focus.forEach(function (f) {
+        var a = el("a", "btn btn-outline-success btn-sm", f.label);
+        a.href = f.url;
+        row.appendChild(a);
+      });
+      box.appendChild(row);
+      list.appendChild(box);
+    }
     var more = byId("ps-exams-more");
     var all = byId("ps-exams-all");
     if (more && all) {
@@ -519,7 +533,7 @@
       if (sum) {
         sum.appendChild(sumBox("bài đã nộp", String(data.count)));
         sum.appendChild(sumBox("bài đã chấm", String(data.graded)));
-        sum.appendChild(sumBox("tỉ lệ đúng", data.percent === null || data.percent === undefined
+        sum.appendChild(sumBox("tỉ lệ điểm", data.percent === null || data.percent === undefined
           ? "—" : data.percent + "%"));
         sum.hidden = false;
       }
@@ -530,11 +544,11 @@
         tr.appendChild(el("td", null, item.grade ? "Lớp " + item.grade : "—"));
         var result = el("td");
         if (!item.done) {
-          result.textContent = "Đang chấm";
+          result.textContent = item.state ? item.state.charAt(0).toUpperCase() + item.state.slice(1) : "Chờ chấm";
         } else if (item.percent === null || item.percent === undefined) {
           result.textContent = "—";
         } else {
-          result.appendChild(el("div", "small", item.score + "/" + item.count + " (" + item.percent + "%)"));
+          result.appendChild(el("div", "small", item.score + "/" + item.count + " điểm (" + item.percent + "%)"));
           var barBox = el("div", "ps-prog-bar");
           var fill = el("i");
           fill.style.width = Math.max(0, Math.min(100, item.percent)) + "%";
@@ -554,7 +568,7 @@
       });
       if (table) table.hidden = false;
     }
-    [["history_url", "Lịch sử làm bài"], ["capability_url", "Năng lực theo bài học"],
+    [["today_url", "Ôn hôm nay"], ["history_url", "Lịch sử làm bài"], ["capability_url", "Năng lực theo bài học"],
      ["weekly_url", "Báo cáo tuần"]].forEach(function (pair) {
       if (!data[pair[0]]) return;
       var a = el("a", "btn btn-outline-primary btn-sm", pair[1]);

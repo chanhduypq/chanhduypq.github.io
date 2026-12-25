@@ -373,7 +373,7 @@
 </nav>
 
 
-<script type="application/json" id="nav-path-map">{"app_settings":["/cai-dat","/cai-dat.html"],"baby_care":["/me-va-be","/me-va-be.html"],"capability":["/capability","/capability.html"],"document_converter":["/document-converter","/document-converter.html"],"document_draft":["/document_draft","/document_draft.html"],"exams":["/exams","/exam","/exam_de-15.html","/exams.html"],"facebook_post":["/tao-bai-dang-facebook","/tao-bai-dang-facebook.html"],"finance":["/quan-ly-tai-chinh","/quan-ly-tai-chinh.html"],"help":["/help","/help.html"],"history":["/history","/history.html"],"history_materials":["/tu-lieu-lich-su","/tu-lieu-lich-su.html"],"human_assessment":["/human-assessment","/human-assessment.html"],"investment":["/dau-tu-tai-chinh","/dau-tu-tai-chinh.html"],"legal":["/luat-su","/luat-su.html"],"livestream":["/livestream","/livestream.html"],"outreach":["/tiep-can-khach-hang","/tiep-can-khach-hang.html"],"personal_study":["/hoc-tap-ca-nhan","/hoc-tap-ca-nhan.html"],"real_estate":["/bat-dong-san","/bat-dong-san.html"],"study":["/study","/study.html"],"symbols":["/symbols","/symbols.html"],"today":["/today","/today.html"],"trang_chu":["/trang-chu","/index.html","/trang-chu.html"],"video":["/video","/video.html"],"weekly_report":["/weekly_report","/weekly_report.html"]}</script>
+<script type="application/json" id="nav-path-map">{"app_settings":["/cai-dat","/cai-dat.html"],"baby_care":["/me-va-be","/me-va-be.html"],"capability":["/capability","/capability.html"],"document_converter":["/document-converter","/document-converter.html"],"document_draft":["/document_draft","/document_draft.html"],"exams":["/exams","/exam","/exam_de-15.html","/exam_de-2.html","/exams.html"],"facebook_post":["/tao-bai-dang-facebook","/tao-bai-dang-facebook.html"],"finance":["/quan-ly-tai-chinh","/quan-ly-tai-chinh.html"],"help":["/help","/help.html"],"history":["/history","/history.html"],"history_materials":["/tu-lieu-lich-su","/tu-lieu-lich-su.html"],"human_assessment":["/human-assessment","/human-assessment.html"],"investment":["/dau-tu-tai-chinh","/dau-tu-tai-chinh.html"],"legal":["/luat-su","/luat-su.html"],"livestream":["/livestream","/livestream.html"],"outreach":["/tiep-can-khach-hang","/tiep-can-khach-hang.html"],"personal_study":["/hoc-tap-ca-nhan","/hoc-tap-ca-nhan.html"],"real_estate":["/bat-dong-san","/bat-dong-san.html"],"study":["/study","/study.html"],"symbols":["/symbols","/symbols.html"],"today":["/today","/today.html"],"trang_chu":["/trang-chu","/index.html","/trang-chu.html"],"video":["/video","/video.html"],"weekly_report":["/weekly_report","/weekly_report.html"]}</script>
 
 <script>
   if (window.NAV_ACTIVE && window.NAV_ACTIVE.mark) window.NAV_ACTIVE.mark();
@@ -448,7 +448,7 @@
 
           <form id="document-converter-form"
                 action="/document-converter.html"
-                method="post" enctype="multipart/form-data"><input type="hidden" name="_submit_ticket" value="wZ32Kiu2FPBuHNylG_U5EA">
+                method="post" enctype="multipart/form-data"><input type="hidden" name="_submit_ticket" value="f5WfQSe164ozmz6INwHQsQ">
             
 
             <div class="row g-3 mb-3">
@@ -481,6 +481,15 @@
               <div id="converter-limits" class="form-text">
                 Tối đa 12 MiB mỗi File/Tập tin; PDF tối đa 100 trang.
                 Word chỉ hỗ trợ .docx (không hỗ trợ .doc); định dạng được nhận diện theo nội dung File/Tập tin.
+              </div>
+            </div>
+            <div class="mb-3" id="document-converter-password-box" hidden>
+              <label class="form-label" for="document-converter-password">Mật khẩu mở PDF</label>
+              <input type="password" class="form-control" id="document-converter-password"
+                     name="pdf_password" autocomplete="off" maxlength="256"
+                     aria-describedby="document-converter-password-hint">
+              <div id="document-converter-password-hint" class="form-text">
+                PDF này bị khoá. Mật khẩu chỉ dùng để mở tệp trong lượt chuyển đổi này, không được lưu.
               </div>
             </div>
             <button class="btn btn-primary" type="submit" id="document-converter-submit">

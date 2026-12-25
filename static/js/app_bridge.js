@@ -52,7 +52,12 @@
     ["GET", "/human-assessment"],
     ["POST", "/human-assessment/(?:questionnaire|plan|chat)"],
     ["GET", "/human-assessment/reports"],
-    ["POST", "/human-assessment/reports(?:/delete)?"]
+    ["POST", "/human-assessment/reports(?:/delete)?"],
+    ["GET", "/tu-lieu-lich-su/(?:meritorious|meritorious/options|traitors|timeline|events|" +
+            "figures|stats)"],
+    ["GET", "/tu-lieu-lich-su/figure/[A-Za-z0-9_\\-]{1,120}"],
+    ["GET", "/tu-lieu-lich-su/material/\\d{1,9}"],
+    ["POST", "/tu-lieu-lich-su/person_ai/[A-Za-z0-9_\\-]{1,120}"]
   ];
   var COMPILED = RULES.map(function (r) { return [r[0], new RegExp("^" + r[1] + "$")]; });
 
@@ -69,7 +74,7 @@
   function on() { return staticPage() && Boolean(base()); }
 
   /* Trang của một chức năng đã nối cầu (lớp phủ chờ AI thôi đọc câu "chưa nối AI"). */
-  var BRIDGED_PAGES = /^\/(?:document-converter|document_draft|tao-bai-dang-facebook|bat-dong-san|livestream|luat-su|me-va-be|human-assessment|history|today|capability|weekly_report|exams|tiep-can-khach-hang|exams_lop-\d+|exam_de-\d+)(?:\.html|\/.*)?$/;
+  var BRIDGED_PAGES = /^\/(?:document-converter|document_draft|tao-bai-dang-facebook|bat-dong-san|livestream|luat-su|me-va-be|human-assessment|history|tu-lieu-lich-su|today|capability|weekly_report|exams|tiep-can-khach-hang|exams_lop-\d+|exam_de-\d+)(?:\.html|\/.*)?$/;
   function pageBridged() {
     return on() && Boolean(global.location) && BRIDGED_PAGES.test(String(global.location.pathname || ""));
   }

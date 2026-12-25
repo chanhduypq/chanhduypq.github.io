@@ -97,6 +97,13 @@
 
   if (fileInput) {
     fileInput.addEventListener("change", validateFileAgainstDirection);
+    fileInput.addEventListener("change", function () {
+      /* Tệp mới: bỏ mật khẩu của tệp trước, ẩn ô cho tới khi máy chủ báo tệp bị khoá. */
+      var box = document.getElementById("document-converter-password-box");
+      var pass = document.getElementById("document-converter-password");
+      if (pass) pass.value = "";
+      if (box) box.hidden = true;
+    });
   }
   if (direction) {
     direction.addEventListener("change", validateFileAgainstDirection);
@@ -202,6 +209,17 @@
           return null;
         }).then(function (payload) {
           var message = payload && payload.message;
+          var code = payload && payload.error;
+          if (code === "encrypted_pdf" || code === "wrong_password") {
+            /* PDF khoá mật khẩu: hiện ô mật khẩu, lần bấm sau gửi kèm (FormData lấy cả ô này). */
+            var box = document.getElementById("document-converter-password-box");
+            var pass = document.getElementById("document-converter-password");
+            if (box) box.hidden = false;
+            if (pass) {
+              if (code === "wrong_password") pass.value = "";
+              window.setTimeout(function () { pass.focus(); }, 0);
+            }
+          }
           if (!message) {
             message = response.status === 413
               ? "File/Tập tin vượt quá giới hạn 12 MiB."
