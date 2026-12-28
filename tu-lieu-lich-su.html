@@ -530,8 +530,10 @@
   </div>
   
 
-  <form id="history-filter-form" method="post" action="/tu-lieu-lich-su.html"><input type="hidden" name="_submit_ticket" value="D2RhOcycWekiRalBnkyDPg">
+  <form id="history-filter-form" method="post" action="/tu-lieu-lich-su.html"><input type="hidden" name="_submit_ticket" value="2LOGwyeFAIZnhj8UJKCLZQ">
     
+    
+    <input type="hidden" id="history-ai-admin" value="0">
     <fieldset id="history-fieldset" >
 
       <ul class="nav nav-tabs" id="history-tabs" role="tablist">
@@ -565,6 +567,11 @@
           <button class="nav-link" id="history-tab-event" data-bs-toggle="tab"
                   data-bs-target="#history-pane-event" type="button" role="tab"
                   aria-controls="history-pane-event" aria-selected="false">Những sự kiện quan trọng của lịch sử</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="history-tab-phap" data-bs-toggle="tab"
+                  data-bs-target="#history-pane-phap" type="button" role="tab"
+                  aria-controls="history-pane-phap" aria-selected="false">Tư liệu lịch sử Pháp</button>
         </li>
       </ul>
 
@@ -1433,6 +1440,22 @@
             <button type="button" class="btn btn-outline-primary" id="history-event-more"
                     hidden>Xem thêm</button>
           </div>
+        </div>
+
+        
+        
+        <div class="tab-pane fade" id="history-pane-phap" role="tabpanel"
+             aria-labelledby="history-tab-phap" tabindex="0">
+          <h2 class="h5">Tư liệu lịch sử Pháp</h2>
+          <p class="text-muted small mb-2">
+            Sách, tạp chí tiếng Pháp viết về Việt Nam và Đông Dương thời thuộc địa. Bấm vào tên
+            tài liệu để mở vùng đọc: cột trái là trang gốc (ảnh quét, kèm chữ gốc), cột phải là
+            bản dịch tiếng Việt. Bản dịch được thực hiện dần: trang nào đã dịch thì hiện bản
+            tiếng Việt, trang chưa dịch thì đọc nguyên bản. Bản dịch máy có thể sai: đối chiếu
+            với nguyên bản bên trái.
+          </p>
+          <div id="history-phap-status" class="small text-muted mb-2" role="status" aria-live="polite"></div>
+          <div id="history-phap-list" class="d-flex flex-column gap-2"></div>
         </div>
       </div>
     </fieldset>

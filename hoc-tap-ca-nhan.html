@@ -516,6 +516,17 @@
   .ps-box-editor .ps-clear { bottom: 6px; right: 8px; z-index: 5 }
   .ps-box.ps-has-text .ps-clear { display: block }
   .ps-box-quick.ps-has-text .ps-chat-quick { padding-right: 30px }
+  /* Nút micro: góc phải ô gõ nhanh; có micro thì nút xoá lùi sang trái nhường chỗ. */
+  .ps-mic { position: absolute; top: 2px; right: 3px; padding: 0 7px; line-height: 1.45;
+            border-radius: 6px }
+  .ps-mic.ps-listening { background: #dc2626; border-color: #dc2626; color: #fff;
+                         animation: ps-mic-pulse 1.2s ease-in-out infinite }
+  .ps-mic.ps-working { opacity: .6 }
+  @keyframes ps-mic-pulse { 50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, .25) } }
+  @media (prefers-reduced-motion: reduce) { .ps-mic.ps-listening { animation: none } }
+  .ps-box-quick.ps-has-mic .ps-chat-quick { padding-right: 44px }
+  .ps-box-quick.ps-has-mic .ps-clear { right: 44px }
+  .ps-box-quick.ps-has-mic.ps-has-text .ps-chat-quick { padding-right: 72px }
   .ps-box.ps-box-off { opacity: .55 }
   .ps-box.ps-box-off .ps-chat-quick { background: #f3f4f6; cursor: not-allowed }
   .ps-box.ps-box-off .ck-editor__editable { background: #f3f4f6 }
@@ -843,7 +854,7 @@
           </p>
           
         </div>
-        <form method="get" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="So_8hieBphNQu5iLXwLoXg">
+        <form method="get" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="gJ7dqEXWMtYAtdSmZbz53w">
           
           
           <div class="ps-box ps-box-quick">
@@ -852,7 +863,12 @@
                    id="ps-chat-quick" placeholder="Gõ nhanh rồi nhấn Enter" autocomplete="off">
             <button class="ps-clear" type="button" id="ps-quick-clear"
                     title="Xoá hết nội dung ô này" aria-label="Xoá hết nội dung ô gõ nhanh">&#10005;</button>
+            
+            <button class="btn btn-outline-secondary btn-sm ps-mic" type="button" id="ps-chat-mic"
+                    hidden aria-pressed="false" title="Nói câu hỏi (bấm lần nữa để dừng)"
+                    aria-label="Nói câu hỏi bằng giọng nói">&#127908;</button>
           </div>
+          <div id="ps-mic-status" class="small text-muted" role="status" aria-live="polite" hidden></div>
           <div class="d-flex gap-2">
             
             <div class="ps-chat-editor ps-box ps-box-editor">
@@ -883,7 +899,7 @@
         </form>
         
         <form method="get" action="/hoc-tap-ca-nhan.html" class="mt-1"
-              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="lH1y_n6OvdWTFigchmyZVg">
+              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="m0MOd0XaLR8L0OP2Mc2B_Q">
           
           <input type="hidden" name="action" value="cuoc_moi">
           <button class="btn btn-sm ps-new-chat" type="submit" id="ps-new-chat"
@@ -895,7 +911,7 @@
 
     
     <div class="tab-pane fade" id="ps-practice" role="tabpanel" aria-labelledby="ps-tab-practice">
-      <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-ex-form" class="row g-2 align-items-end" autocomplete="off"><input type="hidden" name="_submit_ticket" value="g7nSUydGMNMFq_RlaGimHw">
+      <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-ex-form" class="row g-2 align-items-end" autocomplete="off"><input type="hidden" name="_submit_ticket" value="mTilJOE8cjTTnNmBixxL8g">
         
         <div class="col-12 col-md-6">
           <label class="form-label small mb-1" for="ps-ex-topic">Chủ đề / bài học</label>
@@ -932,7 +948,7 @@
     
     <div class="tab-pane fade" id="ps-draw" role="tabpanel" aria-labelledby="ps-tab-draw">
       <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-draw-form" autocomplete="off"
-            data-draw-url="/hoc-tap-ca-nhan/ve-hinh"><input type="hidden" name="_submit_ticket" value="56RHoMeCMhrZ7eVAh6QSdw">
+            data-draw-url="/hoc-tap-ca-nhan/ve-hinh"><input type="hidden" name="_submit_ticket" value="_H3ciCELv2K4c7EIDWgImQ">
         
         <label class="form-label small mb-1" for="ps-draw-text">Em muốn vẽ hình gì?</label>
         <textarea class="form-control form-control-sm essay-box" id="ps-draw-text" rows="3"
@@ -1138,7 +1154,7 @@
        data-remember-endpoint="">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="u6CmNJfbpLkzKDTXigxK1Q">
+        <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="-IH613QgiGKClxC9l5H98g">
           
           <input type="hidden" name="action" value="khoi_dong_lai">
           <div class="modal-header">
@@ -1198,12 +1214,16 @@
     // Nút "Nghe": JS nối `?m=<id lời của máy>&g=<nu|nam>` (khóa giọng khớp tts_service.VOICES).
     speak: "/hoc-tap-ca-nhan/an",
     // Đọc tệp đính kèm: gửi FormData lên đây trước, nhận phiếu `attach_id` rồi mới hỏi.
-    attach: "/hoc-tap-ca-nhan/dinh-kem"
+    attach: "/hoc-tap-ca-nhan/dinh-kem",
+    // Micro: ghi âm gửi lên đây khi trình duyệt không có nhận dạng giọng nói sẵn. Bản Pages
+    // không có máy chủ nên để trống — JS chỉ dùng nhận dạng của trình duyệt.
+    listen: ""
   };
 </script>
 
 <script src="/static/js/math_suggest.js"></script>
 <script src="/static/js/essay_editor.js"></script>
+<script src="/static/js/voice_input.js"></script>
 
 
   </div>
