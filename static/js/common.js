@@ -941,8 +941,10 @@ function startSSE(url, box, btn, doneLabel, doneSuffix, onDone, onMeta) {
     if (e.data === '[DONE]') {
       es.close();
       if (window.AIWait) window.AIWait.hide();
-      btn.disabled = false;
-      btn.innerHTML = doneLabel + suffix;
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = doneLabel + suffix;
+      }
       box.dataset.loaded = '1';
       if (note) { box.dataset.note = note; } else { delete box.dataset.note; }
       fillSolutionBox(box, buffer, meta);
@@ -959,8 +961,10 @@ function startSSE(url, box, btn, doneLabel, doneSuffix, onDone, onMeta) {
   es.onerror = function() {
     es.close();
     if (window.AIWait) window.AIWait.hide();
-    btn.disabled = false;
-    btn.innerHTML = doneLabel;
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = doneLabel;
+    }
     if (!buffer) {
       // Kiểm tra xem có phải đang trên static site không (GitHub Pages)
       var isStaticSite = window.location.hostname.includes('github.io') || 
@@ -1273,16 +1277,16 @@ function initBackToTop() {
   window.addEventListener('scroll', schedule, true);
   window.addEventListener('resize', schedule);
   window.addEventListener('load', schedule);
-  document.addEventListener('DOMContentLoaded', schedule);
-  if (window.ResizeObserver) {
+  var page = document.getElementById('page-body');
+  if (page && window.ResizeObserver) {
     var sizes = new ResizeObserver(schedule);
     sizes.observe(document.documentElement);
-    var page = document.getElementById('page-body');
-    if (page) sizes.observe(page);
+    sizes.observe(page);
+  } else if (window.ResizeObserver) {
+    new ResizeObserver(schedule).observe(document.documentElement);
   }
-  if (window.MutationObserver) {
-    var page = document.getElementById('page-body');
-    if (page) new MutationObserver(schedule).observe(page, {childList: true, subtree: true});
+  if (page && window.MutationObserver) {
+    new MutationObserver(schedule).observe(page, {childList: true, subtree: true});
   }
   refresh();
 }

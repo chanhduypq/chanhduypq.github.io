@@ -89,8 +89,9 @@
     var url = base() + "/api/ua/collect";
     if (useBeacon && global.navigator.sendBeacon) {
       try {
-        global.navigator.sendBeacon(url, new Blob([body], { type: "text/plain" }));
-        return;
+        if (global.navigator.sendBeacon(url, new Blob([body], { type: "text/plain" }))) {
+          return;
+        }
       } catch (e) { /* rơi xuống fetch */ }
     }
     try {

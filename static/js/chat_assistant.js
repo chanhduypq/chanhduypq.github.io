@@ -287,7 +287,7 @@
     setBusy(true, false);
     var box = bubble('bot', '');
     helpAsk(text, history).then(function (r) {
-      if (!r) {
+      if (!r || !Array.isArray(r.lines) || !r.lines.length) {
         setBusy(false);
         box.innerHTML = rich(fallback);
         pushTurn('assistant', fallback);
@@ -314,7 +314,7 @@
 
   function ask(question) {
     var text = String(question || '').trim();
-    if (!text || busy) return;
+    if (!text || busy) return false;
     if (text.length > MAX_QUESTION) text = text.slice(0, MAX_QUESTION);
 
     clearChips();
@@ -328,7 +328,7 @@
     var demoText = window.AIWait.demoText();
     if (demoText) {
       askLocal(text, history, demoText);
-      return;
+      return true;
     }
 
     setBusy(true);
@@ -373,6 +373,7 @@
       var wrap = box.parentNode;
       wrap.classList.add('ca-error');
     };
+    return true;
   }
 
   /* Khôi phục hội thoại trước lúc F5: vẽ lại bong bóng để người dùng thấy mình đang nói
@@ -416,8 +417,7 @@
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    ask(input.value);
-    input.value = '';
+    if (ask(input.value)) input.value = '';
   });
 
   document.addEventListener('keydown', function (event) {

@@ -233,7 +233,8 @@
   function hideCornerLinks() {
     Array.prototype.forEach.call(document.querySelectorAll('a[data-auth-modal]'), function (link) {
       var href = link.getAttribute('href') || '';
-      if (href.indexOf('/login') < 0 && href.indexOf('/register') < 0) return;
+      if (href.indexOf('/login') < 0 && href.indexOf('/register') < 0
+          && !/^(login|register)(\.html|[/?#]|$)/.test(href)) return;
       if (link.getAttribute('data-auth-painted')) return;   // vẽ lần hai là cất trùng bản gốc
       link.setAttribute('data-auth-painted', '1');
       paintedLinks.push({

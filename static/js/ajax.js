@@ -202,11 +202,13 @@
 
   function hoistStyles(container) {
     var links = Array.prototype.slice.call(container.querySelectorAll('link[rel~="stylesheet"]'));
+    var headLinks = Array.prototype.slice.call(document.head.querySelectorAll('link[rel~="stylesheet"]'));
     links.forEach(function (link) {
       var href = link.getAttribute('href');
-      var exists = href && document.querySelector('head link[href="' + href + '"]');
+      var exists = href && headLinks.some(function (el) { return el.getAttribute('href') === href; });
       if (exists || !link.parentNode) return;
       document.head.appendChild(link);
+      headLinks.push(link);
     });
   }
 
@@ -468,7 +470,13 @@
     var all = formToParams(form), keep = {};
     Object.keys(all).forEach(function (key) {
       if (SECRET_FIELD_RE.test(key)) return;
-      keep[key] = all[key];
+      var val = all[key];
+      if (Array.isArray(val)) {
+        var shortArr = val.filter(function (v) { return typeof v === 'string' && v.length <= 200; });
+        if (shortArr.length) keep[key] = shortArr;
+      } else if (typeof val === 'string' && val.length <= 200) {
+        keep[key] = val;
+      }
     });
     return keep;
   }

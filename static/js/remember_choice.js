@@ -168,10 +168,11 @@
     var value = picked(p);
     if (!value) return false;
     var ok = write(p.scope, value);
-    if (ok && p.endpoint) {
+    if (p.endpoint) {
       // Đánh dấu máy chủ đã biết NGAY trong HTML: lần mở sau ô Nhớ vẫn ẩn kể cả khi mất localStorage.
       root.setAttribute("data-remember-value", value);
       send(p.endpoint, p.scope, value);
+      ok = true;
     }
     return ok;
   }

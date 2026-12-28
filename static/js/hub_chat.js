@@ -456,9 +456,10 @@
 
   function loadMessages(w) {
     if (!w.conv) return Promise.resolve();
+    var activeConv = w.conv;
     var q = "/api/msg/messages?conv=" + w.conv + (w.lastId ? "&after=" + w.lastId : "");
     return api("GET", q).then(function (d) {
-      if (!d.ok) return;
+      if (!d.ok || w.conv !== activeConv || (w.isStale && w.isStale())) return;
       if (d.me) state.me = d.me;
       var items = d.items || [];
       var prevDay = w.lastDay || "";
@@ -603,8 +604,16 @@
   function loadPageMessages() {
     var p = state.page;
     if (!p || !p.conv) return;
-    var w = { list: p.msgs, lastId: p.lastId, lastDay: p.lastDay, conv: p.conv };
-    loadMessages(w).then(function () { p.lastId = w.lastId; p.lastDay = w.lastDay; });
+    var activeConv = p.conv;
+    var w = {
+      list: p.msgs, lastId: p.lastId, lastDay: p.lastDay, conv: activeConv,
+      isStale: function () { return state.page !== p || p.conv !== activeConv; }
+    };
+    loadMessages(w).then(function () {
+      if (state.page !== p || p.conv !== activeConv) return;
+      p.lastId = w.lastId;
+      p.lastDay = w.lastDay;
+    });
   }
 
   function pageSend() {

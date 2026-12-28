@@ -24,6 +24,7 @@
 
   function say() {
     if (typeof window.showNotice === 'function') window.showNotice(MESSAGE);
+    else if (typeof window.alert === 'function') window.alert(MESSAGE);
   }
 
   function hostBlocked(hostname) {
