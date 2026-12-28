@@ -21,15 +21,17 @@
   flex: 0 0 auto;
 }
 
-/* Badge đếm tin chưa đọc: ô tròn nhỏ đè góc trên phải cái chuông. */
+/* Badge đếm tin chưa đọc: ô tròn nhỏ đè góc trên phải cái chuông, đúng màu đỏ Facebook
+   #e41e3f (đã dùng cho `.hc-badge`) và có vòng viền màu dải chữ để nổi lên như Facebook. */
 .notif-badge {
   position: absolute;
-  top: 3px; right: 3px;
+  top: 1px; right: 1px;
   min-width: 16px; height: 16px;
   padding: 0 4px;
   display: flex; align-items: center; justify-content: center;
-  background: #b91c1c; color: #fff;
+  background: #e41e3f; color: #fff;
   border-radius: 999px;
+  box-shadow: 0 0 0 2px #fff8e1;
   font-size: .6875rem; font-weight: 700; line-height: 1;
 }
 /* Chuông có tin thì chữ trong badge đã đủ báo hiệu — không thêm animation, máy này

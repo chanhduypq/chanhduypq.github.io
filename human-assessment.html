@@ -117,10 +117,9 @@
           title="Thông báo" aria-label="Thông báo" aria-haspopup="true"
           aria-expanded="false" aria-controls="notif-panel">
     
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
-      <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path fill="currentColor" d="M12 2.5c-3.25 0-5.9 2.6-5.9 5.85 0 2.25-.5 3.95-1.4 5.3-.55.85-1.05 1.5-1.05 2.45 0 1.05.85 1.85 1.9 1.85h12.9c1.05 0 1.9-.8 1.9-1.85 0-.95-.5-1.6-1.05-2.45-.9-1.35-1.4-3.05-1.4-5.3C17.9 5.1 15.25 2.5 12 2.5Z"/>
+      <path fill="currentColor" d="M9.35 19.7a2.8 2.8 0 0 0 5.3 0Z"/>
     </svg>
     
     <span class="notif-badge" id="notif-badge" data-max="9" hidden></span>
@@ -344,11 +343,9 @@
     
     
     
-    <link rel="stylesheet" href="/static/menu_tiep_can_khach_hang.css">
-    <a href="/tiep-can-khach-hang.html" class="btn btn-outline-info btn-sm" data-nav="outreach"><i class="fa fa-bullhorn nav-icon" aria-hidden="true"></i>Tiếp cận khách hàng</a>
     
-    <link rel="stylesheet" href="/static/menu_dau_tu.css">
-    <a href="/dau-tu-tai-chinh.html" class="btn btn-outline-info btn-sm" data-nav="investment"><i class="fa fa-line-chart nav-icon" aria-hidden="true"></i>Đầu tư tài chính</a>
+    
+    
     
     <link rel="stylesheet" href="/static/menu_facebook.css">
     <a href="/tao-bai-dang-facebook.html" class="btn btn-outline-info btn-sm" data-nav="facebook_post"><i class="fa fa-facebook-square nav-icon" aria-hidden="true"></i>Tạo bài đăng Facebook</a>
@@ -356,16 +353,13 @@
     <link rel="stylesheet" href="/static/menu_tu_lieu_lich_su.css">
     <a href="/tu-lieu-lich-su.html" class="btn btn-outline-info btn-sm" data-nav="history_materials"><i class="fa fa-history nav-icon" aria-hidden="true"></i>Tư liệu lịch sử</a>
     
-    <link rel="stylesheet" href="/static/menu_luat_su.css">
-    <a href="/luat-su.html" class="btn btn-outline-info btn-sm" data-nav="legal"><i class="fa fa-gavel nav-icon" aria-hidden="true"></i>Luật Sư</a>
-    
-    <link rel="stylesheet" href="/static/menu_bat_dong_san.css">
-    <a href="/bat-dong-san.html" class="btn btn-outline-info btn-sm" data-nav="real_estate"><i class="fa fa-home nav-icon" aria-hidden="true"></i>Bất động sản</a>
     
     
     
-    <link rel="stylesheet" href="/static/menu_livestream.css">
-    <a href="/livestream.html" class="btn btn-outline-danger btn-sm" data-nav="livestream"><i class="fa fa-video-camera nav-icon" aria-hidden="true"></i>Livestream</a>
+    
+    
+    
+    
     
   </div>
   </div>
@@ -444,6 +438,18 @@
   .ha-question { border: 1px solid rgba(127, 127, 127, .25); border-radius: .5rem; padding: .5rem .75rem; margin-bottom: .5rem; }
   .ha-question legend { font-size: 1rem; float: none; width: auto; margin-bottom: .25rem; }
   .ha-likert { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+  
+  .ha-likert .form-check { cursor: pointer; margin: 0; padding: .3rem .6rem;
+    border: 1px solid rgba(127, 127, 127, .25); border-radius: .5rem;
+    transition: background-color .12s ease, border-color .12s ease; }
+  .ha-likert .form-check:hover { background: rgba(13, 110, 253, .10);
+    border-color: rgba(13, 110, 253, .45); }
+  .ha-likert .form-check:has(input:checked) { background: rgba(13, 110, 253, .16);
+    border-color: var(--bs-primary, #0d6efd); }
+  .ha-likert .form-check:has(input:disabled) { cursor: not-allowed; opacity: .6; }
+  
+  .ha-question.ha-missing { border: 2px solid #dc2626; background: rgba(220, 38, 38, .06); }
+  .ha-question.ha-missing legend { color: #b91c1c; }
   .ha-bar { height: .6rem; background: rgba(127, 127, 127, .2); border-radius: .3rem; overflow: hidden; }
   .ha-bar > span { display: block; height: 100%; background: var(--bs-primary, #0d6efd); }
   .ha-chat-log { max-height: 22rem; overflow-y: auto; }
@@ -493,26 +499,6 @@
               data-bs-target="#ha-pane-assess" type="button" role="tab"
               aria-controls="ha-pane-assess" aria-selected="false">Bài viết và kênh</button>
     </li>
-    <li class="nav-item" role="presentation">
-      <button class="nav-link" id="ha-tab-invite" data-bs-toggle="tab"
-              data-bs-target="#ha-pane-invite" type="button" role="tab"
-              aria-controls="ha-pane-invite" aria-selected="false">Mời người khác</button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button class="nav-link" id="ha-tab-setup" data-bs-toggle="tab"
-              data-bs-target="#ha-pane-setup" type="button" role="tab"
-              aria-controls="ha-pane-setup" aria-selected="false">Kết nối nền tảng</button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button class="nav-link" id="ha-tab-results" data-bs-toggle="tab"
-              data-bs-target="#ha-pane-results" type="button" role="tab"
-              aria-controls="ha-pane-results" aria-selected="false">Kết quả và Robot</button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button class="nav-link" id="ha-tab-history" data-bs-toggle="tab"
-              data-bs-target="#ha-pane-history" type="button" role="tab"
-              aria-controls="ha-pane-history" aria-selected="false">Tiến bộ</button>
-    </li>
   </ul>
   </div>
 
@@ -540,7 +526,7 @@
         <span data-aspect-key="hop_tac" data-aspect-label="Hợp tác và đồng cảm"></span>
         
       </div>
-      <form id="ha-quiz-form" method="post" action="/human-assessment/questionnaire"><input type="hidden" name="_submit_ticket" value="Jhw6czoaTV5-zft0zSprDg">
+      <form id="ha-quiz-form" method="post" action="/human-assessment/questionnaire"><input type="hidden" name="_submit_ticket" value="IEtMXxlN4KytgzgOpDVnZw">
         
         <fieldset >
           
@@ -1315,7 +1301,7 @@
          aria-labelledby="ha-tab-assess" tabindex="0">
       <h2 class="h5">Bài viết và kênh</h2>
       <form id="ha-form" method="post" action="/human-assessment.html"
-            enctype="multipart/form-data"><input type="hidden" name="_submit_ticket" value="zGudljryg6bsaFLLX2K71w">
+            enctype="multipart/form-data"><input type="hidden" name="_submit_ticket" value="SR0lA07IRzESt6DT6OV0Ow">
         
         <fieldset >
           <div class="form-label">Nguồn dữ liệu</div>
@@ -1418,232 +1404,6 @@
     </div>
 
     
-    <div class="tab-pane fade" id="ha-pane-invite" role="tabpanel"
-         aria-labelledby="ha-tab-invite" tabindex="0">
-      <h2 class="h5">Mời người khác tự đánh giá</h2>
-      <p class="small text-muted">
-        Tạo một link riêng rồi gửi cho người bạn muốn đánh giá (nhân viên, học sinh, người thân…).
-        Người đó mở link, đọc lời giải thích, <strong>tích ô đồng ý</strong> rồi tự trả lời bảng
-        20 câu (và nếu muốn, tự dán bài viết của họ để AI nhận
-        xét). Họ xem được kết quả của mình và có thể rút lại bất cứ lúc nào; khi họ rút lại, kết
-        quả bị xóa. Link mở được trên máy này hoặc máy cùng mạng với máy này.
-      </p>
-      
-      <p class="small text-muted mb-0">Mời người khác chỉ có trong ứng dụng.</p>
-      
-    </div>
-
-    
-    <div class="tab-pane fade" id="ha-pane-setup" role="tabpanel"
-         aria-labelledby="ha-tab-setup" tabindex="0">
-      <h2 class="h5">Kết nối nền tảng</h2>
-      
-      <p class="small text-muted mb-2">
-        Chỉ cần khi dùng nguồn “Kênh của tôi” hoặc “Trang/kênh công khai”. Hệ thống đọc bài đăng của kênh qua đường kết
-        nối chính thức mà nền tảng cấp. Mỗi nền tảng cần một khóa riêng; khóa được che trên màn
-        hình và lưu trong thư mục dữ liệu của ứng dụng trên máy này (không mã hóa) — không chia
-        sẻ thư mục đó.
-      </p>
-      <div id="ha-setup" data-ready="">
-        
-        <div class="border rounded p-2 mb-2 ha-setup-row" data-platform="facebook"
-             data-label="Facebook" >
-          <div class="d-flex align-items-center gap-2 flex-wrap">
-            <div class="flex-grow-1">
-              <div class="fw-semibold">Facebook
-                <span class="badge ha-setup-badge bg-secondary">
-                  Thiếu khóa
-                </span>
-              </div>
-              <div class="small text-muted ha-setup-detail">Cần: Token của trang Facebook</div>
-            </div>
-            
-            <a class="btn btn-outline-secondary btn-sm" href="https://developers.facebook.com/apps" target="_blank"
-               rel="noopener noreferrer">Mở trang lấy token Facebook</a>
-            
-            <button type="button" class="btn btn-outline-primary btn-sm ha-setup-toggle"
-                    aria-expanded="false">Cài đặt</button>
-          </div>
-          <div class="ha-setup-panel mt-2" hidden>
-            <p class="form-text mt-0">Cần token của trang (Page) do chính bạn quản lý; hệ thống không đọc trang của người khác.</p>
-            
-            <div class="mb-2">
-              <label class="form-label small mb-1" for="ha-key-FACEBOOK_PAGE_TOKEN">
-                Token của trang Facebook
-              </label>
-              <input class="form-control form-control-sm ha-setup-key" type="password"
-                     id="ha-key-FACEBOOK_PAGE_TOKEN" data-name="FACEBOOK_PAGE_TOKEN"
-                     maxlength="512" autocomplete="off" spellcheck="false"
-                     placeholder="Dán khóa do nền tảng cấp">
-            </div>
-            
-            <div class="d-flex gap-2 flex-wrap">
-              <button type="button" class="btn btn-primary btn-sm ha-setup-save">Lưu khóa</button>
-              <button type="button" class="btn btn-outline-secondary btn-sm ha-setup-check">Kiểm tra</button>
-              <button type="button" class="btn btn-outline-danger btn-sm ha-setup-remove"
-                      hidden>Xóa khóa</button>
-            </div>
-            <p class="small ha-setup-msg mt-2 mb-0" role="status" aria-live="polite" hidden></p>
-          </div>
-        </div>
-        
-        <div class="border rounded p-2 mb-2 ha-setup-row" data-platform="youtube"
-             data-label="YouTube" >
-          <div class="d-flex align-items-center gap-2 flex-wrap">
-            <div class="flex-grow-1">
-              <div class="fw-semibold">YouTube
-                <span class="badge ha-setup-badge bg-secondary">
-                  Thiếu khóa
-                </span>
-              </div>
-              <div class="small text-muted ha-setup-detail">Cần: Khóa YouTube</div>
-            </div>
-            
-            <a class="btn btn-outline-secondary btn-sm" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank"
-               rel="noopener noreferrer">Mở trang tạo khóa YouTube</a>
-            
-            <button type="button" class="btn btn-outline-primary btn-sm ha-setup-toggle"
-                    aria-expanded="false">Cài đặt</button>
-          </div>
-          <div class="ha-setup-panel mt-2" hidden>
-            <p class="form-text mt-0">Bật YouTube Data API trong Google Cloud Console, tạo khóa rồi dán vào ô bên dưới.</p>
-            
-            <div class="mb-2">
-              <label class="form-label small mb-1" for="ha-key-YOUTUBE_API_KEY">
-                Khóa YouTube
-              </label>
-              <input class="form-control form-control-sm ha-setup-key" type="password"
-                     id="ha-key-YOUTUBE_API_KEY" data-name="YOUTUBE_API_KEY"
-                     maxlength="512" autocomplete="off" spellcheck="false"
-                     placeholder="Dán khóa do nền tảng cấp">
-            </div>
-            
-            <div class="d-flex gap-2 flex-wrap">
-              <button type="button" class="btn btn-primary btn-sm ha-setup-save">Lưu khóa</button>
-              <button type="button" class="btn btn-outline-secondary btn-sm ha-setup-check">Kiểm tra</button>
-              <button type="button" class="btn btn-outline-danger btn-sm ha-setup-remove"
-                      hidden>Xóa khóa</button>
-            </div>
-            <p class="small ha-setup-msg mt-2 mb-0" role="status" aria-live="polite" hidden></p>
-          </div>
-        </div>
-        
-        <div class="border rounded p-2 mb-2 ha-setup-row" data-platform="tiktok"
-             data-label="TikTok" >
-          <div class="d-flex align-items-center gap-2 flex-wrap">
-            <div class="flex-grow-1">
-              <div class="fw-semibold">TikTok
-                <span class="badge ha-setup-badge bg-secondary">
-                  Thiếu khóa
-                </span>
-              </div>
-              <div class="small text-muted ha-setup-detail">Cần: Khóa ứng dụng · Khóa bí mật ứng dụng · Mã truy cập tài khoản (token)</div>
-            </div>
-            
-            <a class="btn btn-outline-secondary btn-sm" href="https://developers.tiktok.com/apps" target="_blank"
-               rel="noopener noreferrer">Mở trang ứng dụng TikTok</a>
-            
-            <button type="button" class="btn btn-outline-primary btn-sm ha-setup-toggle"
-                    aria-expanded="false">Cài đặt</button>
-          </div>
-          <div class="ha-setup-panel mt-2" hidden>
-            <p class="form-text mt-0">Nhập khóa ứng dụng kèm khóa bí mật ứng dụng, HOẶC chỉ mã truy cập (token) của chính tài khoản bạn.</p>
-            
-            <div class="mb-2">
-              <label class="form-label small mb-1" for="ha-key-TIKTOK_CLIENT_KEY">
-                Khóa ứng dụng
-              </label>
-              <input class="form-control form-control-sm ha-setup-key" type="password"
-                     id="ha-key-TIKTOK_CLIENT_KEY" data-name="TIKTOK_CLIENT_KEY"
-                     maxlength="512" autocomplete="off" spellcheck="false"
-                     placeholder="Dán khóa do nền tảng cấp">
-            </div>
-            
-            <div class="mb-2">
-              <label class="form-label small mb-1" for="ha-key-TIKTOK_CLIENT_SECRET">
-                Khóa bí mật ứng dụng
-              </label>
-              <input class="form-control form-control-sm ha-setup-key" type="password"
-                     id="ha-key-TIKTOK_CLIENT_SECRET" data-name="TIKTOK_CLIENT_SECRET"
-                     maxlength="512" autocomplete="off" spellcheck="false"
-                     placeholder="Dán khóa do nền tảng cấp">
-            </div>
-            
-            <div class="mb-2">
-              <label class="form-label small mb-1" for="ha-key-TIKTOK_USER_ACCESS_TOKEN">
-                Mã truy cập tài khoản (token)
-              </label>
-              <input class="form-control form-control-sm ha-setup-key" type="password"
-                     id="ha-key-TIKTOK_USER_ACCESS_TOKEN" data-name="TIKTOK_USER_ACCESS_TOKEN"
-                     maxlength="512" autocomplete="off" spellcheck="false"
-                     placeholder="Dán khóa do nền tảng cấp">
-            </div>
-            
-            <div class="d-flex gap-2 flex-wrap">
-              <button type="button" class="btn btn-primary btn-sm ha-setup-save">Lưu khóa</button>
-              <button type="button" class="btn btn-outline-secondary btn-sm ha-setup-check">Kiểm tra</button>
-              <button type="button" class="btn btn-outline-danger btn-sm ha-setup-remove"
-                      hidden>Xóa khóa</button>
-            </div>
-            <p class="small ha-setup-msg mt-2 mb-0" role="status" aria-live="polite" hidden></p>
-          </div>
-        </div>
-        
-      </div>
-      
-    </div>
-
-    
-    <div class="tab-pane fade" id="ha-pane-results" role="tabpanel"
-         aria-labelledby="ha-tab-results" tabindex="0">
-      <div class="row g-3">
-        <div class="col-12 col-lg-5">
-          <h2 class="h5">Kết quả bảng tự trả lời</h2>
-          <div id="ha-quiz-result" aria-live="polite" hidden></div>
-          <p class="small text-muted mb-0" id="ha-quiz-empty">Chưa có. Hãy làm bảng ở tab “Bảng tự trả lời”.</p>
-        </div>
-        <div class="col-12 col-lg-7">
-          <h2 class="h5" id="ha-results-title">Phân tích bài viết</h2>
-          <div id="ha-results" aria-live="polite" hidden></div>
-          <p class="small text-muted mb-0" id="ha-results-empty">
-            Chưa có. Hãy dán chữ, tải tệp hoặc chọn kênh ở tab “Bài viết và kênh”.
-          </p>
-        </div>
-      </div>
-
-      
-      <div id="ha-coach" class="mt-4" data-ai-wait-keep hidden>
-        <h2 class="h5">Robot huấn luyện</h2>
-        <div class="d-flex gap-2 flex-wrap mb-2">
-          <button type="button" class="btn btn-primary btn-sm" id="ha-plan-btn">Lập kế hoạch 30 ngày</button>
-          <button type="button" class="btn btn-outline-success btn-sm" id="ha-save-btn">Lưu báo cáo</button>
-        </div>
-        <p id="ha-coach-msg" class="small mb-2" role="status" aria-live="polite" hidden></p>
-        <div id="ha-plan" aria-live="polite" hidden></div>
-        <h3 class="h6 mt-3">Hỏi Robot về báo cáo của bạn</h3>
-        <div id="ha-chat-log" class="ha-chat-log mb-2" aria-live="polite"></div>
-        <form id="ha-chat-form" class="d-flex gap-2" method="post" action="/human-assessment/chat"><input type="hidden" name="_submit_ticket" value="8eBNDfqEjQWSr9g9VaC-lw">
-          <label class="visually-hidden" for="ha-chat-input">Câu hỏi cho Robot</label>
-          <input type="text" class="form-control form-control-sm" id="ha-chat-input"
-                 maxlength="1000" autocomplete="off"
-                 placeholder="Ví dụ: Tôi nên bắt đầu rèn điều gì trước?">
-          <button type="submit" class="btn btn-outline-primary btn-sm" id="ha-chat-send">Gửi</button>
-        </form>
-      </div>
-    </div>
-
-    
-    <div class="tab-pane fade" id="ha-pane-history" role="tabpanel"
-         aria-labelledby="ha-tab-history" tabindex="0">
-      <h2 class="h5">Tiến bộ qua các lần</h2>
-      <p class="small text-muted">
-        Báo cáo đã lưu chỉ gồm bản tóm tắt và điểm (không có bài viết gốc), nằm trong thư mục dữ
-        liệu của ứng dụng trên máy này và riêng cho từng người dùng.
-      </p>
-      <div id="ha-history" aria-live="polite"></div>
-      <p class="small text-muted mb-2" id="ha-history-empty">Chưa có báo cáo nào được lưu.</p>
-      <button type="button" class="btn btn-outline-danger btn-sm" id="ha-history-clear" hidden>Xóa tất cả báo cáo</button>
-    </div>
   </div>
 
   <p id="ha-status" class="mt-3 mb-2" role="status" aria-live="polite" hidden></p>

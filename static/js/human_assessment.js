@@ -312,11 +312,42 @@
       'Điểm phản ánh cảm nhận của bạn lúc này, không phải thước đo cố định — làm lại sau vài tuần để thấy thay đổi.'));
   }
 
+  /* Bấm "Xem kết quả" mà còn câu chưa chọn mức thì bôi viền đỏ NGAY tại câu đó rồi cuộn tới
+     câu đầu tiên thiếu (yêu cầu 28-12): một dòng chữ mô tả không chỉ ra được câu nào, và
+     người dùng phải tự dò từng câu trong hai chục câu. */
+  function markMissingQuestions(answers) {
+    var form = byId('ha-quiz-form');
+    if (!form || !form.querySelectorAll) return 0;
+    var first = null;
+    var count = 0;
+    Array.prototype.forEach.call(form.querySelectorAll('.ha-question'), function (node) {
+      var ok = answers[node.getAttribute('data-qid')] >= 1;
+      if (node.classList) node.classList.toggle('ha-missing', !ok);
+      node.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      if (!ok) {
+        count += 1;
+        if (!first) first = node;
+      }
+    });
+    if (first && first.scrollIntoView) first.scrollIntoView({block: 'center', behavior: 'smooth'});
+    return count;
+  }
+
+  function clearMissingQuestions() {
+    var form = byId('ha-quiz-form');
+    if (!form || !form.querySelectorAll) return;
+    Array.prototype.forEach.call(form.querySelectorAll('.ha-question'), function (node) {
+      if (node.classList) node.classList.remove('ha-missing');
+      node.removeAttribute('aria-invalid');
+    });
+  }
+
   function submitQuiz() {
     var answers = collectAnswers();
     var questions = quizQuestions();
     var local = scoreLocal(answers, questions, quizAspects());
-    if (local.error) { quizMessage(local.error, 'warning'); return; }
+    if (local.error) { markMissingQuestions(answers); quizMessage(local.error, 'warning'); return; }
+    clearMissingQuestions();
     function accept(result) {
       state.answers = answers;
       state.quiz = result;
@@ -822,6 +853,16 @@
     if (form.id === 'ha-form') { event.preventDefault(); run(form); }
     else if (form.id === 'ha-quiz-form') { event.preventDefault(); submitQuiz(); }
     else if (form.id === 'ha-chat-form') { event.preventDefault(); sendChat(); }
+  });
+
+  /* Chọn xong một câu là dấu đỏ của câu đó phải biến mất ngay, không chờ bấm lại nút. */
+  doc.addEventListener('change', function (event) {
+    var input = event.target;
+    if (!input || !input.closest) return;
+    var box = input.closest('.ha-question');
+    if (!box || !box.classList) return;
+    box.classList.remove('ha-missing');
+    box.setAttribute('aria-invalid', 'false');
   });
 
   doc.addEventListener('click', function (event) {

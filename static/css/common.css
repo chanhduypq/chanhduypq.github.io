@@ -794,9 +794,11 @@ option, .dropdown-item {
 /* Nền + vạch phân chia căng hết chiều ngang, nội dung menu bó vào --page-width
    để thẳng hàng với cột nội dung (#page-body). */
 .navbar-shell { background: #fff; border-bottom: 1px solid #dee2e6; }
-/* Menu trang trí: ảnh Bác Hồ bên trái, Thiền Tôn Phật Quang bên phải */
+/* Menu trang trí: hai ảnh DÍNH NHAU ở mép trái (luật 28-12). Trước đây `space-between`
+   đẩy bức Thiền Tôn Phật Quang sang tận mép phải, thành ra hai bức đứng hai đầu dải.
+   Khe giữa dùng `gap` chứ không `margin` trên từng ảnh: ảnh nào rơi lớp riêng vẫn còn khe. */
 .navbar-decoration {
-  display: flex; justify-content: space-between; align-items: center;
+  display: flex; justify-content: flex-start; align-items: center; gap: 10px;
   width: min(var(--page-width), 100%); margin: 0 auto;
   padding: 8px 16px; background: #fef3c7; border-bottom: 1px solid #fbbf24;
 }
@@ -1132,18 +1134,25 @@ option, .dropdown-item {
   padding-right: 12px;
 }
 
-/* Ô vuông cho biểu tượng góc phải — chuông thông báo (`base/notif_bell.html`).
-   Dùng cho cả `<a>` lẫn `<button>` nên phải đè nền và viền mặc định của button. */
+/* Ô TRÒN kiểu Facebook cho biểu tượng góc phải (chuông + tin nhắn, luật 28-12): 40x40,
+   nền xám #e4e6eb, nét chữ đen #050505, hover xám đậm hơn — đúng dải điều hướng trên cùng
+   của Facebook. Trước đây ô VUÔNG nền xám xanh #475569 chữ trắng, không giống hệ thống nào.
+   Dùng cho cả `<a>` lẫn `<button>` nên phải đè nền và viền mặc định của button.
+   `align-self: center` là bắt buộc: `.topband` là flex `align-items: stretch`, thiếu dòng đó
+   thì hình tròn bị kéo thành ô dẹt theo chiều cao dải. */
 .corner-icon {
-  flex: 0 0 auto;
+  flex: 0 0 auto; align-self: center;
   display: flex; align-items: center; justify-content: center;
-  min-width: 34px; padding: 0 8px;
-  background: #475569; color: #fff;
-  border: 0; border-left: 1px solid #fde68a;
+  width: 40px; height: 40px; padding: 0; margin-left: 8px;
+  background: #e4e6eb; color: #050505;
+  border: 0; border-radius: 999px;
   font: inherit; line-height: 1; cursor: pointer;
   text-decoration: none;
 }
-.corner-icon:hover, .corner-icon:focus { background: #334155; color: #fff; }
+.corner-icon:hover, .corner-icon:focus { background: #d8dadf; color: #050505; }
+.corner-icon:active { background: #ced0d4; color: #050505; }
+/* Mở bảng tin hay cửa sổ chat: nền xanh nhạt + nét xanh, như Facebook tô tab đang chọn. */
+.corner-icon[aria-expanded="true"] { background: #e7f3ff; color: #0064d1; }
 /* Hai nút "Đăng nhập" / "Đăng ký" của khách — theo bản mẫu người dùng đưa: trái cam nhạt
    viền nhạt, phải cam đặc chữ trắng, bo góc, chữ đậm, hai nút gần bằng nhau.
    Màu đo từ bản mẫu: nền #ffefe7, viền #ffc7ac, cam đặc chuyển dọc #fb8b3c -> #ea6a12.
@@ -1176,27 +1185,43 @@ option, .dropdown-item {
    khối bên cạnh một khe như nhau dù là hai nút hay vòng tròn avatar. Vì có khe hở nên
    `.acct-toggle` bỏ luôn vạch chia `border-left` — vạch đó sinh ra để ngăn cách hai ô
    dính liền, giờ đứng đơn độc trong khe thì chỉ là một sợi lỗi. */
-.acct-shell { flex: 0 1 auto; min-width: 0; display: flex; margin-left: 8px; }
+/* `align-self: center` là bắt buộc (cùng luật với `.corner-icon`): `.topband` là flex
+   align-items: stretch nên khối tài khoản bị kéo cao bằng cả dải — viên thuốc nền lúc rê
+   thành hình chữ nhật 59px thay vì ôm đúng vòng avatar. */
+.acct-shell { flex: 0 1 auto; min-width: 0; display: flex; align-self: center; margin-left: 8px; }
+/* Nút tài khoản sau khi đăng nhập = vòng avatar TRẦN kiểu Facebook (luật 28-12): nền trong
+   suốt, chỉ rê/bấm hay mở bảng mới loáng nền xám #e4e6eb — cùng một xám với hai ô chuông.
+   Trước đây cả cụm nằm trong viên thuốc xám #e2e8f0 nên nhìn như nút web chung, không hệ
+   thống nào ra hệ thống nấy. Cỡ 40px ghi theo BỐI CẢNH `.acct-toggle` chứ không sửa gốc
+   `.acct-avatar`: lớp gốc dùng chung ba cỡ, sửa gốc là ô avatar trong hộp đăng nhập phình theo. */
 .acct-toggle {
   flex: 0 1 auto; min-width: 0;
   display: flex; align-items: center; gap: 7px;
-  min-height: 34px; padding: 3px 9px 3px 4px;
-  background: #e2e8f0; color: #1e293b;
+  min-height: 40px; padding: 0 10px 0 0;
+  background: transparent; color: #050505;
   border: 0;
-  font: inherit; font-size: .8rem; line-height: 1.15; cursor: pointer;
+  border-radius: 999px;
+  font: inherit; font-size: .8rem; font-weight: 600; line-height: 1.15; cursor: pointer;
   text-align: left;
 }
-.acct-toggle:hover, .acct-toggle:focus { background: #cbd5e1; color: #0f172a; }
+.acct-toggle:hover, .acct-toggle:focus { background: #e4e6eb; color: #050505; }
+/* Facebook giữ nguyên nền xám lúc bảng đang mở (khác chuông: chuông mở thì đổi sang xanh). */
+.acct-toggle[aria-expanded="true"] { background: #e4e6eb; color: #050505; }
 /* Vòng tròn avatar: cùng một lớp dùng ở ba cỡ (nút 26px, bảng 44px, trang tài khoản 72px)
-   nên chỉ cần một chỗ định nghĩa hình tròn + cách cắt ảnh. */
+   nên chỉ cần một chỗ định nghĩa hình tròn + cách cắt ảnh. Chưa có ảnh thì nền xanh #0064d1
+   chữ trắng — đúng kiểu avatar mặc định của Messenger, thay cho xám #475569 chìm vào dải trên. */
 .acct-avatar {
   flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%;
   overflow: hidden; display: flex; align-items: center; justify-content: center;
-  background: #475569; color: #fff; font-weight: 700; font-size: .8rem; line-height: 1;
+  background: #0064d1; color: #fff; font-weight: 700; font-size: .8rem; line-height: 1;
 }
 .acct-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .acct-avatar-lg { width: 44px; height: 44px; font-size: 1.1rem; }
 .acct-avatar-xl { width: 72px; height: 72px; font-size: 1.8rem; }
+/* Cỡ avatar TRONG NÚT ở dải trên: 40px đúng bằng `.corner-icon` để ba ô liền nhau thành một
+   họ. Ghi theo bối cảnh chứ không sửa `.acct-avatar` gốc — lớp gốc dùng chung ba cỡ, sửa gốc
+   là ô avatar trong hộp đăng nhập và trang tài khoản phình theo. */
+.acct-toggle .acct-avatar { width: 40px; height: 40px; font-size: 1.05rem; }
 .acct-name {
   min-width: 0; max-width: 220px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -1220,10 +1245,14 @@ option, .dropdown-item {
 .acct-profile { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
 .acct-upload { border-top: 1px solid #e2e8f0; padding-top: 12px; }
 @media (max-width: 480px) {
-  .corner-icon { min-width: 30px; padding: 0 6px; }
+  /* Màn hẹp: tròn vẫn phải tròn — co bằng `min-width` + đệm biến ô thành chữ nhật,
+     nên dùng đúng số cạnh. Nhỏ hơn bản desktop (40px) một bậc cho vừa dải 44px cao. */
+  .corner-icon { width: 34px; height: 34px; margin-left: 6px; }
   /* Màn hẹp: tên nhường chỗ cho dải chữ tri ân, avatar vẫn là mốc nhận diện. */
   .acct-name { max-width: 30vw; }
-  .acct-toggle { padding: 3px 6px 3px 3px; gap: 5px; }
+  .acct-toggle { padding: 0 6px 0 0; gap: 5px; min-height: 34px; }
+  /* Avatar co cùng bậc với chuông để ba ô liền nhau thành một họ, không lệch cỡ. */
+  .acct-toggle .acct-avatar { width: 34px; height: 34px; font-size: .95rem; }
   /* Màn hẹp: hai nút co bề ngang trước, chữ vẫn đủ 44px cao để bấm. */
   .corner-auth { min-width: 78px; padding: 8px 8px; margin-left: 6px; }
   /* Khe giữa chuông và khối bên cạnh co theo — hai trạng thái luôn cùng một khoảng cách. */

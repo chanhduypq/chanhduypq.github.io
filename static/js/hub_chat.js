@@ -121,7 +121,9 @@
       fb.id = "hub-feedback-btn";
       fb.title = "Góp ý";
       fb.setAttribute("aria-label", "Góp ý");
-      fb.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg><span class="hc-btn-text">Góp ý</span>';
+      // Bong bóng tin nhắn ĐẶC nét kiểu Facebook (luật 28-12): thay chiếc bóng đèn vẽ mảnh,
+      // ba chấm khoét bằng fill-rule="evenodd" nên vẫn theo `currentColor` của ô.
+      fb.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6.6 3h10.8A4.6 4.6 0 0 1 22 7.6v6.8A4.6 4.6 0 0 1 17.4 19H11l-4.6 3.2c-.7.5-1.6 0-1.6-.9V19A4.6 4.6 0 0 1 2 14.4V7.6A4.6 4.6 0 0 1 6.6 3Zm1 7.1a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Zm4.4 0a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Zm4.4 0a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Z"/></svg><span class="hc-btn-text">Góp ý</span>';
       fb.addEventListener("click", function () { openSupport(); });
       host.insertBefore(fb, after);
       after = fb.nextSibling;
@@ -135,7 +137,7 @@
     btn.title = "Tin nhắn";
     btn.setAttribute("aria-label", "Tin nhắn");
     btn.setAttribute("aria-haspopup", "true");
-    btn.innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M12 2C6.4 2 2 6.1 2 11.3c0 2.9 1.4 5.5 3.7 7.2V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.6 0 10-4.1 10-9.3S17.6 2 12 2zm1 12.5-2.6-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.4 5.8z"/></svg>';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2C6.4 2 2 6.1 2 11.3c0 2.9 1.4 5.5 3.7 7.2V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.6 0 10-4.1 10-9.3S17.6 2 12 2zm1 12.5-2.6-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.4 5.8z"/></svg>';
     var badge = el("span", "hc-badge");
     badge.id = "hub-chat-badge";
     badge.hidden = true;

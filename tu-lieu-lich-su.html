@@ -122,10 +122,9 @@
           title="Thông báo" aria-label="Thông báo" aria-haspopup="true"
           aria-expanded="false" aria-controls="notif-panel">
     
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
-      <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path fill="currentColor" d="M12 2.5c-3.25 0-5.9 2.6-5.9 5.85 0 2.25-.5 3.95-1.4 5.3-.55.85-1.05 1.5-1.05 2.45 0 1.05.85 1.85 1.9 1.85h12.9c1.05 0 1.9-.8 1.9-1.85 0-.95-.5-1.6-1.05-2.45-.9-1.35-1.4-3.05-1.4-5.3C17.9 5.1 15.25 2.5 12 2.5Z"/>
+      <path fill="currentColor" d="M9.35 19.7a2.8 2.8 0 0 0 5.3 0Z"/>
     </svg>
     
     <span class="notif-badge" id="notif-badge" data-max="9" hidden></span>
@@ -349,11 +348,9 @@
     
     
     
-    <link rel="stylesheet" href="/static/menu_tiep_can_khach_hang.css">
-    <a href="/tiep-can-khach-hang.html" class="btn btn-outline-info btn-sm" data-nav="outreach"><i class="fa fa-bullhorn nav-icon" aria-hidden="true"></i>Tiếp cận khách hàng</a>
     
-    <link rel="stylesheet" href="/static/menu_dau_tu.css">
-    <a href="/dau-tu-tai-chinh.html" class="btn btn-outline-info btn-sm" data-nav="investment"><i class="fa fa-line-chart nav-icon" aria-hidden="true"></i>Đầu tư tài chính</a>
+    
+    
     
     <link rel="stylesheet" href="/static/menu_facebook.css">
     <a href="/tao-bai-dang-facebook.html" class="btn btn-outline-info btn-sm" data-nav="facebook_post"><i class="fa fa-facebook-square nav-icon" aria-hidden="true"></i>Tạo bài đăng Facebook</a>
@@ -361,16 +358,13 @@
     <link rel="stylesheet" href="/static/menu_tu_lieu_lich_su.css">
     <a href="/tu-lieu-lich-su.html" class="btn btn-outline-info btn-sm" data-nav="history_materials"><i class="fa fa-history nav-icon" aria-hidden="true"></i>Tư liệu lịch sử</a>
     
-    <link rel="stylesheet" href="/static/menu_luat_su.css">
-    <a href="/luat-su.html" class="btn btn-outline-info btn-sm" data-nav="legal"><i class="fa fa-gavel nav-icon" aria-hidden="true"></i>Luật Sư</a>
-    
-    <link rel="stylesheet" href="/static/menu_bat_dong_san.css">
-    <a href="/bat-dong-san.html" class="btn btn-outline-info btn-sm" data-nav="real_estate"><i class="fa fa-home nav-icon" aria-hidden="true"></i>Bất động sản</a>
     
     
     
-    <link rel="stylesheet" href="/static/menu_livestream.css">
-    <a href="/livestream.html" class="btn btn-outline-danger btn-sm" data-nav="livestream"><i class="fa fa-video-camera nav-icon" aria-hidden="true"></i>Livestream</a>
+    
+    
+    
+    
     
   </div>
   </div>
@@ -530,12 +524,11 @@
   </div>
   
 
-  <form id="history-filter-form" method="post" action="/tu-lieu-lich-su.html"><input type="hidden" name="_submit_ticket" value="2LOGwyeFAIZnhj8UJKCLZQ">
+  <form id="history-filter-form" method="post" action="/tu-lieu-lich-su.html"><input type="hidden" name="_submit_ticket" value="JYVZpb6eRR2sGF-Lc2SB5Q">
     
     
     <input type="hidden" id="history-ai-admin" value="0">
     <fieldset id="history-fieldset" >
-
       <ul class="nav nav-tabs" id="history-tabs" role="tablist">
         <li class="nav-item" role="presentation">
           <button class="nav-link active" id="history-tab-topic" data-bs-toggle="tab"
@@ -543,21 +536,6 @@
                   aria-controls="history-pane-topic" aria-selected="true">Chủ đề</button>
         </li>
         
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" id="history-tab-figure" data-bs-toggle="tab"
-                  data-bs-target="#history-pane-figure" type="button" role="tab"
-                  aria-controls="history-pane-figure" aria-selected="false">Nhân vật</button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" id="history-tab-merit" data-bs-toggle="tab"
-                  data-bs-target="#history-pane-merit" type="button" role="tab"
-                  aria-controls="history-pane-merit" aria-selected="false">Những Vị có công với Tổ Quốc</button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" id="history-tab-traitor" data-bs-toggle="tab"
-                  data-bs-target="#history-pane-traitor" type="button" role="tab"
-                  aria-controls="history-pane-traitor" aria-selected="false">Những người Phản Quốc</button>
-        </li>
         <li class="nav-item" role="presentation">
           <button class="nav-link" id="history-tab-timeline" data-bs-toggle="tab"
                   data-bs-target="#history-pane-timeline" type="button" role="tab"
@@ -567,11 +545,6 @@
           <button class="nav-link" id="history-tab-event" data-bs-toggle="tab"
                   data-bs-target="#history-pane-event" type="button" role="tab"
                   aria-controls="history-pane-event" aria-selected="false">Những sự kiện quan trọng của lịch sử</button>
-        </li>
-        <li class="nav-item" role="presentation">
-          <button class="nav-link" id="history-tab-phap" data-bs-toggle="tab"
-                  data-bs-target="#history-pane-phap" type="button" role="tab"
-                  aria-controls="history-pane-phap" aria-selected="false">Tư liệu lịch sử Pháp</button>
         </li>
       </ul>
 
@@ -922,266 +895,6 @@
 
         
         
-        <div class="tab-pane fade" id="history-pane-figure" role="tabpanel"
-             aria-labelledby="history-tab-figure" tabindex="0">
-          <h2 class="h5">Tra cứu nhân vật lịch sử</h2>
-          <p class="text-muted small mb-2">
-            Xếp theo số lần được nhắc trong tư liệu. Nhận định giữ góc nhìn trung lập;
-            trích đoạn giúp đối chiếu trực tiếp với nguồn.
-          </p>
-          <div class="row g-3">
-            <div class="col-md-6">
-              <label for="history-figure-select" class="form-label">Chọn nhân vật</label>
-              <select class="form-select" id="history-figure-select">
-                <option value="" data-placeholder>— Chọn nhân vật —</option>
-              </select>
-            </div>
-          </div>
-          <div id="history-figure-detail" class="mt-3" hidden>
-            <h3 class="h6 mb-1" id="history-figure-name"></h3>
-            <p class="mb-1" id="history-figure-note"></p>
-            <p class="text-muted small" id="history-figure-stats"></p>
-            <div id="history-figure-materials" class="d-flex flex-column gap-3"></div>
-          </div>
-        </div>
-
-        
-        
-        <div class="tab-pane fade" id="history-pane-merit" role="tabpanel"
-             aria-labelledby="history-tab-merit" tabindex="0">
-          <h2 class="h5">Những Vị có công với Tổ Quốc</h2>
-          <p class="text-muted small mb-2">
-            Gồm những người được tài liệu lịch sử gọi là anh hùng, dũng sĩ, liệt sĩ, nhà yêu
-            nước, hoặc chép là có công kháng chiến, cứu nước, được truy tặng, tuyên dương.
-            Chọn một vị để xem đúng đoạn chép nói về người đó, hay bỏ trống ô chọn rồi bấm
-            "Tìm" để xem ai được xưng tụng nhiều nhất. Mỗi thẻ nêu rõ nhóm chữ tài liệu đã
-            dùng kèm đoạn nguyên văn; bấm vào tên bài để mở toàn văn chứa đoạn chép.
-          </p>
-          <p class="small mb-2 history-ai-note">
-            <strong>Phân tích bằng AI:</strong> sau khi tìm, AI đọc các đoạn trích của từng người
-            rồi kết luận <em>có công</em>, <em>phản quốc</em>, <em>còn tranh luận</em> hay
-            <em>chưa đủ căn cứ</em>, kèm lời giải thích có dẫn số [1], [2]… trỏ tới đúng đoạn tư
-            liệu. Người AI kết luận không thuộc nhóm này sẽ bị loại khỏi danh sách ở lần tìm sau.
-          </p>
-          <div class="row g-3">
-            <div class="col-md-6">
-              <label for="history-merit-figure" class="form-label">Chọn Vị có công với Tổ Quốc</label>
-              <select class="form-select" id="history-merit-figure">
-                <option value="" data-placeholder="1">— Chọn một vị —</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <label for="history-merit-cue" class="form-label">Lời lẽ xưng tụng trong tài liệu</label>
-              <select class="form-select" id="history-merit-cue">
-                <option value="all">Mọi nhóm lời kể trên</option>
-              </select>
-            </div>
-          </div>
-          <div class="row g-3 mt-0">
-            <div class="col-md-2">
-              <label for="history-merit-min" class="form-label">Số lần được chép</label>
-              <input type="number" class="form-control" id="history-merit-min"
-                     min="1" max="500" step="1" placeholder="2">
-            </div>
-            <div class="col-md-2">
-              <label for="history-merit-year-min" class="form-label">Thời kỳ từ năm</label>
-              <input type="number" class="form-control" id="history-merit-year-min"
-                     min="1000" max="2100" step="1" placeholder="1000">
-            </div>
-            <div class="col-md-2">
-              <label for="history-merit-year-max" class="form-label">đến năm</label>
-              <input type="number" class="form-control" id="history-merit-year-max"
-                     min="1000" max="2100" step="1" placeholder="2018">
-            </div>
-            <div class="col-md-3">
-              <label for="history-merit-source" class="form-label">Nguồn tài liệu</label>
-              <select class="form-select" id="history-merit-source">
-                <option value="all">Tất cả nguồn</option>
-                <option value="dntl">Đại Nam thực lục</option>
-                <option value="other">Nguồn khác</option>
-              </select>
-            </div>
-            <div class="col-md-2">
-              <label for="history-merit-grade" class="form-label">Lớp</label>
-              <select class="form-select" id="history-merit-grade">
-                <option value="">Tất cả</option>
-                
-                <option value="1">Lớp 1</option>
-                
-                <option value="2">Lớp 2</option>
-                
-                <option value="3">Lớp 3</option>
-                
-                <option value="4">Lớp 4</option>
-                
-                <option value="5">Lớp 5</option>
-                
-                <option value="6">Lớp 6</option>
-                
-                <option value="7">Lớp 7</option>
-                
-                <option value="8">Lớp 8</option>
-                
-                <option value="9">Lớp 9</option>
-                
-                <option value="10">Lớp 10</option>
-                
-                <option value="11">Lớp 11</option>
-                
-                <option value="12">Lớp 12</option>
-                
-              </select>
-            </div>
-            <div class="col-md-3">
-              <label for="history-merit-sort" class="form-label">Thứ tự</label>
-              <select class="form-select" id="history-merit-sort">
-                <option value="score">Nhiều lời xưng tụng trước</option>
-                <option value="mentions">Được nhắc nhiều trước</option>
-                <option value="year">Thời kỳ sớm trước</option>
-                <option value="name">Tên A → Z</option>
-              </select>
-            </div>
-          </div>
-          <div class="mt-3 d-flex gap-2">
-            <button type="button" class="btn btn-primary" id="history-merit-btn">Tìm</button>
-            <button type="button" class="btn btn-outline-secondary" id="history-merit-reset">Bỏ lọc</button>
-          </div>
-          <div class="d-flex justify-content-between align-items-center mt-3">
-            <h3 class="h6 mb-0">Kết quả</h3>
-            <span id="history-merit-count" class="text-muted small" aria-live="polite"></span>
-          </div>
-          <div id="history-merit-list" class="mt-2" aria-live="polite"></div>
-          <div class="mt-3">
-            <button type="button" class="btn btn-outline-primary" id="history-merit-more"
-                    hidden>Xem thêm</button>
-          </div>
-        </div>
-
-        
-        
-        <div class="tab-pane fade" id="history-pane-traitor" role="tabpanel"
-             aria-labelledby="history-tab-traitor" tabindex="0">
-          <h2 class="h5">Những người Phản Quốc</h2>
-          <p class="text-muted small mb-2">
-            Chỉ gồm những người bị chính tài liệu gọi là phản quốc, bán nước, việt gian, tay
-            sai, ngụy, hoặc bị gọi thẳng là giặc. Đó là lời lẽ của người viết sử thời ấy — mỗi
-            dòng dưới đây nêu rõ nhóm chữ kèm đoạn chép nguyên văn và bài chứa đoạn đó, để bạn
-            tự xem quanh câu ấy trước khi kết luận.
-          </p>
-          <p class="small mb-2 history-ai-note">
-            <strong>Phân tích bằng AI:</strong> chữ "giặc", "ngụy", "phản nghịch" trong sử triều
-            Nguyễn thường là cách triều đình gọi người khởi nghĩa, còn "đánh giặc" là người đi
-            đánh. Vì vậy sau khi tìm, AI đọc từng đoạn trích và kết luận người đó có thật sự
-            phản quốc không, kèm giải thích dẫn số [1], [2]… tới đúng đoạn tư liệu; người AI
-            kết luận không phản quốc sẽ bị loại khỏi danh sách ở lần tìm sau.
-          </p>
-          <div class="row g-3">
-            <div class="col-md-4">
-              <label for="history-traitor-q" class="form-label">Họ tên hoặc cách gọi</label>
-              <input type="search" class="form-control" id="history-traitor-q" maxlength="80"
-                     placeholder="Ví dụ: Nông Văn Vân, Lê Văn Khôi…">
-            </div>
-            <div class="col-md-4">
-              <label for="history-traitor-cue" class="form-label">Lời lẽ trong tài liệu</label>
-              <select class="form-select" id="history-traitor-cue">
-                <option value="all">Mọi lời lẽ kể trên</option>
-                
-                <option value="ban_nuoc">Bán nước, phản quốc, dâng hoặc cắt đất</option>
-                
-                <option value="phan_nghich">Sử triều Nguyễn chép là phản nghịch, ngụy</option>
-                
-                <option value="goi_la_giac">Bị gọi thẳng là giặc (chữ của người chép sử)</option>
-                
-                <option value="viet_gian">Việt gian, chỉ điểm, mật báo</option>
-                
-                <option value="hang_giac">Đầu hàng, hàng giặc, ra thú</option>
-                
-                <option value="tay_sai">Tay sai, làm quan cho đối phương</option>
-                
-              </select>
-            </div>
-            <div class="col-md-2">
-              <label for="history-traitor-min" class="form-label">Số lần bị chép</label>
-              <input type="number" class="form-control" id="history-traitor-min"
-                     min="1" max="500" step="1" placeholder="2">
-            </div>
-          </div>
-          <div class="row g-3 mt-0">
-            <div class="col-md-2">
-              <label for="history-traitor-year-min" class="form-label">Thời kỳ từ năm</label>
-              <input type="number" class="form-control" id="history-traitor-year-min"
-                     min="1000" max="2100" step="1" placeholder="1000">
-            </div>
-            <div class="col-md-2">
-              <label for="history-traitor-year-max" class="form-label">đến năm</label>
-              <input type="number" class="form-control" id="history-traitor-year-max"
-                     min="1000" max="2100" step="1" placeholder="2018">
-            </div>
-            <div class="col-md-3">
-              <label for="history-traitor-source" class="form-label">Nguồn tài liệu</label>
-              <select class="form-select" id="history-traitor-source">
-                <option value="all">Tất cả nguồn</option>
-                <option value="dntl">Đại Nam thực lục</option>
-                <option value="other">Nguồn khác</option>
-              </select>
-            </div>
-            <div class="col-md-2">
-              <label for="history-traitor-grade" class="form-label">Lớp</label>
-              <select class="form-select" id="history-traitor-grade">
-                <option value="">Tất cả</option>
-                
-                <option value="1">Lớp 1</option>
-                
-                <option value="2">Lớp 2</option>
-                
-                <option value="3">Lớp 3</option>
-                
-                <option value="4">Lớp 4</option>
-                
-                <option value="5">Lớp 5</option>
-                
-                <option value="6">Lớp 6</option>
-                
-                <option value="7">Lớp 7</option>
-                
-                <option value="8">Lớp 8</option>
-                
-                <option value="9">Lớp 9</option>
-                
-                <option value="10">Lớp 10</option>
-                
-                <option value="11">Lớp 11</option>
-                
-                <option value="12">Lớp 12</option>
-                
-              </select>
-            </div>
-            <div class="col-md-3">
-              <label for="history-traitor-sort" class="form-label">Thứ tự</label>
-              <select class="form-select" id="history-traitor-sort">
-                <option value="score">Nhiều lời lẽ nhất trước</option>
-                <option value="mentions">Được nhắc nhiều trước</option>
-                <option value="year">Thời kỳ sớm trước</option>
-                <option value="name">Tên A → Z</option>
-              </select>
-            </div>
-          </div>
-          <div class="mt-3 d-flex gap-2">
-            <button type="button" class="btn btn-primary" id="history-traitor-btn">Tìm</button>
-            <button type="button" class="btn btn-outline-secondary" id="history-traitor-reset">Bỏ lọc</button>
-          </div>
-          <div class="d-flex justify-content-between align-items-center mt-3">
-            <h3 class="h6 mb-0">Kết quả</h3>
-            <span id="history-traitor-count" class="text-muted small" aria-live="polite"></span>
-          </div>
-          <div id="history-traitor-list" class="mt-2" aria-live="polite"></div>
-          <div class="mt-3">
-            <button type="button" class="btn btn-outline-primary" id="history-traitor-more"
-                    hidden>Xem thêm</button>
-          </div>
-        </div>
-
-        
         <div class="tab-pane fade" id="history-pane-timeline" role="tabpanel"
              aria-labelledby="history-tab-timeline" tabindex="0">
           <h2 class="h5">Mốc thời gian quan trọng của Lịch sử</h2>
@@ -1444,19 +1157,6 @@
 
         
         
-        <div class="tab-pane fade" id="history-pane-phap" role="tabpanel"
-             aria-labelledby="history-tab-phap" tabindex="0">
-          <h2 class="h5">Tư liệu lịch sử Pháp</h2>
-          <p class="text-muted small mb-2">
-            Sách, tạp chí tiếng Pháp viết về Việt Nam và Đông Dương thời thuộc địa. Bấm vào tên
-            tài liệu để mở vùng đọc: cột trái là trang gốc (ảnh quét, kèm chữ gốc), cột phải là
-            bản dịch tiếng Việt. Bản dịch được thực hiện dần: trang nào đã dịch thì hiện bản
-            tiếng Việt, trang chưa dịch thì đọc nguyên bản. Bản dịch máy có thể sai: đối chiếu
-            với nguyên bản bên trái.
-          </p>
-          <div id="history-phap-status" class="small text-muted mb-2" role="status" aria-live="polite"></div>
-          <div id="history-phap-list" class="d-flex flex-column gap-2"></div>
-        </div>
       </div>
     </fieldset>
   </form>

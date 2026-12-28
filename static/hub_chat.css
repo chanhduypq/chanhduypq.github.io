@@ -1,8 +1,10 @@
 /* Chat kiểu Facebook Messenger (static/js/hub_chat.js). Màu xanh Messenger #0084ff cho bong bóng
    của mình, xám #e4e6eb cho người kia; cửa sổ chat 328px neo đáy phải như Facebook. */
 
-.hc-feedback-btn { display: inline-flex; align-items: center; gap: 4px; width: auto; padding: 0 10px;
-  border-radius: 16px; }
+/* Nút "Góp ý" dùng chung ô tròn `.corner-icon` (common.css) nhưng mang chữ nên bo thành
+   viên thuốc: `border-radius: 999px` + chiều cao đúng 40px để hai đầu tròn cùng cỡ. */
+.hc-feedback-btn { display: inline-flex; align-items: center; gap: 6px; width: auto;
+  height: 40px; padding: 0 12px; border-radius: 999px; }
 .hc-feedback-btn .hc-btn-text { font-size: 0.8125rem; font-weight: 600; }
 .hc-shell { position: relative; display: inline-flex; }
 .hc-shell[hidden] { display: none; }
@@ -99,7 +101,16 @@
   .hc-docks { right: 0; left: 0; justify-content: center; }
   .hc-win { width: 100vw; height: 70vh; }
   .hc-feedback-btn .hc-btn-text { display: none; }
+  /* Ẩn chữ rồi thì ô phải tròn lại: `width: auto` + đệm 12px thành chữ nhật 46x40,
+     đứng cạnh chuông tròn là lộ ngay. Cỡ theo `.corner-icon` ở từng ngưỡng. */
+  .hc-feedback-btn { width: 40px; height: 40px; padding: 0; justify-content: center; }
   .hc-page { flex-direction: column; height: auto; }
   .hc-page-left { width: auto; max-height: 40vh; border-right: 0; border-bottom: 1px solid #e4e6eb; }
   .hc-page-right { min-height: 60vh; }
+}
+
+@media (max-width: 480px) {
+  /* Dưới 480px chuông chỉ còn 34px (`.corner-icon` ở common.css) — ô "Góp ý" co theo
+     để hai ô liền nhau không lệch bậc. */
+  .hc-feedback-btn { width: 34px; height: 34px; }
 }
