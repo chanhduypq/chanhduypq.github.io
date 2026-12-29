@@ -192,7 +192,7 @@
   },
   "draw_messages": {
    "trong": "Em ghi đề hình cần vẽ trước nhé.",
-   "bieu_do": "Bộ vẽ chưa dựng biểu đồ (cột, tròn, đoạn thẳng). Em nhờ Giáo viên ở tab “Hỏi đáp Toán” lập bảng số liệu và mô tả biểu đồ nhé.",
+   "bieu_do": "Chưa đọc được số liệu của biểu đồ. Em ghi tên kèm số, ví dụ: Biểu đồ cột: Toán 12, Văn 8, Anh 10; Biểu đồ quạt tròn: Giỏi 20%, Khá 45%, Trung bình 35% (cột, cột kép, đoạn thẳng, quạt tròn, tranh đều vẽ được).",
    "do_thi_khong_doc_duoc": "Chưa đọc được công thức hàm số. Em ghi công thức có số cụ thể (không còn tham số m, a, b), ví dụ y = 2x − 1, y = (2x + 1)/(x − 1), y = sin x (nhiều hàm cách nhau dấu chấm phẩy).",
    "ai_tat": "Giáo viên AI chưa sẵn sàng để dựng hình (máy chủ AI đang tắt hoặc bận). Em thử lại sau ít phút nhé.",
    "canh_hong": "Giáo viên chưa dựng được hình đúng đề bài này. Em ghi rõ hơn: tên các điểm, độ dài, góc vuông, song song… rồi bấm vẽ lại nhé."

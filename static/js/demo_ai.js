@@ -694,6 +694,7 @@
   /** Cảnh + đề -> [cảnh đã nắn, lý do từ chối hoặc '']; không sửa cảnh gốc. */
   function validateScene(scene, prompt) {
     if (!scene) return [null, "khong_co_canh"];
+    if (scene.chart) return [scene, ""];   // biểu đồ dựng từ số liệu: không có điểm, cạnh để nắn
     var rep = cloneScene(scene);
     /* Cùng điều kiện với parseScene: cảnh đồ thị chỉ có đường cong và trục vẫn hợp lệ. */
     if (!rep.points.size && !((toList(rep.curves).length || toList(rep.fills).length) && truthy(rep.axes))) {
@@ -965,6 +966,7 @@
   }
 
   function renderScene(scene) {
+    if (scene.chart) return window.FigureChart.svg(scene.chart);
     var CANVAS = Number(fig("canvas"));
     var STROKE = String(fig("stroke")), FILLP = String(fig("fill_poly")), INK = String(fig("ink"));
     var map = makeMapper(scene), toPx = map.toPx, meta = map.meta, points = scene.points;
@@ -1923,7 +1925,7 @@
      `figure_gen.draw` của Python), nên hình lạ trên Pages cũng do đúng bộ AI của máy dựng. */
   var DRAW_FALLBACK = {
     trong: "Em ghi đề hình cần vẽ trước nhé.",
-    bieu_do: "Bộ vẽ chưa dựng biểu đồ (cột, tròn, đoạn thẳng). Em nhờ Giáo viên ở tab “Hỏi đáp Toán” lập bảng số liệu và mô tả biểu đồ nhé.",
+    bieu_do: "Chưa đọc được số liệu của biểu đồ. Em ghi tên kèm số, ví dụ: Biểu đồ cột: Toán 12, Văn 8, Anh 10; Biểu đồ quạt tròn: Giỏi 20%, Khá 45%, Trung bình 35% (cột, cột kép, đoạn thẳng, quạt tròn, tranh đều vẽ được).",
     do_thi_khong_doc_duoc: "Chưa đọc được công thức hàm số. Em ghi công thức có số cụ thể (không còn tham số m, a, b), ví dụ y = 2x − 1, y = (2x + 1)/(x − 1), y = sin x (nhiều hàm cách nhau dấu chấm phẩy).",
     ai_tat: "Giáo viên AI chưa sẵn sàng để dựng hình (máy chủ AI đang tắt hoặc bận). Em thử lại sau ít phút nhé.",
     canh_hong: "Giáo viên chưa dựng được hình đúng đề bài này. Em ghi rõ hơn: tên các điểm, độ dài, góc vuông, song song… rồi bấm vẽ lại nhé."
@@ -1992,7 +1994,9 @@
     var text = String(prompt == null ? "" : prompt).trim();
     if (!text) return null;
     var kind = figureKind(text);
-    if (kind === "bieu_do") return null;
+    if (kind === "bieu_do") {
+      try { return window.FigureChart ? window.FigureChart.build(text) : null; } catch (e) { return null; }
+    }
     if (kind === fig("need_axes") || hasGraph(text) || moreWants(text)) {
       var g = graphScene(text);
       if (g !== null) {
@@ -2048,11 +2052,11 @@
     var text = String(prompt == null ? "" : prompt).trim();
     if (!text) { done(drawFail("trong")); return; }
     var kind = figureKind(text);
-    if (kind === "bieu_do") { done(drawFail("bieu_do")); return; }
     var fixed = null;
     try { fixed = fixedScene(text); } catch (e) { fixed = null; }
+    if (kind === "bieu_do" && fixed === null) { done(drawFail("bieu_do")); return; }
     if (fixed !== null) {
-      try { done(drawOk(fixed, truthy(fixed.curves) ? "cong_thuc" : "quy_tac")); return; }
+      try { done(drawOk(fixed, fixed.chart ? "so_lieu" : truthy(fixed.curves) ? "cong_thuc" : "quy_tac")); return; }
       catch (e) { /* dựng SVG hỏng: rơi xuống như máy */ }
     }
     if (kind === fig("need_axes")) { done(drawFail("do_thi_khong_doc_duoc")); return; }

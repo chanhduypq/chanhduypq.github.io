@@ -818,7 +818,11 @@
       var area = byId("ps-draw-text");
       if (!area) return "";
       var raw = drawEditor && window.essayText ? window.essayText(area) : String(area.value || "");
-      return drawPlain(raw).replace(/\s+/g, " ").trim();
+      if (drawEditor && window.essayText && /biểu\s*đồ/i.test(raw)) raw = window.essayText(area, true);
+      var plain = drawPlain(raw);
+      /* Biểu đồ: mỗi dòng (mỗi hàng của bảng) là một số liệu, gộp dòng thì các hàng dính vào nhau. */
+      if (/biểu\s*đồ/i.test(plain)) plain = plain.replace(/\s*\n\s*/g, "; ");
+      return plain.replace(/\s+/g, " ").trim();
     },
     write: function (text) {
       var area = byId("ps-draw-text");

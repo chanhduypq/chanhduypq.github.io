@@ -825,7 +825,7 @@
     if (body.note) { drawStatus(String(body.note), true); return; }
     drawStatus(body.source === "cong_thuc"
       ? "Đồ thị tính từ công thức (chính xác từng điểm)."
-      : (body.source === "quy_tac"
+      : body.source === "so_lieu" ? "Biểu đồ dựng từ số liệu trong đề." : (body.source === "quy_tac"
         ? "Hình dựng theo quy tắc hình học (đúng số đo trong đề)."
         : "Hình do Giáo viên AI dựng, đã nắn đúng quan hệ vuông góc/song song/độ dài trong đề."), false);
   }

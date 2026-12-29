@@ -36,8 +36,18 @@
   function editorFor(ta) { return EDITORS[qidOf(ta)] || null; }
 
   /* Nội dung học sinh đã viết, bỏ markup: đủ để biết "đã làm câu này chưa". */
-  function toText(html) {
-    return String(html || '')
+  /* `rows`: giữ ranh giới dòng ("\n") và ô bảng (" | ") — tab Vẽ hình đọc số liệu biểu đồ cần chúng. */
+  function toText(html, rows) {
+    var source = String(html || '');
+    if (rows) {
+      source = source.replace(/\s+/g, ' ')
+        .replace(/<(t[dh])\b[^>]*>(.*?)<\/\1>\s*/g, function (_m, _t, cell) { return cell.replace(/<[^>]*>/g, ' ') + '\u0001'; })
+        .replace(/\u0001(?=\s*<\/tr>)/g, '').replace(/\u0001/g, ' | ')
+        .replace(/<br\s*\/?>|<\/(?:p|tr|li|h\d)>/gi, '\n');
+      return source.split('\n').map(function (line) { return toText(line); })
+        .filter(function (line) { return line; }).join('\n');
+    }
+    return source
       .replace(/<[^>]*>/g, ' ')
       .replace(/&nbsp;/g, ' ')
       .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
@@ -46,11 +56,11 @@
       .trim();
   }
 
-  window.essayText = function (ta) {
+  window.essayText = function (ta, rows) {
     var ed = editorFor(ta);
     if (!ed) { return String((ta && ta.value) || ''); }
     try {
-      return toText(ed.getData());
+      return toText(ed.getData(), rows);
     } catch (e) {
       return String(ta.value || '');
     }
