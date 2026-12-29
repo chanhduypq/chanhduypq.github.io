@@ -1,949 +1,4974 @@
-/* Dựng TẤT ĐỊNH các hình học sinh hay nhờ vẽ — bản JS của `services/figure_rules.py` (23-12).
+/* TỆP SINH TỰ ĐỘNG — đừng sửa tay. Nguồn: services/figure_rules.py + services/figure_more.py.
+   Sửa ở Python rồi chạy:  python -m tools.sinh_js_ve_hinh
 
-   Vì sao có tệp này: bản GitHub Pages không có Python, mà tab "Vẽ hình" và bóng nói "Hỏi đáp toán"
-   trên máy dựng hình quen (tam giác vuông/cân/đều + đường cao, trung tuyến…; hình vuông, chữ nhật,
-   bình hành, thoi, thang; đường tròn với dây, đường kính, tiếp tuyến) bằng bộ luật này trước khi
-   nhờ AI. Không có bản JS thì cùng một đề, Pages vẽ khác máy (hoặc phải chờ AI).
-
-   LUẬT CHÉP: mỗi hàm dưới đây khớp một hàm cùng tên bên Python, cùng thứ tự nhánh, cùng mẫu regex,
-   cùng thứ tự điểm. `tests/test_figure_parity.py` chạy cả hai bản trên một bộ đề và so chuỗi SVG
-   từng ký tự — sửa một bên mà quên bên kia là test đỏ.
-
-   Hai chỗ JS khác Python về ngữ nghĩa nên phải bù tay:
-   * Python NÉM lỗi khi chia cho 0 hay căn số âm (bộ dựng đó trả None, thử bộ kế); JS lặng lẽ ra
-     Infinity/NaN. `finite()` kiểm mọi toạ độ ở cuối mỗi bộ dựng để ra cùng một kết luận.
-   * `\b` của Python hiểu chữ Unicode, của JS chỉ hiểu ASCII. Chữ đem so đều đã gấp dấu (ASCII),
-     riêng `_lengths` đọc chữ GỐC nên dùng lookbehind Unicode thay cho `\b`.
-
-   Đầu ra cùng định dạng cảnh nội bộ của `demo_ai.js` (`points` là Map) để đi tiếp qua
-   `validateScene` + `renderScene`. */
+   Bộ dựng hình TẤT ĐỊNH cho trang GitHub Pages (không có Python): hình học phẳng theo từng bước của đề, đồ thị
+   mọi hàm sơ cấp, toạ độ, hình khối và phần ký hiệu của SVG. `window.FigureRules.build(đề)` trả cảnh dựng theo
+   luật, `window.FigureMore` là đồ thị + phần vẽ thêm mà static/js/demo_ai.js gọi. */
 (function () {
   "use strict";
 
-  var NUM = "(\\d+(?:[.,]\\d+)?)";
-
-  function fold(text) {
-    return String(text == null ? "" : text).toLowerCase().normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "").replace(/\u0111/g, "d");
+  /* ---- phần đệm: ngữ nghĩa Python mà bản dịch cần ---- */
+  function PyErr(name) { this.name = name; this.message = name; this.stack = new Error(name).stack; }
+  PyErr.prototype = Object.create(Error.prototype);
+  function PySet(it) { this.m = new Map(); var self = this; if (it) iter(it).forEach(function (v) { self.add(v); }); }
+  function key(v) { return typeof v === "object" && v !== null ? "o" + JSON.stringify(v) : typeof v + v; }
+  PySet.prototype.add = function (v) { this.m.set(key(v), v); return null; };
+  PySet.prototype.has = function (v) { return this.m.has(key(v)); };
+  function iter(x) {
+    if (Array.isArray(x)) return x;
+    if (typeof x === "string") return Array.from(x);
+    if (x instanceof PySet) return Array.from(x.m.values());
+    if (x instanceof Map) return Array.from(x.keys());
+    if (x && typeof x === "object") return Object.keys(x);
+    throw new PyErr("TypeError");
   }
-
-  function num(s) {
-    var v = parseFloat(String(s).replace(",", "."));
-    return isNaN(v) ? null : v;
+  function truthy(x) {
+    if (x === null || x === undefined || x === false || x === 0 || x === "") return false;
+    if (Array.isArray(x)) return x.length > 0;
+    if (x instanceof Map) return x.size > 0;
+    if (x instanceof PySet) return x.m.size > 0;
+    return Object.getPrototypeOf(x) !== Object.prototype || Object.keys(x).length > 0;
   }
-
-  /** Bỏ dấu nhưng giữ chữ HOA (tên điểm) — "Góc B" -> "goc B". */
-  function foldKeepCase(text) {
-    // Cặp ký hiệu công thức ($...$, \(...\), \[...\]) bị bỏ như Python `_fold_keep_case`.
-    var t = String(text == null ? "" : text).replace(/\\[()\[\]]|\$/g, " ")
-      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-      .replace(/\u0111/g, "d").replace(/\u0110/g, "D");
-    return t.replace(/[A-Za-z]+/g, function (w) {
-      return (w.length <= 4 && w === w.toUpperCase()) ? w : w.toLowerCase();
+  function and(a, b) { return truthy(a) ? b() : a; }
+  function or(a, b) { return truthy(a) ? a : b(); }
+  function eq(a, b) {
+    if (a === b) return true;
+    if (a === null || b === null || typeof a !== "object" || typeof b !== "object") return false;
+    if (Array.isArray(a) && Array.isArray(b)) {
+      return a.length === b.length && a.every(function (v, i) { return eq(v, b[i]); });
+    }
+    if (a instanceof PySet && b instanceof PySet) {
+      return a.m.size === b.m.size && iter(a).every(function (v) { return b.has(v); });
+    }
+    return false;
+  }
+  function cmp(a, b) {
+    if (Array.isArray(a) && Array.isArray(b)) {
+      for (var i = 0; i < Math.min(a.length, b.length); i++) { var c = cmp(a[i], b[i]); if (c) return c; }
+      return a.length - b.length;
+    }
+    if (a === null || b === null || typeof a !== typeof b) throw new PyErr("TypeError");
+    return a < b ? -1 : (a > b ? 1 : 0);
+  }
+  function has(c, v) {
+    if (typeof c === "string") return c.indexOf(v) >= 0;
+    if (c instanceof Map || c instanceof PySet) return c.has(v);
+    if (Array.isArray(c)) return c.some(function (x) { return eq(x, v); });
+    if (c && typeof c === "object") return Object.prototype.hasOwnProperty.call(c, v);
+    throw new PyErr("TypeError");
+  }
+  function at(o, k) {
+    if (Array.isArray(o) || typeof o === "string") {
+      var i = k < 0 ? o.length + k : k;
+      if (i < 0 || i >= o.length || typeof i !== "number") throw new PyErr("IndexError");
+      return o[i];
+    }
+    if (o instanceof Map) { if (!o.has(k)) throw new PyErr("KeyError"); return o.get(k); }
+    if (o && typeof o === "object") {
+      if (!Object.prototype.hasOwnProperty.call(o, k)) throw new PyErr("KeyError");
+      return o[k];
+    }
+    throw new PyErr("TypeError");
+  }
+  function put(o, k, v) {
+    if (Array.isArray(o)) o[k < 0 ? o.length + k : k] = v;
+    else if (o instanceof Map) o.set(k, v);
+    else o[k] = v;
+  }
+  function slice(o, a, b) { return o.slice(a === null ? 0 : a, b === null ? undefined : b); }
+  function step(o, a, k) {
+    var out = [];
+    for (var i = a === null ? (k > 0 ? 0 : o.length - 1) : a; i >= 0 && i < o.length; i += k) out.push(o[i]);
+    return typeof o === "string" ? out.join("") : out;
+  }
+  function add(a, b) {
+    if (typeof a === "number" && typeof b === "number") return a + b;
+    if (typeof a === "string" && typeof b === "string") return a + b;
+    if (Array.isArray(a) && Array.isArray(b)) return a.concat(b);
+    throw new PyErr("TypeError");
+  }
+  function num(a) { if (typeof a !== "number") throw new PyErr("TypeError"); return a; }
+  function div(a, b) { if (num(b) === 0) throw new PyErr("ZeroDivisionError"); return num(a) / b; }
+  function mul(a, b) { return typeof a === "string" ? a.repeat(b) : num(a) * num(b); }
+  function mod(a, b) { return typeof a === "string" ? pct(a, b) : num(a) - b * Math.floor(a / num(b)); }
+  function sub(a, b) {
+    if (a instanceof PySet) return new PySet(iter(a).filter(function (v) { return !b.has(v); }));
+    return num(a) - num(b);
+  }
+  function fixed2(v) {
+    if (Object.is(v, -0)) return "-0.00";
+    var a = Math.abs(v), s = a.toFixed(2);
+    if (a < 1e12 && a * 8 === Math.floor(a * 8) && a * 4 !== Math.floor(a * 4)) {
+      var n = Math.floor(a * 100);                          // hoà đúng nửa: Python làm tròn về số chẵn
+      s = ((n % 2 ? n + 1 : n) / 100).toFixed(2);
+    }
+    if (v < 0) s = "-" + s;
+    return s;
+  }
+  function str(v) { return v === null ? "None" : String(v); }
+  function pct(f, args) {
+    var list = Array.isArray(args) ? args : [args], i = 0;
+    return f.replace(/%(%|s|d|\.2f)/g, function (_m, k) {
+      if (k === "%") return "%";
+      var v = list[i++];
+      return k === "s" ? str(v) : (k === "d" ? String(Math.trunc(v)) : fixed2(v));
     });
   }
-
-  function findAll(re, text) {
-    var out = [], m, g = new RegExp(re.source, re.flags.indexOf("g") >= 0 ? re.flags : re.flags + "g");
-    while ((m = g.exec(text)) !== null) {
-      out.push(m);
-      if (m[0] === "") g.lastIndex += 1;
-    }
+  function pyfloat(v) {
+    if (typeof v === "number") return v;
+    var s = String(v).trim();
+    if (!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/.test(s)) throw new PyErr("ValueError");
+    return parseFloat(s);
+  }
+  function range(a, b, c) {
+    if (b === undefined) { b = a; a = 0; }
+    c = c === undefined ? 1 : c;
+    var out = [];
+    for (var i = a; c > 0 ? i < b : i > b; i += c) out.push(i);
     return out;
   }
-
-  function has(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
-
-  function lengths(text) {
+  function pick(list, k, sign, dflt) {
+    var l = iter(list);
+    if (!l.length) { if (dflt !== undefined) return dflt; throw new PyErr("ValueError"); }
+    var best = l[0], bk = k ? k(best) : best;
+    for (var i = 1; i < l.length; i++) {
+      var v = k ? k(l[i]) : l[i];
+      if (cmp(v, bk) * sign > 0) { best = l[i]; bk = v; }
+    }
+    return best;
+  }
+  function sorted(it, k) {
+    return iter(it).map(function (v) { return [k ? k(v) : v, v]; })
+      .sort(function (a, b) { return cmp(a[0], b[0]); }).map(function (p) { return p[1]; });
+  }
+  var math = {
+    pi: Math.PI, e: Math.E, floor: Math.floor, ceil: Math.ceil, sin: Math.sin, cos: Math.cos, tan: Math.tan,
+    atan2: Math.atan2, exp: Math.exp, hypot: Math.hypot,
+    radians: function (d) { return d * (Math.PI / 180); }, degrees: function (r) { return r * (180 / Math.PI); },
+    sqrt: function (v) { if (num(v) < 0) throw new PyErr("ValueError"); return Math.sqrt(v); },
+    acos: function (v) { if (num(v) < -1 || v > 1) throw new PyErr("ValueError"); return Math.acos(v); },
+    asin: function (v) { if (num(v) < -1 || v > 1) throw new PyErr("ValueError"); return Math.asin(v); },
+    log: function (v) { if (num(v) <= 0) throw new PyErr("ValueError"); return Math.log(v); },
+    pow: function (a, b) {
+      var v = Math.pow(num(a), num(b));
+      if (isNaN(v)) throw new PyErr("ValueError");
+      return v;
+    }
+  };
+  /* Biểu thức chính quy: `\b` của Python hiểu chữ có dấu, của JS thì không — dựng lại bằng \p{L}. */
+  var W = "[\\p{L}\\p{N}_]", CACHE = {};
+  function PyRe(src, flags) { this.src = src; this.flags = "u" + (flags || ""); }
+  PyRe.prototype.js = function (extra) {
+    var k = this.src + "\u0000" + this.flags + extra;
+    if (!CACHE[k]) {
+      CACHE[k] = new RegExp(this.src.replace(/\\\\|\\b/g, function (m) {
+        return m === "\\\\" ? m : "(?:(?<=" + W + ")(?!" + W + ")|(?<!" + W + ")(?=" + W + "))";
+      }), this.flags + extra);
+    }
+    CACHE[k].lastIndex = 0;
+    return CACHE[k];
+  };
+  function PyMatch(m) { this.m = m; }
+  PyMatch.prototype.group = function (i) { var v = this.m[i]; return v === undefined ? null : v; };
+  PyMatch.prototype.groups = function () { return this.m.slice(1).map(function (v) { return v === undefined ? null : v; }); };
+  PyMatch.prototype.start = function () { return this.m.index; };
+  PyMatch.prototype.end = function () { return this.m.index + this.m[0].length; };
+  PyRe.prototype.search = function (s) { var m = this.js("").exec(s); return m ? new PyMatch(m) : null; };
+  PyRe.prototype.match = function (s, pos) {
+    var r = this.js("y");
+    r.lastIndex = pos || 0;
+    var m = r.exec(s);
+    return m ? new PyMatch(m) : null;
+  };
+  PyRe.prototype.finditer = function (s) {
+    return Array.from(s.matchAll(this.js("g"))).map(function (m) { return new PyMatch(m); });
+  };
+  PyRe.prototype.findall = function (s) {
+    return Array.from(s.matchAll(this.js("g"))).map(function (m) {
+      var g = m.slice(1).map(function (v) { return v === undefined ? "" : v; });
+      return g.length ? (g.length === 1 ? g[0] : g) : m[0];
+    });
+  };
+  PyRe.prototype.sub = function (to, s) {
+    return s.replace(this.js("g"), function () {
+      var a = Array.prototype.slice.call(arguments), n = a.findIndex(function (v) { return typeof v === "number"; });
+      if (typeof to === "function") { var m = a.slice(0, n); m.index = a[n]; return to(new PyMatch(m)); }
+      return to.replace(/\\(\d)/g, function (_m, d) { return a[+d] === undefined ? "" : a[+d]; });
+    });
+  };
+  function rx(p, flags) { return p instanceof PyRe ? p : new PyRe(p, flags); }
+  var re = {
+    compile: function (p, f) { return new PyRe(p, f); },
+    search: function (p, s, f) { return rx(p, f).search(s); },
+    match: function (p, s, f) { return rx(p, f).match(s); },
+    findall: function (p, s, f) { return rx(p, f).findall(s); },
+    finditer: function (p, s, f) { return rx(p, f).finditer(s); },
+    sub: function (p, to, s, f) { return rx(p, f).sub(to, s); }
+  };
+  var unicodedata = {
+    normalize: function (f, s) { return s.normalize(f); },
+    category: function (c) { return /^\p{Mn}$/u.test(c) ? "Mn" : "-"; }
+  };
+  var METHODS = {
+    append: function (o, v) { o.push(v); return null; },
+    pop: function (o, k, d) {
+      if (o instanceof Map) { var v = o.has(k) ? o.get(k) : (d === undefined ? null : d); o.delete(k); return v; }
+      if (!o.length) throw new PyErr("IndexError");
+      return o.pop();
+    },
+    remove: function (o, v) { o.splice(METHODS.index(o, v), 1); return null; },
+    reverse: function (o) { o.reverse(); return null; },
+    index: function (o, v) { for (var i = 0; i < o.length; i++) if (eq(o[i], v)) return i; throw new PyErr("ValueError"); },
+    items: function (o) { return o instanceof Map ? Array.from(o.entries()) : Object.keys(o).map(function (k) { return [k, o[k]]; }); },
+    values: function (o) { return o instanceof Map ? Array.from(o.values()) : Object.keys(o).map(function (k) { return o[k]; }); },
+    get: function (o, k, d) {
+      var v = o instanceof Map ? o.get(k) : (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
+      return v === undefined ? (d === undefined ? null : d) : v;
+    },
+    setdefault: function (o, k, d) { if (!o.has(k)) o.set(k, d); return o.get(k); },
+    lower: function (o) { return o.toLowerCase(); }, upper: function (o) { return o.toUpperCase(); },
+    strip: function (o) { return o.trim(); }, lstrip: function (o) { return o.trimStart(); },
+    count: function (o, v) { return o.filter(function (x) { return eq(x, v); }).length; },
+    islower: function (o) { return o === o.toLowerCase() && o !== o.toUpperCase(); },
+    rstrip: function (o, c) { while (o.length && c.indexOf(o[o.length - 1]) >= 0) o = o.slice(0, -1); return o; },
+    replace: function (o, a, b) { return o.split(a).join(b); },
+    split: function (o, a) { return o.split(a); },
+    join: function (o, l) { return iter(l).join(o); },
+    startswith: function (o, a) { return (Array.isArray(a) ? a : [a]).some(function (p) { return o.indexOf(p) === 0; }); },
+    endswith: function (o, a) { return (Array.isArray(a) ? a : [a]).some(function (p) { return o.slice(-p.length) === p; }); },
+    isalpha: function (o) { return /^\p{L}+$/u.test(o); }, isdigit: function (o) { return /^\d+$/.test(o); },
+    isupper: function (o) { return o === o.toUpperCase() && o !== o.toLowerCase(); }
+  };
+  function call(o, name) {
+    var args = Array.prototype.slice.call(arguments, 2);
+    if (o === null || o === undefined) throw new PyErr("AttributeError");
+    if (typeof o === "object" && !Array.isArray(o) && !(o instanceof Map) && typeof o[name] === "function") return o[name].apply(o, args);
+    if (METHODS[name]) return METHODS[name].apply(null, [o].concat(args));
+    throw new PyErr("AttributeError: " + name);
+  }
+  function isinstance(v, t) {
+    return (Array.isArray(t) ? t : [t]).some(function (k) {
+      return k === "str" ? typeof v === "string" : (k === "dict" ? (v instanceof Map || (v !== null && typeof v === "object" && !Array.isArray(v))) : Array.isArray(v));
+    });
+  }
+  function comp(it, fn) { var out = []; iter(it).forEach(function (v) { fn(v, out); }); return out; }
+  function zip() {
+    var ls = Array.prototype.map.call(arguments, iter), n = Math.min.apply(null, ls.map(function (l) { return l.length; }));
+    return range(n).map(function (i) { return ls.map(function (l) { return l[i]; }); });
+  }
+  function plainObject(v) {
+    if (v instanceof Map) { var o = {}; v.forEach(function (x, k) { o[k] = plainObject(x); }); return o; }
+    return Array.isArray(v) ? v.map(plainObject) : v;
+  }
+  /** Cảnh (dict Python) -> cảnh của demo_ai.js: `points` là Map, phần còn lại là đối tượng thường. */
+  function toScene(d) {
+    if (d === null) return null;
     var out = {};
-    findAll(new RegExp("(?<![\\p{L}\\p{N}_])([A-Z]{2})\\s*=\\s*" + NUM, "u"), text).forEach(function (m) {
-      var pair = m[1], v = num(m[2]);
-      if (!has(out, pair)) out[pair] = v;
-      var rev = pair.charAt(1) + pair.charAt(0);
-      if (!has(out, rev)) out[rev] = v;
-    });
+    d.forEach(function (v, k) { out[k] = k === "points" ? v : plainObject(v); });
     return out;
   }
+  var R = {}, M = {};
 
-  /** {B: 60} từ "góc B = 60°", "góc ABC = 60 độ", "\hat{B} = 60". */
-  function angles(text) {
-    var out = {};
-    findAll(new RegExp("(?:goc|\\\\hat\\{?)\\s*([A-Z]{1,3})\\}?\\s*(?:=|bang)\\s*" + NUM),
-            foldKeepCase(text)).forEach(function (m) {
-      var name = m[1];
-      out[name.length === 3 ? name.charAt(1) : name.charAt(0)] = num(m[2]);
-    });
-    return out;
-  }
-
-  /* Lời đề: ký hiệu quan hệ đổi thành chữ; `given` cắt ở câu hỏi (chứng minh, tính…). */
-  function script(text) {
-    var raw = foldKeepCase(text)
-      .replace(/\u22a5|\\perp\b/g, " vuong goc voi ")
-      .replace(/\u2208|\\in\b/g, " thuoc ")
-      .replace(/\u2225|\/\/|\\parallel\b/g, " song song voi ")
-      .replace(/\u2229/g, " cat ")
-      .replace(/\\lt\b|&lt;/g, "<").replace(/\\gt\b|&gt;/g, ">");
-    return raw.replace(/\s+/g, " ").replace(/\bvuong\s+goc\s+voi\s+voi\b/g, "vuong goc voi");
-  }
-  function given(text) {
-    var raw = script(text), m = /\b(?:chung\s+minh|cmr|tinh|so\s+sanh|hoi)\b/.exec(raw);
-    return m ? raw.slice(0, m.index) : raw;
-  }
-
-  /** [[XY, ZT]] nghĩa là XY < ZT. */
-  function compares(text) {
-    return findAll(/(?=\b([A-Z])([A-Z])\s*(<|>|(?:nho|ngan|be|lon|dai)\s+hon)\s*([A-Z])([A-Z])\b)/, given(text))
-      .map(function (m) {
-        var x = m[1] + m[2], y = m[4] + m[5];
-        return (m[3] === "<" || /^(?:nho|ngan|be)/.test(m[3])) ? [x, y] : [y, x];
-      });
-  }
-  function holds(cmp, size) {
-    return cmp.every(function (p) { return !has(size, p[0]) || !has(size, p[1]) || size[p[0]] < size[p[1]]; });
-  }
-
-  /* ---------------------------------------------------------------- hình học phẳng */
-
-  function foot(p, a, b) {
-    var dx = b[0] - a[0], dy = b[1] - a[1];
-    var t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy);
-    return [[a[0] + t * dx, a[1] + t * dy], t];
-  }
-  function mid(a, b) { return [(a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0]; }
-  function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
-  function radians(d) { return d * Math.PI / 180; }
-
-  function intersect(p1, p2, p3, p4) {
-    var d = (p1[0] - p2[0]) * (p3[1] - p4[1]) - (p1[1] - p2[1]) * (p3[0] - p4[0]);
-    if (Math.abs(d) < 1e-12) return null;
-    var a = p1[0] * p2[1] - p1[1] * p2[0];
-    var b = p3[0] * p4[1] - p3[1] * p4[0];
-    return [(a * (p3[0] - p4[0]) - (p1[0] - p2[0]) * b) / d,
-            (a * (p3[1] - p4[1]) - (p1[1] - p2[1]) * b) / d];
-  }
-
-  function sameSet(x, y) {
-    return x.length === y.length && x.every(function (v) { return y.indexOf(v) >= 0; }) &&
-      y.every(function (v) { return x.indexOf(v) >= 0; });
-  }
-  function uniq(arr) { return arr.filter(function (v, i) { return arr.indexOf(v) === i; }); }
-
-  var SAME = 1e-6;     // hai điểm gần hơn ngưỡng này (theo đơn vị đề) là MỘT điểm: "E trùng B"
-
-  function Scene() {
-    this.points = new Map();
-    this.segments = []; this.polygons = [];
-    this.circles = []; this.right_angles = []; this.equal = []; this.parallel = [];
-    this.aliases = {};                 // tên dựng ra -> tên điểm có sẵn trùng toạ độ
-    this.aliasOrder = [];
-  }
-  Scene.prototype.name = function (n) { return has(this.aliases, n) ? this.aliases[n] : n; };
-  Scene.prototype.has = function (n) { return this.points.has(n) || has(this.aliases, n); };
-  Scene.prototype.add = function (n, xy) {
-    var hit = null;
-    this.points.forEach(function (q, old) {
-      if (hit === null &&
-          Math.hypot(q[0] - xy[0], q[1] - xy[1]) <= SAME * Math.max(1.0, Math.abs(q[0]) + Math.abs(q[1]))) {
-        hit = old;
+  /* ================ services/figure_rules.py ================ */
+  (function (exports) {
+    let _NUM, _RAY_NAME, _CMP, _SAME, _TRI, _NICE, _CEVIAN, _S, _AT, _EQ, _LAY, _STEPS, _FREE_AT, _CLAIM, _LEN_TEXT, _ANG_TEXT, _SAME_LEN, _QUAD;
+    _NUM = "(\\d+(?:[.,]\\d+)?)";
+    function _fold(text) {
+      let t;
+      t = unicodedata.normalize("NFD", call(str(or(text, () => "")), "lower"));
+      t = call("", "join", comp(t, function (ch, out) { if (!(unicodedata.category(ch) !== "Mn")) return; out.push(ch); }));
+      return call(t, "replace", "\u0111", "d");
+    }
+    function _num(s) {
+      try {
+        return pyfloat(call(str(s), "replace", ",", "."));
+      } catch (err) {
+        if (!(err instanceof Error)) throw err;
+        return null;
       }
-    });
-    if (hit !== null) {
-      this.aliases[n] = hit;
-      this.aliasOrder.push(n);
-      return hit;
+      return null;
     }
-    this.points.set(n, [Number(xy[0]), Number(xy[1])]);
-    return n;
-  };
-  Scene.prototype.seg = function (a, b, dashed) {
-    if (a === b) return;
-    var key = uniq([a, b]);
-    if (this.segments.some(function (s) { return sameSet(uniq([s[0], s[1]]), key); })) return;
-    this.segments.push(dashed ? [a, b, "d"] : [a, b]);
-  };
-  Scene.prototype.out = function () {
-    var labels = [], self = this;
-    this.points.forEach(function (_p, n) {
-      var same = self.aliasOrder.filter(function (a) { return self.aliases[a] === n; });
-      labels.push({at: n, text: [n].concat(same).join(" \u2261 ")});
-    });
-    var scene = {points: this.points, segments: this.segments, polygons: this.polygons,
-                 circles: this.circles, right_angles: this.right_angles, labels: labels,
-                 arcs: [], curves: [], axes: null, parallel: this.parallel, equal: this.equal};
-    if (this.aliasOrder.length) {
-      var al = {};
-      this.aliasOrder.forEach(function (a) { al[a] = self.aliases[a]; });
-      scene.aliases = al;
-      scene.note = "Theo đúng dữ kiện của đề, điểm " + this.aliasOrder.map(function (a) {
-        return a + " trùng " + self.aliases[a];
-      }).join(", ") + " — hình vẫn vẽ, nhưng em nên kiểm tra lại đề (có thể chép nhầm tên điểm " +
-        "hoặc tên tia).";
-    }
-    return scene;
-  };
-
-  /* ---------------------------------------------------------------- tam giác */
-
-  var TRI = /tam\s*giac\s+(?:(?:deu|vuong\s*can|vuong|can|nhon|tu)\s+)?([A-Z])([A-Z])([A-Z])(?![A-Za-z])/;
-
-  function or_() {
-    for (var i = 0; i < arguments.length; i++) if (arguments[i]) return arguments[i];
-    return arguments.length ? arguments[arguments.length - 1] : null;
-  }
-  function get(L, key) { return has(L, key) ? L[key] : null; }
-
-  var NICE = [[6.0, 5.0, 4.5], [6.0, 4.5, 5.0], [5.0, 6.0, 4.5], [5.0, 4.5, 6.0], [4.5, 6.0, 5.0],
-              [4.5, 5.0, 6.0]];
-  function sideMap(names, a, b, c) {
-    var A = names[0], B = names[1], C = names[2], out = {};
-    out[B + C] = out[C + B] = a; out[A + C] = out[C + A] = b; out[A + B] = out[B + A] = c;
-    return out;
-  }
-  /** Tam giác nhọn "đẹp" khi đề không đủ số đo; lấy bộ đầu tiên hợp với "AB < AC"… */
-  function niceSides(names, a, b, c, cmp) {
-    var first = null;
-    for (var i = 0; i < NICE.length; i++) {
-      var r = NICE[i];
-      var scale = a ? a / r[0] : (b ? b / r[1] : (c ? c / r[2] : 5.0 / 6.0));
-      var g = [a || r[0] * scale, b || r[1] * scale, c || r[2] * scale];
-      first = first || g;
-      if (g[0] < g[1] + g[2] && g[1] < g[0] + g[2] && g[2] < g[0] + g[1] &&
-          holds(cmp, sideMap(names, g[0], g[1], g[2]))) return g;
-    }
-    return first;
-  }
-
-  /** [a, b, c] — cạnh đối diện đỉnh names[0], [1], [2] (apex = names[0]); null khi vô lý. */
-  function triangleSides(names, kind, L, ang, cmp) {
-    var A = names[0], B = names[1], C = names[2];
-    var c = get(L, A + B), b = get(L, A + C), a = get(L, B + C);
-    var leg;
-    if (kind === "deu") {
-      var first = [a, b, c].filter(function (v) { return v; })[0] || null;
-      var s = or_(first, get(L, "_canh"), 4.0);
-      return [s, s, s];
-    }
-    if (kind === "vuong" || kind === "vuong_can") {
-      if (kind === "vuong_can") {
-        leg = or_(c, b, a ? (a / Math.sqrt(2)) : null, 4.0);
-        return [leg * Math.sqrt(2), leg, leg];
+    function _lengths(text) {
+      let out_, pair, value;
+      out_ = new Map([]);
+      for (const it45 of iter(re.findall(add("\\b([A-Z]{2})\\s*=\\s*", _NUM), text)).slice()) {
+        [pair, value] = iter(it45);
+        call(out_, "setdefault", pair, _num(value));
+        call(out_, "setdefault", step(pair, null, (-1)), _num(value));
       }
-      if (b && c) return [Math.hypot(b, c), b, c];
-      if (a && (b || c)) {
-        leg = b || c;
-        if (a <= leg) return null;
-        var other = Math.sqrt(a * a - leg * leg);
-        return b ? [a, leg, other] : [a, other, leg];
+      return out_;
+    }
+    function _angles(text, folded) {
+      let out_, name, value;
+      out_ = new Map([]);
+      for (const it54 of iter(re.findall(add("(?:goc|\\\\hat\\{?)\\s*([A-Z]{1,3})\\}?\\s*(?:=|bang)\\s*", _NUM), _fold_keep_case(text))).slice()) {
+        [name, value] = iter(it54);
+        put(out_, ((iter(name).length === 3) ? at(name, 1) : at(name, 0)), _num(value));
       }
-      if ((b || c) && !(has(ang, B) || has(ang, C))) {
-        leg = b || c;
-        var oth = leg * 4 / 3.0;
-        var got = b ? [Math.hypot(leg, oth), leg, oth] : [Math.hypot(leg, oth), oth, leg];
-        if (!holds(cmp, sideMap(names, got[0], got[1], got[2]))) {
-          oth = leg * 3 / 4.0;
-          got = b ? [Math.hypot(leg, oth), leg, oth] : [Math.hypot(leg, oth), oth, leg];
+      return out_;
+    }
+    _RAY_NAME = re.compile("^[A-Z][xyzt]$");
+    function _fold_keep_case(text) {
+      let t;
+      t = call(re.sub("\\\\[()\\[\\]]|\\$", " ", str(or(text, () => ""))), "replace", "\u2260", " khac ");
+      t = unicodedata.normalize("NFD", t);
+      t = call(call(call("", "join", comp(t, function (ch, out) { if (!(unicodedata.category(ch) !== "Mn")) return; out.push(ch); })), "replace", "\u0111", "d"), "replace", "\u0110", "D");
+      return re.sub("[A-Za-z]+", function (m) { return (truthy(or(and((num(iter(call(m, "group", 0)).length) <= num(4)), () => call(call(m, "group", 0), "isupper")), () => call(_RAY_NAME, "match", call(m, "group", 0)))) ? call(m, "group", 0) : call(call(m, "group", 0), "lower")); }, t);
+    }
+    _CMP = re.compile("(?=\\b([A-Z])([A-Z])\\s*(<|>|(?:nho|ngan|be|lon|dai)\\s+hon)\\s*([A-Z])([A-Z])\\b)");
+    function _given(text) {
+      let raw, m;
+      raw = _script(text);
+      m = re.search("\\b(?:chung\\s+minh|cmr|tinh|so\\s+sanh|hoi)\\b", raw);
+      return (truthy(m) ? slice(raw, null, call(m, "start")) : raw);
+    }
+    function _script(text) {
+      let raw;
+      raw = _fold_keep_case(text);
+      raw = re.sub("\\u22a5|\\\\perp\\b", " vuong goc voi ", raw);
+      raw = re.sub("\\bthoa(?:\\s+man)?\\b(?=\\s*:?\\s*[A-Z]{2}\\s*=)", "sao cho", raw);
+      raw = re.sub("\\u2208|\\\\in\\b", " thuoc ", raw);
+      raw = re.sub("\\u2225|//|\\\\parallel\\b", " song song voi ", raw);
+      raw = re.sub("\\u2229", " cat ", raw);
+      raw = re.sub("\\\\lt\\b|&lt;", "<", raw);
+      raw = re.sub("\\\\gt\\b|&gt;", ">", raw);
+      return re.sub("\\bvuong\\s+goc\\s+voi\\s+voi\\b", "vuong goc voi", re.sub("\\s+", " ", raw));
+    }
+    function _compares(text) {
+      let out_, a, b, how, c, d, less;
+      out_ = [];
+      for (const it101 of iter(call(_CMP, "findall", _given(text))).slice()) {
+        [a, b, how, c, d] = iter(it101);
+        less = or((how === "<"), () => call(how, "startswith", ["nho", "ngan", "be"]));
+        call(out_, "append", (truthy(less) ? [add(a, b), add(c, d)] : [add(c, d), add(a, b)]));
+      }
+      return out_;
+    }
+    function _holds(compares, size) {
+      return iter(comp(compares, function ([x, y], out) { if (!((has(size, x)) && (has(size, y)))) return; out.push((num(at(size, x)) < num(at(size, y)))); })).every(truthy);
+    }
+    function _foot(p, a, b) {
+      let ax, ay, dx, dy, t;
+      [ax, ay] = iter(a);
+      [dx, dy] = iter([sub(at(b, 0), ax), sub(at(b, 1), ay)]);
+      t = div(add(mul(sub(at(p, 0), ax), dx), mul(sub(at(p, 1), ay), dy)), add(mul(dx, dx), mul(dy, dy)));
+      return [[add(ax, mul(t, dx)), add(ay, mul(t, dy))], t];
+    }
+    function _mid(a, b) {
+      return [div(add(at(a, 0), at(b, 0)), 2.0), div(add(at(a, 1), at(b, 1)), 2.0)];
+    }
+    function _dist(a, b) {
+      return math.hypot(sub(at(a, 0), at(b, 0)), sub(at(a, 1), at(b, 1)));
+    }
+    function _intersect(p1, p2, p3, p4) {
+      let d, a, b;
+      d = sub(mul(sub(at(p1, 0), at(p2, 0)), sub(at(p3, 1), at(p4, 1))), mul(sub(at(p1, 1), at(p2, 1)), sub(at(p3, 0), at(p4, 0))));
+      if ((num(Math.abs(num(d))) < num(1e-12))) {
+        return null;
+      }
+      a = sub(mul(at(p1, 0), at(p2, 1)), mul(at(p1, 1), at(p2, 0)));
+      b = sub(mul(at(p3, 0), at(p4, 1)), mul(at(p3, 1), at(p4, 0)));
+      return [div(sub(mul(a, sub(at(p3, 0), at(p4, 0))), mul(sub(at(p1, 0), at(p2, 0)), b)), d), div(sub(mul(a, sub(at(p3, 1), at(p4, 1))), mul(sub(at(p1, 1), at(p2, 1)), b)), d)];
+    }
+    _SAME = 1e-06;
+    class _Scene {
+      constructor() {
+        const self = this;
+        [self.points, self.segments, self.polygons] = iter([new Map([]), [], []]);
+        [self.circles, self.right_angles, self.equal, self.parallel] = iter([[], [], [], []]);
+        self.aliases = new Map([]);
+        [self.hidden, self.texts, self.angles, self.lengths] = iter([[], [], [], []]);
+        [self.curves, self.dcurves, self.dashes, self.dots, self.arrows] = iter([[], [], [], [], []]);
+        self.ring = null;
+        self.half = false;
+        self.rays = new Map([]);
+              }
+      name(n) {
+        const self = this;
+        return call(self.aliases, "get", n, n);
+      }
+      has(n) {
+        const self = this;
+        return ((has(self.points, n)) || (has(self.aliases, n)));
+      }
+      add(n, xy) {
+        const self = this;
+        let old, q;
+        for (const it162 of iter(call(self.points, "items")).slice()) {
+          [old, q] = iter(it162);
+          if ((num(math.hypot(sub(at(q, 0), at(xy, 0)), sub(at(q, 1), at(xy, 1)))) <= num(mul(_SAME, pick([1.0, add(Math.abs(num(at(q, 0))), Math.abs(num(at(q, 1))))], null, 1, undefined))))) {
+            put(self.aliases, n, old);
+            return old;
+          }
+        }
+        put(self.points, n, [pyfloat(at(xy, 0)), pyfloat(at(xy, 1))]);
+        return n;
+      }
+      seg(a, b, dashed = false) {
+        const self = this;
+        let key_;
+        key_ = new PySet([a, b]);
+        if (((eq(a, b)) || iter(comp(self.segments, function (s, out) { out.push((eq(new PySet([at(s, 0), at(s, 1)]), key_))); })).some(truthy))) {
+          return null;
+        }
+        call(self.segments, "append", (truthy(dashed) ? [a, b, "d"] : [a, b]));
+        return null;
+      }
+      out() {
+        const self = this;
+        let scene, key_, pairs;
+        function label(n) {
+          let same;
+          same = comp(self.aliases, function (a, out) { if (!(eq(at(self.aliases, a), n))) return; out.push(a); });
+          return call(" \u2261 ", "join", add([n], same));
+        }
+        scene = new Map([["points", self.points], ["segments", self.segments], ["polygons", self.polygons], ["circles", self.circles], ["right_angles", self.right_angles], ["labels", comp(self.points, function (n, out) { if (!(!has(self.hidden, n))) return; out.push(new Map([["at", n], ["text", label(n)]])); })], ["arcs", []], ["curves", self.curves], ["axes", null], ["parallel", self.parallel], ["equal", self.equal], ["exact", true]]);
+        for (const it184 of iter(["hidden", "texts", "angles", "lengths", "dcurves", "dashes", "dots", "arrows"]).slice()) {
+          key_ = it184;
+          if (truthy(self[key_])) {
+            put(scene, key_, self[key_]);
+          }
+        }
+        if (truthy(self.aliases)) {
+          put(scene, "aliases", new Map((self.aliases) instanceof Map ? (self.aliases).entries() : (self.aliases)));
+          pairs = call(", ", "join", comp(call(self.aliases, "items"), function ([a, b], out) { out.push(mod("%s tr\u00f9ng %s", [a, b])); }));
+          put(scene, "note", mod("Theo \u0111\u00fang d\u1eef ki\u1ec7n c\u1ee7a \u0111\u1ec1, \u0111i\u1ec3m %s \u2014 h\u00ecnh v\u1eabn v\u1ebd, nh\u01b0ng em n\u00ean ki\u1ec3m tra l\u1ea1i \u0111\u1ec1 (c\u00f3 th\u1ec3 ch\u00e9p nh\u1ea7m t\u00ean \u0111i\u1ec3m ho\u1eb7c t\u00ean tia).", pairs));
+        }
+        return scene;
+      }
+    }
+    _TRI = re.compile("tam\\s*giac\\s+(?:(?:deu|vuong\\s*can|vuong|can|nhon|tu)\\s+)?([A-Z])([A-Z])([A-Z])(?![A-Za-z])");
+    _NICE = [[6.0, 5.0, 4.5], [6.0, 4.5, 5.0], [5.0, 6.0, 4.5], [5.0, 4.5, 6.0], [4.5, 6.0, 5.0], [4.5, 5.0, 6.0]];
+    function _side_map(names, a, b, c) {
+      let A, B, C;
+      [A, B, C] = iter(names);
+      return new Map([[add(B, C), a], [add(C, B), a], [add(A, C), b], [add(C, A), b], [add(A, B), c], [add(B, A), c]]);
+    }
+    function _nice_sides(names, a, b, c, compares) {
+      let first, ra, rb, rc, scale, got;
+      first = null;
+      for (const it212 of iter(_NICE).slice()) {
+        [ra, rb, rc] = iter(it212);
+        scale = (truthy(a) ? div(a, ra) : (truthy(b) ? div(b, rb) : (truthy(c) ? div(c, rc) : div(5.0, 6.0))));
+        got = [or(a, () => mul(ra, scale)), or(b, () => mul(rb, scale)), or(c, () => mul(rc, scale))];
+        first = or(first, () => got);
+        if (truthy(and((num(at(got, 0)) < num(add(at(got, 1), at(got, 2)))), () => and((num(at(got, 1)) < num(add(at(got, 0), at(got, 2)))), () => and((num(at(got, 2)) < num(add(at(got, 0), at(got, 1)))), () => _holds(compares, _side_map(names, ...iter(got)))))))) {
+          return got;
+        }
+      }
+      return first;
+    }
+    function _sides_from_angles(names, ang, B, C, c, b, a, compares) {
+      let bb, cc, angA;
+      if (truthy(and(a, () => and(c, () => (has(ang, B)))))) {
+        bb = math.sqrt(sub(add(mul(a, a), mul(c, c)), mul(mul(mul(2, a), c), math.cos(math.radians(at(ang, B))))));
+        return [a, bb, c];
+      }
+      if (truthy(and(a, () => and(b, () => (has(ang, C)))))) {
+        cc = math.sqrt(sub(add(mul(a, a), mul(b, b)), mul(mul(mul(2, a), b), math.cos(math.radians(at(ang, C))))));
+        return [a, b, cc];
+      }
+      if (truthy(and(a, () => and((has(ang, B)), () => (has(ang, C)))))) {
+        angA = math.radians(sub(sub(180, at(ang, B)), at(ang, C)));
+        if ((num(angA) <= num(0))) {
+          return null;
+        }
+        return [a, div(mul(a, math.sin(math.radians(at(ang, B)))), math.sin(angA)), div(mul(a, math.sin(math.radians(at(ang, C)))), math.sin(angA))];
+      }
+      return _nice_sides(names, a, b, c, compares);
+    }
+    function _right_triangle_sides(names, ang, B, C, c, b, a, compares) {
+      let leg, other, got, ra, angB, hyp;
+      if (truthy(and(b, () => c))) {
+        return [math.hypot(b, c), b, c];
+      }
+      if (truthy(and(a, () => or(b, () => c)))) {
+        leg = or(b, () => c);
+        if ((num(a) <= num(leg))) {
+          return null;
+        }
+        other = math.sqrt(sub(mul(a, a), mul(leg, leg)));
+        return (truthy(b) ? [a, leg, other] : [a, other, leg]);
+      }
+      if (truthy(and(or(b, () => c), () => !(((has(ang, B)) || (has(ang, C))))))) {
+        leg = or(b, () => c);
+        other = div(mul(leg, 4), 3.0);
+        got = (truthy(b) ? [math.hypot(leg, other), leg, other] : [math.hypot(leg, other), other, leg]);
+        if (!truthy(_holds(compares, _side_map(names, ...iter(got))))) {
+          other = div(mul(leg, 3), 4.0);
+          got = (truthy(b) ? [math.hypot(leg, other), leg, other] : [math.hypot(leg, other), other, leg]);
         }
         return got;
       }
-      var ra = or_(get(ang, B), get(ang, C));
-      if (a && ra) {
-        var angB = has(ang, B) ? radians(ang[B]) : radians(90 - ang[C]);
-        return [a, a * Math.sin(angB), a * Math.cos(angB)];
+      ra = or(call(ang, "get", B), () => call(ang, "get", C));
+      if (truthy(and(a, () => ra))) {
+        angB = ((has(ang, B)) ? math.radians(at(ang, B)) : math.radians(sub(90, at(ang, C))));
+        return [a, mul(a, math.sin(angB)), mul(a, math.cos(angB))];
       }
-      if (ra) {
-        var aB = has(ang, B) ? radians(ang[B]) : radians(90 - ang[C]);
-        var hyp = b ? b / Math.sin(aB) : (c ? c / Math.cos(aB) : 5.0);
-        return [hyp, hyp * Math.sin(aB), hyp * Math.cos(aB)];
+      if (truthy(ra)) {
+        angB = ((has(ang, B)) ? math.radians(at(ang, B)) : math.radians(sub(90, at(ang, C))));
+        if (truthy(or(b, () => c))) {
+          hyp = (truthy(b) ? div(b, math.sin(angB)) : div(c, math.cos(angB)));
+        } else {
+          hyp = 5.0;
+        }
+        return [hyp, mul(hyp, math.sin(angB)), mul(hyp, math.cos(angB))];
       }
-      if (!holds(cmp, sideMap(names, 5.0, 3.0, 4.0))) return [5.0, 4.0, 3.0];
+      if (!truthy(_holds(compares, _side_map(names, 5.0, 3.0, 4.0)))) {
+        return [5.0, 4.0, 3.0];
+      }
       return [5.0, 3.0, 4.0];
     }
-    if (kind === "can") {
-      leg = c || b;
-      if (leg && a) return a < 2 * leg ? [a, leg, leg] : null;
-      if (leg && has(ang, A)) return [2 * leg * Math.sin(radians(ang[A]) / 2), leg, leg];
-      if (leg) return [leg * 1.2, leg, leg];
-      if (a) return [a, a * 0.85, a * 0.85];
-      return [4.8, 4.0, 4.0];
-    }
-    // tam giác thường
-    if (a && b && c) {
-      if (a + b <= c || a + c <= b || b + c <= a) return null;
-      return [a, b, c];
-    }
-    if (b && c && has(ang, A)) {
-      return [Math.sqrt(b * b + c * c - 2 * b * c * Math.cos(radians(ang[A]))), b, c];
-    }
-    if (a && c && has(ang, B)) {
-      return [a, Math.sqrt(a * a + c * c - 2 * a * c * Math.cos(radians(ang[B]))), c];
-    }
-    if (a && b && has(ang, C)) {
-      return [a, b, Math.sqrt(a * a + b * b - 2 * a * b * Math.cos(radians(ang[C])))];
-    }
-    if (a && has(ang, B) && has(ang, C)) {
-      var angA = radians(180 - ang[B] - ang[C]);
-      if (angA <= 0) return null;
-      return [a, a * Math.sin(radians(ang[B])) / Math.sin(angA),
-              a * Math.sin(radians(ang[C])) / Math.sin(angA)];
-    }
-    return niceSides(names, a, b, c, cmp);
-  }
-
-  function triangle(text) {
-    var raw = foldKeepCase(text);
-    var m = TRI.exec(raw);
-    if (!m) return null;
-    var letters = [m[1], m[2], m[3]];
-    if (uniq(letters).length < 3) return null;
-    var L = lengths(text);
-    var sideM = new RegExp("canh\\s*(?:bang|=|la)?\\s*" + NUM).exec(raw);
-    if (sideM) L._canh = num(sideM[1]);
-    var ang = angles(text);
-    var kind = "", apex = letters[0];
-    var km = /vuong\s*can\s*tai\s*([a-z])\b/.exec(raw.toLowerCase());
-    var special = /(vuong\s*can|vuong|can)\s*tai\s*([A-Za-z])\b/.exec(raw);
-    if (special && letters.indexOf(special[2].toUpperCase()) >= 0) {
-      var word = special[1].toLowerCase().replace(/\s+/g, "");
-      kind = {vuongcan: "vuong_can", vuong: "vuong", can: "can"}[word];
-      apex = special[2].toUpperCase();
-    } else if (/tam\s*giac\s+[A-Z]{3}\s+deu|\bdeu\b/.test(raw)) {
-      kind = "deu";
-    } else if (km) {
-      kind = "vuong_can";
-    }
-    var others = letters.filter(function (n) { return n !== apex; });
-    var names = [apex].concat(others);
-    var sides = triangleSides(names, kind, L, ang, compares(text));
-    if (!sides) return null;
-    var a = sides[0], b = sides[1], c = sides[2];
-    var s = new Scene();
-    var B = [0.0, 0.0], C = [a, 0.0];
-    var x = (c * c - b * b + a * a) / (2 * a);
-    var y2 = c * c - x * x;
-    if (!(y2 > 1e-9)) return null;
-    var A = [x, Math.sqrt(y2)];
-    s.points.set(names[0], A);
-    s.points.set(names[1], B);
-    s.points.set(names[2], C);
-    s.polygons.push(letters.slice());
-    if (kind === "vuong" || kind === "vuong_can") s.right_angles.push([names[1], names[0], names[2]]);
-    if (kind === "can" || kind === "vuong_can") s.equal.push([[names[0], names[1]], [names[0], names[2]]]);
-    if (kind === "deu") {
-      s.equal.push([[names[0], names[1]], [names[0], names[2]], [names[1], names[2]]]);
-    }
-    triangleExtras(text, s, letters);
-    constructions(text, s, letters);
-    return agrees(text, s) ? s.out() : null;
-  }
-
-  function freeName(points, prefer) {
-    for (var i = 0; i < prefer.length; i++) if (!points.has(prefer[i])) return prefer[i];
-    return "O1";
-  }
-
-  var CEVIAN = /(duong\s*cao|trung\s*tuyen|phan\s*giac)\s+([A-Z]{2}(?:\s*(?:,|va)\s*[A-Z]{2})*)\b(?:\s+cua\s+tam\s*giac\s+([A-Z]{3})\b)?/;
-
-  /** Đường cao / trung tuyến / phân giác `vn` của tam giác vpq. */
-  function cevian(s, word, v, n, p, q) {
-    var P = s.points, got;
-    if (word === "duongcao") {
-      var ft = foot(P.get(v), P.get(p), P.get(q)), f = ft[0], t = ft[1];
-      got = s.add(n, f);
-      if (got === n) {
-        s.right_angles.push([v, n, dist(f, P.get(q)) > 1e-6 ? q : p]);
-        if (t < 0 || t > 1) s.seg(t < 0 ? p : q, n, true);   // chân ngoài cạnh: kéo dài nét đứt
-      }
-    } else if (word === "trungtuyen") {
-      got = s.add(n, mid(P.get(p), P.get(q)));
-      if (got === n) s.equal.push([[p, n], [n, q]]);
-    } else {
-      var dp = dist(P.get(v), P.get(p)), dq = dist(P.get(v), P.get(q));
-      var k = dp / (dp + dq), pp = P.get(p), qq = P.get(q);
-      got = s.add(n, [pp[0] + k * (qq[0] - pp[0]), pp[1] + k * (qq[1] - pp[1])]);
-    }
-    s.seg(v, got);
-  }
-
-  function triangleExtras(text, s, tri) {
-    var P = s.points;
-    var raw = foldKeepCase(text);
-    function opposite(v) { var o = tri.filter(function (n) { return n !== v; }); return [o[0], o[1]]; }
-
-    // Trung điểm: "M là trung điểm (của) BC", "M, N lần lượt là trung điểm của AB, AC"
-    findAll(/([A-Z](?:\s*,\s*[A-Z])*)\s+(?:lan\s*luot\s+)?la\s+trung\s*diem\s+(?:cua\s+)?((?:[A-Z]{2})(?:\s*(?:,|va)\s*[A-Z]{2})*)/,
-            raw).forEach(function (m) {
-      var ns = m[1].match(/[A-Z]/g) || [], ss = m[2].match(/[A-Z]{2}/g) || [];
-      for (var i = 0; i < Math.min(ns.length, ss.length); i++) {
-        var n = ns[i], sd = ss[i];
-        if (P.has(sd[0]) && P.has(sd[1]) && !P.has(n)) {
-          P.set(n, mid(P.get(sd[0]), P.get(sd[1])));
-          s.equal.push([[sd[0], n], [n, sd[1]]]);
+    function _by_angles(names, a, b, c, ang, compares) {
+      let known, nice, side, g, spare, scale, _, i, j, k, q, free;
+      known = comp(names, function (n, out) { out.push(call(ang, "get", n)); });
+      for (const it274 of iter(_NICE).slice()) {
+        nice = it274;
+        [side, g] = iter([[a, b, c], comp(known, function (v, out) { out.push((truthy(v) ? math.radians(v) : null)); })]);
+        spare = (truthy(at(g, 0)) ? [1, 2, 0] : (truthy(at(g, 1)) ? [0, 2, 1] : [0, 1, 2]));
+        scale = ((l) => l.length ? l[0] : div(5.0, 6.0))(comp(iter(side).map((v, i) => [i, v]), function ([i, v], out) { if (!truthy(v)) return; out.push(div(v, at(nice, i))); }));
+        for (const it278 of iter(range(8)).slice()) {
+          _ = it278;
+          for (const it279 of iter(range(3)).slice()) {
+            i = it279;
+            [j, k] = iter([mod(add(i, 1), 3), mod(add(i, 2), 3)]);
+            if (((at(g, i) === null) && (at(g, j) !== null) && (at(g, k) !== null))) {
+              put(g, i, sub(sub(math.pi, at(g, j)), at(g, k)));
+              if ((num(at(g, i)) <= num(1e-06))) {
+                return null;
+              }
+            }
+            if (truthy(and((at(side, i) === null), () => and(at(side, j), () => and(at(side, k), () => (at(g, i) !== null)))))) {
+              put(side, i, math.sqrt(sub(add(Math.pow(num(at(side, j)), num(2)), Math.pow(num(at(side, k)), num(2))), mul(mul(mul(2, at(side, j)), at(side, k)), math.cos(at(g, i))))));
+            }
+            if (truthy(and(at(side, i), () => and(at(side, j), () => and(at(side, k), () => (at(g, i) === null)))))) {
+              q = div(sub(add(Math.pow(num(at(side, j)), num(2)), Math.pow(num(at(side, k)), num(2))), Math.pow(num(at(side, i)), num(2))), mul(mul(2, at(side, j)), at(side, k)));
+              if ((num(Math.abs(num(q))) >= num(1))) {
+                return null;
+              }
+              put(g, i, math.acos(q));
+            }
+          }
+          for (const it292 of iter(range(3)).slice()) {
+            i = it292;
+            if ((!truthy(at(side, i)) || (at(g, i) === null))) {
+              continue;
+            }
+            for (const it295 of iter(range(3)).slice()) {
+              j = it295;
+              if (((!eq(j, i)) && (at(side, j) === null) && (at(g, j) !== null))) {
+                put(side, j, div(mul(at(side, i), math.sin(at(g, j))), math.sin(at(g, i))));
+              } else {
+                if (truthy(and((!eq(j, i)), () => and(at(side, j), () => (at(g, j) === null))))) {
+                  q = div(mul(at(side, j), math.sin(at(g, i))), at(side, i));
+                  if ((num(q) > num(add(1, 1e-09)))) {
+                    return null;
+                  }
+                  put(g, j, math.asin(pick([1.0, q], null, -1, undefined)));
+                }
+              }
+            }
+          }
+          if (iter(side).every(truthy)) {
+            break;
+          }
+          free = ((l) => l.length ? l[0] : null)(comp(spare, function (i, out) { if (!(at(side, i) === null)) return; out.push(i); }));
+          if ((num(iter(comp(g, function (v, out) { if (!(v !== null)) return; out.push(1); })).reduce((s, v) => s + num(v), 0)) >= num(2))) {
+            if (!(iter(side).some(truthy))) {
+              put(side, 0, mul(at(nice, 0), scale));
+            }
+          } else {
+            if ((free !== null)) {
+              put(side, free, mul(at(nice, free), scale));
+            }
+          }
+        }
+        if (truthy(and(iter(side).every(truthy), () => _holds(compares, _side_map(names, ...iter(side)))))) {
+          return iter(side).slice();
         }
       }
-    });
-    findAll(/trung\s*diem\s+([A-Z])\s+(?:cua\s+)?(?:canh\s+)?([A-Z]{2})/, raw).forEach(function (m) {
-      var n = m[1], sd = m[2];
-      if (P.has(sd[0]) && P.has(sd[1]) && !P.has(n)) {
-        P.set(n, mid(P.get(sd[0]), P.get(sd[1])));
-        s.equal.push([[sd[0], n], [n, sd[1]]]);
-      }
-    });
-    // Đường cao / trung tuyến / phân giác "đường cao AH", "các đường cao AD, BE, CF"
-    findAll(CEVIAN, raw).forEach(function (m) {
-      if (m[3] && !sameSet(uniq(m[3].split("")), tri)) return;   // "của tam giác ABD": dựng ở bước sau
-      (m[2].match(/[A-Z]{2}/g) || []).forEach(function (pair) {
-        var v = pair[0], n = pair[1];
-        if (tri.indexOf(v) < 0 || tri.indexOf(n) >= 0 || P.has(n)) return;
-        var pq = opposite(v);
-        cevian(s, m[1].replace(/\s+/g, ""), v, n, pq[0], pq[1]);
-      });
-    });
-    // Đường trung bình "đường trung bình MN" (hai đầu phải đã có)
-    findAll(/duong\s*trung\s*binh\s+([A-Z])([A-Z])\b/, raw).forEach(function (m) {
-      if (P.has(m[1]) && P.has(m[2])) s.seg(m[1], m[2]);
-    });
-    var A_ = P.get(tri[0]), B_ = P.get(tri[1]), C_ = P.get(tri[2]);
-    if (/(duong\s*tron\s*)?ngoai\s*tiep/.test(raw)) {
-      var d = 2 * (A_[0] * (B_[1] - C_[1]) + B_[0] * (C_[1] - A_[1]) + C_[0] * (A_[1] - B_[1]));
-      if (Math.abs(d) > 1e-12) {
-        var sa = A_[0] * A_[0] + A_[1] * A_[1], sb = B_[0] * B_[0] + B_[1] * B_[1];
-        var sc = C_[0] * C_[0] + C_[1] * C_[1];
-        var ux = (sa * (B_[1] - C_[1]) + sb * (C_[1] - A_[1]) + sc * (A_[1] - B_[1])) / d;
-        var uy = (sa * (C_[0] - B_[0]) + sb * (A_[0] - C_[0]) + sc * (B_[0] - A_[0])) / d;
-        var name = freeName(P, ["O", "I", "K"]);
-        P.set(name, [ux, uy]);
-        s.circles.push({center: name, r: dist([ux, uy], A_)});
-      }
-    }
-    if (/(duong\s*tron\s*)?noi\s*tiep/.test(raw)) {
-      var a = dist(B_, C_), b = dist(A_, C_), c = dist(A_, B_);
-      var per = a + b + c;
-      var ix = (a * A_[0] + b * B_[0] + c * C_[0]) / per;
-      var iy = (a * A_[1] + b * B_[1] + c * C_[1]) / per;
-      var area = Math.abs((B_[0] - A_[0]) * (C_[1] - A_[1]) - (C_[0] - A_[0]) * (B_[1] - A_[1])) / 2;
-      var nm = freeName(P, ["I", "O", "K"]);
-      P.set(nm, [ix, iy]);
-      s.circles.push({center: nm, r: 2 * area / per});
-    }
-  }
-
-  /* ---------------------------------------------------------------- bước dựng theo lời đề
-     Bản JS của `_constructions` (services/figure_rules.py): cùng bảng mẫu, cùng thứ tự, cùng phép dựng.
-     Bảng STEPS chép nguyên `_STEPS` — tests/test_figure_rules_parity.py so từng mẫu. */
-  var STEPS = [
-    ["mid", /\b([A-Z])\s+la\s+trung\s*diem\s+(?:cua\s+)?(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\b/],
-    ["mid", /\btrung\s*diem\s+([A-Z])\s+(?:cua\s+)?(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\b/],
-    ["ext", /\btia\s+doi\s+cua\s+(?:tia\s+)?([A-Z])([A-Z])\s*,?\s*(?:ta\s+)?(?:lay|ve|chon|dung|co)?\s*(?:mot\s+)?(?:diem\s+)?([A-Z])\s+sao\s+cho\s+([A-Z])([A-Z])\s*=\s*(?:(\d+\s*\/\s*\d+|\d+(?:[.,]\d+)?)\s*[.*]?\s*)?(?:([A-Z])([A-Z])\b)?/],
-    ["on", /\btren\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*,?\s*(?:ta\s+)?(?:lay|ve|chon|dung|co)?\s*(?:mot\s+)?(?:diem\s+)?([A-Z])\s+sao\s+cho\s+([A-Z])([A-Z])\s*=\s*(?:(\d+\s*\/\s*\d+|\d+(?:[.,]\d+)?)\s*[.*]?\s*)?(?:([A-Z])([A-Z])\b)?/],
-    ["on2", /\b([A-Z])\s+(?:thuoc|nam\s+tren|tren)\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s+sao\s+cho\s+([A-Z])([A-Z])\s*=\s*(?:(\d+\s*\/\s*\d+|\d+(?:[.,]\d+)?)\s*[.*]?\s*)?(?:([A-Z])([A-Z])\b)?/],
-    ["free", /\b([A-Z])\s+(?:bat\s+k[iy]\s+)?(?:thuoc|nam\s+tren|tren|nam\s+giua)\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])(?:\s+va\s+)?([A-Z])\b/],
-    ["free2", /\btren\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*,?\s*(?:lay|ve|chon|co)\s+(?:mot\s+)?(?:diem\s+)?([A-Z])\b/],
-    ["perp", /\b([A-Z])([A-Z])\s+vuong\s*goc\s+(?:voi\s+)?(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\b/],
-    ["drop", /\btu\s+(?:diem\s+)?([A-Z])\s+(?:ke|ha|ve)\s+duong\s+(?:thang\s+)?vuong\s*goc\s+(?:voi|xuong|den)?\s*(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*,?\s*(?:lan\s+luot\s+)?(?:o|tai)\s+(?:diem\s+)?([A-Z])\b/],
-    ["line", /\bqua\s+(?:diem\s+)?([A-Z])\s+(?:ta\s+)?(?:ke|ve|dung)?\s*(?:duong\s+thang\s+)?(?:[a-z]\s+)?(song\s*song|vuong\s*goc)\s+voi\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*,?\s*(?:duong\s+thang\s+nay\s+|no\s+|va\s+)?cat\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*,?\s*(?:lan\s+luot\s+)?(?:o|tai)\s+(?:diem\s+)?([A-Z])\b/],
-    ["par", /\b([A-Z])([A-Z])\s+song\s*song\s+(?:voi\s+)?(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*[(,]?\s*(?:voi\s+)?([A-Z])\s+thuoc\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\b/],
-    ["bis", /\bphan\s*giac\s+(?:trong\s+)?(?:cua\s+)?goc\s+([A-Z]{3}|[A-Z])\s+cat\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*,?\s*(?:lan\s+luot\s+)?(?:o|tai)\s+(?:diem\s+)?([A-Z])\b/],
-    ["tt", /\btrung\s*truc\s+(?:cua\s+)?(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s+cat\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*,?\s*(?:lan\s+luot\s+)?(?:o|tai)\s+(?:diem\s+)?([A-Z])\b/],
-    ["cut", /\b([A-Z])([A-Z])\s+cat\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*,?\s*(?:lan\s+luot\s+)?(?:o|tai)\s+(?:diem\s+)?([A-Z])\b/],
-    ["cut", /\b([A-Z])([A-Z])\s*(?:,|va)\s*(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s+cat\s+nhau\s*,?\s*(?:lan\s+luot\s+)?(?:o|tai)\s+(?:diem\s+)?([A-Z])\b/],
-    ["cut2", /\b([A-Z])\s+la\s+giao\s*diem\s+(?:cua\s+)?(?:hai\s+)?(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*(?:,|va|voi)\s*(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\b/],
-    ["sym", /\b([A-Z])\s+(?:la\s+)?(?:diem\s+)?doi\s*xung\s+(?:cua\s+|voi\s+)?([A-Z])\s+qua\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])?\b/],
-    ["cev", /\b(duong\s*cao|trung\s*tuyen|phan\s*giac)\s+([A-Z])([A-Z])\s+cua\s+tam\s*giac\s+([A-Z])([A-Z])([A-Z])\b/]
-  ];
-  var FREE_AT = 0.4;
-
-  function constructions(text, s, tri) {
-    var raw = script(text), base = [], steps = [], whole = [];
-    s.points.forEach(function (_p, n) { base.push(n); });
-    STEPS.forEach(function (pair) {
-      findAll(pair[1], raw).forEach(function (m) {
-        if (pair[0] === "cut" && whole.some(function (w) { return w[0] < m.index && m.index < w[1]; })) return;
-        if (/^(?:line|bis|tt|drop)$/.test(pair[0])) whole.push([m.index, m.index + m[0].length]);
-        steps.push({pos: m.index, kind: pair[0], g: m.slice(1)});
-      });
-    });
-    steps.sort(function (x, y) {
-      return x.pos - y.pos || (x.kind < y.kind ? -1 : (x.kind > y.kind ? 1 : 0));
-    });
-    var done = {};
-    for (var round = 0; round < 12; round++) {
-      if (!runSteps(s, steps, done, tri, false) && !runSteps(s, steps, done, tri, true)) break;
-    }
-    joinNamed(s, raw, base);
-  }
-
-  function runSteps(s, steps, done, tri, free) {
-    var moved = false;
-    for (var i = 0; i < steps.length; i++) {
-      var st = steps[i], key = st.pos + "|" + st.kind;
-      if (done[key] || (st.kind.indexOf("free") === 0) !== free) continue;
-      if (construct(s, st.kind, st.g, tri)) {
-        done[key] = 1;
-        moved = true;
-        if (free) break;
-      }
-    }
-    return moved;
-  }
-
-  /** Đoạn ab đã nằm trọn trên một đoạn hay một cạnh có sẵn. */
-  function onEdge(s, a, b) {
-    var P = s.points, lines = s.segments.map(function (x) { return [x[0], x[1]]; });
-    s.polygons.forEach(function (poly) {
-      for (var k = 0; k < poly.length; k++) lines.push([poly[k], poly[(k + 1) % poly.length]]);
-    });
-    return lines.some(function (ln) {
-      var p = P.get(ln[0]), q = P.get(ln[1]), size = dist(p, q);
-      if (size <= 1e-12) return false;
-      return [a, b].every(function (n) {
-        var ft = foot(P.get(n), p, q);
-        return !(dist(ft[0], P.get(n)) > 1e-6 * size || ft[1] < -1e-6 || ft[1] > 1 + 1e-6);
-      });
-    });
-  }
-
-  function joinNamed(s, raw, base) {
-    var pairs = [];
-    findAll(/\b([A-Z])([A-Z])\b/, raw).forEach(function (m) { pairs.push([m[1], m[2]]); });
-    findAll(/\bnoi\s+([A-Z])\s*(?:voi|va)\s*([A-Z])\b/, raw).forEach(function (m) { pairs.push([m[1], m[2]]); });
-    findAll(/\btam\s*giac\s+([A-Z])([A-Z])([A-Z])\b/, raw).forEach(function (m) {
-      pairs.push([m[1], m[2]], [m[2], m[3]], [m[1], m[3]]);
-    });
-    pairs.forEach(function (pr) {
-      var a = s.name(pr[0]), b = s.name(pr[1]);
-      if (a === b || !s.points.has(a) || !s.points.has(b)) return;
-      if (base.indexOf(a) >= 0 && base.indexOf(b) >= 0) return;
-      if (!onEdge(s, a, b)) s.seg(a, b);
-    });
-  }
-
-  function ratio(raw) {
-    if (!raw) return null;
-    if (raw.indexOf("/") >= 0) { var pr = raw.split("/"); return parseFloat(pr[0]) / parseFloat(pr[1]); }
-    return num(raw);
-  }
-  /** Vế phải "= 3", "= HA", "= 2HA", "= 1/2 BC" -> độ dài; null khi chưa đủ điểm. */
-  function lengthOf(s, g) {
-    var k = ratio(g[0]);
-    if (!g[1]) return k;
-    var p = s.name(g[1]), q = s.name(g[2]);
-    if (!s.points.has(p) || !s.points.has(q)) return null;
-    return (k === null ? 1.0 : k) * dist(s.points.get(p), s.points.get(q));
-  }
-
-  function placeFrom(s, n, x, y, g, away) {
-    var P = s.points, length = lengthOf(s, g), px = P.get(x), py = P.get(y), d = dist(px, py);
-    if (!length || d <= 1e-12) return false;
-    var k = away ? -length / d : length / d;
-    var got = s.add(n, [px[0] + k * (py[0] - px[0]), px[1] + k * (py[1] - px[1])]);
-    if (away) {
-      s.seg(x, got);
-    } else {
-      extend(s, x, y, got);
-      if (!onEdge(s, x, got)) s.seg(x, got);
-    }
-    if (got === n && g[1] && !g[0]) {
-      var p = s.name(g[1]), q = s.name(g[2]);
-      if (!sameSet(uniq([p, q]), uniq([x, n]))) s.equal.push([[p, q], [x, n]]);
-    }
-    return true;
-  }
-
-  function constructOn(s, kind, g) {
-    var x, y, n, P = s.points;
-    if (kind === "on2") { n = g[0]; x = s.name(g[1]); y = s.name(g[2]); }
-    else { x = s.name(g[0]); y = s.name(g[1]); n = g[2]; }
-    if (s.has(n) || !P.has(x) || !P.has(y) || x === y || (n !== g[3] && n !== g[4])) return false;
-    var other = s.name(g[3] === n ? g[4] : g[3]), eq = g.slice(5, 8), t;
-    if (kind === "ext") return other === x && placeFrom(s, n, x, y, eq, true);
-    if (other === y) { t = x; x = y; y = t; }
-    return other === x && placeFrom(s, n, x, y, eq, false);
-  }
-
-  function missing(s, names) {
-    return names.some(function (n) { return !s.points.has(n); });
-  }
-
-  function constructCut(s, a, b, c, d, n) {
-    var P = s.points;
-    if (s.has(n) || missing(s, [a, b, c, d]) || a === b || c === d) return false;
-    var hit = intersect(P.get(a), P.get(b), P.get(c), P.get(d));
-    if (hit === null) return false;
-    var got = s.add(n, hit);
-    [[a, b], [c, d]].forEach(function (pr) {
-      if (!onEdge(s, pr[0], pr[1])) s.seg(pr[0], pr[1]);
-      extend(s, pr[0], pr[1], got);
-    });
-    return true;
-  }
-
-  function constructFoot(s, v, n, p, q) {
-    var P = s.points;
-    if (s.has(n) || missing(s, [v, p, q]) || p === q) return false;
-    var f = foot(P.get(v), P.get(p), P.get(q))[0];
-    var got = s.add(n, f);
-    if (got === v) return true;
-    s.seg(v, got);
-    extend(s, p, q, got);
-    if (got === n) s.right_angles.push([v, n, dist(f, P.get(q)) > 1e-6 ? q : p]);
-    return true;
-  }
-
-  function constructThrough(s, p, vertical, a, b, c, d, n) {
-    var P = s.points;
-    if (s.has(n) || missing(s, [p, a, b, c, d]) || a === b || c === d) return false;
-    var pa = P.get(a), pb = P.get(b), pp = P.get(p);
-    var dx = pb[0] - pa[0], dy = pb[1] - pa[1];
-    if (vertical) { var t0 = dx; dx = -dy; dy = t0; }
-    var hit = intersect(pp, [pp[0] + dx, pp[1] + dy], P.get(c), P.get(d));
-    if (hit === null) return false;
-    var got = s.add(n, hit);
-    if (got !== p) s.seg(p, got);
-    extend(s, c, d, got);
-    if (got === p) return true;
-    if (!vertical) {
-      if (uniq([a, b, p, got]).length === 4) s.parallel.push([[a, b], [p, got]]);
-      return true;
-    }
-    markRight(s, p, got, a, b);
-    return true;
-  }
-
-  /** Ký hiệu góc vuông đặt ở chỗ đường mới gặp ab: tại n (nằm trên ab) hoặc tại p. */
-  function markRight(s, p, got, a, b) {
-    var P = s.points, pa = P.get(a), pb = P.get(b), order = [[got, p], [p, got]];
-    for (var i = 0; i < 2; i++) {
-      var at = P.get(order[i][0]);
-      if (dist(foot(at, pa, pb)[0], at) <= 1e-6 * Math.max(1.0, dist(pa, pb))) {
-        s.right_angles.push([order[i][1], order[i][0], dist(pa, at) > dist(pb, at) ? a : b]);
-        return;
-      }
-    }
-  }
-
-  function constructBisector(s, g, tri) {
-    var P = s.points, name = g[0], c = s.name(g[1]), d = s.name(g[2]), n = g[3], p, v, q;
-    if (name.length === 3) {
-      p = s.name(name[0]); v = s.name(name[1]); q = s.name(name[2]);
-    } else if (tri && tri.indexOf(name) >= 0) {
-      v = name;
-      var rest = tri.filter(function (x) { return x !== v; });
-      p = rest[0]; q = rest[1];
-    } else {
-      return false;
-    }
-    if (s.has(n) || missing(s, [p, v, q, c, d]) || c === d || uniq([p, v, q]).length < 3) return false;
-    var pv = P.get(v), pp = P.get(p), pq = P.get(q), dp = dist(pv, pp), dq = dist(pv, pq);
-    var way = [pv[0] + (pp[0] - pv[0]) / dp + (pq[0] - pv[0]) / dq,
-               pv[1] + (pp[1] - pv[1]) / dp + (pq[1] - pv[1]) / dq];
-    var hit = intersect(pv, way, P.get(c), P.get(d));
-    if (hit === null) return false;
-    var got = s.add(n, hit);
-    s.seg(v, got);
-    extend(s, c, d, got);
-    return true;
-  }
-
-  function constructPerpBisector(s, a, b, c, d, n) {
-    var P = s.points;
-    if (s.has(n) || missing(s, [a, b, c, d]) || a === b || c === d) return false;
-    var pa = P.get(a), pb = P.get(b), m = mid(pa, pb);
-    var hit = intersect(m, [m[0] - (pb[1] - pa[1]), m[1] + (pb[0] - pa[0])], P.get(c), P.get(d));
-    if (hit === null) return false;
-    var got = s.add(n, hit);
-    extend(s, c, d, got);
-    s.equal.push([[got, a], [got, b]]);
-    [a, b].forEach(function (end) { if (!onEdge(s, got, end)) s.seg(got, end); });
-    return true;
-  }
-
-  function constructMirror(s, n, a, p, q) {
-    var P = s.points;
-    if (s.has(n) || !P.has(a) || !P.has(p) || (q && (!P.has(q) || p === q))) return false;
-    var pa = P.get(a), c = q ? foot(pa, P.get(p), P.get(q))[0] : P.get(p);
-    if (dist(c, pa) <= 1e-9) return false;
-    var got = s.add(n, [2 * c[0] - pa[0], 2 * c[1] - pa[1]]);
-    s.seg(a, got);
-    if (!q && got === n) s.equal.push([[a, p], [p, n]]);
-    return true;
-  }
-
-  function constructMid(s, n, a, b) {
-    var P = s.points;
-    if (a === b) return false;
-    if (s.has(n)) {                                // "H là trung điểm của AD": biết H, A thì ra D
-      var m = s.name(n), pick = P.has(a) && !s.has(b) ? [a, b] : [b, a];
-      return P.has(pick[0]) && !s.has(pick[1]) && pick[0] !== m && constructMirror(s, pick[1], pick[0], m, null);
-    }
-    if (!P.has(a) || !P.has(b)) return false;
-    var got = s.add(n, mid(P.get(a), P.get(b)));
-    if (!onEdge(s, a, b)) s.seg(a, b);
-    if (got === n) s.equal.push([[a, n], [n, b]]);
-    return true;
-  }
-
-  function constructFree(s, n, a, b) {
-    var P = s.points;
-    if (s.has(n) || !P.has(a) || !P.has(b) || a === b) return false;
-    var pa = P.get(a), pb = P.get(b);
-    s.add(n, [pa[0] + FREE_AT * (pb[0] - pa[0]), pa[1] + FREE_AT * (pb[1] - pa[1])]);
-    if (!onEdge(s, a, b)) s.seg(a, b);
-    return true;
-  }
-
-  function construct(s, kind, g, tri) {
-    if (kind === "ext" || kind === "on" || kind === "on2") return constructOn(s, kind, g);
-    if (kind === "bis") return constructBisector(s, g, tri);
-    var n = g.map(function (x) { return x ? s.name(x) : x; });
-    if (kind === "cev") {
-      var abc = n.slice(3, 6);
-      if (s.has(g[2]) || abc.indexOf(g[1]) < 0 || missing(s, abc) || uniq(abc).length < 3) return false;
-      var rest = abc.filter(function (x) { return x !== g[1]; });
-      cevian(s, g[0].replace(/\s+/g, ""), g[1], g[2], rest[0], rest[1]);
-      return true;
-    }
-    if (kind === "line") {
-      return constructThrough(s, n[0], g[1].replace(/\s+/g, "") === "vuonggoc", n[2], n[3], n[4], n[5], g[6]);
-    }
-    if (kind === "par") return g[1] === g[4] && constructThrough(s, n[0], false, n[2], n[3], n[5], n[6], g[1]);
-    if (kind === "mid") return constructMid(s, g[0], n[1], n[2]);
-    if (kind === "free") return constructFree(s, g[0], n[1], n[2]);
-    if (kind === "free2") return constructFree(s, g[2], n[0], n[1]);
-    if (kind === "perp") {
-      if (s.has(g[1]) && !s.has(g[0])) return constructFoot(s, n[1], g[0], n[2], n[3]);
-      return constructFoot(s, n[0], g[1], n[2], n[3]);
-    }
-    if (kind === "drop") return constructFoot(s, n[0], g[3], n[1], n[2]);
-    if (kind === "tt") return constructPerpBisector(s, n[0], n[1], n[2], n[3], g[4]);
-    if (kind === "sym") return constructMirror(s, g[0], n[1], n[2], n[3]);
-    if (kind === "cut2") return constructCut(s, n[1], n[2], n[3], n[4], g[0]);
-    return constructCut(s, n[0], n[1], n[2], n[3], g[4]);
-  }
-
-  /** Hình dựng xong có đúng mọi "XY = ZT", "XY < ZT" mà ĐỀ CHO không. */
-  function agrees(text, s) {
-    var P = s.points;
-    function size(pair) {
-      var a = s.name(pair[0]), b = s.name(pair[1]);
-      return P.has(a) && P.has(b) && a !== b ? dist(P.get(a), P.get(b)) : null;
-    }
-    var same = findAll(/(?=\b([A-Z])([A-Z])\s*=\s*([A-Z])([A-Z])\b)/, given(text)).every(function (m) {
-      var x = size(m[1] + m[2]), y = size(m[3] + m[4]);
-      return x === null || y === null || Math.abs(x - y) <= 1e-6 * Math.max(x, y);
-    });
-    return same && compares(text).every(function (p) {
-      var x = size(p[0]), y = size(p[1]);
-      return x === null || y === null || x < y;
-    });
-  }
-
-  /** Điểm n trên ĐƯỜNG THẲNG ab nhưng ngoài đoạn ab: kéo dài bằng nét đứt tới n. */
-  function extend(s, a, b, n) {
-    if (n === a || n === b) return;
-    var t = foot(s.points.get(n), s.points.get(a), s.points.get(b))[1];
-    if (t < -1e-9) s.seg(a, n, true);
-    else if (t > 1 + 1e-9) s.seg(b, n, true);
-  }
-
-  /* ---------------------------------------------------------------- tứ giác */
-
-  var QUAD = /(hinh\s*vuong|hinh\s*chu\s*nhat|hinh\s*binh\s*hanh|hinh\s*thoi|hinh\s*thang|tu\s*giac)(?:\s+(?:can|vuong))?\s+([A-Z])([A-Z])([A-Z])([A-Z])(?![A-Za-z])/;
-
-  function quad(text) {
-    var raw = foldKeepCase(text);
-    var m = QUAD.exec(raw);
-    if (!m) return null;
-    var kind = m[1].replace(/\s+/g, "");
-    var n = [m[2], m[3], m[4], m[5]];
-    if (uniq(n).length < 4 || kind === "tugiac") return null;
-    var L = lengths(text), ang = angles(text);
-    function g() {
-      for (var i = 0; i < arguments.length; i++) if (get(L, arguments[i])) return L[arguments[i]];
       return null;
     }
-    var sideM = new RegExp("canh\\s*(?:bang|=|la)?\\s*" + NUM).exec(raw);
-    var s = new Scene();
-    var A = n[0], B = n[1], C = n[2], D = n[3], pts, a, b, h;
-    if (kind === "hinhvuong") {
-      a = or_(g(A + B, B + C, C + D, D + A), sideM ? num(sideM[1]) : 4.0);
-      pts = [[0, 0], [a, 0], [a, a], [0, a]];
-      s.right_angles.push([D, A, B], [A, B, C], [B, C, D], [C, D, A]);
-      s.equal.push([[A, B], [B, C], [C, D], [D, A]]);
-    } else if (kind === "hinhchunhat") {
-      var w = or_(g(A + B, C + D), 6.0);
-      h = or_(g(B + C, A + D), w * 2 / 3.0);
-      var rs = {}; rs[A + B] = rs[C + D] = w; rs[B + C] = rs[A + D] = h;
-      if (!holds(compares(text), rs) && !g(B + C, A + D)) h = w * 3 / 2.0;
-      var diag = g(A + C, B + D);
-      if (diag && (g(A + B, C + D) || g(B + C, A + D)) && !(g(A + B, C + D) && g(B + C, A + D))) {
-        var known = or_(g(A + B, C + D), g(B + C, A + D));
-        if (diag <= known) return null;
-        var other = Math.sqrt(diag * diag - known * known);
-        if (g(A + B, C + D)) { w = known; h = other; } else { w = other; h = known; }
+    function _triangle_sides(names, special, kind, L, ang, compares = []) {
+      let A, B, C, c, b, a, s, leg, top, half;
+      [A, B, C] = iter(names);
+      function side(p, q) {
+        return call(L, "get", add(p, q));
       }
-      pts = [[0, 0], [w, 0], [w, h], [0, h]];
-      s.right_angles.push([D, A, B], [A, B, C], [B, C, D], [C, D, A]);
-    } else if (kind === "hinhbinhhanh" || kind === "hinhthoi") {
-      a = or_(g(A + B, C + D), 6.0);
-      b = or_(g(B + C, A + D), kind === "hinhthoi" ? a : a * 2 / 3.0);
-      var cosT, sinT;
-      if (kind === "hinhthoi") {
-        b = a;
-        var d1 = g(A + C), d2 = g(B + D);
-        if (d1 && d2) {
-          a = b = Math.hypot(d1 / 2, d2 / 2);
-          var q = d1 * d1 + d2 * d2;               // góc A = 2·atan(d2/d1), tính đại số như Python
-          cosT = (d1 * d1 - d2 * d2) / q;
-          sinT = 2 * d1 * d2 / q;
+      [c, b, a] = iter([side(A, B), side(A, C), side(B, C)]);
+      if ((kind === "deu")) {
+        s = or(((l) => l.length ? l[0] : null)(comp([a, b, c], function (v, out) { if (!truthy(v)) return; out.push(v); })), () => or(call(L, "get", "_canh"), () => 4.0));
+        return [s, s, s];
+      }
+      if ((has(["vuong", "vuong_can"], kind))) {
+        if ((kind === "vuong_can")) {
+          leg = or(c, () => or(b, () => (truthy(a) ? div(a, math.sqrt(2)) : 4.0)));
+          return [mul(leg, math.sqrt(2)), leg, leg];
+        }
+        return _right_triangle_sides(names, ang, B, C, c, b, a, compares);
+      }
+      if ((kind === "can")) {
+        leg = or(c, () => b);
+        if (truthy(and(leg, () => a))) {
+          return ((num(a) < num(mul(2, leg))) ? [a, leg, leg] : null);
+        }
+        top = or(call(ang, "get", A), () => (truthy(or(call(ang, "get", B), () => call(ang, "get", C))) ? sub(180.0, mul(2, or(call(ang, "get", B), () => call(ang, "get", C)))) : null));
+        if ((top !== null)) {
+          if (!((num(0) < num(top) && num(top) < num(180)))) {
+            return null;
+          }
+          half = math.sin(div(math.radians(top), 2));
+          leg = or(leg, () => (truthy(a) ? div(div(a, 2), half) : 4.5));
+          return [mul(mul(2, leg), half), leg, leg];
+        }
+        if (truthy(leg)) {
+          return [mul(leg, 1.2), leg, leg];
+        }
+        if (truthy(a)) {
+          return [a, mul(a, 0.85), mul(a, 0.85)];
+        }
+        return [4.8, 4.0, 4.0];
+      }
+      if (truthy(and(a, () => and(b, () => c)))) {
+        if (((num(add(a, b)) <= num(c)) || (num(add(a, c)) <= num(b)) || (num(add(b, c)) <= num(a)))) {
+          return null;
+        }
+        return [a, b, c];
+      }
+      if (truthy(and(b, () => and(c, () => (has(ang, A)))))) {
+        return [math.sqrt(sub(add(mul(b, b), mul(c, c)), mul(mul(mul(2, b), c), math.cos(math.radians(at(ang, A)))))), b, c];
+      }
+      if (iter(comp(names, function (n, out) { out.push((has(ang, n))); })).some(truthy)) {
+        return _by_angles(names, a, b, c, ang, compares);
+      }
+      return _sides_from_angles(names, ang, B, C, c, b, a, compares);
+    }
+    function _place_triangle(text, folded, letters, kind, names, sides) {
+      let a, b, c, s, B, C, x, y2, A;
+      if (!truthy(sides)) {
+        return null;
+      }
+      [a, b, c] = iter(sides);
+      s = new _Scene();
+      [B, C] = iter([[0.0, 0.0], [a, 0.0]]);
+      x = div(add(sub(mul(c, c), mul(b, b)), mul(a, a)), mul(2, a));
+      y2 = sub(mul(c, c), mul(x, x));
+      if ((num(y2) <= num(1e-09))) {
+        return null;
+      }
+      A = [x, math.sqrt(y2)];
+      s.points = new Map([[at(names, 0), A], [at(names, 1), B], [at(names, 2), C]]);
+      call(s.polygons, "append", iter(letters).slice());
+      if ((has(["vuong", "vuong_can"], kind))) {
+        call(s.right_angles, "append", [at(names, 1), at(names, 0), at(names, 2)]);
+      }
+      if ((has(["can", "vuong_can"], kind))) {
+        call(s.equal, "append", [[at(names, 0), at(names, 1)], [at(names, 0), at(names, 2)]]);
+      }
+      if ((kind === "deu")) {
+        call(s.equal, "append", [[at(names, 0), at(names, 1)], [at(names, 0), at(names, 2)], [at(names, 1), at(names, 2)]]);
+      }
+      _triangle_extras(text, folded, s, letters);
+      _constructions(text, s, letters);
+      _second_triangle(text, s, letters);
+      _measures(text, s);
+      return (truthy(_agrees(text, s)) ? call(s, "out") : null);
+    }
+    function _second_triangle(text, s, tri) {
+      let raw, names, m, w, P, k, old, shift, low, n, p, a, v, b, i;
+      raw = _script(text);
+      names = null;
+      for (const it389 of iter(re.finditer("\\b([A-Z]{3})\\b", raw)).slice()) {
+        m = it389;
+        w = call(m, "group", 1);
+        if (((iter(new PySet(w)).length === 3) && !(iter(comp(w, function (x, out) { out.push(call(s, "has", x)); })).some(truthy)))) {
+          names = iter(w).slice();
+          break;
+        }
+      }
+      if ((!truthy(names) || !truthy(re.search("bang\\s+nhau|dong\\s*dang|tam\\s*giac\\s+[A-Z]{3}\\s+(?:va|bang)\\s+(?:tam\\s*giac\\s+)?[A-Z]{3}", raw)))) {
+        return null;
+      }
+      P = s.points;
+      k = (truthy(re.search("dong\\s*dang", raw)) ? 0.62 : 1.0);
+      old = comp(tri, function (n, out) { out.push(at(P, n)); });
+      shift = add(sub(pick(comp(call(P, "values"), function (p, out) { out.push(at(p, 0)); }), null, 1, undefined), mul(k, pick(comp(old, function (p, out) { out.push(at(p, 0)); }), null, -1, undefined))), mul(0.36, sub(pick(comp(old, function (p, out) { out.push(at(p, 0)); }), null, 1, undefined), pick(comp(old, function (p, out) { out.push(at(p, 0)); }), null, -1, undefined))));
+      low = pick(comp(old, function (p, out) { out.push(at(p, 1)); }), null, -1, undefined);
+      for (const it401 of iter(zip(names, old)).slice()) {
+        [n, p] = iter(it401);
+        put(P, n, [add(shift, mul(k, at(p, 0))), add(low, mul(k, sub(at(p, 1), low)))]);
+      }
+      call(s.polygons, "append", names);
+      for (const it404 of iter(iter(s.right_angles).slice()).slice()) {
+        [a, v, b] = iter(it404);
+        if ((eq(new PySet([a, v, b]), new PySet(tri)))) {
+          call(s.right_angles, "append", iter(comp([a, v, b], function (x, out) { out.push(at(names, call(tri, "index", x))); })).slice());
+        }
+      }
+      if (((k === 1.0) && !truthy(s.equal))) {
+        for (const it408 of iter(range(3)).slice()) {
+          i = it408;
+          call(s.equal, "append", [[at(tri, i), at(tri, mod(add(i, 1), 3))], [at(names, i), at(names, mod(add(i, 1), 3))]]);
+        }
+      }
+      return null;
+    }
+    function _is_even(raw, letters) {
+      let other;
+      other = re.search("tam\\s*giac\\s+deu\\s+([A-Z]{3})\\b", raw);
+      if (truthy(and(other, () => (!eq(new PySet(call(other, "group", 1)), new PySet(letters)))))) {
+        return truthy(re.search(add(add("tam\\s*giac\\s+", call("", "join", letters)), "\\s+(?:la\\s+tam\\s*giac\\s+)?deu\\b"), raw));
+      }
+      return truthy(re.search("\\bdeu\\b", raw));
+    }
+    function _right_corner(raw, letters, ang) {
+      let n, side;
+      if (truthy(re.search("vuong\\s*(?:can\\s*)?tai\\s*[A-Z]\\b", raw))) {
+        return "";
+      }
+      for (const it424 of iter(letters).slice()) {
+        n = it424;
+        if ((call(ang, "get", n) === 90)) {
+          return n;
+        }
+      }
+      side = re.search("\\bhuyen\\s+(?:la\\s+)?([A-Z])([A-Z])\\b", raw);
+      if (truthy(and(side, () => and((has(letters, call(side, "group", 1))), () => (has(letters, call(side, "group", 2))))))) {
+        return ((l) => l.length ? l[0] : "")(comp(letters, function (n, out) { if (!(!has(call(side, "groups"), n))) return; out.push(n); }));
+      }
+      return "";
+    }
+    function _triangle(text, folded) {
+      let m, letters, L, side_m, ang, corner, blunt, at_, kind, apex, km, special, word, others, names, sides, order;
+      m = call(_TRI, "search", _fold_keep_case(text));
+      if (!truthy(m)) {
+        return null;
+      }
+      letters = [call(m, "group", 1), call(m, "group", 2), call(m, "group", 3)];
+      if ((num(iter(new PySet(letters)).length) < num(3))) {
+        return null;
+      }
+      L = _lengths(text);
+      side_m = re.search(add("canh\\s*(?:bang|=|la)?\\s*", _NUM), _fold_keep_case(text));
+      if (truthy(side_m)) {
+        put(L, "_canh", _num(call(side_m, "group", 1)));
+      }
+      ang = _angles(text, folded);
+      corner = _right_corner(_fold_keep_case(text), letters, ang);
+      if (truthy(corner)) {
+        call(ang, "pop", corner, null);
+        [text, folded] = iter([add(add(text, " , vuong tai "), corner), add(add(folded, " , vuong tai "), call(corner, "lower"))]);
+      }
+      blunt = re.search("goc\\s+([A-Z])\\s+(?:la\\s+goc\\s+)?tu\\b|\\btu\\s+tai\\s+([A-Z])\\b|tam\\s*giac\\s+(?:[A-Z]{3}\\s+)?tu\\b()", _fold_keep_case(text));
+      if (truthy(blunt)) {
+        at_ = or(call(blunt, "group", 1), () => or(call(blunt, "group", 2), () => at(letters, 0)));
+        if (((has(letters, at_)) && (!has(ang, at_)))) {
+          put(ang, at_, 115.0);
+        }
+      }
+      [kind, apex] = iter(["", at(letters, 0)]);
+      km = re.search("vuong\\s*can\\s*tai\\s*([a-z])\\b", call(_fold_keep_case(text), "lower"));
+      special = re.search("(vuong\\s*can|vuong|can)\\s*tai\\s*([A-Za-z])\\b", _fold_keep_case(text));
+      if (truthy(and(special, () => (has(letters, call(call(special, "group", 2), "upper")))))) {
+        word = re.sub("\\s+", "", call(call(special, "group", 1), "lower"));
+        kind = at(new Map([["vuongcan", "vuong_can"], ["vuong", "vuong"], ["can", "can"]]), word);
+        apex = call(call(special, "group", 2), "upper");
+      } else {
+        if (truthy(_is_even(_fold_keep_case(text), letters))) {
+          kind = "deu";
         } else {
-          cosT = Math.cos(radians(or_(get(ang, A), 60.0)));
-          sinT = Math.sin(radians(or_(get(ang, A), 60.0)));
+          if (truthy(km)) {
+            kind = "vuong_can";
+          }
+        }
+      }
+      others = comp(letters, function (n, out) { if (!(!eq(n, apex))) return; out.push(n); });
+      names = add([apex], others);
+      sides = _triangle_sides(names, special, kind, L, ang, _compares(text));
+      if (truthy(and(!truthy(kind), () => and(!truthy(L), () => and(!truthy(ang), () => re.search("phan\\s*giac\\s+(?:cua\\s+)?(?:goc\\s+)?ngoai", _fold_keep_case(text))))))) {
+        order = _compares(text);
+        sides = (truthy(_holds(order, _side_map(names, 5.0, 5.6, 2.8))) ? [5.0, 5.6, 2.8] : [5.0, 2.8, 5.6]);
+      }
+      return _place_triangle(text, folded, letters, kind, names, sides);
+    }
+    function _add_midpoints_and_lines(s, tri, P, raw, opposite) {
+      let n, sd, m, pair, v;
+      for (const it477 of iter(re.findall("trung\\s*diem\\s+([A-Z])\\s+(?:cua\\s+)?(?:canh\\s+)?([A-Z]{2})", raw)).slice()) {
+        [n, sd] = iter(it477);
+        if (((has(P, at(sd, 0))) && (has(P, at(sd, 1))) && (!has(P, n)))) {
+          put(P, n, _mid(at(P, at(sd, 0)), at(P, at(sd, 1))));
+          call(s.equal, "append", [[at(sd, 0), n], [n, at(sd, 1)]]);
+        }
+      }
+      for (const it482 of iter(call(_CEVIAN, "finditer", raw)).slice()) {
+        m = it482;
+        if (truthy(and(call(m, "group", 3), () => (!eq(new PySet(call(m, "group", 3)), new PySet(tri)))))) {
+          continue;
+        }
+        for (const it485 of iter(re.findall("[A-Z]{2}", call(m, "group", 2))).slice()) {
+          pair = it485;
+          [v, n] = iter(pair);
+          if (((!has(tri, v)) || (has(tri, n)) || (has(P, n)))) {
+            continue;
+          }
+          _cevian(s, re.sub("\\s+", "", call(m, "group", 1)), v, n, ...iter(opposite(v)));
+        }
+      }
+      return null;
+    }
+    _CEVIAN = re.compile("(duong\\s*cao|trung\\s*tuyen|phan\\s*giac)\\s+([A-Z]{2}(?:\\s*(?:,|va)\\s*[A-Z]{2})*)\\b(?:\\s+cua\\s+tam\\s*giac\\s+([A-Z]{3})\\b)?");
+    function _twin_angles(s, p, v, n, q) {
+      let count;
+      if ((has([p, v, q], n))) {
+        return null;
+      }
+      count = pick([3, add(1, pick(add([0], comp(s.angles, function (g, out) { out.push(at(g, "n")); })), null, 1, undefined))], null, -1, undefined);
+      if (Array.isArray(s.angles)) s.angles.push(...iter([new Map([["at", v], ["from", p], ["to", n], ["n", count], ["text", ""]]), new Map([["at", v], ["from", n], ["to", q], ["n", count], ["text", ""]])]));
+      else s.angles = add(s.angles, [new Map([["at", v], ["from", p], ["to", n], ["n", count], ["text", ""]]), new Map([["at", v], ["from", n], ["to", q], ["n", count], ["text", ""]])]);
+      return null;
+    }
+    function _cevian(s, word, v, n, p, q) {
+      let P, foot, t, got, dp, dq, k;
+      P = s.points;
+      if ((word === "duongcao")) {
+        [foot, t] = iter(_foot(at(P, v), at(P, p), at(P, q)));
+        got = call(s, "add", n, foot);
+        if ((eq(got, n))) {
+          call(s.right_angles, "append", [v, n, ((num(_dist(foot, at(P, q))) > num(1e-06)) ? q : p)]);
+          if (((num(t) < num(0)) || (num(t) > num(1)))) {
+            call(s, "seg", ((num(t) < num(0)) ? p : q), n, true);
+          }
         }
       } else {
-        cosT = Math.cos(radians(or_(get(ang, A), 60.0)));
-        sinT = Math.sin(radians(or_(get(ang, A), 60.0)));
+        if ((word === "trungtuyen")) {
+          got = call(s, "add", n, _mid(at(P, p), at(P, q)));
+          if ((eq(got, n))) {
+            call(s.equal, "append", [[p, n], [n, q]]);
+          }
+        } else {
+          [dp, dq] = iter([_dist(at(P, v), at(P, p)), _dist(at(P, v), at(P, q))]);
+          k = div(dp, add(dp, dq));
+          got = call(s, "add", n, [add(at(at(P, p), 0), mul(k, sub(at(at(P, q), 0), at(at(P, p), 0)))), add(at(at(P, p), 1), mul(k, sub(at(at(P, q), 1), at(at(P, p), 1))))]);
+          _twin_angles(s, p, v, got, q);
+        }
       }
-      pts = [[0, 0], [a, 0], [a + b * cosT, b * sinT], [b * cosT, b * sinT]];
-      s.parallel.push([[A, B], [D, C]], [[A, D], [B, C]]);
-      if (kind === "hinhthoi") s.equal.push([[A, B], [B, C], [C, D], [D, A]]);
-    } else {                                        // hình thang: AB đáy lớn dưới, CD đáy nhỏ trên
-      var big = or_(g(A + B), 6.0);
-      var small = or_(g(C + D), big / 2.0);
-      h = /vuong\s*tai\s*[AD]\b.*\b[AD]\b|vuong\s*tai\s*A\s*va\s*D/.test(raw) ? g(A + D, B + C) : null;
-      var hm = new RegExp("(?:duong\\s*cao|chieu\\s*cao)\\s*(?:bang|=|la)?\\s*" + NUM).exec(raw);
-      h = or_(h, g("AH", "DH", "CK", "BK"), hm ? num(hm[1]) : null, big / 2.0);
-      if (/vuong\s*tai/.test(raw)) {
-        pts = [[0, 0], [big, 0], [small, h], [0, h]];
-        s.right_angles.push([D, A, B], [C, D, A]);
-      } else if (/\bcan\b/.test(raw)) {
-        var off = (big - small) / 2.0;
-        pts = [[0, 0], [big, 0], [big - off, h], [off, h]];
-        s.equal.push([[A, D], [B, C]]);
+      call(s, "seg", v, got);
+      return null;
+    }
+    function _add_midpoints(s, tri, P, raw, opposite) {
+      let names, sides, ns, ss, n, sd, a, b;
+      for (const it529 of iter(re.findall("([A-Z](?:\\s*,\\s*[A-Z])*)\\s+(?:lan\\s*luot\\s+)?la\\s+trung\\s*diem\\s+(?:cua\\s+)?((?:[A-Z]{2})(?:\\s*(?:,|va)\\s*[A-Z]{2})*)", raw)).slice()) {
+        [names, sides] = iter(it529);
+        ns = re.findall("[A-Z]", names);
+        ss = re.findall("[A-Z]{2}", sides);
+        ns = slice(ns, (-num(iter(ss).length)), null);
+        for (const it534 of iter(zip(ns, ss)).slice()) {
+          [n, sd] = iter(it534);
+          if (((has(P, at(sd, 0))) && (has(P, at(sd, 1))) && (!has(P, n)))) {
+            put(P, n, _mid(at(P, at(sd, 0)), at(P, at(sd, 1))));
+            call(s.equal, "append", [[at(sd, 0), n], [n, at(sd, 1)]]);
+          }
+        }
+      }
+      _add_midpoints_and_lines(s, tri, P, raw, opposite);
+      for (const it540 of iter(re.findall("duong\\s*trung\\s*binh\\s+([A-Z])([A-Z])\\b", raw)).slice()) {
+        [a, b] = iter(it540);
+        if (((has(P, a)) && (has(P, b)))) {
+          call(s, "seg", a, b);
+        }
+      }
+      return null;
+    }
+    function _triangle_extras(text, folded, s, tri) {
+      let P, raw, around, within, named;
+      P = s.points;
+      raw = _fold_keep_case(text);
+      function opposite(v) {
+        let o;
+        o = comp(tri, function (n, out) { if (!(!eq(n, v))) return; out.push(n); });
+        return [at(o, 0), at(o, 1)];
+      }
+      _add_midpoints(s, tri, P, raw, opposite);
+      around = re.search("tam\\s*giac\\s+(?:[a-z]+\\s+)?[A-Z]{3}\\b[^.;]{0,40}?\\bnoi\\s*tiep\\s+(?:trong\\s+)?(?:mot\\s+)?(?:nua\\s+)?(?:duong\\s*tron|\\()", raw);
+      within = re.search("tam\\s*giac\\s+(?:[a-z]+\\s+)?[A-Z]{3}\\b[^.;]{0,40}?\\bngoai\\s*tiep\\s+(?:mot\\s+)?(?:duong\\s*tron|\\()", raw);
+      named = _circle_name(raw);
+      if (truthy(or(around, () => and(re.search("ngoai\\s*tiep", raw), () => !truthy(within))))) {
+        _circumcircle(s, tri, named);
+      }
+      if (truthy(or(within, () => and(re.search("noi\\s*tiep", raw), () => !truthy(around))))) {
+        _incircle(s, tri, named);
+      }
+      return null;
+    }
+    function _circle_name(raw) {
+      let m;
+      m = re.search("\\(\\s*([A-Z])\\s*[;,)]|\\btam\\s+([A-Z])\\b|\\b([A-Z])\\s+la\\s+tam\\b", raw);
+      return (truthy(m) ? ((l) => l.length ? l[0] : "")(comp(call(m, "groups"), function (g, out) { if (!truthy(g)) return; out.push(g); })) : "");
+    }
+    function _center_name(s, tri, named, prefer) {
+      return (truthy(and(named, () => and((!has(s.points, named)), () => (!has(tri, named))))) ? named : _free_name(s.points, prefer));
+    }
+    function _circum(A_, B_, C_) {
+      let d, ux, uy;
+      d = mul(2, add(add(mul(at(A_, 0), sub(at(B_, 1), at(C_, 1))), mul(at(B_, 0), sub(at(C_, 1), at(A_, 1)))), mul(at(C_, 0), sub(at(A_, 1), at(B_, 1)))));
+      if ((num(Math.abs(num(d))) <= num(1e-12))) {
+        return null;
+      }
+      ux = div(add(add(mul(add(Math.pow(num(at(A_, 0)), num(2)), Math.pow(num(at(A_, 1)), num(2))), sub(at(B_, 1), at(C_, 1))), mul(add(Math.pow(num(at(B_, 0)), num(2)), Math.pow(num(at(B_, 1)), num(2))), sub(at(C_, 1), at(A_, 1)))), mul(add(Math.pow(num(at(C_, 0)), num(2)), Math.pow(num(at(C_, 1)), num(2))), sub(at(A_, 1), at(B_, 1)))), d);
+      uy = div(add(add(mul(add(Math.pow(num(at(A_, 0)), num(2)), Math.pow(num(at(A_, 1)), num(2))), sub(at(C_, 0), at(B_, 0))), mul(add(Math.pow(num(at(B_, 0)), num(2)), Math.pow(num(at(B_, 1)), num(2))), sub(at(A_, 0), at(C_, 0)))), mul(add(Math.pow(num(at(C_, 0)), num(2)), Math.pow(num(at(C_, 1)), num(2))), sub(at(B_, 0), at(A_, 0)))), d);
+      return [ux, uy];
+    }
+    function _circumcircle(s, tri, named) {
+      let A_, B_, C_, c, name;
+      [A_, B_, C_] = iter(comp(tri, function (n, out) { out.push(at(s.points, n)); }));
+      c = _circum(A_, B_, C_);
+      if ((c === null)) {
+        return null;
+      }
+      name = call(s, "add", _center_name(s, tri, named, ["O", "I", "K"]), c);
+      call(s.circles, "append", new Map([["center", name], ["r", _dist(c, A_)]]));
+      s.ring = [name, _dist(c, A_)];
+      return null;
+    }
+    function _in_center(A_, B_, C_) {
+      let a, b, c, per;
+      [a, b, c] = iter([_dist(B_, C_), _dist(A_, C_), _dist(A_, B_)]);
+      per = add(add(a, b), c);
+      return [div(add(add(mul(a, at(A_, 0)), mul(b, at(B_, 0))), mul(c, at(C_, 0))), per), div(add(add(mul(a, at(A_, 1)), mul(b, at(B_, 1))), mul(c, at(C_, 1))), per)];
+    }
+    function _incircle(s, tri, named) {
+      let A_, B_, C_, c, name, r;
+      [A_, B_, C_] = iter(comp(tri, function (n, out) { out.push(at(s.points, n)); }));
+      c = _in_center(A_, B_, C_);
+      name = call(s, "add", _center_name(s, tri, named, ["I", "O", "K"]), c);
+      r = _dist(at(_foot(c, B_, C_), 0), c);
+      call(s.circles, "append", new Map([["center", name], ["r", r]]));
+      s.ring = [name, r];
+      return null;
+    }
+    function _free_name(points, prefer) {
+      let n;
+      for (const it612 of iter(prefer).slice()) {
+        n = it612;
+        if ((!has(points, n))) {
+          return n;
+        }
+      }
+      return "O1";
+    }
+    _S = "(?:(?:doan\\s+thang|doan|canh|duong\\s+thang|duong\\s+cao|duong\\s+cheo|tia|day)\\s+)?";
+    _AT = "\\s*,?\\s*(?:lan\\s+luot\\s+)?(?:o|tai)\\s+(?:diem\\s+)?([A-Z])\\b";
+    _EQ = "([A-Z])([A-Z])\\s*=\\s*(?:(\\d+\\s*/\\s*\\d+|\\d+(?:[.,]\\d+)?)\\s*[.*]?\\s*)?(?:([A-Z])([A-Z])\\b)?";
+    _LAY = "\\s*,?\\s*(?:ta\\s+)?(?:lay|ve|chon|dung|co)?\\s*(?:mot\\s+)?(?:diem\\s+)?([A-Z])\\s+";
+    _STEPS = iter(comp([["mid", add(add("\\b([A-Z])\\s+la\\s+trung\\s*diem\\s+(?:cua\\s+)?", _S), "([A-Z])([A-Z])\\b")], ["mid", add(add("\\btrung\\s*diem\\s+([A-Z])\\s+(?:cua\\s+)?", _S), "([A-Z])([A-Z])\\b")], ["ext", add(add(add("\\btia\\s+doi\\s+cua\\s+(?:tia\\s+)?([A-Z])([A-Z])", _LAY), "sao\\s+cho\\s+"), _EQ)], ["on", add(add(add(add(add("\\btren\\s+", _S), "([A-Z])([A-Z])"), _LAY), "sao\\s+cho\\s+"), _EQ)], ["on2", add(add(add("\\b([A-Z])\\s+(?:thuoc|nam\\s+tren|tren)\\s+", _S), "([A-Z])([A-Z])\\s+sao\\s+cho\\s+"), _EQ)], ["free", add(add("\\b([A-Z])\\s+(?:bat\\s+k[iy]\\s+)?(?:thuoc|nam\\s+tren|tren|nam\\s+giua)\\s+", _S), "([A-Z])(?:\\s+va\\s+)?([A-Z])\\b")], ["free2", add(add("\\btren\\s+", _S), "([A-Z])([A-Z])\\s*,?\\s*(?:lay|ve|chon|co)\\s+(?:mot\\s+)?(?:diem\\s+)?([A-Z])\\b")], ["perp", add(add("\\b([A-Z])([A-Z])\\s+vuong\\s*goc\\s+(?:voi\\s+)?", _S), "([A-Z])([A-Z])\\b")], ["drop", add(add(add("\\btu\\s+(?:diem\\s+)?([A-Z])\\s+(?:ke|ha|ve)\\s+duong\\s+(?:thang\\s+)?vuong\\s*goc\\s+(?:voi|xuong|den)?\\s*", _S), "([A-Z])([A-Z])"), _AT)], ["line", add(add(add(add(add("\\bqua\\s+(?:diem\\s+)?([A-Z])\\s+(?:ta\\s+)?(?:ke|ve|dung)?\\s*(?:duong\\s+thang\\s+)?(?:[a-z]\\s+)?(?:va\\s+)?(song\\s*song|vuong\\s*goc)\\s+voi\\s+", _S), "([A-Z])([A-Z])\\s*,?\\s*(?:duong\\s+thang\\s+nay\\s+|no\\s+|va\\s+)?cat\\s+"), _S), "([A-Z])([A-Z])"), _AT)], ["par", add(add(add(add("\\b([A-Z])([A-Z])\\s+song\\s*song\\s+(?:voi\\s+)?", _S), "([A-Z])([A-Z])\\s*[(,]?\\s*(?:voi\\s+)?([A-Z])\\s+thuoc\\s+"), _S), "([A-Z])([A-Z])\\b")], ["bis", add(add(add("\\bphan\\s*giac\\s+(?:trong\\s+)?(?:cua\\s+)?goc\\s+([A-Z]{3}|[A-Z])\\s+cat\\s+", _S), "([A-Z])([A-Z])"), _AT)], ["tt", add(add(add(add(add("\\btrung\\s*truc\\s+(?:cua\\s+)?", _S), "([A-Z])([A-Z])\\s+cat\\s+"), _S), "([A-Z])([A-Z])"), _AT)], ["cut", add(add(add("\\b([A-Z])([A-Z])\\s+cat\\s+", _S), "([A-Z])([A-Z])"), _AT)], ["cut", add(add(add("\\b([A-Z])([A-Z])\\s*(?:,|va)\\s*", _S), "([A-Z])([A-Z])\\s+cat\\s+nhau"), _AT)], ["cut2", add(add(add(add("\\b([A-Z])\\s+la\\s+giao\\s*diem\\s+(?:cua\\s+)?(?:hai\\s+)?", _S), "([A-Z])([A-Z])\\s*(?:,|va|voi)\\s*"), _S), "([A-Z])([A-Z])\\b")], ["sym", add(add("\\b([A-Z])\\s+(?:la\\s+)?(?:diem\\s+)?doi\\s*xung\\s+(?:cua\\s+|voi\\s+)?([A-Z])\\s+qua\\s+", _S), "([A-Z])([A-Z])?\\b")], ["ray", add(add("\\b(?:tia|duong\\s+thang)\\s+([A-Z])([xyzt])\\s+(song\\s*song|vuong\\s*goc)\\s+(?:voi\\s+)?", _S), "([A-Z])([A-Z])\\b")], ["onray", add(add(add("\\b(?:tren\\s+)?(?:tia\\s+)?([A-Z])([xyzt])", _LAY), "sao\\s+cho\\s+"), _EQ)], ["cutray", add("\\b([A-Z])([A-Z])\\s+cat\\s+(?:tia\\s+|duong\\s+thang\\s+)?([A-Z])([xyzt])", _AT)], ["raymeet", add("\\b(?:tia\\s+)?([A-Z])([xyzt])\\s*(?:,|va)\\s*(?:tia\\s+)?([A-Z])([xyzt])\\s+cat\\s+nhau", _AT)], ["onangle", add(add(add(add(add("\\btren\\s+", _S), "([A-Z])([A-Z])"), _LAY), "sao\\s+cho\\s+goc\\s+([A-Z]{3})\\s*=\\s*"), _NUM)], ["angleon", add(add(add("\\b(?:lay\\s+)?(?:diem\\s+)?([A-Z])\\s+(?:thuoc|nam\\s+tren|tren)\\s+", _S), "([A-Z])([A-Z])\\s+sao\\s+cho\\s+goc\\s+([A-Z]{3})\\s*=\\s*"), _NUM)], ["center", "\\b([A-Z])\\s+la\\s+(trong\\s*tam|truc\\s*tam|tam\\s+duong\\s+tron\\s+noi\\s*tiep|tam\\s+duong\\s+tron\\s+ngoai\\s*tiep)(?:\\s+(?:cua\\s+)?tam\\s*giac\\s+([A-Z]{3}))?"], ["center2", "\\b(trong\\s*tam|truc\\s*tam)\\s+(?:la\\s+)?([A-Z])\\b(?:\\s+cua\\s+tam\\s*giac\\s+([A-Z]{3}))?"], ["bisout", add(add(add("\\bphan\\s*giac\\s+(?:cua\\s+)?(?:goc\\s+)?ngoai\\s+(?:cua\\s+|tai\\s+)?(?:goc\\s+|dinh\\s+)?([A-Z])\\s+(?:cua\\s+tam\\s*giac\\s+[A-Z]{3}\\s+)?cat\\s+", _S), "([A-Z])([A-Z])"), _AT)], ["excircle", "\\bbang\\s*tiep\\s+(?:trong\\s+)?(?:goc\\s+|dinh\\s+)([A-Z])\\b(?:\\s*(?:,\\s*)?(?:co\\s+)?tam\\s+([A-Z])\\b)?"], ["square", "\\bhinh\\s*vuong\\s+([A-Z]{4})\\b"], ["square", "\\bva\\s+([A-Z]{4})\\b"], ["apex", "\\btam\\s*giac\\s+(deu|vuong\\s*can)\\s+([A-Z]{3})\\b"], ["apex", "\\btam\\s*giac\\s+(deu)\\s+[A-Z]{3}\\s*(?:,|va)\\s*([A-Z]{3})\\b"], ["oncircle", "\\b([A-Z](?:\\s*(?:,|va)\\s*[A-Z])*)\\s+(?:la\\s+)?(?:mot\\s+)?(?:diem\\s+)?(?:bat\\s+k[iy]\\s+)?(?:cung\\s+)?(?:thuoc|nam\\s+tren|tren)\\s+(?:nua\\s+)?(?:duong\\s*tron|cung)\\b"], ["oncircle", "\\btren\\s+(?:nua\\s+)?(?:duong\\s*tron|cung)\\b[^A-Z.;]{0,12}(?:[(]?[A-Z]{1,2}[)]?\\s*)?[^A-Z.;]{0,6}(?:lay|chon|co)\\s+(?:cac\\s+|hai\\s+|ba\\s+|mot\\s+)*(?:diem\\s+)?([A-Z](?:\\s*(?:,|va)\\s*[A-Z])*)\\b"], ["outside", "\\bdiem\\s+([A-Z])\\s+(?:nam\\s+)?(?:o\\s+)?(?:ben\\s+)?ngoai\\s+(?:duong\\s*tron|\\()"], ["secant", "\\bcat\\s*tuyen\\s+([A-Z])([A-Z])([A-Z])\\b"], ["touch", "\\btiep\\s*tuyen\\s+([A-Z])([A-Z])\\b(?!\\s*(?:,|va)\\s*[A-Z][A-Z]\\b)"], ["tangent", "\\btiep\\s*tuyen\\s+(?:cua\\s+(?:nua\\s+)?(?:duong\\s*tron\\s*)?(?:[(][^()]*[)]\\s*)?)?(?:tai|o)\\s+([A-Z])\\b"], ["tancut", add(add(add("\\btiep\\s*tuyen\\s+(?:cua\\s+(?:nua\\s+)?(?:duong\\s*tron\\s*)?(?:[(][^()]*[)]\\s*)?)?(?:tai|o)\\s+([A-Z])\\s+(?:cua\\s+(?:nua\\s+)?(?:duong\\s*tron\\s*)?(?:[(][^()]*[)]\\s*)?)?cat\\s+", _S), "([A-Z])([A-Z])"), _AT)], ["tanmeet", add("\\btiep\\s*tuyen\\s+(?:cua\\s+(?:duong\\s*tron\\s*)?(?:[(][^()]*[)]\\s*)?)?(?:tai|o)\\s+([A-Z])\\s+va\\s+([A-Z])\\s+(?:cua\\s+(?:duong\\s*tron\\s*)?(?:[(][^()]*[)]\\s*)?)?cat\\s+nhau", _AT)], ["tanray", "\\btiep\\s*tuyen\\s+([A-Z])([xyzt])\\b"], ["cev", "\\b(duong\\s*cao|trung\\s*tuyen|phan\\s*giac)\\s+([A-Z])([A-Z])\\s+cua\\s+tam\\s*giac\\s+([A-Z])([A-Z])([A-Z])\\b"]], function ([kind, rx_], out) { out.push([kind, re.compile(rx_)]); })).slice();
+    _FREE_AT = 0.62;
+    _CLAIM = "\\b(?:chung\\s+minh|cmr|chung\\s+to|suy\\s+ra|so\\s+sanh|tinh)\\b(?:(?!\\b(?:goi|ke|ve|lay|qua|tren|tu|dung|duong\\s+thang|tia)\\b)[^.;])*";
+    function _constructions(text, s, tri = null, only = null) {
+      let whole_text, raw, base, steps, whole, kind, rx_, m, held, done, _round, moved;
+      whole_text = _script(text);
+      raw = re.sub(_CLAIM, function (m) { return mul(" ", iter(call(m, "group", 0)).length); }, whole_text);
+      base = new PySet(s.points);
+      steps = [];
+      whole = [];
+      for (const it698 of iter(_STEPS).slice()) {
+        [kind, rx_] = iter(it698);
+        if (truthy(and(only, () => (!has(only, kind))))) {
+          continue;
+        }
+        for (const it701 of iter(call(rx_, "finditer", raw)).slice()) {
+          m = it701;
+          if (truthy(and((kind === "cut"), () => or(iter(comp(whole, function ([x, y], out) { out.push((num(x) < num(call(m, "start")) && num(call(m, "start")) < num(y))); })).some(truthy), () => re.search("(?:song\\s*song|vuong\\s*goc)\\s+(?:voi\\s+)?(?:canh\\s+|duong\\s+thang\\s+)?$", slice(raw, pick([0, sub(call(m, "start"), 45)], null, 1, undefined), call(m, "start"))))))) {
+            continue;
+          }
+          if ((has(["line", "bis", "tt", "drop", "tancut", "bisout", "square"], kind))) {
+            call(whole, "append", [call(m, "start"), call(m, "end")]);
+          }
+          call(steps, "append", [call(m, "start"), kind, call(m, "groups")]);
+        }
+      }
+      (steps).sort((a, b) => cmp((function (t) { return [at(t, 0), at(t, 1)]; })(a), (function (t) { return [at(t, 0), at(t, 1)]; })(b)));
+      held = comp(steps, function ([_p, k, g], out) { if (!(has(["tancut", "tanmeet"], k))) return; out.push(at(g, 0)); });
+      steps = comp(steps, function (x, out) { if (!((at(x, 1) !== "tangent") || (!has(held, at(at(x, 2), 0))))) return; out.push(x); });
+      done = new PySet();
+      for (const it712 of iter(range(12)).slice()) {
+        _round = it712;
+        moved = or(_run_steps(s, steps, done, tri, false), () => _run_steps(s, steps, done, tri, true));
+        if (!truthy(moved)) {
+          break;
+        }
+      }
+      _join_named(s, whole_text, base);
+      return null;
+    }
+    function _run_steps(s, steps, done, tri, free) {
+      let moved, pos, kind, g;
+      moved = false;
+      for (const it722 of iter(steps).slice()) {
+        [pos, kind, g] = iter(it722);
+        if (((has(done, [pos, kind])) || (!eq(call(kind, "startswith", "free"), free)))) {
+          continue;
+        }
+        if (truthy(_construct(s, kind, g, tri))) {
+          call(done, "add", [pos, kind]);
+          moved = true;
+          if (truthy(free)) {
+            break;
+          }
+        }
+      }
+      return moved;
+    }
+    function _on_edge(s, a, b) {
+      let P, lines, poly, p, q, size, inside, n, foot, t;
+      P = s.points;
+      lines = comp(s.segments, function (x, out) { out.push([at(x, 0), at(x, 1)]); });
+      for (const it737 of iter(s.polygons).slice()) {
+        poly = it737;
+        if (Array.isArray(lines)) lines.push(...iter(comp(range(iter(poly).length), function (k, out) { out.push([at(poly, k), at(poly, mod(add(k, 1), iter(poly).length))]); })));
+        else lines = add(lines, comp(range(iter(poly).length), function (k, out) { out.push([at(poly, k), at(poly, mod(add(k, 1), iter(poly).length))]); }));
+      }
+      for (const it739 of iter(lines).slice()) {
+        [p, q] = iter(it739);
+        size = _dist(at(P, p), at(P, q));
+        if ((num(size) <= num(1e-12))) {
+          continue;
+        }
+        inside = true;
+        for (const it744 of iter([a, b]).slice()) {
+          n = it744;
+          [foot, t] = iter(_foot(at(P, n), at(P, p), at(P, q)));
+          if (((num(_dist(foot, at(P, n))) > num(mul(1e-06, size))) || (num(t) < num((-1e-06))) || (num(t) > num(add(1, 1e-06))))) {
+            inside = false;
+          }
+        }
+        if (truthy(inside)) {
+          return true;
+        }
+      }
+      return false;
+    }
+    function _join_named(s, raw, base) {
+      let pairs, a, b, c;
+      pairs = comp(re.findall("\\b([A-Z])([A-Z])\\b", raw), function ([a, b], out) { out.push([a, b]); });
+      if (Array.isArray(pairs)) pairs.push(...iter(re.findall("\\bnoi\\s+([A-Z])\\s*(?:voi|va)\\s*([A-Z])\\b", raw)));
+      else pairs = add(pairs, re.findall("\\bnoi\\s+([A-Z])\\s*(?:voi|va)\\s*([A-Z])\\b", raw));
+      for (const it756 of iter(re.findall("\\btam\\s*giac\\s+([A-Z])([A-Z])([A-Z])\\b", raw)).slice()) {
+        [a, b, c] = iter(it756);
+        if (Array.isArray(pairs)) pairs.push(...iter([[a, b], [b, c], [a, c]]));
+        else pairs = add(pairs, [[a, b], [b, c], [a, c]]);
+      }
+      for (const it758 of iter(re.findall("\\bgoc\\s+([A-Z])([A-Z])([A-Z])\\b", raw)).slice()) {
+        [a, b, c] = iter(it758);
+        if (Array.isArray(pairs)) pairs.push(...iter([[a, b], [b, c]]));
+        else pairs = add(pairs, [[a, b], [b, c]]);
+      }
+      for (const it760 of iter(pairs).slice()) {
+        [a, b] = iter(it760);
+        [a, b] = iter([call(s, "name", a), call(s, "name", b)]);
+        if (((eq(a, b)) || (!has(s.points, a)) || (!has(s.points, b)) || ((has(base, a)) && (has(base, b))))) {
+          continue;
+        }
+        if (!truthy(_on_edge(s, a, b))) {
+          call(s, "seg", a, b);
+        }
+      }
+      return null;
+    }
+    function _ratio(raw) {
+      let top, bottom;
+      if (!truthy(raw)) {
+        return null;
+      }
+      if ((has(raw, "/"))) {
+        [top, bottom] = iter(call(raw, "split", "/"));
+        return div(pyfloat(top), pyfloat(bottom));
+      }
+      return _num(raw);
+    }
+    function _length(s, g) {
+      let k, p, q;
+      k = _ratio(at(g, 0));
+      if (!truthy(at(g, 1))) {
+        return k;
+      }
+      [p, q] = iter([call(s, "name", at(g, 1)), call(s, "name", at(g, 2))]);
+      if (((!has(s.points, p)) || (!has(s.points, q)))) {
+        return null;
+      }
+      return mul(((k === null) ? 1.0 : k), _dist(at(s.points, p), at(s.points, q)));
+    }
+    function _place_from(s, n, x, y, g, away) {
+      let P, length, d, k, got, p, q;
+      P = s.points;
+      [length, d] = iter([_length(s, g), _dist(at(P, x), at(P, y))]);
+      if ((!truthy(length) || (num(d) <= num(1e-12)))) {
+        return false;
+      }
+      k = (truthy(away) ? div((-num(length)), d) : div(length, d));
+      got = call(s, "add", n, [add(at(at(P, x), 0), mul(k, sub(at(at(P, y), 0), at(at(P, x), 0)))), add(at(at(P, x), 1), mul(k, sub(at(at(P, y), 1), at(at(P, x), 1))))]);
+      if (truthy(away)) {
+        call(s, "seg", x, got);
       } else {
-        pts = [[0, 0], [big, 0], [big * 0.75, h], [big * 0.75 - small, h]];
+        _extend(s, x, y, got);
+        if (!truthy(_on_edge(s, x, got))) {
+          call(s, "seg", x, got);
+        }
       }
-      s.parallel.push([[A, B], [D, C]]);
+      if (truthy(and((eq(got, n)), () => and(at(g, 1), () => !truthy(at(g, 0)))))) {
+        [p, q] = iter([call(s, "name", at(g, 1)), call(s, "name", at(g, 2))]);
+        if ((!eq(new PySet([p, q]), new PySet([x, n])))) {
+          call(s.equal, "append", [[p, q], [x, n]]);
+        }
+      }
+      return true;
     }
-    for (var i = 0; i < 4; i++) s.points.set(n[i], [Number(pts[i][0]), Number(pts[i][1])]);
-    s.polygons.push(n.slice());
-    var P = s.points;
-    function isDiag(x, y) { return sameSet(uniq([x, y]), [A, C]) || sameSet(uniq([x, y]), [B, D]); }
-    // Đường chéo + giao điểm "hai đường chéo AC và BD cắt nhau tại O"
-    var dw = /duong\s*cheo/.exec(raw);
-    if (dw) {
-      findAll(/\b([A-Z])([A-Z])\b/, raw.slice(dw.index)).forEach(function (mm) {
-        if (isDiag(mm[1], mm[2])) s.seg(mm[1], mm[2]);
-      });
-      if (!s.segments.some(function (sg) { return isDiag(sg[0], sg[1]); })) {
-        s.seg(A, C);
-        if (/hai\s*duong\s*cheo|cac\s*duong\s*cheo/.test(raw)) s.seg(B, D);
+    function _construct_on(s, kind, g) {
+      let n, x, y, P, other;
+      if ((kind === "on2")) {
+        [n, x, y] = iter([at(g, 0), call(s, "name", at(g, 1)), call(s, "name", at(g, 2))]);
+      } else {
+        [x, y, n] = iter([call(s, "name", at(g, 0)), call(s, "name", at(g, 1)), at(g, 2)]);
+      }
+      P = s.points;
+      if (truthy(or(call(s, "has", n), () => or((!has(P, x)), () => or((!has(P, y)), () => or((eq(x, y)), () => (!has(slice(g, 3, 5), n)))))))) {
+        return false;
+      }
+      other = call(s, "name", ((eq(at(g, 3), n)) ? at(g, 4) : at(g, 3)));
+      if ((kind === "ext")) {
+        return and((eq(other, x)), () => _place_from(s, n, x, y, slice(g, 5, 8), true));
+      }
+      if ((eq(other, y))) {
+        [x, y] = iter([y, x]);
+      }
+      return and((eq(other, x)), () => _place_from(s, n, x, y, slice(g, 5, 8), false));
+    }
+    function _construct_cut(s, a, b, c, d, n) {
+      let P, hit, got, p, q;
+      P = s.points;
+      if (truthy(or(call(s, "has", n), () => or(iter(comp([a, b, c, d], function (k, out) { out.push((!has(P, k))); })).some(truthy), () => or((eq(a, b)), () => (eq(c, d))))))) {
+        return false;
+      }
+      hit = _intersect(at(P, a), at(P, b), at(P, c), at(P, d));
+      if ((hit === null)) {
+        return false;
+      }
+      got = call(s, "add", n, hit);
+      for (const it833 of iter([[a, b], [c, d]]).slice()) {
+        [p, q] = iter(it833);
+        if (!truthy(_on_edge(s, p, q))) {
+          call(s, "seg", p, q);
+        }
+        _extend(s, p, q, got);
+      }
+      return true;
+    }
+    function _construct_foot(s, v, n, p, q) {
+      let P, foot, _t, got;
+      P = s.points;
+      if (truthy(or(call(s, "has", n), () => or(iter(comp([v, p, q], function (k, out) { out.push((!has(P, k))); })).some(truthy), () => (eq(p, q)))))) {
+        return false;
+      }
+      [foot, _t] = iter(_foot(at(P, v), at(P, p), at(P, q)));
+      got = call(s, "add", n, foot);
+      if ((eq(got, v))) {
+        return true;
+      }
+      call(s, "seg", v, got);
+      _extend(s, p, q, got);
+      if ((eq(got, n))) {
+        call(s.right_angles, "append", [v, n, ((num(_dist(foot, at(P, q))) > num(1e-06)) ? q : p)]);
+      }
+      return true;
+    }
+    function _construct_through(s, p, vertical, a, b, c, d, n) {
+      let P, dx, dy, hit, got;
+      P = s.points;
+      if (truthy(or(call(s, "has", n), () => or(iter(comp([p, a, b, c, d], function (k, out) { out.push((!has(P, k))); })).some(truthy), () => or((eq(a, b)), () => (eq(c, d))))))) {
+        return false;
+      }
+      [dx, dy] = iter([sub(at(at(P, b), 0), at(at(P, a), 0)), sub(at(at(P, b), 1), at(at(P, a), 1))]);
+      if (truthy(vertical)) {
+        [dx, dy] = iter([(-num(dy)), dx]);
+      }
+      hit = _intersect(at(P, p), [add(at(at(P, p), 0), dx), add(at(at(P, p), 1), dy)], at(P, c), at(P, d));
+      if ((hit === null)) {
+        return false;
+      }
+      got = call(s, "add", n, hit);
+      if ((!eq(got, p))) {
+        call(s, "seg", p, got);
+      }
+      _extend(s, c, d, got);
+      if ((eq(got, p))) {
+        return true;
+      }
+      if (!truthy(vertical)) {
+        if ((iter(new PySet([a, b, p, got])).length === 4)) {
+          call(s.parallel, "append", [[a, b], [p, got]]);
+        }
+        return true;
+      }
+      _mark_right(s, p, got, a, b, c, d);
+      return true;
+    }
+    function _mark_right(s, p, got, a, b, c, d) {
+      let P, at_, far, foot, _t, end;
+      P = s.points;
+      for (const it884 of iter([[got, p], [p, got]]).slice()) {
+        [at_, far] = iter(it884);
+        [foot, _t] = iter(_foot(at(P, at_), at(P, a), at(P, b)));
+        if ((num(_dist(foot, at(P, at_))) <= num(mul(1e-06, pick([1.0, _dist(at(P, a), at(P, b))], null, 1, undefined))))) {
+          end = ((num(_dist(at(P, a), at(P, at_))) > num(_dist(at(P, b), at(P, at_)))) ? a : b);
+          call(s.right_angles, "append", [far, at_, end]);
+          return null;
+        }
+      }
+      return null;
+    }
+    function _construct_bisector(s, g, tri) {
+      let P, name, c, d, n, p, v, q, dp, dq, way, hit, got;
+      P = s.points;
+      [name, c, d, n] = iter([at(g, 0), call(s, "name", at(g, 1)), call(s, "name", at(g, 2)), at(g, 3)]);
+      if ((iter(name).length === 3)) {
+        [p, v, q] = iter(comp(name, function (x, out) { out.push(call(s, "name", x)); }));
+      } else {
+        if (truthy(and(tri, () => (has(tri, name))))) {
+          v = name;
+          [p, q] = iter(comp(tri, function (x, out) { if (!(!eq(x, v))) return; out.push(x); }));
+        } else {
+          return false;
+        }
+      }
+      if (truthy(or(call(s, "has", n), () => or(iter(comp([p, v, q, c, d], function (k, out) { out.push((!has(P, k))); })).some(truthy), () => or((eq(c, d)), () => (num(iter(new PySet([p, v, q])).length) < num(3))))))) {
+        return false;
+      }
+      [dp, dq] = iter([_dist(at(P, v), at(P, p)), _dist(at(P, v), at(P, q))]);
+      way = [add(add(at(at(P, v), 0), div(sub(at(at(P, p), 0), at(at(P, v), 0)), dp)), div(sub(at(at(P, q), 0), at(at(P, v), 0)), dq)), add(add(at(at(P, v), 1), div(sub(at(at(P, p), 1), at(at(P, v), 1)), dp)), div(sub(at(at(P, q), 1), at(at(P, v), 1)), dq))];
+      hit = _intersect(at(P, v), way, at(P, c), at(P, d));
+      if ((hit === null)) {
+        return false;
+      }
+      got = call(s, "add", n, hit);
+      call(s, "seg", v, got);
+      _extend(s, c, d, got);
+      _twin_angles(s, p, v, got, q);
+      return true;
+    }
+    function _construct_perp_bisector(s, a, b, c, d, n) {
+      let P, m, hit, got, end;
+      P = s.points;
+      if (truthy(or(call(s, "has", n), () => or(iter(comp([a, b, c, d], function (k, out) { out.push((!has(P, k))); })).some(truthy), () => or((eq(a, b)), () => (eq(c, d))))))) {
+        return false;
+      }
+      m = _mid(at(P, a), at(P, b));
+      hit = _intersect(m, [sub(at(m, 0), sub(at(at(P, b), 1), at(at(P, a), 1))), add(at(m, 1), sub(at(at(P, b), 0), at(at(P, a), 0)))], at(P, c), at(P, d));
+      if ((hit === null)) {
+        return false;
+      }
+      got = call(s, "add", n, hit);
+      _extend(s, c, d, got);
+      call(s.equal, "append", [[got, a], [got, b]]);
+      for (const it928 of iter([a, b]).slice()) {
+        end = it928;
+        if (!truthy(_on_edge(s, got, end))) {
+          call(s, "seg", got, end);
+        }
+      }
+      return true;
+    }
+    function _construct_mirror(s, n, a, p, q) {
+      let P, mid, got;
+      P = s.points;
+      if (truthy(or(call(s, "has", n), () => or((!has(P, a)), () => or((!has(P, p)), () => and(q, () => ((!has(P, q)) || (eq(p, q))))))))) {
+        return false;
+      }
+      mid = (truthy(q) ? at(_foot(at(P, a), at(P, p), at(P, q)), 0) : at(P, p));
+      if ((num(_dist(mid, at(P, a))) <= num(1e-09))) {
+        return false;
+      }
+      got = call(s, "add", n, [sub(mul(2, at(mid, 0)), at(at(P, a), 0)), sub(mul(2, at(mid, 1)), at(at(P, a), 1))]);
+      call(s, "seg", a, got);
+      if ((!truthy(q) && (eq(got, n)))) {
+        call(s.equal, "append", [[a, p], [p, n]]);
+      }
+      return true;
+    }
+    function _construct_mid(s, n, a, b) {
+      let P, m, known, new_, got;
+      P = s.points;
+      if ((eq(a, b))) {
+        return false;
+      }
+      if (truthy(call(s, "has", n))) {
+        m = call(s, "name", n);
+        [known, new_] = iter((((has(P, a)) && !truthy(call(s, "has", b))) ? [a, b] : [b, a]));
+        return and((has(P, known)), () => and(!truthy(call(s, "has", new_)), () => and((!eq(known, m)), () => _construct_mirror(s, new_, known, m, null))));
+      }
+      if (((!has(P, a)) || (!has(P, b)))) {
+        return false;
+      }
+      got = call(s, "add", n, _mid(at(P, a), at(P, b)));
+      if (!truthy(_on_edge(s, a, b))) {
+        call(s, "seg", a, b);
+      }
+      if ((eq(got, n))) {
+        call(s.equal, "append", [[a, n], [n, b]]);
+      }
+      return true;
+    }
+    function _construct_free(s, n, a, b) {
+      let P;
+      P = s.points;
+      if (truthy(or(call(s, "has", n), () => or((!has(P, a)), () => or((!has(P, b)), () => (eq(a, b))))))) {
+        return false;
+      }
+      call(s, "add", n, [add(at(at(P, a), 0), mul(_FREE_AT, sub(at(at(P, b), 0), at(at(P, a), 0)))), add(at(at(P, a), 1), mul(_FREE_AT, sub(at(at(P, b), 1), at(at(P, a), 1))))]);
+      if (!truthy(_on_edge(s, a, b))) {
+        call(s, "seg", a, b);
+      }
+      return true;
+    }
+    function _ring_point(s, deg) {
+      let c, r;
+      [c, r] = iter([at(s.points, at(s.ring, 0)), at(s.ring, 1)]);
+      return [add(at(c, 0), mul(r, math.cos(math.radians(deg)))), add(at(c, 1), mul(r, math.sin(math.radians(deg))))];
+    }
+    function _on_ring(s, n) {
+      let c, r, p;
+      [c, r] = iter([at(s.points, at(s.ring, 0)), at(s.ring, 1)]);
+      p = at(s.points, n);
+      if ((num(Math.abs(num(sub(_dist(p, c), r)))) > num(mul(1e-06, r)))) {
+        return null;
+      }
+      return math.degrees(math.atan2(sub(at(p, 1), at(c, 1)), sub(at(p, 0), at(c, 0))));
+    }
+    function _place_on_circle(s, names) {
+      let moved, n, used, spots, good;
+      if (!truthy(s.ring)) {
+        return false;
+      }
+      moved = false;
+      for (const it996 of iter(re.findall("[A-Z]", re.sub("\\bva\\b", ",", names))).slice()) {
+        n = it996;
+        if (truthy(call(s, "has", n))) {
+          continue;
+        }
+        used = comp(comp(s.points, function (k, out) { if (!(!eq(k, at(s.ring, 0)))) return; out.push(_on_ring(s, k)); }), function (t, out) { if (!(t !== null)) return; out.push(t); });
+        spots = add([62.0, 118.0, 28.0, 150.0, 90.0, 40.0, 135.0], (truthy(s.half) ? [] : [250.0, 305.0, 212.0, 335.0]));
+        function room(t) {
+          return pick(add([180.0], comp(used, function (u, out) { out.push(Math.abs(num(sub(mod(add(sub(t, u), 180.0), 360.0), 180.0)))); })), null, -1, undefined);
+        }
+        good = or(comp(spots, function (t, out) { if (!(num(room(t)) >= num(27.0))) return; out.push(t); }), () => [pick(spots, room, 1, undefined)]);
+        call(s, "add", n, _ring_point(s, at(good, 0)));
+        moved = true;
+      }
+      return moved;
+    }
+    function _tangent_dir(s, n) {
+      let c, r;
+      if ((!truthy(s.ring) || (!has(s.points, n)) || (_on_ring(s, n) === null))) {
+        return null;
+      }
+      [c, r] = iter([at(s.points, at(s.ring, 0)), at(s.ring, 1)]);
+      return [div((-num(sub(at(at(s.points, n), 1), at(c, 1)))), r), div(sub(at(at(s.points, n), 0), at(c, 0)), r)];
+    }
+    function _helper(s, base, x, y) {
+      let k, name;
+      k = 1;
+      while ((has(s.points, mod("%s%d", [base, k])))) {
+        k = add(k, 1);
+      }
+      name = mod("%s%d", [base, k]);
+      put(s.points, name, [pyfloat(x), pyfloat(y)]);
+      call(s.hidden, "append", name);
+      return name;
+    }
+    function _radius_mark(s, n, far) {
+      if ((has(s.hidden, at(s.ring, 0)))) {
+        return null;
+      }
+      if (!truthy(_on_edge(s, at(s.ring, 0), n))) {
+        call(s, "seg", at(s.ring, 0), n);
+      }
+      call(s.right_angles, "append", [at(s.ring, 0), n, far]);
+      return null;
+    }
+    function _step_tangent(s, kind, g) {
+      let P, n, u, r, a, b, way, end, c, d, x, hit, got, m, v, k;
+      P = s.points;
+      n = call(s, "name", at(g, 0));
+      if (truthy(and(s.ring, () => and(!truthy(call(s, "has", at(g, 0))), () => and((has(["tangent", "tanray"], kind)), () => (num(iter(s.points).length) <= num(1))))))) {
+        call(s, "add", at(g, 0), _ring_point(s, 0.0));
+      }
+      if (truthy(and(s.ring, () => and((kind === "tanmeet"), () => and(!truthy(call(s, "has", at(g, 0))), () => !truthy(call(s, "has", at(g, 1)))))))) {
+        call(s, "add", at(g, 0), _ring_point(s, 55.0));
+        call(s, "add", at(g, 1), _ring_point(s, (-55.0)));
+      }
+      u = _tangent_dir(s, n);
+      if ((u === null)) {
+        return false;
+      }
+      if ((kind === "tangent")) {
+        r = at(s.ring, 1);
+        a = _helper(s, "t", sub(at(at(P, n), 0), mul(mul(1.15, r), at(u, 0))), sub(at(at(P, n), 1), mul(mul(1.15, r), at(u, 1))));
+        b = _helper(s, "t", add(at(at(P, n), 0), mul(mul(1.15, r), at(u, 0))), add(at(at(P, n), 1), mul(mul(1.15, r), at(u, 1))));
+        call(s, "seg", a, b);
+        _radius_mark(s, n, b);
+        return true;
+      }
+      if ((kind === "tanray")) {
+        r = at(s.ring, 1);
+        way = (((num(at(u, 1)) > num(0)) || ((num(Math.abs(num(at(u, 1)))) < num(1e-09)) && (num(at(u, 0)) > num(0)))) ? 1.0 : (-1.0));
+        end = _helper(s, "t", add(at(at(P, n), 0), mul(mul(mul(1.6, r), way), at(u, 0))), add(at(at(P, n), 1), mul(mul(mul(1.6, r), way), at(u, 1))));
+        put(s.rays, add(at(g, 0), at(g, 1)), end);
+        call(s, "seg", n, end);
+        call(s.texts, "append", new Map([["x", at(at(P, end), 0)], ["y", at(at(P, end), 1)], ["t", at(g, 1)], ["dx", 11.0], ["dy", 2.0]]));
+        _radius_mark(s, n, end);
+        return true;
+      }
+      if ((kind === "tancut")) {
+        [c, d, x] = iter([call(s, "name", at(g, 1)), call(s, "name", at(g, 2)), at(g, 3)]);
+        if (truthy(or(call(s, "has", x), () => or((!has(P, c)), () => or((!has(P, d)), () => (eq(c, d))))))) {
+          return false;
+        }
+        hit = _intersect(at(P, n), [add(at(at(P, n), 0), at(u, 0)), add(at(at(P, n), 1), at(u, 1))], at(P, c), at(P, d));
+        if (((hit === null) || (num(_dist(hit, at(P, at(s.ring, 0)))) > num(mul(6, at(s.ring, 1)))))) {
+          return false;
+        }
+        got = call(s, "add", x, hit);
+        call(s, "seg", n, got);
+        _extend(s, c, d, got);
+        _radius_mark(s, n, got);
+        return true;
+      }
+      [m, x] = iter([call(s, "name", at(g, 1)), at(g, 2)]);
+      v = _tangent_dir(s, m);
+      if (truthy(or((v === null), () => call(s, "has", x)))) {
+        return false;
+      }
+      hit = _intersect(at(P, n), [add(at(at(P, n), 0), at(u, 0)), add(at(at(P, n), 1), at(u, 1))], at(P, m), [add(at(at(P, m), 0), at(v, 0)), add(at(at(P, m), 1), at(v, 1))]);
+      if (((hit === null) || (num(_dist(hit, at(P, at(s.ring, 0)))) > num(mul(6, at(s.ring, 1)))))) {
+        return false;
+      }
+      got = call(s, "add", x, hit);
+      for (const it1083 of iter([n, m]).slice()) {
+        k = it1083;
+        call(s, "seg", k, got);
+        _radius_mark(s, k, got);
+      }
+      call(s.equal, "append", [[got, n], [got, m]]);
+      return true;
+    }
+    function _outside_point(s, n) {
+      let c, r;
+      if (truthy(or(call(s, "has", n), () => !truthy(s.ring)))) {
+        return false;
+      }
+      [c, r] = iter([at(s.points, at(s.ring, 0)), at(s.ring, 1)]);
+      call(s, "add", n, [sub(at(c, 0), mul(2.1, r)), at(c, 1)]);
+      return true;
+    }
+    function _step_touch(s, m, n) {
+      let P, c, r, d, base, t, side, spot, got;
+      P = s.points;
+      if (!truthy(s.ring)) {
+        return false;
+      }
+      if (truthy(and(call(s, "has", n), () => !truthy(call(s, "has", m))))) {
+        [m, n] = iter([n, m]);
+      }
+      m = call(s, "name", m);
+      if (truthy(or(call(s, "has", n), () => (!has(P, m))))) {
+        return false;
+      }
+      [c, r] = iter([at(P, at(s.ring, 0)), at(s.ring, 1)]);
+      d = _dist(at(P, m), c);
+      if ((num(d) <= num(mul(r, 1.0001)))) {
+        return false;
+      }
+      [base, t] = iter([math.atan2(sub(at(at(P, m), 1), at(c, 1)), sub(at(at(P, m), 0), at(c, 0))), math.acos(div(r, d))]);
+      for (const it1113 of iter([(-1.0), 1.0]).slice()) {
+        side = it1113;
+        spot = [add(at(c, 0), mul(r, math.cos(add(base, mul(side, t))))), add(at(c, 1), mul(r, math.sin(add(base, mul(side, t)))))];
+        if (iter(comp(call(P, "values"), function (q, out) { out.push((num(_dist(spot, q)) > num(1e-06))); })).every(truthy)) {
+          got = call(s, "add", n, spot);
+          call(s, "seg", m, got);
+          _radius_mark(s, got, m);
+          return true;
+        }
+      }
+      return false;
+    }
+    function _step_secant(s, m, a, b) {
+      let P, c, r, d, t, u, k, h;
+      P = s.points;
+      if (truthy(or(!truthy(s.ring), () => or(call(s, "has", a), () => call(s, "has", b))))) {
+        return false;
+      }
+      if (!truthy(call(s, "has", m))) {
+        _outside_point(s, m);
+      }
+      m = call(s, "name", m);
+      [c, r] = iter([at(P, at(s.ring, 0)), at(s.ring, 1)]);
+      d = _dist(at(P, m), c);
+      if ((num(d) <= num(mul(r, 1.0001)))) {
+        return false;
+      }
+      t = sub(math.atan2(sub(at(c, 1), at(at(P, m), 1)), sub(at(c, 0), at(at(P, m), 0))), mul(0.42, math.asin(div(r, d))));
+      u = [math.cos(t), math.sin(t)];
+      k = add(mul(sub(at(c, 0), at(at(P, m), 0)), at(u, 0)), mul(sub(at(c, 1), at(at(P, m), 1)), at(u, 1)));
+      h = math.sqrt(sub(mul(r, r), sub(mul(d, d), mul(k, k))));
+      call(s, "add", a, [add(at(at(P, m), 0), mul(sub(k, h), at(u, 0))), add(at(at(P, m), 1), mul(sub(k, h), at(u, 1)))]);
+      call(s, "add", b, [add(at(at(P, m), 0), mul(add(k, h), at(u, 0))), add(at(at(P, m), 1), mul(add(k, h), at(u, 1)))]);
+      call(s, "seg", m, b);
+      return true;
+    }
+    function _step_ray(s, g) {
+      let P, a, p, q, d, u, right, n, cx, cy, end;
+      P = s.points;
+      [a, p, q] = iter([call(s, "name", at(g, 0)), call(s, "name", at(g, 3)), call(s, "name", at(g, 4))]);
+      if (((has(s.rays, add(at(g, 0), at(g, 1)))) || iter(comp([a, p, q], function (k, out) { out.push((!has(P, k))); })).some(truthy) || (eq(p, q)))) {
+        return false;
+      }
+      d = _dist(at(P, p), at(P, q));
+      u = [div(sub(at(at(P, q), 0), at(at(P, p), 0)), d), div(sub(at(at(P, q), 1), at(at(P, p), 1)), d)];
+      if ((eq(a, q))) {
+        u = [(-num(at(u, 0))), (-num(at(u, 1)))];
+      }
+      right = (re.sub("\\s+", "", at(g, 2)) === "vuonggoc");
+      if (truthy(right)) {
+        u = [(-num(at(u, 1))), at(u, 0)];
+        n = iter(P).length;
+        [cx, cy] = iter([div(iter(comp(call(P, "values"), function (k, out) { out.push(at(k, 0)); })).reduce((s, v) => s + num(v), 0), n), div(iter(comp(call(P, "values"), function (k, out) { out.push(at(k, 1)); })).reduce((s, v) => s + num(v), 0), n)]);
+        if (((num(add(mul(at(u, 0), sub(cx, at(at(P, a), 0))), mul(at(u, 1), sub(cy, at(at(P, a), 1))))) > num(0)) && (num(_dist(at(_foot(at(P, a), at(P, p), at(P, q)), 0), at(P, a))) < num(1e-09)))) {
+          u = [(-num(at(u, 0))), (-num(at(u, 1)))];
+        }
+      }
+      end = _helper(s, "t", add(at(at(P, a), 0), mul(mul(0.8, d), at(u, 0))), add(at(at(P, a), 1), mul(mul(0.8, d), at(u, 1))));
+      put(s.rays, add(at(g, 0), at(g, 1)), end);
+      call(s, "seg", a, end);
+      call(s.texts, "append", new Map([["x", at(at(P, end), 0)], ["y", at(at(P, end), 1)], ["t", at(g, 1)], ["dx", mul(12.0, at(u, 0))], ["dy", sub(5.0, mul(12.0, at(u, 1)))]]));
+      if (truthy(right)) {
+        _mark_right(s, end, a, p, q, p, q);
+      } else {
+        if ((iter(new PySet([a, p, q])).length === 3)) {
+          call(s.parallel, "append", [[p, q], [a, end]]);
+        }
+      }
+      return true;
+    }
+    function _step_ray_meet(s, g) {
+      let P, ends, roots, at_, got, root, end, letter, old, a, new_, d, t;
+      P = s.points;
+      ends = [call(s.rays, "get", add(at(g, 0), at(g, 1))), call(s.rays, "get", add(at(g, 2), at(g, 3)))];
+      roots = [call(s, "name", at(g, 0)), call(s, "name", at(g, 2))];
+      if ((!truthy(at(ends, 0)) || !truthy(at(ends, 1)) || (has(P, at(g, 4))))) {
+        return false;
+      }
+      at_ = _intersect(at(P, at(roots, 0)), at(P, at(ends, 0)), at(P, at(roots, 1)), at(P, at(ends, 1)));
+      if (((at_ === null) || (num(pick([Math.abs(num(at(at_, 0))), Math.abs(num(at(at_, 1)))], null, 1, undefined)) > num(40)))) {
+        return false;
+      }
+      got = call(s, "add", at(g, 4), at_);
+      for (const it1182 of iter([[at(roots, 0), at(ends, 0), at(g, 1)], [at(roots, 1), at(ends, 1), at(g, 3)]]).slice()) {
+        [root, end, letter] = iter(it1182);
+        [old, a] = iter([at(P, end), at(P, root)]);
+        new_ = [add(at(at_, 0), mul(0.25, sub(at(at_, 0), at(a, 0)))), add(at(at_, 1), mul(0.25, sub(at(at_, 1), at(a, 1))))];
+        d = or(_dist(a, new_), () => 1.0);
+        put(P, end, new_);
+        for (const it1187 of iter(s.texts).slice()) {
+          t = it1187;
+          if (((eq(at(t, "t"), letter)) && (num(add(Math.abs(num(sub(at(t, "x"), at(old, 0)))), Math.abs(num(sub(at(t, "y"), at(old, 1)))))) < num(1e-09)))) {
+            { const tmp1189 = iter([at(new_, 0), at(new_, 1)]);
+              put(t, "x", tmp1189[0]);
+              put(t, "y", tmp1189[1]);
+            }
+            { const tmp1190 = iter([div(mul(12.0, sub(at(new_, 0), at(a, 0))), d), sub(5.0, div(mul(12.0, sub(at(new_, 1), at(a, 1))), d))]);
+              put(t, "dx", tmp1190[0]);
+              put(t, "dy", tmp1190[1]);
+            }
+          }
+        }
+      }
+      return truthy(got);
+    }
+    function _step_on_angle(s, g) {
+      let P, p, q, n, word, v, arm, far, a1, a2, wide, turn, a, hit;
+      P = s.points;
+      [p, q, n, word] = iter([call(s, "name", at(g, 0)), call(s, "name", at(g, 1)), at(g, 2), at(g, 3)]);
+      v = call(s, "name", at(word, 1));
+      arm = call(s, "name", ((eq(at(word, 2), n)) ? at(word, 0) : at(word, 2)));
+      if (((has(P, n)) || (!has([at(word, 0), at(word, 2)], n)) || iter(comp([p, q, v, arm], function (k, out) { out.push((!has(P, k))); })).some(truthy) || (has([p, q], v)))) {
+        return false;
+      }
+      far = ((eq(arm, p)) ? q : p);
+      if ((!has([p, q], arm))) {
+        return false;
+      }
+      a1 = math.atan2(sub(at(at(P, arm), 1), at(at(P, v), 1)), sub(at(at(P, arm), 0), at(at(P, v), 0)));
+      a2 = math.atan2(sub(at(at(P, far), 1), at(at(P, v), 1)), sub(at(at(P, far), 0), at(at(P, v), 0)));
+      wide = math.atan2(math.sin(sub(a2, a1)), math.cos(sub(a2, a1)));
+      turn = math.radians(_num(at(g, 4)));
+      if ((num(turn) >= num(Math.abs(num(wide))))) {
+        return false;
+      }
+      a = add(a1, ((num(wide) > num(0)) ? turn : (-num(turn))));
+      hit = _intersect(at(P, v), [add(at(at(P, v), 0), math.cos(a)), add(at(at(P, v), 1), math.sin(a))], at(P, p), at(P, q));
+      if (((hit === null) || !truthy(call(s, "add", n, hit)))) {
+        return false;
+      }
+      call(s, "seg", v, n);
+      return true;
+    }
+    function _step_center(s, g, tri) {
+      let P, n, word, of, abc, A_, B_, C_, spot, f, g_, got, i, v, p, q, end, there;
+      P = s.points;
+      [n, word, of] = iter(g);
+      abc = or(comp(or(of, () => ""), function (x, out) { out.push(call(s, "name", x)); }), () => iter(or(tri, () => [])).slice());
+      if (truthy(or(call(s, "has", n), () => or((iter(new PySet(abc)).length !== 3), () => iter(comp(abc, function (x, out) { out.push((!has(P, x))); })).some(truthy))))) {
+        return false;
+      }
+      word = re.sub("\\s+", "", word);
+      if (truthy(call(word, "endswith", "ngoaitiep"))) {
+        _circumcircle(s, abc, n);
+        return call(s, "has", n);
+      }
+      if (truthy(call(word, "endswith", "noitiep"))) {
+        _incircle(s, abc, n);
+        return call(s, "has", n);
+      }
+      [A_, B_, C_] = iter(comp(abc, function (x, out) { out.push(at(P, x)); }));
+      if ((word === "trongtam")) {
+        spot = [div(add(add(at(A_, 0), at(B_, 0)), at(C_, 0)), 3.0), div(add(add(at(A_, 1), at(B_, 1)), at(C_, 1)), 3.0)];
+      } else {
+        [f, g_] = iter([at(_foot(A_, B_, C_), 0), at(_foot(B_, A_, C_), 0)]);
+        spot = ((num(_dist(f, A_)) < num(1e-09)) ? at(P, at(abc, 0)) : _intersect(A_, f, B_, g_));
+        if ((spot === null)) {
+          spot = ((num(Math.abs(num(add(mul(sub(at(A_, 0), at(B_, 0)), sub(at(C_, 0), at(B_, 0))), mul(sub(at(A_, 1), at(B_, 1)), sub(at(C_, 1), at(B_, 1))))))) < num(1e-09)) ? B_ : C_);
+        }
+      }
+      got = call(s, "add", n, spot);
+      if ((!eq(got, n))) {
+        return true;
+      }
+      for (const it1243 of iter(iter(abc).map((v, i) => [i, v])).slice()) {
+        [i, v] = iter(it1243);
+        [p, q] = iter([at(abc, mod(add(i, 1), 3)), at(abc, mod(add(i, 2), 3))]);
+        end = ((word === "trongtam") ? _mid(at(P, p), at(P, q)) : at(_foot(at(P, v), at(P, p), at(P, q)), 0));
+        there = or(((l) => l.length ? l[0] : null)(comp(P, function (k, out) { if (!(num(_dist(at(P, k), end)) < num(1e-09))) return; out.push(k); })), () => _helper(s, "t", at(end, 0), at(end, 1)));
+        if ((eq(there, v))) {
+          continue;
+        }
+        call(s, "seg", v, there);
+        if ((word === "trongtam")) {
+          if (!(iter(comp(s.equal, function (grp, out) { iter(grp).forEach(function ([x, y]) { out.push((eq(new PySet([x, y]), new PySet([p, there])))); }); })).some(truthy))) {
+            call(s.equal, "append", [[p, there], [there, q]]);
+          }
+        } else {
+          if (!(iter(comp(s.right_angles, function ([_a, m, _b], out) { out.push((eq(m, there))); })).some(truthy))) {
+            call(s.right_angles, "append", [v, there, ((num(_dist(end, at(P, q))) > num(1e-06)) ? q : p)]);
+          }
+        }
+        if ((word === "tructam")) {
+          _extend(s, p, q, there);
+          _extend(s, v, there, n);
+        }
+      }
+      return true;
+    }
+    function _step_bisout(s, g, tri) {
+      let P, v, c, d, n, p, q, dp, dq, way, hit, got, near, far, k, x;
+      P = s.points;
+      [v, c, d, n] = iter([at(g, 0), call(s, "name", at(g, 1)), call(s, "name", at(g, 2)), at(g, 3)]);
+      if (truthy(or(!truthy(tri), () => or((!has(tri, v)), () => or(call(s, "has", n), () => or((!has(P, c)), () => or((!has(P, d)), () => (eq(c, d))))))))) {
+        return false;
+      }
+      [p, q] = iter(comp(tri, function (x, out) { if (!(!eq(x, v))) return; out.push(x); }));
+      [dp, dq] = iter([_dist(at(P, v), at(P, p)), _dist(at(P, v), at(P, q))]);
+      way = [sub(add(at(at(P, v), 0), div(sub(at(at(P, p), 0), at(at(P, v), 0)), dp)), div(sub(at(at(P, q), 0), at(at(P, v), 0)), dq)), sub(add(at(at(P, v), 1), div(sub(at(at(P, p), 1), at(at(P, v), 1)), dp)), div(sub(at(at(P, q), 1), at(at(P, v), 1)), dq))];
+      hit = _intersect(at(P, v), way, at(P, c), at(P, d));
+      if (((hit === null) || (num(_dist(hit, at(P, v))) > num(mul(12, pick([dp, dq], null, 1, undefined)))))) {
+        return false;
+      }
+      got = call(s, "add", n, hit);
+      call(s, "seg", v, got);
+      _extend(s, c, d, got);
+      [near, far] = iter(((num(_dist(at(P, p), hit)) < num(_dist(at(P, q), hit))) ? [p, q] : [q, p]));
+      k = div(mul(0.45, _dist(at(P, v), at(P, far))), _dist(at(P, v), at(P, far)));
+      x = _helper(s, "t", sub(at(at(P, v), 0), mul(k, sub(at(at(P, far), 0), at(at(P, v), 0)))), sub(at(at(P, v), 1), mul(k, sub(at(at(P, far), 1), at(at(P, v), 1)))));
+      call(s, "seg", v, x, true);
+      _twin_angles(s, near, v, got, x);
+      return true;
+    }
+    function _step_excircle(s, g, tri) {
+      let P, v, p, q, a, b, c, k, j, name, r, x, t, e;
+      P = s.points;
+      if (truthy(or(!truthy(tri), () => or((!has(tri, at(g, 0))), () => and(at(g, 1), () => call(s, "has", at(g, 1))))))) {
+        return false;
+      }
+      v = at(g, 0);
+      [p, q] = iter(comp(tri, function (x, out) { if (!(!eq(x, v))) return; out.push(x); }));
+      [a, b, c] = iter([_dist(at(P, p), at(P, q)), _dist(at(P, v), at(P, q)), _dist(at(P, v), at(P, p))]);
+      k = add(add((-num(a)), b), c);
+      j = [div(add(add(mul((-num(a)), at(at(P, v), 0)), mul(b, at(at(P, p), 0))), mul(c, at(at(P, q), 0))), k), div(add(add(mul((-num(a)), at(at(P, v), 1)), mul(b, at(at(P, p), 1))), mul(c, at(at(P, q), 1))), k)];
+      name = call(s, "add", or(at(g, 1), () => _free_name(P, ["J", "K", "I"])), j);
+      r = _dist(at(_foot(j, at(P, p), at(P, q)), 0), j);
+      call(s.circles, "append", new Map([["center", name], ["r", r]]));
+      s.ring = [name, r];
+      for (const it1297 of iter([p, q]).slice()) {
+        x = it1297;
+        t = at(_foot(j, at(P, v), at(P, x)), 0);
+        e = _helper(s, "t", add(at(t, 0), mul(0.25, sub(at(t, 0), at(at(P, v), 0)))), add(at(t, 1), mul(0.25, sub(at(t, 1), at(at(P, v), 1)))));
+        call(s, "seg", x, e, true);
+      }
+      return true;
+    }
+    function _outward(s, a, b) {
+      let P, d, u, seen, side;
+      P = s.points;
+      d = _dist(at(P, a), at(P, b));
+      u = [div((-num(sub(at(at(P, b), 1), at(at(P, a), 1)))), d), div(sub(at(at(P, b), 0), at(at(P, a), 0)), d)];
+      seen = comp(P, function (n, out) { if (!((!has(s.hidden, n)) && (!has([a, b], n)))) return; out.push(at(P, n)); });
+      if (truthy(s.polygons)) {
+        seen = or(comp(at(s.polygons, 0), function (n, out) { if (!(!has([a, b], n))) return; out.push(at(P, n)); }), () => seen);
+      }
+      side = iter(comp(seen, function (q, out) { out.push(add(mul(at(u, 0), sub(at(q, 0), at(at(P, a), 0))), mul(at(u, 1), sub(at(q, 1), at(at(P, a), 1))))); })).reduce((s, v) => s + num(v), 0);
+      return ((num(side) > num(0)) ? [(-num(at(u, 0))), (-num(at(u, 1)))] : u);
+    }
+    function _step_square(s, word) {
+      let P, n, i, a, b, c, d, u, k, x, y;
+      P = s.points;
+      n = comp(word, function (x, out) { out.push(call(s, "name", x)); });
+      if ((num(iter(new PySet(n)).length) < num(4))) {
+        return false;
+      }
+      for (const it1321 of iter(range(4)).slice()) {
+        i = it1321;
+        [a, b, c, d] = iter(comp(range(4), function (k, out) { out.push(at(n, mod(add(i, k), 4))); }));
+        if (((has(P, a)) && (has(P, b)) && !truthy(call(s, "has", c)) && !truthy(call(s, "has", d)))) {
+          [u, k] = iter([_outward(s, a, b), _dist(at(P, a), at(P, b))]);
+          call(s, "add", c, [add(at(at(P, b), 0), mul(k, at(u, 0))), add(at(at(P, b), 1), mul(k, at(u, 1)))]);
+          call(s, "add", d, [add(at(at(P, a), 0), mul(k, at(u, 0))), add(at(at(P, a), 1), mul(k, at(u, 1)))]);
+          for (const it1327 of iter([[b, c], [c, d], [d, a]]).slice()) {
+            [x, y] = iter(it1327);
+            call(s, "seg", x, y);
+          }
+          if (Array.isArray(s.right_angles)) s.right_angles.push(...iter([[d, a, b], [a, b, c], [b, c, d], [c, d, a]]));
+          else s.right_angles = add(s.right_angles, [[d, a, b], [a, b, c], [b, c, d], [c, d, a]]);
+          call(s.equal, "append", [[a, b], [b, c], [c, d], [d, a]]);
+          return true;
+        }
+      }
+      return false;
+    }
+    function _step_apex(s, kind, word) {
+      let P, n, new_, c, a, b, u, k, h, m;
+      P = s.points;
+      n = comp(word, function (x, out) { out.push(call(s, "name", x)); });
+      new_ = comp(n, function (x, out) { if (!!truthy(call(s, "has", x))) return; out.push(x); });
+      if (((num(iter(new PySet(n)).length) < num(3)) || (iter(new_).length !== 1))) {
+        return false;
+      }
+      c = at(new_, 0);
+      [a, b] = iter(comp(n, function (x, out) { if (!(!eq(x, c))) return; out.push(x); }));
+      [u, k] = iter([_outward(s, a, b), _dist(at(P, a), at(P, b))]);
+      h = mul(k, ((kind === "deu") ? div(math.sqrt(3), 2) : 0.5));
+      m = _mid(at(P, a), at(P, b));
+      call(s, "add", c, [add(at(m, 0), mul(h, at(u, 0))), add(at(m, 1), mul(h, at(u, 1)))]);
+      call(s, "seg", a, c);
+      call(s, "seg", b, c);
+      call(s.equal, "append", ((kind === "deu") ? [[a, b], [b, c], [a, c]] : [[a, c], [b, c]]));
+      if ((kind !== "deu")) {
+        call(s.right_angles, "append", [a, c, b]);
+      }
+      return true;
+    }
+    function _more_steps(s, kind, g, tri) {
+      let end, n, o;
+      if ((kind === "ray")) {
+        return _step_ray(s, g);
+      }
+      if ((kind === "onray")) {
+        end = call(s.rays, "get", add(at(g, 0), at(g, 1)));
+        [n, o] = iter([at(g, 2), call(s, "name", at(g, 0))]);
+        if (truthy(or(!truthy(end), () => or(call(s, "has", n), () => (!eq(sorted(slice(g, 3, 5), null), sorted([n, at(g, 0)], null))))))) {
+          return false;
+        }
+        return _place_from(s, n, o, end, slice(g, 5, 8), false);
+      }
+      if ((kind === "cutray")) {
+        end = call(s.rays, "get", add(at(g, 2), at(g, 3)));
+        return and(truthy(end), () => _construct_cut(s, call(s, "name", at(g, 0)), call(s, "name", at(g, 1)), call(s, "name", at(g, 2)), end, at(g, 4)));
+      }
+      if ((kind === "raymeet")) {
+        return _step_ray_meet(s, g);
+      }
+      if ((kind === "onangle")) {
+        return _step_on_angle(s, g);
+      }
+      if ((kind === "angleon")) {
+        return _step_on_angle(s, [at(g, 1), at(g, 2), at(g, 0), at(g, 3), at(g, 4)]);
+      }
+      if ((kind === "center")) {
+        return _step_center(s, g, tri);
+      }
+      if ((kind === "center2")) {
+        return _step_center(s, [at(g, 1), at(g, 0), at(g, 2)], tri);
+      }
+      if ((kind === "bisout")) {
+        return _step_bisout(s, g, tri);
+      }
+      if ((kind === "excircle")) {
+        return _step_excircle(s, g, tri);
+      }
+      if ((kind === "square")) {
+        return _step_square(s, at(g, 0));
+      }
+      if ((kind === "apex")) {
+        return _step_apex(s, re.sub("\\s+", "", at(g, 0)), at(g, 1));
+      }
+      if ((kind === "oncircle")) {
+        return _place_on_circle(s, at(g, 0));
+      }
+      if ((kind === "outside")) {
+        return _outside_point(s, at(g, 0));
+      }
+      if ((kind === "secant")) {
+        return _step_secant(s, at(g, 0), at(g, 1), at(g, 2));
+      }
+      if ((kind === "touch")) {
+        return _step_touch(s, at(g, 0), at(g, 1));
+      }
+      if ((has(["tangent", "tancut", "tanmeet", "tanray"], kind))) {
+        return _step_tangent(s, kind, g);
+      }
+      return null;
+    }
+    function _construct(s, kind, g, tri = null) {
+      let more, v, n, abc;
+      more = _more_steps(s, kind, g, tri);
+      if ((more !== null)) {
+        return more;
+      }
+      if ((has(["ext", "on", "on2"], kind))) {
+        return _construct_on(s, kind, g);
+      }
+      if ((kind === "bis")) {
+        return _construct_bisector(s, g, tri);
+      }
+      if ((kind === "cev")) {
+        [v, n, abc] = iter([at(g, 1), at(g, 2), comp(slice(g, 3, 6), function (x, out) { out.push(call(s, "name", x)); })]);
+        if (truthy(or(call(s, "has", n), () => or((!has(abc, v)), () => or(iter(comp(abc, function (x, out) { out.push((!has(s.points, x))); })).some(truthy), () => (num(iter(new PySet(abc)).length) < num(3))))))) {
+          return false;
+        }
+        _cevian(s, re.sub("\\s+", "", at(g, 0)), v, n, ...iter(comp(abc, function (x, out) { if (!(!eq(x, v))) return; out.push(x); })));
+        return true;
+      }
+      if ((kind === "line")) {
+        return _construct_through(s, call(s, "name", at(g, 0)), (re.sub("\\s+", "", at(g, 1)) === "vuonggoc"), ...iter(comp(slice(g, 2, 6), function (x, out) { out.push(call(s, "name", x)); })), at(g, 6));
+      }
+      if ((kind === "par")) {
+        return and((eq(at(g, 1), at(g, 4))), () => _construct_through(s, call(s, "name", at(g, 0)), false, call(s, "name", at(g, 2)), call(s, "name", at(g, 3)), call(s, "name", at(g, 5)), call(s, "name", at(g, 6)), at(g, 1)));
+      }
+      n = comp(g, function (x, out) { out.push((truthy(x) ? call(s, "name", x) : x)); });
+      if ((kind === "mid")) {
+        return _construct_mid(s, at(g, 0), at(n, 1), at(n, 2));
+      }
+      if ((kind === "free")) {
+        return _construct_free(s, at(g, 0), at(n, 1), at(n, 2));
+      }
+      if ((kind === "free2")) {
+        return _construct_free(s, at(g, 2), at(n, 0), at(n, 1));
+      }
+      if ((kind === "perp")) {
+        if (truthy(and(call(s, "has", at(g, 1)), () => !truthy(call(s, "has", at(g, 0)))))) {
+          return _construct_foot(s, at(n, 1), at(g, 0), at(n, 2), at(n, 3));
+        }
+        return _construct_foot(s, at(n, 0), at(g, 1), at(n, 2), at(n, 3));
+      }
+      if ((kind === "drop")) {
+        return _construct_foot(s, at(n, 0), at(g, 3), at(n, 1), at(n, 2));
+      }
+      if ((kind === "tt")) {
+        return _construct_perp_bisector(s, at(n, 0), at(n, 1), at(n, 2), at(n, 3), at(g, 4));
+      }
+      if ((kind === "sym")) {
+        return _construct_mirror(s, at(g, 0), at(n, 1), at(n, 2), at(n, 3));
+      }
+      if ((kind === "cut2")) {
+        return _construct_cut(s, at(n, 1), at(n, 2), at(n, 3), at(n, 4), at(g, 0));
+      }
+      return _construct_cut(s, at(n, 0), at(n, 1), at(n, 2), at(n, 3), at(g, 4));
+    }
+    _LEN_TEXT = re.compile("\\b([A-Z])([A-Z])\\s*=\\s*(\\d+(?:[.,]\\d+)?)\\s*(cm|dm|mm|km|m)?(?![A-Za-z0-9/*])");
+    _ANG_TEXT = re.compile("goc\\s+([A-Z]{3}|[A-Z])\\s*(?:=|bang)\\s*(\\d+(?:[.,]\\d+)?)");
+    function _measures(text, s) {
+      let raw, P, a, b, v, unit, name, p, at_, q, poly, i, u, w, real;
+      raw = _given(text);
+      P = s.points;
+      for (const it1450 of iter(call(_LEN_TEXT, "findall", raw)).slice()) {
+        [a, b, v, unit] = iter(it1450);
+        [a, b] = iter([call(s, "name", a), call(s, "name", b)]);
+        if (((eq(a, b)) || (!has(P, a)) || (!has(P, b)) || !truthy(_on_edge(s, a, b)))) {
+          continue;
+        }
+        if (iter(comp(s.lengths, function (x, out) { out.push((eq(new PySet([a, b]), new PySet([at(x, 0), at(x, 1)])))); })).some(truthy)) {
+          continue;
+        }
+        call(s.lengths, "append", [a, b, add(call(v, "replace", ".", ","), (truthy(unit) ? add(" ", unit) : ""))]);
+      }
+      for (const it1457 of iter(call(_ANG_TEXT, "findall", raw)).slice()) {
+        [name, v] = iter(it1457);
+        if ((iter(name).length === 3)) {
+          [p, at_, q] = iter(comp(name, function (x, out) { out.push(call(s, "name", x)); }));
+        } else {
+          at_ = call(s, "name", name);
+          poly = ((l) => l.length ? l[0] : null)(comp(s.polygons, function (x, out) { if (!(has(x, at_))) return; out.push(x); }));
+          if (!truthy(poly)) {
+            continue;
+          }
+          i = call(poly, "index", at_);
+          [p, q] = iter([at(poly, sub(i, 1)), at(poly, mod(add(i, 1), iter(poly).length))]);
+        }
+        if (((num(iter(new PySet([p, at_, q])).length) < num(3)) || iter(comp([p, at_, q], function (x, out) { out.push((!has(P, x))); })).some(truthy) || (num(Math.abs(num(sub(_num(v), 90)))) < num(1e-09)))) {
+          continue;
+        }
+        [u, w] = iter([_sub2(at(P, p), at(P, at_)), _sub2(at(P, q), at(P, at_))]);
+        real = math.degrees(math.acos(pick([(-1.0), pick([1.0, div(add(mul(at(u, 0), at(w, 0)), mul(at(u, 1), at(w, 1))), mul(math.hypot(...iter(u)), math.hypot(...iter(w))))], null, -1, undefined)], null, 1, undefined)));
+        if (((num(Math.abs(num(sub(real, _num(v))))) > num(0.6)) || iter(comp(s.angles, function (x, out) { out.push(and((eq(at(x, "at"), at_)), () => at(x, "text"))); })).some(truthy))) {
+          continue;
+        }
+        call(s.angles, "append", new Map([["at", at_], ["from", p], ["to", q], ["n", 1], ["text", add(call(v, "replace", ".", ","), "\u00b0")]]));
+      }
+      return null;
+    }
+    function _sub2(a, b) {
+      return [sub(at(a, 0), at(b, 0)), sub(at(a, 1), at(b, 1))];
+    }
+    _SAME_LEN = re.compile("(?=\\b([A-Z])([A-Z])\\s*=\\s*([A-Z])([A-Z])\\b)");
+    function _agrees(text, s) {
+      let P, a, b, c, d, x, y, low, high;
+      P = s.points;
+      function size(pair) {
+        let a, b;
+        [a, b] = iter([call(s, "name", at(pair, 0)), call(s, "name", at(pair, 1))]);
+        return (((has(P, a)) && (has(P, b)) && (!eq(a, b))) ? _dist(at(P, a), at(P, b)) : null);
+      }
+      for (const it1490 of iter(call(_SAME_LEN, "findall", _given(text))).slice()) {
+        [a, b, c, d] = iter(it1490);
+        [x, y] = iter([size(add(a, b)), size(add(c, d))]);
+        if (((x !== null) && (y !== null) && (num(Math.abs(num(sub(x, y)))) > num(mul(1e-06, pick([x, y], null, 1, undefined)))))) {
+          return false;
+        }
+      }
+      for (const it1494 of iter(_compares(text)).slice()) {
+        [low, high] = iter(it1494);
+        [x, y] = iter([size(low), size(high)]);
+        if (((x !== null) && (y !== null) && !((num(x) < num(y))))) {
+          return false;
+        }
+      }
+      return true;
+    }
+    function _extend(s, a, b, n) {
+      let P, _f, t;
+      P = s.points;
+      if ((has([a, b], n))) {
+        return null;
+      }
+      [_f, t] = iter(_foot(at(P, n), at(P, a), at(P, b)));
+      if ((num(t) < num((-1e-09)))) {
+        call(s, "seg", a, n, true);
+      } else {
+        if ((num(t) > num(add(1, 1e-09)))) {
+          call(s, "seg", b, n, true);
+        }
+      }
+      return null;
+    }
+    _QUAD = re.compile("(hinh\\s*vuong|hinh\\s*chu\\s*nhat|hinh\\s*binh\\s*hanh|hinh\\s*thoi|hinh\\s*thang|tu\\s*giac)(?:\\s+(?:can|vuong))?\\s+([A-Z])([A-Z])([A-Z])([A-Z])(?![A-Za-z])");
+    function _quad(text, folded) {
+      let raw, m, kind, n, L, ang, side_m, s, A, B, C, D, a, pts, w, h, diag, known, other, b, d1, d2, q, cos_t, sin_t, ang_a, big, small, hm, off, P, diag_words, cut, o;
+      raw = _fold_keep_case(text);
+      m = call(_QUAD, "search", raw);
+      if (!truthy(m)) {
+        return null;
+      }
+      kind = re.sub("\\s+", "", call(m, "group", 1));
+      n = comp(range(2, 6), function (i, out) { out.push(call(m, "group", i)); });
+      if (((num(iter(new PySet(n)).length) < num(4)) || (kind === "tugiac"))) {
+        return null;
+      }
+      L = _lengths(text);
+      ang = _angles(text, folded);
+      function get(...pairs) {
+        return ((l) => l.length ? l[0] : null)(comp(pairs, function (p, out) { if (!truthy(call(L, "get", p))) return; out.push(at(L, p)); }));
+      }
+      side_m = re.search(add("canh\\s*(?:bang|=|la)?\\s*", _NUM), raw);
+      s = new _Scene();
+      [A, B, C, D] = iter(n);
+      if ((kind === "hinhvuong")) {
+        a = or(get(add(A, B), add(B, C), add(C, D), add(D, A)), () => (truthy(side_m) ? _num(call(side_m, "group", 1)) : 4.0));
+        pts = [[0, 0], [a, 0], [a, a], [0, a]];
+        if (Array.isArray(s.right_angles)) s.right_angles.push(...iter([[D, A, B], [A, B, C], [B, C, D], [C, D, A]]));
+        else s.right_angles = add(s.right_angles, [[D, A, B], [A, B, C], [B, C, D], [C, D, A]]);
+        call(s.equal, "append", [[A, B], [B, C], [C, D], [D, A]]);
+      } else {
+        if ((kind === "hinhchunhat")) {
+          w = or(get(add(A, B), add(C, D)), () => 6.0);
+          h = or(get(add(B, C), add(A, D)), () => div(mul(w, 2), 3.0));
+          if ((!truthy(_holds(_compares(text), new Map([[add(A, B), w], [add(B, C), h], [add(A, D), h], [add(C, D), w]]))) && !truthy(get(add(B, C), add(A, D))))) {
+            h = div(mul(w, 3), 2.0);
+          }
+          diag = get(add(A, C), add(B, D));
+          if (truthy(and(diag, () => and(or(get(add(A, B), add(C, D)), () => get(add(B, C), add(A, D))), () => !truthy(and(get(add(A, B), add(C, D)), () => get(add(B, C), add(A, D)))))))) {
+            known = or(get(add(A, B), add(C, D)), () => get(add(B, C), add(A, D)));
+            if ((num(diag) <= num(known))) {
+              return null;
+            }
+            other = math.sqrt(sub(mul(diag, diag), mul(known, known)));
+            [w, h] = iter((truthy(get(add(A, B), add(C, D))) ? [known, other] : [other, known]));
+          }
+          pts = [[0, 0], [w, 0], [w, h], [0, h]];
+          if (Array.isArray(s.right_angles)) s.right_angles.push(...iter([[D, A, B], [A, B, C], [B, C, D], [C, D, A]]));
+          else s.right_angles = add(s.right_angles, [[D, A, B], [A, B, C], [B, C, D], [C, D, A]]);
+        } else {
+          if ((has(["hinhbinhhanh", "hinhthoi"], kind))) {
+            a = or(get(add(A, B), add(C, D)), () => 6.0);
+            b = or(get(add(B, C), add(A, D)), () => ((kind === "hinhthoi") ? a : div(mul(a, 2), 3.0)));
+            if ((kind === "hinhthoi")) {
+              b = a;
+              [d1, d2] = iter([get(add(A, C)), get(add(B, D))]);
+              if (truthy(and(d1, () => d2))) {
+                const same1562 = math.hypot(div(d1, 2), div(d2, 2));
+                a = same1562;
+                b = same1562;
+                q = add(mul(d1, d1), mul(d2, d2));
+                [cos_t, sin_t] = iter([div(sub(mul(d1, d1), mul(d2, d2)), q), div(mul(mul(2, d1), d2), q)]);
+              } else {
+                ang_a = or(call(ang, "get", A), () => 60.0);
+                [cos_t, sin_t] = iter([math.cos(math.radians(ang_a)), math.sin(math.radians(ang_a))]);
+              }
+            } else {
+              ang_a = or(call(ang, "get", A), () => 60.0);
+              [cos_t, sin_t] = iter([math.cos(math.radians(ang_a)), math.sin(math.radians(ang_a))]);
+            }
+            pts = [[0, 0], [a, 0], [add(a, mul(b, cos_t)), mul(b, sin_t)], [mul(b, cos_t), mul(b, sin_t)]];
+            if ((kind !== "hinhthoi")) {
+              if (Array.isArray(s.parallel)) s.parallel.push(...iter([[[A, B], [D, C]], [[A, D], [B, C]]]));
+              else s.parallel = add(s.parallel, [[[A, B], [D, C]], [[A, D], [B, C]]]);
+            }
+            if ((kind === "hinhthoi")) {
+              call(s.equal, "append", [[A, B], [B, C], [C, D], [D, A]]);
+            }
+          } else {
+            big = or(get(add(A, B)), () => 6.0);
+            small = or(get(add(C, D)), () => div(big, 2.0));
+            h = (truthy(re.search("vuong\\s*tai\\s*[AD]\\b.*\\b[AD]\\b|vuong\\s*tai\\s*A\\s*va\\s*D", raw)) ? get(add(A, D), add(B, C)) : null);
+            hm = re.search(add("(?:duong\\s*cao|chieu\\s*cao)\\s*(?:bang|=|la)?\\s*", _NUM), raw);
+            h = or(h, () => or(get("AH", "DH", "CK", "BK"), () => or((truthy(hm) ? _num(call(hm, "group", 1)) : null), () => div(big, 2.0))));
+            if (truthy(re.search("vuong\\s*tai", raw))) {
+              pts = [[0, 0], [big, 0], [small, h], [0, h]];
+              if (Array.isArray(s.right_angles)) s.right_angles.push(...iter([[D, A, B], [C, D, A]]));
+              else s.right_angles = add(s.right_angles, [[D, A, B], [C, D, A]]);
+            } else {
+              if (truthy(re.search("\\bcan\\b", raw))) {
+                off = div(sub(big, small), 2.0);
+                pts = [[0, 0], [big, 0], [sub(big, off), h], [off, h]];
+                call(s.equal, "append", [[A, D], [B, C]]);
+              } else {
+                pts = [[0, 0], [big, 0], [mul(big, 0.75), h], [sub(mul(big, 0.75), small), h]];
+              }
+            }
+            call(s.parallel, "append", [[A, B], [D, C]]);
+          }
+        }
+      }
+      s.points = new Map((zip(n, comp(pts, function ([x, y], out) { out.push([pyfloat(x), pyfloat(y)]); }))) instanceof Map ? (zip(n, comp(pts, function ([x, y], out) { out.push([pyfloat(x), pyfloat(y)]); }))).entries() : (zip(n, comp(pts, function ([x, y], out) { out.push([pyfloat(x), pyfloat(y)]); }))));
+      call(s.polygons, "append", iter(n).slice());
+      P = s.points;
+      diag_words = re.search("duong\\s*cheo", raw);
+      if (truthy(diag_words)) {
+        for (const it1600 of iter(re.findall("\\b([A-Z])([A-Z])\\b", slice(raw, call(diag_words, "start"), null))).slice()) {
+          [a, b] = iter(it1600);
+          if ((has([new PySet([A, C]), new PySet([B, D])], new PySet([a, b])))) {
+            call(s, "seg", a, b);
+          }
+        }
+        if (!(iter(comp(s.segments, function (sg, out) { out.push((has([new PySet([A, C]), new PySet([B, D])], new PySet([at(sg, 0), at(sg, 1)])))); })).some(truthy))) {
+          call(s, "seg", A, C);
+          if (truthy(re.search("hai\\s*duong\\s*cheo|cac\\s*duong\\s*cheo", raw))) {
+            call(s, "seg", B, D);
+          }
+        }
+      }
+      cut = re.search("cat\\s*nhau\\s*tai\\s*([A-Z])\\b", raw);
+      if (truthy(and(cut, () => (!has(P, call(cut, "group", 1)))))) {
+        o = _intersect(at(P, A), at(P, C), at(P, B), at(P, D));
+        if (truthy(o)) {
+          put(P, call(cut, "group", 1), o);
+          call(s, "seg", A, C);
+          call(s, "seg", B, D);
+        }
+      }
+      _constructions(text, s);
+      _measures(text, s);
+      return (truthy(_agrees(text, s)) ? call(s, "out") : null);
+    }
+    function _circle(text, folded) {
+      let raw, m, m2, center, r, unit, rt, L, s, P, dk, ends, mid_angle, v, n, t, a, b, ln, h, tt, mname, dist, base, name, radius;
+      raw = _fold_keep_case(text);
+      m = re.search(add("duong\\s*tron\\s*(?:\\(\\s*)?(?:tam\\s*)?([A-Z])\\s*(?:;|,)?\\s*(?:ban\\s*kinh|R\\s*=|r\\s*=)?\\s*(?:bang\\s*)?", _NUM), raw);
+      if (!truthy(m)) {
+        m2 = re.search("duong\\s*tron\\s*(?:\\(\\s*)?(?:tam\\s*)?([A-Z])\\b", raw);
+        if (!truthy(m2)) {
+          return null;
+        }
+        [center, r] = iter([call(m2, "group", 1), 3.0]);
+      } else {
+        [center, r] = iter([call(m, "group", 1), _num(call(m, "group", 2))]);
+      }
+      if ((!truthy(r) || (num(r) <= num(0)))) {
+        return null;
+      }
+      unit = re.search(add(add("(?:ban\\s*kinh|[;,]|[Rr]\\s*=)\\s*(?:bang\\s*)?", _NUM), "\\s*(cm|dm|mm|m)\\b"), raw);
+      rt = (truthy(m) ? add(call(call(m, "group", 2), "replace", ".", ","), (truthy(unit) ? add(" ", call(unit, "group", 2)) : "")) : "");
+      L = _lengths(text);
+      s = new _Scene();
+      P = s.points;
+      put(P, center, [0.0, 0.0]);
+      s.ring = [center, r];
+      s.half = truthy(re.search("nua\\s+duong\\s*tron", raw));
+      if (truthy(s.half)) {
+        call(s.curves, "append", comp(range(61), function (i, out) { out.push([mul(r, math.cos(div(mul(math.pi, i), 60.0))), mul(r, math.sin(div(mul(math.pi, i), 60.0)))]); }));
+      } else {
+        call(s.circles, "append", new Map([["center", center], ["r", r]]));
+      }
+      dk = re.search("duong\\s*kinh\\s+([A-Z])([A-Z])\\b", raw);
+      if (truthy(dk)) {
+        { const tmp1648 = iter([[(-num(r)), 0.0], [r, 0.0]]);
+          put(P, call(dk, "group", 1), tmp1648[0]);
+          put(P, call(dk, "group", 2), tmp1648[1]);
+        }
+        call(s, "seg", call(dk, "group", 1), call(dk, "group", 2));
+      }
+      if (truthy(and(s.half, () => !truthy(dk)))) {
+        ends = [_helper(s, "t", (-num(r)), 0.0), _helper(s, "t", r, 0.0)];
+        call(s, "seg", at(ends, 0), at(ends, 1));
+      }
+      mid_angle = re.search(add(add(add(add("goc\\s+(?:o\\s+tam\\s+)?([A-Z])", center), "([A-Z])\\b(?:\\s*(?:=|bang|co so do(?: la| bang)?)\\s*"), _NUM), ")?"), raw);
+      if (truthy(and(mid_angle, () => and(!truthy(call(s, "has", call(mid_angle, "group", 1))), () => and(!truthy(call(s, "has", call(mid_angle, "group", 2))), () => (!eq(call(mid_angle, "group", 1), call(mid_angle, "group", 2)))))))) {
+        v = (truthy(call(mid_angle, "group", 3)) ? _num(call(mid_angle, "group", 3)) : 80.0);
+        if (!((num(0) < num(v) && num(v) <= num(180)))) {
+          return null;
+        }
+        for (const it1658 of iter([[call(mid_angle, "group", 1), add(90, div(v, 2))], [call(mid_angle, "group", 2), sub(90, div(v, 2))]]).slice()) {
+          [n, t] = iter(it1658);
+          call(s, "add", n, _ring_point(s, t));
+          call(s, "seg", center, n);
+        }
+        if ((v !== 90)) {
+          call(s.angles, "append", new Map([["at", center], ["from", call(mid_angle, "group", 1)], ["to", call(mid_angle, "group", 2)], ["n", 1], ["text", (truthy(call(mid_angle, "group", 3)) ? add(call(call(mid_angle, "group", 3), "replace", ".", ","), "\u00b0") : "")]]));
+        } else {
+          call(s.right_angles, "append", [call(mid_angle, "group", 1), center, call(mid_angle, "group", 2)]);
+        }
+      }
+      for (const it1666 of iter(re.findall("day\\s*(?:cung\\s*)?([A-Z])([A-Z])\\b", raw)).slice()) {
+        [a, b] = iter(it1666);
+        if (((has(P, a)) || (has(P, b)))) {
+          continue;
+        }
+        ln = or(call(L, "get", add(a, b)), () => mul(r, 1.2));
+        if ((num(ln) >= num(mul(2, r)))) {
+          return null;
+        }
+        h = math.sqrt(sub(mul(r, r), Math.pow(num(div(ln, 2)), num(2))));
+        { const tmp1673 = iter([[div((-num(ln)), 2), (-num(h))], [div(ln, 2), (-num(h))]]);
+          put(P, a, tmp1673[0]);
+          put(P, b, tmp1673[1]);
+        }
+        call(s, "seg", a, b);
+        if (truthy(and(re.search(add(add("khoang\\s*cach|\\bOH\\b|ke\\s+", center), "H"), raw), () => (!has(P, "H"))))) {
+          put(P, "H", [0.0, (-num(h))]);
+          call(s, "seg", center, "H");
+          call(s.right_angles, "append", [center, "H", b]);
+        }
+      }
+      tt = re.search("tiep\\s*tuyen\\s+([A-Z])([A-Z])\\s*(?:,|va)\\s*([A-Z])([A-Z])", raw);
+      if (truthy(and(tt, () => and((eq(call(tt, "group", 1), call(tt, "group", 3))), () => (!has(P, call(tt, "group", 1))))))) {
+        [mname, a, b] = iter([call(tt, "group", 1), call(tt, "group", 2), call(tt, "group", 4)]);
+        dist = or(call(L, "get", add(center, mname)), () => or(call(L, "get", add(mname, center)), () => mul(2.0, r)));
+        if ((num(dist) <= num(r))) {
+          return null;
+        }
+        put(P, mname, [0.0, (-num(dist))]);
+        t = math.acos(div(r, dist));
+        base = div((-num(math.pi)), 2);
+        put(P, a, [mul(r, math.cos(sub(base, t))), mul(r, math.sin(sub(base, t)))]);
+        put(P, b, [mul(r, math.cos(add(base, t))), mul(r, math.sin(add(base, t)))]);
+        call(s, "seg", mname, a);
+        call(s, "seg", mname, b);
+        call(s, "seg", center, a);
+        call(s, "seg", center, b);
+        if (Array.isArray(s.right_angles)) s.right_angles.push(...iter([[center, a, mname], [center, b, mname]]));
+        else s.right_angles = add(s.right_angles, [[center, a, mname], [center, b, mname]]);
+      }
+      for (const it1695 of iter(re.findall("ban\\s*kinh\\s+([A-Z])([A-Z])\\b", raw)).slice()) {
+        [a, b] = iter(it1695);
+        if (((eq(a, center)) && (!has(P, b)))) {
+          put(P, b, [mul(r, math.cos(math.radians(40))), mul(r, math.sin(math.radians(40)))]);
+          call(s, "seg", a, b);
+        }
+      }
+      _constructions(text, s);
+      if (((iter(P).length === 1) && !truthy(s.segments))) {
+        name = ((!has(P, "A")) ? "A" : "M");
+        put(P, name, [r, 0.0]);
+        call(s, "seg", center, name);
+      }
+      if (truthy(and(rt, () => !truthy(s.lengths)))) {
+        radius = ((l) => l.length ? l[0] : null)(comp(s.segments, function (x, out) { if (!((has(slice(x, null, 2), center)) && (_on_ring(s, ((eq(at(x, 0), center)) ? at(x, 1) : at(x, 0))) !== null))) return; out.push(x); }));
+        if (truthy(radius)) {
+          call(s.lengths, "append", [at(radius, 0), at(radius, 1), rt]);
+        }
+      }
+      _measures(text, s);
+      return (truthy(_agrees(text, s)) ? call(s, "out") : null);
+    }
+    function _encode(text) {
+      let figure_more, t, marked, names, m, used, spare, back;
+      figure_more = M;
+      t = re.sub("[\\u2019\\u02b9\\u2032]", "'", call(figure_more, "latex", text));
+      t = re.sub("[\\u2080-\\u2089]", function (m) { return str(sub(call(m, "group", 0).charCodeAt(0), 8320)); }, t);
+      t = re.sub("([A-Z])\\s*_\\s*\\{?\\s*(\\d)\\s*\\}?", "\\1\\2", t);
+      marked = "(?<![a-z])([A-Z])('|[0-9](?![0-9/]|[.,][0-9]))";
+      names = [];
+      for (const it1722 of iter(re.finditer(marked, t)).slice()) {
+        m = it1722;
+        if ((!has(names, call(m, "group", 0)))) {
+          call(names, "append", call(m, "group", 0));
+        }
+      }
+      if (!truthy(names)) {
+        return [t, new Map([])];
+      }
+      used = new PySet(re.findall("[A-Z]", t));
+      spare = comp("ZYXWVUTRQPNMLKJIHGFESDCBAO", function (c, out) { if (!(!has(used, c))) return; out.push(c); });
+      if ((num(iter(spare).length) < num(iter(names).length))) {
+        return [t, new Map([])];
+      }
+      back = new Map((zip(names, spare)) instanceof Map ? (zip(names, spare)).entries() : (zip(names, spare)));
+      t = re.sub(marked, function (m) { return at(back, call(m, "group", 0)); }, t);
+      return [t, new Map(comp(call(back, "items"), function ([k, v], out) { out.push([v, k]); }))];
+    }
+    function _decode(scene, names) {
+      let out_;
+      if (!truthy(names)) {
+        return scene;
+      }
+      function fix(v) {
+        if (isinstance(v, ["str"])) {
+          return call(names, "get", v, v);
+        }
+        if (isinstance(v, ["dict"])) {
+          return new Map(comp(call(v, "items"), function ([k, x], out) { out.push([fix(k), fix(x)]); }));
+        }
+        if (isinstance(v, ["list", "tuple"])) {
+          return comp(v, function (x, out) { out.push(fix(x)); });
+        }
+        return v;
+      }
+      out_ = new Map(comp(call(scene, "items"), function ([k, v], out) { if (!(!has(["labels", "note"], k))) return; out.push([k, fix(v)]); }));
+      put(out_, "labels", comp(at(scene, "labels"), function (x, out) { out.push(new Map([["at", fix(at(x, "at"))], ["text", call(" \u2261 ", "join", comp(call(at(x, "text"), "split", " \u2261 "), function (k, out) { out.push(call(names, "get", k, k)); }))]])); }));
+      if (truthy(call(scene, "get", "note"))) {
+        put(out_, "note", re.sub("\\b[A-Z]\\b", function (m) { return call(names, "get", call(m, "group", 0), call(m, "group", 0)); }, at(scene, "note")));
+      }
+      return out_;
+    }
+    function build(prompt) {
+      let figure_more, text, names, folded, builder, scene;
+      figure_more = M;
+      [text, names] = iter(_encode(prompt));
+      folded = _fold(text);
+      for (const it1762 of iter([function (t, _f) { return call(figure_more, "solid", t); }, function (t, _f) { return call(figure_more, "early", t); }, _triangle, _quad, _circle, function (t, _f) { return call(figure_more, "basic", t); }]).slice()) {
+        builder = it1762;
+        try {
+          scene = builder(text, folded);
+        } catch (err) {
+          if (!(err instanceof Error)) throw err;
+          scene = null;
+        }
+        if (truthy(and(scene, () => and(!truthy(call(scene, "get", "solid")), () => re.search("o\\s*x\\s*y\\s*z", folded))))) {
+          return null;
+        }
+        if (truthy(scene)) {
+          return _decode(scene, names);
+        }
+      }
+      return null;
+    }
+    exports._NUM = _NUM;
+    exports._fold = _fold;
+    exports._num = _num;
+    exports._lengths = _lengths;
+    exports._angles = _angles;
+    exports._RAY_NAME = _RAY_NAME;
+    exports._fold_keep_case = _fold_keep_case;
+    exports._CMP = _CMP;
+    exports._given = _given;
+    exports._script = _script;
+    exports._compares = _compares;
+    exports._holds = _holds;
+    exports._foot = _foot;
+    exports._mid = _mid;
+    exports._dist = _dist;
+    exports._intersect = _intersect;
+    exports._SAME = _SAME;
+    exports._Scene = _Scene;
+    exports._TRI = _TRI;
+    exports._NICE = _NICE;
+    exports._side_map = _side_map;
+    exports._nice_sides = _nice_sides;
+    exports._sides_from_angles = _sides_from_angles;
+    exports._right_triangle_sides = _right_triangle_sides;
+    exports._by_angles = _by_angles;
+    exports._triangle_sides = _triangle_sides;
+    exports._place_triangle = _place_triangle;
+    exports._second_triangle = _second_triangle;
+    exports._is_even = _is_even;
+    exports._right_corner = _right_corner;
+    exports._triangle = _triangle;
+    exports._add_midpoints_and_lines = _add_midpoints_and_lines;
+    exports._CEVIAN = _CEVIAN;
+    exports._twin_angles = _twin_angles;
+    exports._cevian = _cevian;
+    exports._add_midpoints = _add_midpoints;
+    exports._triangle_extras = _triangle_extras;
+    exports._circle_name = _circle_name;
+    exports._center_name = _center_name;
+    exports._circum = _circum;
+    exports._circumcircle = _circumcircle;
+    exports._in_center = _in_center;
+    exports._incircle = _incircle;
+    exports._free_name = _free_name;
+    exports._S = _S;
+    exports._AT = _AT;
+    exports._EQ = _EQ;
+    exports._LAY = _LAY;
+    exports._STEPS = _STEPS;
+    exports._FREE_AT = _FREE_AT;
+    exports._CLAIM = _CLAIM;
+    exports._constructions = _constructions;
+    exports._run_steps = _run_steps;
+    exports._on_edge = _on_edge;
+    exports._join_named = _join_named;
+    exports._ratio = _ratio;
+    exports._length = _length;
+    exports._place_from = _place_from;
+    exports._construct_on = _construct_on;
+    exports._construct_cut = _construct_cut;
+    exports._construct_foot = _construct_foot;
+    exports._construct_through = _construct_through;
+    exports._mark_right = _mark_right;
+    exports._construct_bisector = _construct_bisector;
+    exports._construct_perp_bisector = _construct_perp_bisector;
+    exports._construct_mirror = _construct_mirror;
+    exports._construct_mid = _construct_mid;
+    exports._construct_free = _construct_free;
+    exports._ring_point = _ring_point;
+    exports._on_ring = _on_ring;
+    exports._place_on_circle = _place_on_circle;
+    exports._tangent_dir = _tangent_dir;
+    exports._helper = _helper;
+    exports._radius_mark = _radius_mark;
+    exports._step_tangent = _step_tangent;
+    exports._outside_point = _outside_point;
+    exports._step_touch = _step_touch;
+    exports._step_secant = _step_secant;
+    exports._step_ray = _step_ray;
+    exports._step_ray_meet = _step_ray_meet;
+    exports._step_on_angle = _step_on_angle;
+    exports._step_center = _step_center;
+    exports._step_bisout = _step_bisout;
+    exports._step_excircle = _step_excircle;
+    exports._outward = _outward;
+    exports._step_square = _step_square;
+    exports._step_apex = _step_apex;
+    exports._more_steps = _more_steps;
+    exports._construct = _construct;
+    exports._LEN_TEXT = _LEN_TEXT;
+    exports._ANG_TEXT = _ANG_TEXT;
+    exports._measures = _measures;
+    exports._sub2 = _sub2;
+    exports._SAME_LEN = _SAME_LEN;
+    exports._agrees = _agrees;
+    exports._extend = _extend;
+    exports._QUAD = _QUAD;
+    exports._quad = _quad;
+    exports._circle = _circle;
+    exports._encode = _encode;
+    exports._decode = _decode;
+    exports.build = build;
+  })(R);
+
+  /* ================ services/figure_more.py ================ */
+  (function (exports) {
+    let INK, STROKE, SHADE, _NUM, NOTE_PARAM, _NAMES, _FUNCS, _TOKEN, _RELS, _POINT_XY, _PLOT, _SHAPES, _AFFINE;
+    INK = "#0b3d91";
+    STROKE = "#1a3e8c";
+    SHADE = "#cfe0fb";
+    _NUM = "\\d+(?:[.,]\\d+)?";
+    NOTE_PARAM = "\u0110\u1ec1 c\u00f2n c\u00f4ng th\u1ee9c ch\u1ee9a tham s\u1ed1 (m, a, b, t\u2026) n\u00ean \u0111\u01b0\u1eddng \u0111\u00f3 ch\u01b0a v\u1ebd. Em thay s\u1ed1 c\u1ee5 th\u1ec3 v\u00e0o r\u1ed3i v\u1ebd l\u1ea1i nh\u00e9.";
+    function plain(text) {
+      let t;
+      t = call(str(or(text, () => "")), "replace", "\u2260", " khac ");
+      t = re.sub("\\\\[()\\[\\]]|\\$", " ", t);
+      t = unicodedata.normalize("NFD", t);
+      t = call("", "join", comp(t, function (ch, out) { if (!(unicodedata.category(ch) !== "Mn")) return; out.push(ch); }));
+      t = call(call(t, "replace", "\u0111", "d"), "replace", "\u0110", "D");
+      t = re.sub("[\\u2019\\u02b9\\u2032]", "'", t);
+      t = re.sub("\\b[A-Z][a-z]+\\b", function (m) { return (truthy(re.match("^[A-Z][xyzt]$", call(m, "group", 0))) ? call(m, "group", 0) : call(call(m, "group", 0), "lower")); }, t);
+      return re.sub("\\s+", " ", t);
+    }
+    function latex(text) {
+      let t, vec;
+      t = unicodedata.normalize("NFC", str(or(text, () => "")));
+      t = re.sub("\\\\(?:left|right|[bB]igg?|,|;|!|quad)(?![a-zA-Z])", " ", t);
+      t = re.sub("(minh\\s+|t\\u1ecf\\s+)?t\\u1ee9\\s+gi\\u00e1c\\s*\\$?\\s*([A-Z]{4})\\s*\\$?\\s+l\\u00e0\\s+(h\\u00ecnh\\s+(?:vu\\u00f4ng|ch\\u1eef nh\\u1eadt|thoi|b\\u00ecnh h\\u00e0nh|thang(?:\\s+(?:c\\u00e2n|vu\\u00f4ng))?))", function (m) { return (truthy(call(m, "group", 1)) ? call(m, "group", 0) : add(add(call(m, "group", 3), " "), call(m, "group", 2))); }, t);
+      t = re.sub("\\s*\\^\\s*(?:\\{\\s*(?:'|\\\\prime)\\s*\\}|'|\\\\prime\\b)", "'", t);
+      t = re.sub("\\s*\\^\\s*(?:\\{\\s*\\\\circ\\s*\\}|\\\\circ\\b)", "\u00b0", t);
+      t = re.sub("\\\\(?:bot|perp)\\b", " \u22a5 ", t);
+      t = re.sub("\\\\(?:Delta|triangle)\\s*(?=[A-Z]{3})", " tam gi\u00e1c ", t);
+      t = re.sub("\\\\(?:widehat|hat)\\s*\\{\\s*([A-Z]{1,3})\\s*\\}", " g\u00f3c \\1", t);
+      t = re.sub("g\\u00f3c\\s+g\\u00f3c", "g\u00f3c", t);
+      vec = "\\\\(?:overrightarrow|vec)\\s*\\{\\s*([A-Z]{2})\\s*\\}";
+      t = re.sub(add(add(vec, "\\s*=\\s*(\\d+)\\s*"), vec), "\\3 = 1/\\2 \\1", t);
+      return re.sub("\\\\(?:mathrm|text)\\s*\\{([^{}]*)\\}", "\\1", t);
+    }
+    function _f(s) {
+      return pyfloat(call(str(s), "replace", ",", "."));
+    }
+    function _snap(v) {
+      let r;
+      r = div(math.floor(add(mul(v, 1000), 0.5)), 1000.0);
+      return ((num(Math.abs(num(sub(r, v)))) < num(2e-05)) ? add(r, 0.0) : div(math.floor(add(mul(v, 1000000.0), 0.5)), 1000000.0));
+    }
+    function fmt(value) {
+      return call(call(mod("%.2f", pyfloat(value)), "rstrip", "0"), "rstrip", ".");
+    }
+    _NAMES = ["sqrt", "cbrt", "sin", "cos", "tan", "cot", "log", "ln", "lg", "pi", "x", "y", "e"];
+    _FUNCS = ["sqrt", "cbrt", "sin", "cos", "tan", "cot", "log", "ln", "lg"];
+    _TOKEN = re.compile(add(add("\\d+(?:\\.\\d+)?|", call("|", "join", _NAMES)), "|<=|>=|[-+*/^_()|=<>?]"));
+    _RELS = ["=", "<", ">", "<=", ">="];
+    function norm_expr(text) {
+      let s, _, old, new_;
+      s = call(str(or(text, () => "")), "replace", "$", " ");
+      s = unicodedata.normalize("NFC", s);
+      s = re.sub("(\\d)\\s*\\\\,\\s*(\\d{3})(?!\\d)", "\\1\\2", s);
+      s = re.sub("\\\\(?:begin|end)\\s*\\{[a-z]*\\}|\\\\\\\\|&(?!lt;|gt;)", " ; ", s);
+      s = re.sub("\\\\[dt]?frac\\s*(\\d)\\s*(\\d)", "((\\1)/(\\2))", s);
+      for (const it90 of iter(range(5)).slice()) {
+        _ = it90;
+        s = re.sub("([_^])\\s*\\{([^{}]*)\\}", "\\1(\\2)", s);
+        s = re.sub("(?<![a-z}])\\{([^{}]*)\\}(?!\\s*\\{)", "\\1", s);
+        s = re.sub("\\\\[dt]?frac\\s*\\{([^{}]*)\\}\\s*\\{([^{}]*)\\}", "((\\1)/(\\2))", s);
+        s = re.sub("\\\\sqrt\\s*\\[\\s*3\\s*\\]\\s*\\{([^{}]*)\\}", "cbrt(\\1)", s);
+        s = re.sub("\\\\sqrt\\s*\\{([^{}]*)\\}", "sqrt(\\1)", s);
+      }
+      s = re.sub("\\\\(?:left|right|[bB]igg?|,|;|!|quad)(?![a-zA-Z])", " ", call(s, "replace", "?", " ; "));
+      s = re.sub("\\\\(?:cdot|times)", "*", s);
+      s = re.sub("\\\\(?:leq|le)\\b", "<=", s);
+      s = re.sub("\\\\(?:geq|ge)\\b", ">=", s);
+      s = re.sub("\\\\(?:mathrm|operatorname|text)\\b", "", s);
+      s = re.sub("\\\\(sin|cos|tan|cot|log|ln|lg|pi|sqrt)", "\\1", s);
+      s = re.sub("c\\u0103n\\s+(?:b\\u1eadc\\s+)?ba(?:\\s+c\\u1ee7a)?\\s*", "cbrt ", s, "i");
+      s = re.sub("c\\u0103n(?![a-z\\u00c0-\\u1ef9])(?:\\s+b\\u1eadc\\s+hai)?(?:\\s+c\\u1ee7a)?", "sqrt ", s, "i");
+      for (const it104 of iter([["\u2212", "-"], ["\u2013", "-"], ["\u2014", "-"], ["\u00a0", " "], ["\u00b2", "^2"], ["\u00b3", "^3"], ["\u2074", "^4"], ["\u207f", "^n"], ["\u02e3", "^x"], ["\u00b7", "*"], ["\u00d7", "*"], ["\u00f7", "/"], ["\u221a", "sqrt"], ["\u221b", "cbrt"], ["\u03c0", "pi"], ["\u2264", "<="], ["\u2265", ">="], ["&lt;", "<"], ["&gt;", ">"], ["{", "("], ["}", ")"], ["tg ", "tan "]]).slice()) {
+        [old, new_] = iter(it104);
+        s = call(s, "replace", old, new_);
+      }
+      s = re.sub("\\(\\s*(?:[A-Z]|d|\\\\Delta)\\s*'?\\s*(?:_\\s*\\(?\\s*\\w+\\s*\\)?)?\\s*\\)", " ; ", s);
+      s = re.sub("(?<=\\d)\\s+\\(\\s*[a-zA-Z]{1,3}\\s*\\)(?!\\s*[-+*/^x(\\d])", " ; ", s);
+      s = re.sub("(?<![A-Za-z])[A-Za-z]'?\\s*\\(\\s*x\\s*\\)\\s*=(?=\\s*-?[\\d.,]+\\s*(?:$|[^-+*/^x(\\d.,\\s]))", " ; ", s);
+      s = re.sub("(?<![A-Za-z])[A-Za-z]\\s*\\(\\s*x\\s*\\)\\s*=", "y =", s);
+      return re.sub("(\\d),(\\d)", "\\1.\\2", s);
+    }
+    function _letter(ch) {
+      return and(truthy(ch), () => call(ch, "isalpha"));
+    }
+    function _is_param(s, start, stop, cur) {
+      let word, rest, after, joined;
+      word = slice(s, start, stop);
+      if (((num(iter(word).length) > num(2)) || !truthy(re.match("^[A-Za-z]+$", word)))) {
+        return false;
+      }
+      rest = call(slice(s, stop, null), "lstrip");
+      after = slice(rest, null, 1);
+      if (((iter(word).length === 1) && (has("fgh", word)) && (after === "("))) {
+        return false;
+      }
+      if (truthy(and(cur, () => (has(add(_RELS, ["+", "-", "*", "/", "^", "(", "|", "_"]), at(cur, (-1))))))) {
+        return true;
+      }
+      if (((after === ")") && (num(call(cur, "count", "(")) <= num(call(cur, "count", ")"))))) {
+        return false;
+      }
+      if (((iter(word).length === 2) && !truthy(call(word, "islower")))) {
+        return false;
+      }
+      joined = (truthy(cur) && (num(start) > num(0)) && (at(s, sub(start, 1)) !== " "));
+      if (truthy(and(after, () => or((has("+-*/^", after)), () => and(cur, () => or(call(after, "isdigit"), () => (after === "("))))))) {
+        return true;
+      }
+      return or(joined, () => ((iter(word).length === 1) && truthy(re.match("^[xy](?![A-Za-z\\u00c0-\\u1ef9])", rest))));
+    }
+    function runs(text) {
+      let s, out_, cur, i, glued, n, m, stop;
+      s = norm_expr(text);
+      [out_, cur, i, glued] = iter([[], [], 0, false]);
+      n = iter(s).length;
+      function close() {
+        if (truthy(cur)) {
+          call(out_, "append", iter(cur).slice());
+          cur.length = 0;
+        }
+        return null;
+      }
+      while ((num(i) < num(n))) {
+        if ((at(s, i) === " ")) {
+          i = add(i, 1);
+          glued = false;
+          continue;
+        }
+        m = call(_TOKEN, "match", s, i);
+        if (truthy(or(!truthy(m), () => and(call(at(s, i), "isalpha"), () => and(!truthy(cur), () => and(i, () => _letter(at(s, sub(i, 1))))))))) {
+          if (truthy(and(glued, () => and(cur, () => and((has(_NAMES, at(cur, (-1)))), () => _letter(at(s, i))))))) {
+            i = sub(i, iter(call(cur, "pop")).length);
+          }
+          stop = i;
+          while (truthy(and((num(stop) < num(n)), () => _letter(at(s, stop))))) {
+            stop = add(stop, 1);
+          }
+          if (truthy(and((num(stop) > num(i)), () => _is_param(s, i, stop, cur)))) {
+            if (Array.isArray(cur)) cur.push(...iter((((sub(stop, i) === 2) && (has(["x", "y"], at(s, sub(stop, 1))))) ? ["?", at(s, sub(stop, 1))] : ["?"])));
+            else cur = add(cur, (((sub(stop, i) === 2) && (has(["x", "y"], at(s, sub(stop, 1))))) ? ["?", at(s, sub(stop, 1))] : ["?"]));
+            i = stop;
+            glued = true;
+            continue;
+          }
+          if (truthy(and((at(s, i) === "\\"), () => and(cur, () => (has(add(_RELS, ["+", "-", "*", "/", "^", "(", "_"]), at(cur, (-1)))))))) {
+            call(cur, "append", "?");
+          }
+          close();
+          i = stop;
+          if (((num(i) < num(n)) && !truthy(call(_TOKEN, "match", s, i)) && (at(s, i) !== " "))) {
+            i = add(i, 1);
+          }
+          glued = false;
+          continue;
+        }
+        call(cur, "append", call(m, "group", 0));
+        glued = true;
+        i = call(m, "end");
+      }
+      close();
+      return out_;
+    }
+    class _Bad extends Error {}
+    class _Parser {
+      constructor(toks) {
+        const self = this;
+        [self.t, self.i, self.bars] = iter([toks, 0, 0]);
+              }
+      peek() {
+        const self = this;
+        return ((num(self.i) < num(iter(self.t).length)) ? at(self.t, self.i) : "");
+      }
+      take() {
+        const self = this;
+        self.i = add(self.i, 1);
+        return at(self.t, sub(self.i, 1));
+      }
+      expr() {
+        const self = this;
+        let node;
+        node = call(self, "term");
+        while ((has(["+", "-"], call(self, "peek")))) {
+          node = [call(self, "take"), node, call(self, "term")];
+        }
+        return node;
+      }
+      starts() {
+        const self = this;
+        let p;
+        p = call(self, "peek");
+        return ((has(_NAMES, p)) || (p === "(") || ((p === "|") && !truthy(self.bars)));
+      }
+      term() {
+        const self = this;
+        let node;
+        node = call(self, "unary");
+        while (true) {
+          if ((has(["*", "/"], call(self, "peek")))) {
+            node = [call(self, "take"), node, call(self, "unary")];
+          } else {
+            if (truthy(call(self, "starts"))) {
+              node = ["*", node, call(self, "power")];
+            } else {
+              return node;
+            }
+          }
+        }
+        return null;
+      }
+      unary() {
+        const self = this;
+        if ((call(self, "peek") === "-")) {
+          call(self, "take");
+          return ["neg", call(self, "unary")];
+        }
+        if ((call(self, "peek") === "+")) {
+          call(self, "take");
+          return call(self, "unary");
+        }
+        return call(self, "power");
+      }
+      power() {
+        const self = this;
+        let base;
+        base = call(self, "atom");
+        if ((call(self, "peek") === "^")) {
+          call(self, "take");
+          return ["^", base, call(self, "unary")];
+        }
+        return base;
+      }
+      argument() {
+        const self = this;
+        let node;
+        if ((call(self, "peek") === "(")) {
+          return call(self, "atom");
+        }
+        node = call(self, "power");
+        while ((has(["x", "y", "pi", "e", "("], call(self, "peek")))) {
+          node = ["*", node, call(self, "power")];
+        }
+        return node;
+      }
+      atom() {
+        const self = this;
+        let p, keep, node;
+        p = call(self, "peek");
+        if (!truthy(p)) {
+          throw new _Bad();
+        }
+        if (truthy(call(at(p, 0), "isdigit"))) {
+          return ["n", pyfloat(call(self, "take"))];
+        }
+        if ((has(["x", "y"], p))) {
+          return [call(self, "take")];
+        }
+        if ((p === "pi")) {
+          call(self, "take");
+          return ["n", math.pi];
+        }
+        if ((p === "e")) {
+          call(self, "take");
+          return ["n", math.e];
+        }
+        if ((p === "(")) {
+          call(self, "take");
+          [keep, self.bars] = iter([self.bars, 0]);
+          node = call(self, "expr");
+          self.bars = keep;
+          if ((call(self, "peek") !== ")")) {
+            throw new _Bad();
+          }
+          call(self, "take");
+          return node;
+        }
+        if (((p === "|") && !truthy(self.bars))) {
+          call(self, "take");
+          self.bars = add(self.bars, 1);
+          node = call(self, "expr");
+          if ((call(self, "peek") !== "|")) {
+            throw new _Bad();
+          }
+          call(self, "take");
+          self.bars = sub(self.bars, 1);
+          return ["abs", node];
+        }
+        if ((has(_FUNCS, p))) {
+          return call(self, "func");
+        }
+        throw new _Bad();
+        return null;
+      }
+      func() {
+        const self = this;
+        let name, base, power, arg, node;
+        name = call(self, "take");
+        base = null;
+        if (((name === "log") && (call(self, "peek") === "_"))) {
+          call(self, "take");
+          base = call(self, "atom");
+        }
+        power = null;
+        if ((call(self, "peek") === "^")) {
+          call(self, "take");
+          power = call(self, "atom");
+        }
+        arg = ((has(["sqrt", "cbrt"], name)) ? call(self, "power") : call(self, "argument"));
+        node = [name, arg];
+        if ((has(["log", "lg"], name))) {
+          node = ["log", arg, or(base, () => ["n", 10.0])];
+        }
+        return (truthy(power) ? ["^", node, power] : node);
       }
     }
-    var cut = /cat\s*nhau\s*tai\s*([A-Z])\b/.exec(raw);
-    if (cut && !P.has(cut[1])) {
-      var o = intersect(P.get(A), P.get(C), P.get(B), P.get(D));
-      if (o) {
-        P.set(cut[1], o);
-        s.seg(A, C);
-        s.seg(B, D);
+    function parse(toks) {
+      let n, p, node;
+      for (const it303 of iter(range(iter(toks).length, 0, (-1))).slice()) {
+        n = it303;
+        p = new _Parser(slice(toks, null, n));
+        try {
+          node = call(p, "expr");
+        } catch (err) {
+          if (!(err instanceof Error)) throw err;
+          continue;
+        }
+        if ((eq(p.i, n))) {
+          return node;
+        }
       }
+      return null;
     }
-    constructions(text, s);
-    return agrees(text, s) ? s.out() : null;
-  }
-
-  /* ---------------------------------------------------------------- đường tròn */
-
-  function circle(text) {
-    var raw = foldKeepCase(text);
-    var m = new RegExp("duong\\s*tron\\s*(?:\\(\\s*)?(?:tam\\s*)?([A-Z])\\s*(?:;|,)?\\s*(?:ban\\s*kinh|R\\s*=|r\\s*=)?\\s*" +
-                       "(?:bang\\s*)?" + NUM).exec(raw);
-    var center, r;
-    if (!m) {
-      var m2 = /duong\s*tron\s*(?:\(\s*)?(?:tam\s*)?([A-Z])\b/.exec(raw);
-      if (!m2) return null;
-      center = m2[1]; r = 3.0;
-    } else {
-      center = m[1]; r = num(m[2]);
-    }
-    if (!r || r <= 0) return null;
-    var L = lengths(text);
-    var s = new Scene(), P = s.points;
-    P.set(center, [0.0, 0.0]);
-    s.circles.push({center: center, r: r});
-    var dk = /duong\s*kinh\s+([A-Z])([A-Z])\b/.exec(raw);
-    if (dk) {
-      P.set(dk[1], [-r, 0.0]);
-      P.set(dk[2], [r, 0.0]);
-      s.seg(dk[1], dk[2]);
-    }
-    var chords = findAll(/day\s*(?:cung\s*)?([A-Z])([A-Z])\b/, raw);
-    for (var i = 0; i < chords.length; i++) {
-      var a = chords[i][1], b = chords[i][2];
-      if (P.has(a) || P.has(b)) continue;
-      var ln = or_(get(L, a + b), r * 1.2);
-      if (ln >= 2 * r) return null;
-      var h = Math.sqrt(r * r - Math.pow(ln / 2, 2));
-      P.set(a, [-ln / 2, -h]);
-      P.set(b, [ln / 2, -h]);
-      s.seg(a, b);
-      if (new RegExp("khoang\\s*cach|\\bOH\\b|ke\\s+" + center + "H").test(raw) && !P.has("H")) {
-        P.set("H", [0.0, -h]);
-        s.seg(center, "H");
-        s.right_angles.push([center, "H", b]);
+    function value(node, x, y = 0.0) {
+      let op, a, c, b;
+      op = at(node, 0);
+      if ((op === "n")) {
+        return at(node, 1);
       }
-    }
-    var tt = /tiep\s*tuyen\s+([A-Z])([A-Z])\s*(?:,|va)\s*([A-Z])([A-Z])/.exec(raw);
-    if (tt && tt[1] === tt[3] && !P.has(tt[1])) {
-      var mname = tt[1], ta = tt[2], tb = tt[4];
-      var dd = or_(get(L, center + mname), get(L, mname + center), 2.0 * r);
-      if (dd <= r) return null;
-      P.set(mname, [0.0, -dd]);
-      var t = Math.acos(r / dd), base = -Math.PI / 2;
-      P.set(ta, [r * Math.cos(base - t), r * Math.sin(base - t)]);
-      P.set(tb, [r * Math.cos(base + t), r * Math.sin(base + t)]);
-      s.seg(mname, ta);
-      s.seg(mname, tb);
-      s.seg(center, ta);
-      s.seg(center, tb);
-      s.right_angles.push([center, ta, mname], [center, tb, mname]);
-    }
-    findAll(/ban\s*kinh\s+([A-Z])([A-Z])\b/, raw).forEach(function (mm) {
-      if (mm[1] === center && !P.has(mm[2])) {
-        P.set(mm[2], [r * Math.cos(radians(40)), r * Math.sin(radians(40))]);
-        s.seg(mm[1], mm[2]);
+      if ((op === "x")) {
+        return x;
       }
-    });
-    if (P.size === 1 && !s.segments.length) {
-      var nm = !P.has("A") ? "A" : "M";
-      P.set(nm, [r, 0.0]);
-      s.seg(center, nm);                            // vẽ một bán kính cho hình có điểm bám
+      if ((op === "y")) {
+        return y;
+      }
+      a = value(at(node, 1), x, y);
+      if ((a === null)) {
+        return null;
+      }
+      if ((op === "neg")) {
+        return (-num(a));
+      }
+      if ((op === "abs")) {
+        return Math.abs(num(a));
+      }
+      if ((op === "sqrt")) {
+        return ((num(a) >= num(0)) ? math.sqrt(a) : null);
+      }
+      if ((op === "cbrt")) {
+        return ((num(a) >= num(0)) ? math.pow(a, div(1, 3.0)) : (-num(math.pow((-num(a)), div(1, 3.0)))));
+      }
+      if ((op === "sin")) {
+        return math.sin(a);
+      }
+      if ((op === "cos")) {
+        return math.cos(a);
+      }
+      if ((op === "tan")) {
+        c = math.cos(a);
+        return ((num(Math.abs(num(c))) > num(1e-09)) ? div(math.sin(a), c) : null);
+      }
+      if ((op === "cot")) {
+        c = math.sin(a);
+        return ((num(Math.abs(num(c))) > num(1e-09)) ? div(math.cos(a), c) : null);
+      }
+      if ((op === "ln")) {
+        return ((num(a) > num(0)) ? math.log(a) : null);
+      }
+      b = value(at(node, 2), x, y);
+      if ((b === null)) {
+        return null;
+      }
+      if ((op === "log")) {
+        return (((num(a) > num(0)) && (num(b) > num(0)) && (num(Math.abs(num(sub(b, 1)))) > num(1e-12))) ? div(math.log(a), math.log(b)) : null);
+      }
+      if ((op === "+")) {
+        return add(a, b);
+      }
+      if ((op === "-")) {
+        return sub(a, b);
+      }
+      if ((op === "*")) {
+        return mul(a, b);
+      }
+      if ((op === "/")) {
+        return ((num(Math.abs(num(b))) > num(1e-09)) ? div(a, b) : null);
+      }
+      if ((op === "^")) {
+        if ((((a === 0) && (num(b) < num(0))) || ((num(a) < num(0)) && (!eq(b, math.floor(b)))) || ((a === 0) && (b === 0)))) {
+          return null;
+        }
+        if ((num(mul(Math.abs(num(b)), Math.abs(num((truthy(a) ? math.log(Math.abs(num(a))) : 0.0))))) > num(600))) {
+          return ((num(mul(b, math.log(Math.abs(num(a))))) > num(0)) ? null : 0.0);
+        }
+        return math.pow(a, b);
+      }
+      return null;
     }
-    constructions(text, s);
-    return agrees(text, s) ? s.out() : null;
-  }
-
-  /* Python ném lỗi khi chia 0 / căn âm thì bộ dựng trả None; JS ra NaN/Infinity — coi như lỗi. */
-  function finite(scene) {
-    var ok = true;
-    scene.points.forEach(function (p) { if (!isFinite(p[0]) || !isFinite(p[1])) ok = false; });
-    scene.circles.forEach(function (c) { if (!isFinite(c.r)) ok = false; });
-    return ok;
-  }
-
-  /** Đề -> cảnh đã dựng (định dạng cảnh nội bộ của demo_ai.js) hoặc null khi ngoài phạm vi luật. */
-  function build(prompt) {
-    var text = String(prompt == null ? "" : prompt);
-    var builders = [triangle, quad, circle];
-    for (var i = 0; i < builders.length; i++) {
-      var scene = null;
-      try { scene = builders[i](text); } catch (e) { scene = null; }
-      if (scene && finite(scene)) return scene;
+    function uses(node, names) {
+      return ((has(names, at(node, 0))) || iter(comp(slice(node, 1, null), function (k, out) { out.push(and(isinstance(k, ["list"]), () => uses(k, names))); })).some(truthy));
     }
-    return null;
-  }
+    function _find(node, names, out_) {
+      let k;
+      if ((has(names, at(node, 0)))) {
+        call(out_, "append", node);
+      }
+      for (const it375 of iter(slice(node, 1, null)).slice()) {
+        k = it375;
+        if (isinstance(k, ["list"])) {
+          _find(k, names, out_);
+        }
+      }
+      return out_;
+    }
+    function _roots(f, lo, hi, steps = 1200) {
+      let out_, step_, prev, before, i, x, cur, a, b, fa, _, m, fm, end, r;
+      out_ = [];
+      function push(r) {
+        r = _snap(r);
+        if (iter(comp(out_, function (q, out) { out.push((num(Math.abs(num(sub(r, q)))) > num(0.0001))); })).every(truthy)) {
+          call(out_, "append", r);
+        }
+        return null;
+      }
+      step_ = div(sub(hi, lo), steps);
+      [prev, before] = iter([f(lo), null]);
+      for (const it393 of iter(range(1, add(steps, 1))).slice()) {
+        i = it393;
+        x = add(lo, mul(step_, i));
+        cur = f(x);
+        if (((prev !== null) && (cur !== null))) {
+          if ((num(Math.abs(num(prev))) < num(1e-12))) {
+            push(sub(x, step_));
+          } else {
+            if ((num(mul(prev, cur)) < num(0))) {
+              [a, b, fa] = iter([sub(x, step_), x, prev]);
+              for (const it401 of iter(range(50)).slice()) {
+                _ = it401;
+                m = div(add(a, b), 2.0);
+                fm = f(m);
+                if ((fm === null)) {
+                  break;
+                }
+                if ((num(mul(fa, fm)) <= num(0))) {
+                  b = m;
+                } else {
+                  [a, fa] = iter([m, fm]);
+                }
+              }
+              end = f(div(add(a, b), 2.0));
+              if (((end !== null) && (num(Math.abs(num(end))) < num(add(0.001, mul(0.001, pick([Math.abs(num(prev)), Math.abs(num(cur))], null, -1, undefined))))))) {
+                push(div(add(a, b), 2.0));
+              }
+            } else {
+              if (((before !== null) && (num(Math.abs(num(prev))) <= num(Math.abs(num(before)))) && (num(Math.abs(num(prev))) <= num(Math.abs(num(cur)))) && (num(Math.abs(num(prev))) < num(0.05)))) {
+                r = _peak(function (t) { return ((f(t) === null) ? null : (-num(Math.abs(num(f(t)))))); }, sub(x, mul(2, step_)), x);
+                end = f(r);
+                if (((end !== null) && (num(Math.abs(num(end))) < num(1e-09)))) {
+                  push(r);
+                }
+              }
+            }
+          }
+        }
+        [before, prev] = iter([prev, cur]);
+      }
+      if (((prev !== null) && (num(Math.abs(num(prev))) < num(1e-12)))) {
+        push(hi);
+      }
+      return sorted(out_, null);
+    }
+    function _peak(f, lo, hi) {
+      let _, a, b, fa, fb;
+      for (const it425 of iter(range(80)).slice()) {
+        _ = it425;
+        [a, b] = iter([add(lo, div(sub(hi, lo), 3.0)), sub(hi, div(sub(hi, lo), 3.0))]);
+        [fa, fb] = iter([f(a), f(b)]);
+        if (((fa === null) || (fb === null))) {
+          break;
+        }
+        if ((num(fa) < num(fb))) {
+          lo = a;
+        } else {
+          hi = b;
+        }
+      }
+      return div(add(lo, hi), 2.0);
+    }
+    function _extrema(f, lo, hi, steps = 1200) {
+      let out_, step_, ys, i, a, b, c, up, down, x, r, y;
+      out_ = [];
+      step_ = div(sub(hi, lo), steps);
+      ys = comp(range(add(steps, 1)), function (i, out) { out.push(f(add(lo, mul(step_, i)))); });
+      for (const it441 of iter(range(1, steps)).slice()) {
+        i = it441;
+        [a, b, c] = iter([at(ys, sub(i, 1)), at(ys, i), at(ys, add(i, 1))]);
+        if (((a === null) || (b === null) || (c === null))) {
+          continue;
+        }
+        up = ((num(sub(b, a)) > num((-1e-11))) && (num(sub(b, c)) > num(1e-09)));
+        down = ((num(sub(a, b)) > num((-1e-11))) && (num(sub(c, b)) > num(1e-09)));
+        if ((!truthy(or(up, () => down)) || (num(add(Math.abs(num(sub(b, a))), Math.abs(num(sub(b, c))))) > num(5)))) {
+          continue;
+        }
+        x = add(lo, mul(step_, i));
+        r = _snap(_peak((truthy(up) ? f : function (t) { return ((f(t) === null) ? null : (-num(f(t)))); }), sub(x, step_), add(x, step_)));
+        y = f(r);
+        if (((y !== null) && (!truthy(out_) || (num(Math.abs(num(sub(at(at(out_, (-1)), 0), r)))) > num(0.001))))) {
+          call(out_, "append", [r, _snap(y)]);
+        }
+      }
+      return out_;
+    }
+    function _poles(node, lo, hi) {
+      let spots, k, out_, p, near, far;
+      spots = [];
+      for (const it460 of iter(_find(node, ["/"], [])).slice()) {
+        k = it460;
+        if (Array.isArray(spots)) spots.push(...iter(_roots(((k) => function (x) { return value(at(k, 2), x); })(k), lo, hi)));
+        else spots = add(spots, _roots(((k) => function (x) { return value(at(k, 2), x); })(k), lo, hi));
+      }
+      for (const it462 of iter(_find(node, ["^"], [])).slice()) {
+        k = it462;
+        if (truthy(and(uses(at(k, 1), ["x"]), () => (at(at(k, 2), 0) === "neg")))) {
+          if (Array.isArray(spots)) spots.push(...iter(_roots(((k) => function (x) { return value(at(k, 1), x); })(k), lo, hi)));
+          else spots = add(spots, _roots(((k) => function (x) { return value(at(k, 1), x); })(k), lo, hi));
+        }
+      }
+      for (const it465 of iter(_find(node, ["ln", "log"], [])).slice()) {
+        k = it465;
+        if (Array.isArray(spots)) spots.push(...iter(_roots(((k) => function (x) { return value(at(k, 1), x); })(k), lo, hi)));
+        else spots = add(spots, _roots(((k) => function (x) { return value(at(k, 1), x); })(k), lo, hi));
+      }
+      for (const it467 of iter(_find(node, ["tan"], [])).slice()) {
+        k = it467;
+        if (Array.isArray(spots)) spots.push(...iter(_roots(((k) => function (x) { return math.cos(or(value(at(k, 1), x), () => 0.0)); })(k), lo, hi)));
+        else spots = add(spots, _roots(((k) => function (x) { return math.cos(or(value(at(k, 1), x), () => 0.0)); })(k), lo, hi));
+      }
+      for (const it469 of iter(_find(node, ["cot"], [])).slice()) {
+        k = it469;
+        if (Array.isArray(spots)) spots.push(...iter(_roots(((k) => function (x) { return math.sin(or(value(at(k, 1), x), () => 0.0)); })(k), lo, hi)));
+        else spots = add(spots, _roots(((k) => function (x) { return math.sin(or(value(at(k, 1), x), () => 0.0)); })(k), lo, hi));
+      }
+      out_ = [];
+      for (const it472 of iter(sorted(spots, null)).slice()) {
+        p = it472;
+        near = comp([value(node, sub(p, 1e-06)), value(node, add(p, 1e-06))], function (v, out) { if (!(v !== null)) return; out.push(v); });
+        far = comp([value(node, sub(p, 0.001)), value(node, add(p, 0.001))], function (v, out) { if (!(v !== null)) return; out.push(v); });
+        if (truthy(and(near, () => and((num(pick(comp(near, function (v, out) { out.push(Math.abs(num(v))); }), null, 1, undefined)) > num(add((truthy(far) ? pick(comp(far, function (v, out) { out.push(Math.abs(num(v))); }), null, 1, undefined) : 0), 3))), () => iter(comp(out_, function (q, out) { out.push((num(Math.abs(num(sub(p, q)))) > num(0.0001))); })).every(truthy))))) {
+          call(out_, "append", p);
+        }
+      }
+      return out_;
+    }
+    function _slants(node) {
+      let out_, side, x1, x2, y1, y2, m, b, gaps, near, flat, gap;
+      out_ = [];
+      for (const it484 of iter([1.0, (-1.0)]).slice()) {
+        side = it484;
+        [x1, x2] = iter([mul(20000.0, side), mul(40000.0, side)]);
+        [y1, y2] = iter([value(node, x1), value(node, x2)]);
+        if (((y1 === null) || (y2 === null))) {
+          continue;
+        }
+        m = div(sub(y2, y1), sub(x2, x1));
+        b = sub(y2, mul(m, x2));
+        gaps = comp([60.0, 1000.0, 1370.0, 8111.0], function (t, out) { out.push(((value(node, mul(t, side)) === null) ? null : Math.abs(num(sub(sub(value(node, mul(t, side)), mul(mul(m, t), side)), b))))); });
+        near = value(node, mul(20.0, side));
+        if (((near !== null) && (num(Math.abs(num(sub(sub(near, mul(mul(m, 20.0), side)), b)))) < num(1e-07)))) {
+          continue;
+        }
+        if ((iter(comp(gaps, function (g, out) { out.push((g === null)); })).some(truthy) || (num(at(gaps, 1)) > num(0.05)) || (num(at(gaps, 2)) > num(0.05)) || (num(at(gaps, 3)) > num(0.01)) || (num(at(gaps, 0)) > num(1.5)))) {
+          continue;
+        }
+        [m, b] = iter([add(div(math.floor(add(mul(m, 10000.0), 0.5)), 10000.0), 0.0), add(div(math.floor(add(mul(b, 1000.0), 0.5)), 1000.0), 0.0)]);
+        if (iter(comp(out_, function (q, out) { out.push(((num(Math.abs(num(sub(m, at(q, 0))))) > num(1e-06)) || (num(Math.abs(num(sub(b, at(q, 1))))) > num(1e-06)))); })).every(truthy)) {
+          call(out_, "append", [m, b]);
+        }
+      }
+      flat = [];
+      for (const it502 of iter(out_).slice()) {
+        [m, b] = iter(it502);
+        gap = pick(add([0.0], comp([(-3.7), (-1.3), 0.6, 2.9, 5.1], function (t, out) { if (!(value(node, t) !== null)) return; out.push(Math.abs(num(sub(sub(value(node, t), mul(m, t)), b)))); })), null, 1, undefined);
+        if ((num(gap) > num(0.001))) {
+          call(flat, "append", [m, b]);
+        }
+      }
+      return flat;
+    }
+    _POINT_XY = re.compile("(?<![A-Za-z])([A-Z])\\s*\\(\\s*([-+]?\\s*\\d+(?:[.,/]\\d+)?)\\s*([;,])\\s*([-+]?\\s*\\d+(?:[.,/]\\d+)?)\\s*\\)");
+    _PLOT = re.compile("do thi|ham so|parabol|hypebol|duong thang|duong tron|elip|mien|bat phuong trinh|phuong trinh|[Oo]xy|toa do|gioi han|\\bve\\b", "i");
+    function _coord(s) {
+      let a, b;
+      s = call(s, "replace", " ", "");
+      if ((has(s, "/"))) {
+        [a, b] = iter(call(s, "split", "/"));
+        return div(_f(a), _f(b));
+      }
+      return _f(s);
+    }
+    function _points_xy(text) {
+      let t, out_, n, a, _sep, b;
+      t = call(call(call(latex(text), "replace", "\u2212", "-"), "replace", "\u2013", "-"), "replace", "$", " ");
+      out_ = [];
+      for (const it528 of iter(call(_POINT_XY, "findall", t)).slice()) {
+        [n, a, _sep, b] = iter(it528);
+        if ((iter(comp(out_, function (p, out) { out.push((!eq(n, at(p, 0)))); })).every(truthy) && !truthy(or(call(b, "endswith", "/0"), () => call(a, "endswith", "/0"))))) {
+          call(out_, "append", [n, _coord(a), _coord(b)]);
+        }
+      }
+      return out_;
+    }
+    function _moving(toks, name) {
+      let node, a, b, c;
+      if (((!eq(slice(toks, null, 2), [name, "="])) || (has(slice(toks, 2, null), "x")) || (has(slice(toks, 2, null), "y")) || (has(slice(toks, 2, null), "=")))) {
+        return null;
+      }
+      node = parse(comp(slice(toks, 2, null), function (t, out) { out.push(((t === "?") ? "x" : t)); }));
+      if ((node === null)) {
+        return null;
+      }
+      [a, b, c] = iter([value(node, 0.0), value(node, 1.0), value(node, 2.0)]);
+      if (((a === null) || (b === null) || (c === null) || (num(Math.abs(num(add(sub(c, mul(2, b)), a)))) > num(1e-09)))) {
+        return null;
+      }
+      return [a, sub(b, a)];
+    }
+    function _relations(text) {
+      let funcs, verts, others, skipped, last, toks, along, at_, k, i, start, stop, left, right, rel, b, a, cut, p;
+      [funcs, verts, others] = iter([[], [], []]);
+      [skipped, last] = iter([0, null]);
+      if (truthy(re.search("\\\\begin\\s*\\{(?:aligned|cases|array)\\}.*\\b(?:khi|n\\u1ebfu)\\b", call(str(or(text, () => "")), "replace", "\n", " ")))) {
+        return [funcs, verts, others, 1];
+      }
+      for (const it553 of iter(runs(text)).slice()) {
+        toks = it553;
+        if ((has(toks, "?"))) {
+          along = _moving(toks, "y");
+          if (truthy(and(last, () => along))) {
+            call(others, "append", ["=", ["-", ["*", ["n", at(last, 1)], ["-", ["y"], ["n", at(along, 0)]]], ["*", ["n", at(along, 1)], ["-", ["x"], ["n", at(last, 0)]]]]]);
+            last = null;
+            continue;
+          }
+          last = _moving(toks, "x");
+          if ((iter(comp(slice(toks, 1, null), function (t, out) { out.push((has(_RELS, t))); })).some(truthy) && ((has(toks, "y")) || ((last === null) && (has(toks, "x")))))) {
+            skipped = add(skipped, 1);
+          }
+          continue;
+        }
+        if (truthy(and(last, () => _moving(toks, "y")))) {
+          call(others, "append", ["=", ["-", ["y"], ["n", at(_moving(toks, "y"), 0)]]]);
+          last = null;
+          continue;
+        }
+        last = _moving(toks, "x");
+        if (truthy(last)) {
+        }
+        at_ = comp(iter(toks).map((v, i) => [i, v]), function ([i, t], out) { if (!(has(_RELS, t))) return; out.push(i); });
+        for (const it573 of iter(iter(at_).map((v, i) => [i, v])).slice()) {
+          [k, i] = iter(it573);
+          start = (truthy(k) ? add(at(at_, sub(k, 1)), 1) : 0);
+          stop = ((num(add(k, 1)) < num(iter(at_).length)) ? at(at_, add(k, 1)) : iter(toks).length);
+          [left, right, rel] = iter([slice(toks, start, i), slice(toks, add(i, 1), stop), at(toks, i)]);
+          if ((!truthy(left) || !truthy(right))) {
+            continue;
+          }
+          b = parse(right);
+          a = null;
+          for (const it581 of iter(range(iter(left).length)).slice()) {
+            cut = it581;
+            p = new _Parser(slice(left, cut, null));
+            try {
+              a = call(p, "expr");
+            } catch (err) {
+              if (!(err instanceof Error)) throw err;
+              a = null;
+            }
+            if (((a !== null) && (eq(p.i, sub(iter(left).length, cut))))) {
+              break;
+            }
+            a = null;
+          }
+          if (((a === null) || (b === null))) {
+            continue;
+          }
+          if (((rel === "=") && (eq(a, ["y"])) && !truthy(uses(b, ["y"])))) {
+            if (iter(comp(funcs, function (f, out) { out.push((!eq(b, f))); })).every(truthy)) {
+              call(funcs, "append", b);
+            }
+          } else {
+            if (((rel === "=") && (eq(a, ["x"])) && !truthy(uses(b, ["x", "y"])))) {
+              call(verts, "append", value(b, 0.0));
+            } else {
+              if (truthy(or(uses(a, ["x", "y"]), () => uses(b, ["x", "y"])))) {
+                call(others, "append", [rel, ["-", a, b]]);
+              }
+            }
+          }
+        }
+      }
+      return [funcs, verts, others, skipped];
+    }
+    function _conic(node) {
+      let vals, f0, a, d, c, e, x, y, v;
+      function g(x, y) {
+        return value(node, x, y);
+      }
+      vals = [g(0, 0), g(1, 0), g((-1), 0), g(0, 1), g(0, (-1))];
+      if (iter(comp(vals, function (v, out) { out.push((v === null)); })).some(truthy)) {
+        return null;
+      }
+      f0 = at(vals, 0);
+      [a, d] = iter([sub(div(add(at(vals, 1), at(vals, 2)), 2.0), f0), div(sub(at(vals, 1), at(vals, 2)), 2.0)]);
+      [c, e] = iter([sub(div(add(at(vals, 3), at(vals, 4)), 2.0), f0), div(sub(at(vals, 3), at(vals, 4)), 2.0)]);
+      for (const it612 of iter([[2.0, 3.0], [(-1.5), 2.5], [3.0, (-1.0)], [0.7, 0.3]]).slice()) {
+        [x, y] = iter(it612);
+        v = g(x, y);
+        if (((v === null) || (num(Math.abs(num(sub(v, add(add(add(add(mul(mul(a, x), x), mul(mul(c, y), y)), mul(d, x)), mul(e, y)), f0))))) > num(1e-06)))) {
+          return null;
+        }
+      }
+      return iter(comp([a, c, d, e, f0], function (v, out) { out.push(add(div(math.floor(add(mul(v, 1000000000.0), 0.5)), 1000000000.0), 0.0)); })).slice();
+    }
+    function _ring(cx, cy, rx_, ry, start = 0.0, sweep = 360.0, steps = 72) {
+      let out_, i, t;
+      out_ = [];
+      for (const it621 of iter(range(add(steps, 1))).slice()) {
+        i = it621;
+        t = math.radians(add(start, div(mul(sweep, i), steps)));
+        call(out_, "append", [add(cx, mul(rx_, math.cos(t))), add(cy, mul(ry, math.sin(t)))]);
+      }
+      return out_;
+    }
+    function _conic_curves(con, half) {
+      let a, c, d, e, f0, cx, cy, k, p, q, rx_, ry, r1, r2, out_, s, run, i, t, ch, sh, y;
+      [a, c, d, e, f0] = iter(con);
+      if (truthy(and(a, () => c))) {
+        [cx, cy] = iter([add(div((-num(d)), mul(2, a)), 0.0), add(div((-num(e)), mul(2, c)), 0.0)]);
+        k = sub(add(mul(mul(a, cx), cx), mul(mul(c, cy), cy)), f0);
+        if ((num(Math.abs(num(k))) < num(1e-12))) {
+          return null;
+        }
+        [p, q] = iter([div(k, a), div(k, c)]);
+        if (((num(p) > num(0)) && (num(q) > num(0)))) {
+          [rx_, ry] = iter([math.sqrt(p), math.sqrt(q)]);
+          return [[_ring(cx, cy, rx_, ry)], [cx, cy], pick([rx_, ry], null, 1, undefined)];
+        }
+        if ((num(mul(p, q)) < num(0))) {
+          [r1, r2] = iter([math.sqrt(Math.abs(num(p))), math.sqrt(Math.abs(num(q)))]);
+          out_ = [];
+          for (const it642 of iter([1, (-1)]).slice()) {
+            s = it642;
+            run = [];
+            for (const it644 of iter(range((-30), 31)).slice()) {
+              i = it644;
+              t = div(i, 15.0);
+              [ch, sh] = iter([div(add(math.exp(t), math.exp((-num(t)))), 2.0), div(sub(math.exp(t), math.exp((-num(t)))), 2.0)]);
+              call(run, "append", ((num(p) > num(0)) ? [add(cx, mul(mul(s, r1), ch)), add(cy, mul(r2, sh))] : [add(cx, mul(r1, sh)), add(cy, mul(mul(s, r2), ch))]));
+            }
+            call(out_, "append", run);
+          }
+          return [out_, [cx, cy], mul(3, pick([r1, r2], null, 1, undefined))];
+        }
+        return null;
+      }
+      if (truthy(and(c, () => and(d, () => !truthy(a))))) {
+        run = [];
+        for (const it653 of iter(range((-40), 41)).slice()) {
+          i = it653;
+          y = div(mul(half, i), 40.0);
+          call(run, "append", [div((-num(add(add(mul(mul(c, y), y), mul(e, y)), f0))), d), y]);
+        }
+        run = comp(run, function (p, out) { if (!(num(Math.abs(num(at(p, 0)))) <= num(mul(2, half)))) return; out.push(p); });
+        return ((num(iter(run).length) > num(2)) ? [[run], [0.0, 0.0], half] : null);
+      }
+      return null;
+    }
+    function _names_after(chunk) {
+      let m;
+      m = re.match("\\s*(?:diem\\s+)?([A-Z](?:\\s*(?:,|va|;)\\s*[A-Z])*)(?![A-Za-z(])", chunk);
+      return (truthy(m) ? re.findall("[A-Z]", re.sub("\\bva\\b", ",", call(m, "group", 1))) : []);
+    }
+    function _roles(text) {
+      let t, out_, m, names, roles, n, r;
+      t = plain(text);
+      out_ = new Map([["ox", []], ["oy", []], ["dinh", []], ["giao", []]]);
+      function put_(role, names) {
+        let n;
+        for (const it674 of iter(names).slice()) {
+          n = it674;
+          if (((!has(at(out_, role), n)) && (n !== "O"))) {
+            call(at(out_, role), "append", n);
+          }
+        }
+        return null;
+      }
+      function axis(chunk) {
+        let got;
+        got = comp(re.finditer("(?:truc\\s+)?(?:Ox|Oy|ox|oy|hoanh|tung)\\b(?!y)", chunk), function (m, out) { out.push([call(m, "start"), (truthy(re.match("(?:truc\\s+)?(?:Ox|ox|hoanh)", call(m, "group", 0))) ? "ox" : "oy")]); });
+        return comp(got, function ([_p, r], out) { out.push(r); });
+      }
+      for (const it682 of iter(re.finditer("([A-Z](?:\\s*(?:,|va)\\s*[A-Z])*)\\s+(?:lan luot\\s+)?la\\s+(?:cac\\s+|hai\\s+|toa do\\s+)*(giao\\s*diem|dinh|diem cuc|cuc tri)((?:(?!\\b[A-Z]\\s+la\\b)[^.;?]){0,90})", t)).slice()) {
+        m = it682;
+        names = re.findall("[A-Z]", re.sub("\\bva\\b", ",", call(m, "group", 1)));
+        if ((call(m, "group", 2) !== "giao diem")) {
+          put_("dinh", names);
+          continue;
+        }
+        roles = axis(call(m, "group", 3));
+        if (((num(iter(roles).length) >= num(2)) && (num(iter(names).length) >= num(2)))) {
+          for (const it690 of iter(zip(names, roles)).slice()) {
+            [n, r] = iter(it690);
+            put_(r, [n]);
+          }
+        } else {
+          if (truthy(roles)) {
+            put_(at(roles, 0), names);
+          } else {
+            put_("giao", names);
+          }
+        }
+      }
+      for (const it696 of iter(re.finditer("\\b(?:cat|giao)\\b([^.;?]{0,60}?)\\b(?:tai|o)\\b(?=([^.;?]{0,40}))", t)).slice()) {
+        m = it696;
+        [roles, names] = iter([axis(call(m, "group", 1)), _names_after(call(m, "group", 2))]);
+        if (truthy(names)) {
+          put_((truthy(roles) ? at(roles, 0) : "giao"), names);
+        }
+      }
+      for (const it700 of iter(re.finditer("\\b(?:dinh|cuc dai|cuc tieu)\\b\\s*(?:la\\s+)?", t)).slice()) {
+        m = it700;
+        put_("dinh", _names_after(slice(t, call(m, "end"), add(call(m, "end"), 24))));
+      }
+      return out_;
+    }
+    function _clip_runs(f, lo, hi, limit, poles, steps) {
+      let out_, cur, step_, px, py_, i, x, y, jump, p, yy, e, ye, k;
+      [out_, cur] = iter([[], []]);
+      function close() {
+        if ((num(iter(cur).length) >= num(2))) {
+          call(out_, "append", iter(cur).slice());
+        }
+        cur.length = 0;
+        return null;
+      }
+      function edge(x0, x1) {
+        let _, m;
+        for (const it716 of iter(range(40)).slice()) {
+          _ = it716;
+          m = div(add(x0, x1), 2.0);
+          if ((f(m) === null)) {
+            x1 = m;
+          } else {
+            x0 = m;
+          }
+        }
+        return x0;
+      }
+      step_ = div(sub(hi, lo), pyfloat(steps));
+      [px, py_] = iter([null, null]);
+      for (const it725 of iter(range(add(steps, 1))).slice()) {
+        i = it725;
+        x = ((eq(i, steps)) ? hi : div(math.floor(add(mul(add(lo, mul(step_, i)), 1000000.0), 0.5)), 1000000.0));
+        y = f(x);
+        jump = ((px !== null) && iter(comp(poles, function (p, out) { out.push((num(px) < num(p) && num(p) < num(x))); })).some(truthy));
+        if (truthy(or(jump, () => iter(comp(poles, function (p, out) { out.push((num(Math.abs(num(sub(p, x)))) < num(1e-09))); })).some(truthy)))) {
+          if (truthy(and(cur, () => and((num(Math.abs(num(at(at(cur, (-1)), 1)))) < num(limit)), () => (px !== null))))) {
+            p = pick(comp(poles, function (q, out) { if (!(num(q) >= num(px))) return; out.push(q); }), null, -1, x);
+            yy = f(sub(p, mul(1e-07, pick([1.0, Math.abs(num(p))], null, 1, undefined))));
+            if (((yy !== null) && (num(Math.abs(num(yy))) > num(limit)))) {
+              call(cur, "append", [sub(p, mul(sub(p, px), 0.02)), ((num(yy) > num(0)) ? limit : (-num(limit)))]);
+            }
+          }
+          close();
+          if (truthy(and((y !== null), () => and((num(Math.abs(num(y))) < num(limit)), () => jump)))) {
+            p = pick(comp(poles, function (q, out) { if (!(num(q) < num(x))) return; out.push(q); }), null, 1, undefined);
+            yy = f(add(p, mul(1e-07, pick([1.0, Math.abs(num(p))], null, 1, undefined))));
+            if (((yy !== null) && (num(Math.abs(num(yy))) > num(limit)))) {
+              call(cur, "append", [add(p, mul(sub(x, p), 0.02)), ((num(yy) > num(0)) ? limit : (-num(limit)))]);
+            }
+          }
+          if (iter(comp(poles, function (p, out) { out.push((num(Math.abs(num(sub(p, x)))) < num(1e-09))); })).some(truthy)) {
+            [px, py_] = iter([x, null]);
+            continue;
+          }
+        } else {
+          if (((px !== null) && (y === null) && (py_ !== null) && (num(Math.abs(num(py_))) <= num(limit)))) {
+            e = edge(px, x);
+            ye = f(e);
+            if (((num(sub(e, px)) > num(1e-09)) && (ye !== null))) {
+              call(cur, "append", [e, pick([(-num(limit)), pick([limit, ye], null, -1, undefined)], null, 1, undefined)]);
+            }
+          } else {
+            if (((px !== null) && (y !== null) && (py_ === null))) {
+              e = edge(x, px);
+              ye = f(e);
+              if (((num(sub(x, e)) > num(1e-09)) && (ye !== null) && (num(Math.abs(num(y))) <= num(limit)))) {
+                call(cur, "append", [e, pick([(-num(limit)), pick([limit, ye], null, -1, undefined)], null, 1, undefined)]);
+              }
+            }
+          }
+        }
+        if ((y === null)) {
+          close();
+        } else {
+          if ((num(Math.abs(num(y))) > num(limit))) {
+            if (truthy(and(cur, () => and((py_ !== null), () => and((num(Math.abs(num(py_))) <= num(limit)), () => !truthy(jump)))))) {
+              k = div(sub(((num(y) > num(0)) ? limit : (-num(limit))), py_), sub(y, py_));
+              call(cur, "append", [add(px, mul(sub(x, px), k)), ((num(y) > num(0)) ? limit : (-num(limit)))]);
+            }
+            close();
+          } else {
+            if ((!truthy(cur) && (px !== null) && (py_ !== null) && (num(Math.abs(num(py_))) > num(limit)) && !truthy(jump))) {
+              k = div(sub(((num(py_) > num(0)) ? limit : (-num(limit))), y), sub(py_, y));
+              call(cur, "append", [add(x, mul(sub(px, x), k)), ((num(py_) > num(0)) ? limit : (-num(limit)))]);
+            }
+            call(cur, "append", [x, y]);
+          }
+        }
+        [px, py_] = iter([x, y]);
+      }
+      close();
+      return out_;
+    }
+    function _half_plane(poly, con) {
+      let _a, _c, d, e, f0, out_, i, p, q, u, v, k;
+      [_a, _c, d, e, f0] = iter(con);
+      out_ = [];
+      for (const it775 of iter(range(iter(poly).length)).slice()) {
+        i = it775;
+        [p, q] = iter([at(poly, i), at(poly, mod(add(i, 1), iter(poly).length))]);
+        [u, v] = iter([add(add(mul(d, at(p, 0)), mul(e, at(p, 1))), f0), add(add(mul(d, at(q, 0)), mul(e, at(q, 1))), f0)]);
+        if ((num(u) <= num(0))) {
+          call(out_, "append", p);
+        }
+        if ((num(mul(u, v)) < num(0))) {
+          k = div(u, sub(u, v));
+          call(out_, "append", [add(at(p, 0), mul(k, sub(at(q, 0), at(p, 0)))), add(at(p, 1), mul(k, sub(at(q, 1), at(p, 1))))]);
+        }
+      }
+      return out_;
+    }
+    function _line_of(con) {
+      let _a, _c, d, e, f0;
+      [_a, _c, d, e, f0] = iter(con);
+      if ((num(Math.abs(num(e))) < num(1e-12))) {
+        return [null, add(div((-num(f0)), d), 0.0)];
+      }
+      return [["+", ["*", ["n", add(div((-num(d)), e), 0.0)], ["x"]], ["n", add(div((-num(f0)), e), 0.0)]], null];
+    }
+    function _read_graph(text) {
+      let low, funcs, verts, others, skipped, plot, points, conics, region, want_region, rel, node, con, f, v;
+      low = call(plain(text), "lower");
+      if (truthy(re.search("o\\s*x\\s*y\\s*z", low))) {
+        return [[], [], [], [], [], low, 0];
+      }
+      [funcs, verts, others, skipped] = iter(_relations(text));
+      plot = (truthy(call(_PLOT, "search", low)) || (num(iter(low).length) <= num(40)));
+      points = _points_xy(text);
+      if (!truthy(plot)) {
+        [funcs, others, verts] = iter([comp(funcs, function (f, out) { if (!truthy(uses(f, ["x"]))) return; out.push(f); }), [], []]);
+      }
+      if ((!truthy(plot) && !truthy(funcs))) {
+        [points, others, verts] = iter([[], [], []]);
+      }
+      if (truthy(and(verts, () => !truthy(or(funcs, () => or(others, () => or(points, () => re.search("duong thang\\s*(?:\\(?d\\)?\\s*:?\\s*)?x\\s*=", low)))))))) {
+        verts = [];
+      }
+      [conics, region] = iter([[], []]);
+      want_region = truthy(re.search("\\bmien\\b|bat phuong trinh|\\bnghiem\\b", low));
+      for (const it809 of iter(others).slice()) {
+        [rel, node] = iter(it809);
+        con = _conic(node);
+        if (((con === null) || !truthy(or(at(con, 0), () => or(at(con, 1), () => or(at(con, 2), () => at(con, 3))))))) {
+          continue;
+        }
+        if ((rel === "=")) {
+          if (truthy(or(at(con, 0), () => at(con, 1)))) {
+            if (truthy(and(at(con, 0), () => and(!truthy(at(con, 1)), () => at(con, 3))))) {
+              call(funcs, "append", ["/", ["neg", ["+", ["*", ["n", at(con, 0)], ["^", ["x"], ["n", 2.0]]], ["+", ["*", ["n", at(con, 2)], ["x"]], ["n", at(con, 4)]]]], ["n", at(con, 3)]]);
+            } else {
+              call(conics, "append", con);
+            }
+          } else {
+            [f, v] = iter(_line_of(con));
+            if ((f !== null)) {
+              call(funcs, "append", f);
+            } else {
+              call(verts, "append", v);
+            }
+          }
+        } else {
+          if (truthy(and(want_region, () => !truthy(or(at(con, 0), () => at(con, 1)))))) {
+            call(region, "append", [((at(rel, 0) === "<") ? con : iter(comp(con, function (v, out) { out.push(add((-num(v)), 0.0)); })).slice()), (iter(rel).length === 1)]);
+          }
+        }
+      }
+      return [funcs, verts, conics, region, points, low, skipped];
+    }
+    function _half(funcs, verts, conics, points, region) {
+      let need, i, f, h, con, got, _strict, k;
+      if (iter(comp(funcs, function (f, out) { out.push(uses(f, ["sin", "cos", "tan", "cot"])); })).some(truthy)) {
+        return [mul(2, math.pi), true];
+      }
+      need = [2.4];
+      for (const it836 of iter(iter(funcs).map((v, i) => [i, v])).slice()) {
+        [i, f] = iter(it836);
+        const g = ((f) => function (x) {
+          return value(f, x);
+        })(f);
+        if (Array.isArray(need)) need.push(...iter(comp(slice(_roots(g, (-10.0), 10.0), null, 6), function (r, out) { out.push(add(Math.abs(num(r)), 1)); })));
+        else need = add(need, comp(slice(_roots(g, (-10.0), 10.0), null, 6), function (r, out) { out.push(add(Math.abs(num(r)), 1)); }));
+        if (Array.isArray(need)) need.push(...iter(comp(slice(_extrema(g, (-10.0), 10.0), null, 6), function (p, out) { out.push(add(Math.abs(num(at(p, 0))), 1)); })));
+        else need = add(need, comp(slice(_extrema(g, (-10.0), 10.0), null, 6), function (p, out) { out.push(add(Math.abs(num(at(p, 0))), 1)); }));
+        if (Array.isArray(need)) need.push(...iter(comp(_poles(f, (-10.0), 10.0), function (p, out) { out.push(add(Math.abs(num(p)), 2)); })));
+        else need = add(need, comp(_poles(f, (-10.0), 10.0), function (p, out) { out.push(add(Math.abs(num(p)), 2)); }));
+        for (const it842 of iter(slice(funcs, add(i, 1), null)).slice()) {
+          h = it842;
+          if (Array.isArray(need)) need.push(...iter(comp(_roots(_minus(f, h), (-10.0), 10.0), function (r, out) { out.push(add(Math.abs(num(r)), 0.8)); })));
+          else need = add(need, comp(_roots(_minus(f, h), (-10.0), 10.0), function (r, out) { out.push(add(Math.abs(num(r)), 0.8)); }));
+        }
+        if (truthy(uses(f, ["ln", "log", "sqrt"]))) {
+          call(need, "append", 5.0);
+        }
+      }
+      for (const it846 of iter(conics).slice()) {
+        con = it846;
+        got = _conic_curves(con, 4.0);
+        if (truthy(got)) {
+          call(need, "append", add(add(pick([Math.abs(num(at(at(got, 1), 0))), Math.abs(num(at(at(got, 1), 1)))], null, 1, undefined), at(got, 2)), 0.8));
+        }
+      }
+      for (const it850 of iter(region).slice()) {
+        [con, _strict] = iter(it850);
+        for (const it851 of iter([at(con, 2), at(con, 3)]).slice()) {
+          k = it851;
+          if ((num(Math.abs(num(k))) > num(1e-12))) {
+            call(need, "append", pick([10.0, add(Math.abs(num(div(at(con, 4), k))), 1.5)], null, -1, undefined));
+          }
+        }
+      }
+      if (Array.isArray(need)) need.push(...iter(add(comp(verts, function (v, out) { out.push(add(Math.abs(num(v)), 1)); }), comp(points, function (p, out) { out.push(add(Math.abs(num(at(p, 1))), 0.8)); }))));
+      else need = add(need, add(comp(verts, function (v, out) { out.push(add(Math.abs(num(v)), 1)); }), comp(points, function (p, out) { out.push(add(Math.abs(num(at(p, 1))), 0.8)); })));
+      return [pick([3.0, pick([12.0, mul(pick(need, null, 1, undefined), 1.15)], null, -1, undefined)], null, 1, undefined), false];
+    }
+    function _minus(f, h) {
+      function g(x) {
+        let a, b;
+        [a, b] = iter([value(f, x), value(h, x)]);
+        return (((a === null) || (b === null)) ? null : sub(a, b));
+      }
+      return g;
+    }
+    function _guide(scene, x, y) {
+      if (((num(Math.abs(num(x))) > num(1e-09)) && (num(Math.abs(num(y))) > num(1e-09)))) {
+        call(at(scene, "dashes"), "append", [[x, y], [x, 0.0]]);
+        call(at(scene, "dashes"), "append", [[x, y], [0.0, y]]);
+      }
+      return null;
+    }
+    function graph(text) {
+      let funcs, verts, conics, region, points, low, skipped, half, trig, scene, slants, poles, tops, marks, peak, crossings, i, k, r, y, v, f, y0, hot, p, limit, con, got, run, steps, wide, names, top, low_y, pad, xs, left, right, extra;
+      [funcs, verts, conics, region, points, low, skipped] = iter(_read_graph(text));
+      if (!truthy(or(funcs, () => or(conics, () => or(region, () => or((num(iter(points).length) > num(1)), () => and(or(verts, () => points), () => !truthy(skipped)))))))) {
+        return null;
+      }
+      if (truthy(and(points, () => re.search("[A-Z]\\s*\\([^()]*[;,][^()]*[;,][^()]*\\)", str(or(text, () => "")))))) {
+        return null;
+      }
+      [funcs, conics] = iter([slice(funcs, null, 5), slice(conics, null, 3)]);
+      [half, trig] = iter(_half(funcs, verts, conics, points, region));
+      scene = new Map([["points", new Map([])], ["segments", []], ["polygons", []], ["circles", []], ["right_angles", []], ["labels", []], ["arcs", []], ["curves", []], ["axes", null], ["parallel", []], ["equal", []], ["exact", true], ["dashes", []], ["dots", []], ["fills", []], ["texts", []], ["arrows", []], ["dcurves", []]]);
+      slants = comp(funcs, function (f, out) { out.push(_slants(f)); });
+      poles = comp(funcs, function (f, out) { out.push(_poles(f, (-num(half)), half)); });
+      tops = comp(funcs, function (f, out) { out.push(_extrema(((f) => function (x) { return value(f, x); })(f), (-num(half)), half)); });
+      [marks, peak] = iter([[], 0.0]);
+      crossings = [];
+      for (const it889 of iter(range(iter(funcs).length)).slice()) {
+        i = it889;
+        for (const it890 of iter(range(add(i, 1), iter(funcs).length)).slice()) {
+          k = it890;
+          for (const it891 of iter(slice(_roots(_minus(at(funcs, i), at(funcs, k)), (-num(half)), half), null, 6)).slice()) {
+            r = it891;
+            y = value(at(funcs, i), r);
+            if ((y !== null)) {
+              call(crossings, "append", [r, _snap(y)]);
+            }
+          }
+        }
+        for (const it895 of iter(verts).slice()) {
+          v = it895;
+          y = value(at(funcs, i), v);
+          if (((y !== null) && (num(Math.abs(num(v))) <= num(half)))) {
+            call(crossings, "append", [v, _snap(y)]);
+          }
+        }
+      }
+      for (const it899 of iter(iter(funcs).map((v, i) => [i, v])).slice()) {
+        [i, f] = iter(it899);
+        y0 = value(f, 0.0);
+        hot = add(comp(at(tops, i), function (p, out) { out.push(at(p, 1)); }), ((y0 !== null) ? [y0] : []));
+        if (Array.isArray(hot)) hot.push(...iter(comp(at(slants, i), function ([m, b], out) { out.push(add(mul(mul(m, half), 0.6), b)); })));
+        else hot = add(hot, comp(at(slants, i), function ([m, b], out) { out.push(add(mul(mul(m, half), 0.6), b)); }));
+        for (const it903 of iter(at(poles, i)).slice()) {
+          p = it903;
+          if (Array.isArray(hot)) hot.push(...iter(comp([value(f, sub(p, 1.0)), value(f, add(p, 1.0))], function (v, out) { if (!((v !== null) && !truthy(trig))) return; out.push(v); })));
+          else hot = add(hot, comp([value(f, sub(p, 1.0)), value(f, add(p, 1.0))], function (v, out) { if (!((v !== null) && !truthy(trig))) return; out.push(v); }));
+        }
+        peak = pick(add([peak], comp(hot, function (v, out) { if (!(num(Math.abs(num(v))) < num(40))) return; out.push(Math.abs(num(v))); })), null, 1, undefined);
+      }
+      peak = pick(add(add([peak], comp(crossings, function (p, out) { if (!(num(Math.abs(num(at(p, 1)))) < num(40))) return; out.push(Math.abs(num(at(p, 1)))); })), comp(points, function (p, out) { out.push(Math.abs(num(at(p, 2)))); })), null, 1, undefined);
+      limit = (truthy(trig) ? pick([3.0, mul(1.35, peak)], null, 1, undefined) : pick([half, mul(1.35, peak)], null, 1, undefined));
+      for (const it908 of iter(conics).slice()) {
+        con = it908;
+        got = _conic_curves(con, half);
+        if (!truthy(got)) {
+          continue;
+        }
+        for (const it912 of iter(at(got, 0)).slice()) {
+          run = it912;
+          run = comp(run, function (p, out) { if (!((num(Math.abs(num(at(p, 0)))) <= num(mul(half, 1.6))) && (num(Math.abs(num(at(p, 1)))) <= num(mul(half, 1.6))))) return; out.push(p); });
+          if ((num(iter(run).length) > num(2))) {
+            call(at(scene, "curves"), "append", run);
+          }
+        }
+        if (truthy(and(at(con, 0), () => at(con, 1)))) {
+          call(marks, "append", at(got, 1));
+        }
+      }
+      steps = (truthy(trig) ? 480 : 240);
+      for (const it919 of iter(iter(funcs).map((v, i) => [i, v])).slice()) {
+        [i, f] = iter(it919);
+        for (const it920 of iter(_clip_runs(((f) => function (x) { return value(f, x); })(f), (-num(half)), half, limit, at(poles, i), steps)).slice()) {
+          run = it920;
+          call(at(scene, "curves"), "append", run);
+        }
+      }
+      for (const it922 of iter(verts).slice()) {
+        v = it922;
+        call(at(scene, "curves"), "append", [[v, (-num(limit))], [v, limit]]);
+      }
+      _asymptotes(scene, poles, slants, half, limit);
+      _region(scene, funcs, verts, region, half, limit, low);
+      wide = comp(funcs, function (f, out) { out.push(iter(comp(_clip_runs(((f) => function (x) { return value(f, x); })(f), (-num(half)), half, limit, [], 240), function (run, out) { out.push(sub(at(at(run, (-1)), 0), at(at(run, 0), 0))); })).reduce((s, v) => s + num(v), 0)); });
+      if (truthy(and(funcs, () => and(!truthy(or(verts, () => or(conics, () => or(region, () => points)))), () => (num(pick(wide, null, 1, undefined)) < num(mul(0.16, half))))))) {
+        return null;
+      }
+      names = _roles(text);
+      _mark_points(scene, funcs, half, limit, trig, tops, crossings, names, marks);
+      _plot_named(scene, points, text);
+      if (!truthy(or(at(scene, "curves"), () => or(at(scene, "points"), () => at(scene, "fills"))))) {
+        return null;
+      }
+      top = pick(add(add([1.0], comp(at(scene, "curves"), function (c, out) { iter(c).forEach(function (p) { out.push(at(p, 1)); }); })), comp(call(at(scene, "points"), "values"), function (p, out) { out.push(at(p, 1)); })), null, 1, undefined);
+      low_y = pick(add(add([(-1.0)], comp(at(scene, "curves"), function (c, out) { iter(c).forEach(function (p) { out.push(at(p, 1)); }); })), comp(call(at(scene, "points"), "values"), function (p, out) { out.push(at(p, 1)); })), null, -1, undefined);
+      if (truthy(region)) {
+        [top, low_y] = iter([half, (-num(half))]);
+      }
+      pad = mul(0.08, sub(top, low_y));
+      xs = add(comp(at(scene, "curves"), function (c, out) { iter(c).forEach(function (p) { out.push(at(p, 0)); }); }), comp(call(at(scene, "points"), "values"), function (p, out) { out.push(at(p, 0)); }));
+      if (Array.isArray(xs)) xs.push(...iter(add(comp(verts, function (v, out) { out.push(add(v, 0.9)); }), comp(verts, function (v, out) { out.push(sub(v, 0.9)); }))));
+      else xs = add(xs, add(comp(verts, function (v, out) { out.push(add(v, 0.9)); }), comp(verts, function (v, out) { out.push(sub(v, 0.9)); })));
+      [left, right] = iter((truthy(or(region, () => !truthy(xs))) ? [(-num(half)), half] : [pick(add([(-1.0)], xs), null, -1, undefined), pick(add([1.0], xs), null, 1, undefined)]));
+      extra = mul(0.06, sub(right, left));
+      if ((num(left) > num(add((-num(half)), 1e-06)))) {
+        left = sub(left, extra);
+      }
+      if ((num(right) < num(sub(half, 1e-06)))) {
+        if (Array.isArray(right)) right.push(...iter(mul(1.6, extra)));
+        else right = add(right, mul(1.6, extra));
+      }
+      put(scene, "axes", new Map([["xmin", left], ["xmax", right], ["ymin", sub(low_y, pad)], ["ymax", add(top, pad)]]));
+      put(scene, "dashes", comp(at(scene, "dashes"), function (d, out) { if (!(((num(pick([at(at(d, 0), 0), at(at(d, 1), 0)], null, -1, undefined)) >= num(sub(left, 1e-06))) && (num(pick([at(at(d, 0), 0), at(at(d, 1), 0)], null, 1, undefined)) <= num(add(right, 1e-06)))) || (num(Math.abs(num(sub(at(at(d, 0), 0), at(at(d, 1), 0))))) > num(mul(1.5, half))))) return; out.push(d); }));
+      if (truthy(trig)) {
+        put(at(scene, "axes"), "pi", 1);
+      }
+      if (truthy(and(funcs, () => !truthy(or(conics, () => or(points, () => region)))))) {
+        put(at(scene, "axes"), "free", 1);
+      }
+      if (truthy(skipped)) {
+        put(scene, "note", NOTE_PARAM);
+      }
+      put(scene, "labels", comp(at(scene, "points"), function (n, out) { out.push(new Map([["at", n], ["text", n]])); }));
+      return scene;
+    }
+    function unreadable(text) {
+      let funcs, _v, conics, region, points, _low, skipped;
+      [funcs, _v, conics, region, points, _low, skipped] = iter(_read_graph(text));
+      return truthy(and(skipped, () => !truthy(or(funcs, () => or(conics, () => or(region, () => (num(iter(points).length) > num(1))))))));
+    }
+    function wants(text) {
+      let low, funcs, verts, conics, region, points, _low, _skipped;
+      low = call(plain(text), "lower");
+      if (truthy(re.search("luong\\s*giac|truc\\s*so", low))) {
+        return false;
+      }
+      [funcs, verts, conics, region, points, _low, _skipped] = iter(_read_graph(text));
+      return truthy(or(funcs, () => or(verts, () => or(conics, () => or(region, () => or((num(iter(points).length) > num(1)), () => and(points, () => re.search("oxy|toa do|vec\\s*to|mat phang", low))))))));
+    }
+    function _asymptotes(scene, poles, slants, half, limit) {
+      let seen, group, p, m, b, a, c, xs, lo, hi;
+      seen = [];
+      for (const it979 of iter(poles).slice()) {
+        group = it979;
+        for (const it980 of iter(group).slice()) {
+          p = it980;
+          if (((num(Math.abs(num(p))) > num(1e-09)) && iter(comp(seen, function (q, out) { out.push((num(Math.abs(num(sub(p, q)))) > num(1e-06))); })).every(truthy))) {
+            call(seen, "append", p);
+            call(at(scene, "dashes"), "append", [[p, (-num(limit))], [p, limit]]);
+          }
+        }
+      }
+      for (const it984 of iter(slants).slice()) {
+        group = it984;
+        for (const it985 of iter(group).slice()) {
+          [m, b] = iter(it985);
+          if (((num(Math.abs(num(m))) < num(1e-09)) && (num(Math.abs(num(b))) < num(1e-09)))) {
+            continue;
+          }
+          [a, c] = iter([[(-num(half)), add(mul(m, (-num(half))), b)], [half, add(mul(m, half), b)]]);
+          if ((num(Math.abs(num(m))) > num(1e-09))) {
+            xs = sorted([div(sub((-num(limit)), b), m), div(sub(limit, b), m)], null);
+            [lo, hi] = iter([pick([(-num(half)), at(xs, 0)], null, 1, undefined), pick([half, at(xs, 1)], null, -1, undefined)]);
+            if ((num(hi) <= num(lo))) {
+              continue;
+            }
+            [a, c] = iter([[lo, add(mul(m, lo), b)], [hi, add(mul(m, hi), b)]]);
+          }
+          call(at(scene, "dashes"), "append", [a, c]);
+        }
+      }
+      return null;
+    }
+    function _region(scene, funcs, verts, region, half, limit, low) {
+      let poly, con, strict, line, rim, both, f, h, cuts, ends, near, lo, hi, up, down, i, x, a, b;
+      if (truthy(region)) {
+        poly = [[(-num(half)), (-num(half))], [half, (-num(half))], [half, half], [(-num(half)), half]];
+        for (const it1001 of iter(region).slice()) {
+          [con, strict] = iter(it1001);
+          poly = _half_plane(poly, con);
+          line = _half_plane([[(-num(half)), (-num(half))], [half, (-num(half))], [half, half], [(-num(half)), half]], con);
+          rim = comp(line, function (p, out) { if (!(num(Math.abs(num(add(add(mul(at(con, 2), at(p, 0)), mul(at(con, 3), at(p, 1))), at(con, 4))))) < num(1e-09))) return; out.push(p); });
+          if ((num(iter(rim).length) >= num(2))) {
+            call((truthy(strict) ? at(scene, "dashes") : at(scene, "curves")), "append", [at(rim, 0), at(rim, 1)]);
+          }
+        }
+        if ((num(iter(poly).length) >= num(3))) {
+          call(at(scene, "fills"), "append", poly);
+        }
+        return null;
+      }
+      if (!truthy(re.search("gioi han|dien tich hinh phang|hinh phang|to mau", low))) {
+        return null;
+      }
+      both = iter(funcs).slice();
+      if (truthy(and(re.search("truc hoanh|truc ox|\\box\\b|y\\s*=\\s*0", low), () => iter(comp(both, function (f, out) { out.push((!eq(f, ["n", 0.0]))); })).every(truthy)))) {
+        call(both, "append", ["n", 0.0]);
+      }
+      if ((num(iter(both).length) < num(2))) {
+        return null;
+      }
+      [f, h] = iter([at(both, 0), at(both, 1)]);
+      cuts = _roots(_minus(f, h), (-num(half)), half);
+      ends = sorted(verts, null);
+      if (truthy(re.search("truc tung|truc oy", low))) {
+        ends = sorted(add(ends, [0.0]), null);
+      }
+      if ((iter(ends).length === 1)) {
+        near = comp(cuts, function (c, out) { if (!(num(Math.abs(num(sub(c, at(ends, 0))))) > num(1e-06))) return; out.push(c); });
+        if (truthy(near)) {
+          ends = sorted([at(ends, 0), pick(near, function (c) { return Math.abs(num(sub(c, at(ends, 0)))); }, -1, undefined)], null);
+        }
+      }
+      if ((num(iter(ends).length) < num(2))) {
+        ends = ((num(iter(cuts).length) >= num(2)) ? [at(cuts, 0), at(cuts, (-1))] : []);
+      }
+      if ((num(iter(ends).length) < num(2))) {
+        return null;
+      }
+      [lo, hi] = iter([at(ends, 0), at(ends, (-1))]);
+      [up, down] = iter([[], []]);
+      for (const it1032 of iter(range(81)).slice()) {
+        i = it1032;
+        x = add(lo, div(mul(sub(hi, lo), i), 80.0));
+        [a, b] = iter([value(f, x), value(h, x)]);
+        if (((a === null) || (b === null))) {
+          return null;
+        }
+        call(up, "append", [x, pick([(-num(limit)), pick([limit, a], null, -1, undefined)], null, 1, undefined)]);
+        call(down, "append", [x, pick([(-num(limit)), pick([limit, b], null, -1, undefined)], null, 1, undefined)]);
+      }
+      call(down, "reverse");
+      call(at(scene, "fills"), "append", add(up, down));
+      return null;
+    }
+    function _mark_points(scene, funcs, half, limit, trig, tops, crossings, names, marks) {
+      let spots, i, f, y0, used, role, free, n, p;
+      spots = new Map([["ox", []], ["oy", []], ["dinh", []], ["giao", []]]);
+      for (const it1045 of iter(iter(funcs).map((v, i) => [i, v])).slice()) {
+        [i, f] = iter(it1045);
+        if (Array.isArray(at(spots, "ox"))) at(spots, "ox").push(...iter(comp(_roots(((f) => function (x) { return value(f, x); })(f), (-num(half)), half), function (r, out) { out.push([r, 0.0]); })));
+        else put(spots, "ox", add(at(spots, "ox"), comp(_roots(((f) => function (x) { return value(f, x); })(f), (-num(half)), half), function (r, out) { out.push([r, 0.0]); })));
+        y0 = value(f, 0.0);
+        if ((y0 !== null)) {
+          call(at(spots, "oy"), "append", [0.0, _snap(y0)]);
+        }
+        if (Array.isArray(at(spots, "dinh"))) at(spots, "dinh").push(...iter(at(tops, i)));
+        else put(spots, "dinh", add(at(spots, "dinh"), at(tops, i)));
+      }
+      put(spots, "giao", crossings);
+      used = [];
+      for (const it1053 of iter(["dinh", "giao", "ox", "oy"]).slice()) {
+        role = it1053;
+        free = comp(at(spots, role), function (p, out) { if (!(!has(used, p))) return; out.push(p); });
+        for (const it1055 of iter(zip(at(names, role), free)).slice()) {
+          [n, p] = iter(it1055);
+          if ((!has(at(scene, "points"), n))) {
+            put(at(scene, "points"), n, p);
+            call(used, "append", p);
+            _guide(scene, at(p, 0), at(p, 1));
+          }
+        }
+      }
+      if (!truthy(trig)) {
+        for (const it1061 of iter(slice(add(at(spots, "dinh"), at(spots, "giao")), null, 6)).slice()) {
+          p = it1061;
+          if (((!has(used, p)) && (num(Math.abs(num(at(p, 1)))) <= num(limit)))) {
+            call(used, "append", p);
+            call(at(scene, "dots"), "append", p);
+            _guide(scene, at(p, 0), at(p, 1));
+          }
+        }
+      }
+      for (const it1066 of iter(marks).slice()) {
+        p = it1066;
+        call(at(scene, "dots"), "append", p);
+      }
+      return null;
+    }
+    function _plot_named(scene, points, text) {
+      let n, x, y, P, t, drawn, vec, a, b, word, i;
+      for (const it1071 of iter(points).slice()) {
+        [n, x, y] = iter(it1071);
+        put(at(scene, "points"), n, [x, y]);
+      }
+      if (!truthy(points)) {
+        return null;
+      }
+      [P, t] = iter([at(scene, "points"), plain(text)]);
+      drawn = [];
+      function seg(a, b) {
+        if (((has(P, a)) && (has(P, b)) && (!eq(a, b)) && (!has(drawn, new PySet([a, b]))))) {
+          call(drawn, "append", new PySet([a, b]));
+          call(at(scene, "segments"), "append", [a, b]);
+        }
+        return null;
+      }
+      vec = re.findall("vec\\s*to\\s+([A-Z])([A-Z])\\b", t);
+      if (truthy(or(vec, () => re.search("vec\\s*to", t)))) {
+        for (const it1084 of iter(add(vec, re.findall("\\b([A-Z])([A-Z])\\b", t))).slice()) {
+          [a, b] = iter(it1084);
+          if (((has(P, a)) && (has(P, b)) && (!eq(a, b)) && (!has(at(scene, "arrows"), [a, b])))) {
+            call(at(scene, "arrows"), "append", [a, b]);
+            call(drawn, "append", new PySet([a, b]));
+          }
+        }
+      }
+      for (const it1088 of iter(re.findall("(?:tam giac|tu giac|hinh [a-z ]{3,12}?)\\s+([A-Z]{3,4})\\b", t)).slice()) {
+        word = it1088;
+        if ((iter(comp(word, function (c, out) { out.push((has(P, c))); })).every(truthy) && (eq(iter(new PySet(word)).length, iter(word).length)))) {
+          call(at(scene, "polygons"), "append", iter(word).slice());
+          for (const it1091 of iter(range(iter(word).length)).slice()) {
+            i = it1091;
+            call(drawn, "append", new PySet([at(word, i), at(word, mod(add(i, 1), iter(word).length))]));
+          }
+        }
+      }
+      for (const it1093 of iter(re.findall("\\b([A-Z])([A-Z])\\b", t)).slice()) {
+        [a, b] = iter(it1093);
+        seg(a, b);
+      }
+      if (!truthy(drawn)) {
+        for (const it1096 of iter(points).slice()) {
+          [n, x, y] = iter(it1096);
+          _guide(scene, x, y);
+        }
+      }
+      return null;
+    }
+    function _rules() {
+      let figure_rules;
+      figure_rules = R;
+      return figure_rules;
+    }
+    function _is_free(s, n) {
+      return !truthy(call(s, "has", n));
+    }
+    function _far(s, name, x, y, text, dx = 0.0, dy = 0.0) {
+      put(s.points, name, [x, y]);
+      call(s.hidden, "append", name);
+      if (truthy(text)) {
+        call(s.texts, "append", new Map([["x", x], ["y", y], ["t", text], ["dx", dx], ["dy", dy]]));
+      }
+      return null;
+    }
+    function _ray(s, o, name, deg, length, text) {
+      let t, p, c, d;
+      t = math.radians(deg);
+      p = at(s.points, o);
+      [c, d] = iter([math.cos(t), math.sin(t)]);
+      _far(s, name, add(at(p, 0), mul(length, c)), add(at(p, 1), mul(length, d)), text, mul(12.0, c), sub(5.0, mul(12.0, d)));
+      call(s, "seg", o, name);
+      return null;
+    }
+    function _done(s, text, tri = null) {
+      let R_;
+      R_ = _rules();
+      call(R_, "_constructions", text, s, tri);
+      call(R_, "_measures", text, s);
+      return (truthy(call(R_, "_agrees", text, s)) ? call(s, "out") : null);
+    }
+    function _ray_points(s, raw, o, rays) {
+      let m, key_, k, n, hit, p, q, size, d, g, far, t;
+      for (const it1136 of iter(re.finditer(add(add("tia\\s+", o), "([a-z]'?)\\s*,?\\s*(?:lay|co|ve|chon)\\s+(?:cac\\s+|hai\\s+|mot\\s+)*(?:diem\\s+)?([A-Z](?:\\s*(?:,|va)\\s*[A-Z])*)(?![A-Za-z])"), raw)).slice()) {
+        m = it1136;
+        if ((!has(rays, call(m, "group", 1)))) {
+          continue;
+        }
+        key_ = at(rays, call(m, "group", 1));
+        for (const it1141 of iter(iter(re.findall("[A-Z]", re.sub("\\bva\\b", ",", call(m, "group", 2)))).map((v, i) => [i, v])).slice()) {
+          [k, n] = iter(it1141);
+          if (truthy(call(s, "has", n))) {
+            continue;
+          }
+          hit = re.search(add(add(add(add(add(add(add(add("\\b(?:", o), n), "|"), n), o), ")\\s*=\\s*("), _NUM), ")"), raw);
+          [p, q] = iter([at(s.points, o), at(s.points, key_)]);
+          size = math.sqrt(add(Math.pow(num(sub(at(q, 0), at(p, 0))), num(2)), Math.pow(num(sub(at(q, 1), at(p, 1))), num(2))));
+          d = (truthy(hit) ? _f(call(hit, "group", 1)) : mul(size, add(0.45, mul(0.25, k))));
+          if ((num(d) > num(mul(size, 0.92)))) {
+            g = div(mul(d, 1.25), size);
+            far = [add(at(p, 0), mul(sub(at(q, 0), at(p, 0)), g)), add(at(p, 1), mul(sub(at(q, 1), at(p, 1)), g))];
+            for (const it1151 of iter(s.texts).slice()) {
+              t = it1151;
+              if ((eq([at(t, "x"), at(t, "y")], q))) {
+                { const tmp1153 = iter(far);
+                  put(t, "x", tmp1153[0]);
+                  put(t, "y", tmp1153[1]);
+                }
+              }
+            }
+            const same1154 = far;
+            put(s.points, key_, same1154);
+            q = same1154;
+            size = mul(size, g);
+          }
+          call(s, "add", n, [add(at(p, 0), div(mul(sub(at(q, 0), at(p, 0)), d), size)), add(at(p, 1), div(mul(sub(at(q, 1), at(p, 1)), d), size))]);
+        }
+      }
+      return null;
+    }
+    function _angle_basic(raw, text) {
+      let m, s, kind, u, o, v, hit, size, rays, pg;
+      m = re.search("goc\\s+(nhon\\s+|tu\\s+|vuong\\s+|bet\\s+)?([a-z]'?)([A-Z])([a-z]'?)(?![a-z])", raw);
+      if (!truthy(m)) {
+        return null;
+      }
+      s = new (_rules()._Scene)();
+      [kind, u, o, v] = iter([call(or(call(m, "group", 1), () => ""), "strip"), call(m, "group", 2), call(m, "group", 3), call(m, "group", 4)]);
+      if ((eq(u, v))) {
+        return null;
+      }
+      hit = re.search(add(add(add(add(add(u, o), v), "\\s*(?:=|bang|co so do(?: la| bang)?)\\s*("), _NUM), ")"), raw);
+      size = (truthy(hit) ? _f(call(hit, "group", 1)) : call(new Map([["tu", 125.0], ["vuong", 90.0], ["bet", 180.0]]), "get", kind, 55.0));
+      if (((num(size) <= num(0)) || (num(size) > num(180)))) {
+        return null;
+      }
+      put(s.points, o, [0.0, 0.0]);
+      _ray(s, o, "r1", 0.0, 5.0, u);
+      _ray(s, o, "r2", size, 5.0, v);
+      rays = new Map([[u, "r1"], [v, "r2"]]);
+      pg = or(re.search(add(add(add(add(add(add("phan\\s*giac\\s+(?:cua\\s+(?:goc\\s+)?(?:", u), o), v), "\\s+)?(?:la\\s+)?)?(?:la\\s+)?(?:tia\\s+)?"), o), "([a-z]'?)(?![a-z])"), raw), () => re.search(add(o, "([a-z]'?)\\s+la\\s+(?:tia\\s+)?phan\\s*giac"), raw));
+      if (truthy(and(pg, () => (!has(rays, call(pg, "group", 1)))))) {
+        _ray(s, o, "r3", div(size, 2.0), 5.0, call(pg, "group", 1));
+        put(rays, call(pg, "group", 1), "r3");
+        if (Array.isArray(s.angles)) s.angles.push(...iter([new Map([["at", o], ["from", "r1"], ["to", "r3"], ["n", 1], ["text", ""]]), new Map([["at", o], ["from", "r3"], ["to", "r2"], ["n", 1], ["text", ""]])]));
+        else s.angles = add(s.angles, [new Map([["at", o], ["from", "r1"], ["to", "r3"], ["n", 1], ["text", ""]]), new Map([["at", o], ["from", "r3"], ["to", "r2"], ["n", 1], ["text", ""]])]);
+        if (truthy(hit)) {
+          const same1184 = add(fmt(div(size, 2.0)), "\u00b0");
+          put(at(s.angles, 0), "text", same1184);
+          put(at(s.angles, 1), "text", same1184);
+        }
+      } else {
+        if ((size === 90)) {
+          call(s.right_angles, "append", ["r1", o, "r2"]);
+        } else {
+          call(s.angles, "append", new Map([["at", o], ["from", "r1"], ["to", "r2"], ["n", 1], ["text", (truthy(hit) ? add(fmt(size), "\u00b0") : "")]]));
+        }
+      }
+      if (!truthy(_extra_rays(s, raw, o, u, v, size, rays))) {
+        return null;
+      }
+      _ray_points(s, raw, o, rays);
+      return _done(s, text);
+    }
+    function _extra_rays(s, raw, o, u, v, size, rays) {
+      let known, waiting, w, _, deg, by, body, k, hit, turn, inner, key_;
+      known = new Map([[u, 0.0], [v, size]]);
+      waiting = [];
+      for (const it1201 of iter(re.findall(add(add("(?:\\b[a-z]'?|\\b)", o), "([a-z]'?)(?![a-zA-Z])"), raw)).slice()) {
+        w = it1201;
+        if (((!has(rays, w)) && (!has(waiting, w)))) {
+          call(waiting, "append", w);
+        }
+      }
+      for (const it1204 of iter(range(3)).slice()) {
+        _ = it1204;
+        for (const it1205 of iter(iter(waiting).slice()).slice()) {
+          w = it1205;
+          [deg, by, body] = iter([null, "", ""]);
+          for (const it1207 of iter(known).slice()) {
+            k = it1207;
+            hit = re.search(add(add(add(add(add(add(add(add(add(add("\\b(?:", w), o), k), "|"), k), o), w), ")\\s*(?:=|bang|co so do(?: la| bang)?)\\s*("), _NUM), ")"), raw);
+            if (truthy(hit)) {
+              turn = _f(call(hit, "group", 1));
+              inner = sub(at(known, k), turn);
+              deg = (((num(at(known, k)) < num(1e-09)) || (num(inner) < num(0))) ? add(at(known, k), turn) : inner);
+              [by, body] = iter([k, add(fmt(turn), "\u00b0")]);
+              break;
+            }
+            if (truthy(and(re.search(add(add(add("\\btia\\s+doi\\s+cua\\s+(?:tia\\s+)?", o), k), "(?![a-z])"), raw), () => re.search(add(add(add(add(add(add(add(o, w), "\\s+la\\s+tia\\s+doi|tia\\s+doi\\s+"), o), w), "\\s+cua|la\\s+tia\\s+"), o), w), raw)))) {
+              deg = add(at(known, k), 180.0);
+              break;
+            }
+          }
+          if (truthy(and((deg === null), () => re.search(add(add(o, w), "\\s+(?:nam\\s+)?(?:o\\s+)?(?:giua|trong)"), raw)))) {
+            deg = mul(0.4, size);
+          }
+          if ((deg === null)) {
+            continue;
+          }
+          key_ = add("r", str(add(3, iter(known).length)));
+          _ray(s, o, key_, deg, 5.0, w);
+          { const tmp1225 = iter([deg, key_]);
+            put(known, w, tmp1225[0]);
+            put(rays, w, tmp1225[1]);
+          }
+          call(waiting, "remove", w);
+          if (truthy(body)) {
+            call(s.angles, "append", new Map([["at", o], ["from", at(rays, by)], ["to", key_], ["n", 1], ["text", body], ["r", mul(16, sub(iter(known).length, 2))]]));
+          }
+        }
+      }
+      return !truthy(waiting);
+    }
+    function _fan(s, raw, o) {
+      let names, w, mid, lead, line, rays, i;
+      names = [];
+      for (const it1235 of iter(re.findall(add(add("\\b", o), "([a-z]'?)(?![a-zA-Z])"), raw)).slice()) {
+        w = it1235;
+        if ((!has(names, w))) {
+          call(names, "append", w);
+        }
+      }
+      mid = re.search(add(add(add(add(add(add("tia\\s+", o), "([a-z]'?)\\s+nam\\s+giua\\s+(?:hai\\s+)?(?:tia\\s+)?"), o), "([a-z]'?)\\s*(?:va|,)\\s*(?:tia\\s+)?"), o), "([a-z]'?)"), raw);
+      if (truthy(mid)) {
+        lead = [call(mid, "group", 2), call(mid, "group", 1), call(mid, "group", 3)];
+        names = add(lead, comp(names, function (w, out) { if (!(!has(lead, w))) return; out.push(w); }));
+      }
+      line = (truthy(re.search("doi\\s+nhau|tia\\s+doi", raw)) && (iter(names).length === 2));
+      rays = new Map([]);
+      for (const it1244 of iter(iter(slice(names, null, 5)).map((v, i) => [i, v])).slice()) {
+        [i, w] = iter(it1244);
+        put(rays, w, add("r", str(add(i, 1))));
+        _ray(s, o, at(rays, w), (truthy(line) ? mul(180.0, i) : mul(40.0, i)), ((num(iter(names).length) < num(3)) ? 6.0 : 5.0), w);
+      }
+      return rays;
+    }
+    function _crossing_lines(raw, text) {
+      let m, s, one, two, at_, e1, e2, c, along, lean, a, b, n1, n2, both, names, n, k, right, hit, deg, t, d, o;
+      m = re.search("(?:hai|2)\\s+duong\\s+thang\\s+(?:song\\s+song\\s+|vuong\\s+goc\\s+|cat\\s+nhau\\s+)?(?:([A-Z])([A-Z])|([a-z]{1,2}'?))\\s*(?:va|,)\\s*(?:([A-Z])([A-Z])|([a-z]{1,2}'?))(?![A-Za-z])", raw);
+      if (!truthy(m)) {
+        return null;
+      }
+      s = new (_rules()._Scene)();
+      [one, two] = iter([call(m, "group", 3), call(m, "group", 6)]);
+      at_ = re.search("\\b(?:tai|o)\\s+(?:diem\\s+)?([A-Z])\\b", raw);
+      function line(k, name, ends, p, q) {
+        let two_ends, first, last, up;
+        if (truthy(ends)) {
+          { const tmp1263 = iter([p, q]);
+            put(s.points, at(ends, 0), tmp1263[0]);
+            put(s.points, at(ends, 1), tmp1263[1]);
+          }
+          call(s, "seg", at(ends, 0), at(ends, 1));
+          return ends;
+        }
+        two_ends = re.match("^([a-z])\\1'$", name);
+        [first, last] = iter((truthy(two_ends) ? [at(name, 0), slice(name, 1, null)] : ["", name]));
+        up = ((num(Math.abs(num(sub(at(q, 1), at(p, 1))))) < num(0.5)) ? 14.0 : 5.0);
+        _far(s, mod("l%da", k), at(p, 0), at(p, 1), first, (-10.0), up);
+        _far(s, mod("l%db", k), at(q, 0), at(q, 1), last, 10.0, up);
+        call(s, "seg", mod("l%da", k), mod("l%db", k));
+        return [mod("l%da", k), mod("l%db", k)];
+      }
+      e1 = (truthy(call(m, "group", 1)) ? [call(m, "group", 1), call(m, "group", 2)] : null);
+      e2 = (truthy(call(m, "group", 4)) ? [call(m, "group", 4), call(m, "group", 5)] : null);
+      c = re.search("(?:duong\\s+thang|cat\\s*tuyen)\\s+([a-z])\\s+cat\\s+(?:hai duong thang\\s+)?", raw);
+      along = truthy(re.search("song\\s*song|//|\\u2225", raw));
+      if (truthy(or(along, () => and(c, () => (!has([one, two], call(c, "group", 1))))))) {
+        lean = (truthy(along) ? 0.0 : 0.35);
+        a = line(1, one, e1, [0.0, add(2.6, lean)], [7.0, sub(2.6, lean)]);
+        b = line(2, two, e2, [0.0, (-num(lean))], [7.0, lean]);
+        if (truthy(along)) {
+          call(s.parallel, "append", [iter(a).slice(), iter(b).slice()]);
+        }
+        if (truthy(and(c, () => (!has([one, two], call(c, "group", 1)))))) {
+          line(3, call(c, "group", 1), null, [2.2, (-1.2)], [4.8, 3.8]);
+          n1 = re.search(add(add("cat\\s+(?:duong\\s+thang\\s+)?", call(or(one, () => "?"), "replace", "'", "")), "\\s+(?:tai|o)\\s+([A-Z])\\b"), raw);
+          n2 = re.search(add(add("(?:cat|va)\\s+(?:duong\\s+thang\\s+)?", call(or(two, () => "?"), "replace", "'", "")), "\\s+(?:tai|o)\\s+([A-Z])\\b"), raw);
+          both = re.search("(?:lan luot\\s+)?(?:tai|o)\\s+(?:hai diem\\s+)?([A-Z])\\s*(?:va|,)\\s*([A-Z])\\b", raw);
+          names = [(truthy(n1) ? call(n1, "group", 1) : (truthy(both) ? call(both, "group", 1) : "")), (truthy(n2) ? call(n2, "group", 1) : (truthy(both) ? call(both, "group", 2) : ""))];
+          for (const it1290 of iter(zip(names, [a, b])).slice()) {
+            [n, k] = iter(it1290);
+            if (truthy(and(n, () => !truthy(call(s, "has", n))))) {
+              call(s, "add", n, call(_rules(), "_intersect", at(s.points, at(k, 0)), at(s.points, at(k, 1)), [2.2, (-1.2)], [4.8, 3.8]));
+            }
+          }
+        }
+        return _done(s, text);
+      }
+      right = truthy(re.search("vuong\\s*goc|\\u22a5", raw));
+      hit = re.search(add(add("(?:goc|=)\\s*(?:bang\\s*)?(", _NUM), ")\\s*(?:\\u00b0|do\\b)"), raw);
+      deg = (truthy(right) ? 90.0 : (truthy(hit) ? _f(call(hit, "group", 1)) : 55.0));
+      if (((num(deg) <= num(0)) || (num(deg) >= num(180)))) {
+        return null;
+      }
+      t = math.radians(deg);
+      [c, d] = iter([mul(3.6, math.cos(t)), mul(3.6, math.sin(t))]);
+      a = line(1, one, e1, [(-3.6), 0.0], [3.6, 0.0]);
+      b = line(2, two, e2, [(-num(c)), (-num(d))], [c, d]);
+      o = (truthy(and(at_, () => !truthy(call(s, "has", call(at_, "group", 1))))) ? call(at_, "group", 1) : "");
+      if (truthy(o)) {
+        call(s, "add", o, [0.0, 0.0]);
+      } else {
+        _far(s, "l0", 0.0, 0.0, "");
+        o = "l0";
+      }
+      if (truthy(right)) {
+        call(s.right_angles, "append", [at(a, 1), o, at(b, 1)]);
+      } else {
+        if (truthy(hit)) {
+          call(s.angles, "append", new Map([["at", o], ["from", at(a, 1)], ["to", at(b, 1)], ["n", 1], ["text", add(fmt(deg), "\u00b0")]]));
+        }
+      }
+      return _done(s, text);
+    }
+    function _line_basic(raw, text) {
+      let s, P, col, names, mid, rest, x, i, n, hit, w, ray, m, seg, ab, beam, size, tt, on;
+      s = new (_rules()._Scene)();
+      P = s.points;
+      col = re.search("\\b([A-Z])\\s*,\\s*([A-Z])\\s*(?:,|va)\\s*([A-Z])(?:\\s*(?:,|va)\\s*([A-Z]))?\\s+(?:cung\\s+)?(?:thang\\s*hang|nam\\s+tren\\s+(?:mot|cung mot)\\s+duong\\s+thang)", raw);
+      if (truthy(col)) {
+        names = comp(call(col, "groups"), function (x, out) { if (!truthy(x)) return; out.push(x); });
+        mid = re.search("\\b([A-Z])\\s+nam\\s+giua\\s+(?:hai diem\\s+)?([A-Z])\\s*(?:va|,)\\s*([A-Z])\\b", raw);
+        if (truthy(and(mid, () => iter(comp(call(mid, "groups"), function (x, out) { out.push((has(names, x))); })).every(truthy)))) {
+          rest = comp(names, function (x, out) { if (!(!has(call(mid, "groups"), x))) return; out.push(x); });
+          names = add([call(mid, "group", 2), call(mid, "group", 1), call(mid, "group", 3)], rest);
+        }
+        x = 0.0;
+        for (const it1329 of iter(iter(names).map((v, i) => [i, v])).slice()) {
+          [i, n] = iter(it1329);
+          if (truthy(i)) {
+            hit = re.search(add(add(add(add(add(add(add(add("\\b(?:", at(names, sub(i, 1))), n), "|"), n), at(names, sub(i, 1))), ")\\s*=\\s*("), _NUM), ")"), raw);
+            if (Array.isArray(x)) x.push(...iter((truthy(hit) ? _f(call(hit, "group", 1)) : (truthy(mod(i, 2)) ? 2.0 : 3.0))));
+            else x = add(x, (truthy(hit) ? _f(call(hit, "group", 1)) : (truthy(mod(i, 2)) ? 2.0 : 3.0)));
+          }
+          put(P, n, [x, 0.0]);
+        }
+        w = mul(x, 0.18);
+        _far(s, "l1a", (-num(w)), 0.0, "");
+        _far(s, "l1b", add(x, w), 0.0, "");
+        call(s, "seg", "l1a", "l1b");
+        return _done(s, text);
+      }
+      ray = re.search("\\btia\\s+([A-Z])([a-z])(?![a-z])", raw);
+      if (truthy(ray)) {
+        put(P, call(ray, "group", 1), [0.0, 0.0]);
+        _ray_points(s, raw, call(ray, "group", 1), _fan(s, raw, call(ray, "group", 1)));
+        return _done(s, text);
+      }
+      m = or(re.search("\\bduong\\s+thang\\s+([a-z])\\s+(?:di\\s+)?qua\\s+(?:hai\\s+)?(?:diem\\s+)?([A-Z])\\s*(?:va|,)\\s*([A-Z])\\b", raw), () => or(re.search("\\bduong\\s+thang\\s+()(?:di\\s+)?qua\\s+(?:hai\\s+)?(?:diem\\s+)?([A-Z])\\s*(?:va|,)\\s*([A-Z])\\b", raw), () => re.search("\\bduong\\s+thang\\s+()([A-Z])([A-Z])\\b", raw)));
+      seg = re.search("\\bdoan(?:\\s+thang)?\\s+([A-Z])([A-Z])\\b", raw);
+      ab = (truthy(m) ? [call(m, "group", 2), call(m, "group", 3)] : (truthy(seg) ? [call(seg, "group", 1), call(seg, "group", 2)] : null));
+      beam = (truthy(ab) ? null : re.search("\\btia\\s+([A-Z])([A-Z])\\b", raw));
+      if (truthy(beam)) {
+        ab = [call(beam, "group", 1), call(beam, "group", 2)];
+      }
+      if ((!truthy(ab) || (eq(at(ab, 0), at(ab, 1))))) {
+        return null;
+      }
+      size = or(call(call(_rules(), "_lengths", raw), "get", add(at(ab, 0), at(ab, 1))), () => 5.0);
+      { const tmp1355 = iter([[0.0, 0.0], [size, 0.0]]);
+        put(P, at(ab, 0), tmp1355[0]);
+        put(P, at(ab, 1), tmp1355[1]);
+      }
+      call(s, "seg", at(ab, 0), at(ab, 1));
+      if (truthy(or(m, () => beam))) {
+        _far(s, "l1b", mul(size, 1.3), 0.0, (truthy(m) ? call(m, "group", 1) : ""), 0.0, (-8.0));
+        call(s, "seg", at(ab, 1), "l1b");
+        if (truthy(m)) {
+          _far(s, "l1a", mul((-num(size)), 0.3), 0.0, "");
+          call(s, "seg", "l1a", at(ab, 0));
+        }
+      }
+      tt = re.search("trung\\s*truc(?:\\s+([a-z])(?![a-z]))?(?:\\s+cua)?", raw);
+      if (truthy(tt)) {
+        mid = or(re.search("trung\\s*diem\\s+([A-Z])\\b|\\b([A-Z])\\s+la\\s+trung\\s*diem", raw), () => re.search(add(add(add("cat\\s+", at(ab, 0)), at(ab, 1)), "\\s+(?:tai|o)\\s+([A-Z])()\\b"), raw));
+        n = (truthy(mid) ? or(call(mid, "group", 1), () => call(mid, "group", 2)) : "");
+        if (truthy(and(n, () => !truthy(call(s, "has", n))))) {
+          call(s, "add", n, [div(size, 2.0), 0.0]);
+        } else {
+          n = "l0";
+          _far(s, n, div(size, 2.0), 0.0, "");
+        }
+        _far(s, "l2a", div(size, 2.0), mul((-num(size)), 0.45), "");
+        _far(s, "l2b", div(size, 2.0), mul(size, 0.45), or(call(tt, "group", 1), () => ""), 10.0, 4.0);
+        call(s, "seg", "l2a", "l2b");
+        call(s.right_angles, "append", ["l2b", n, at(ab, 1)]);
+        call(s.equal, "append", [[at(ab, 0), n], [n, at(ab, 1)]]);
+        on = re.search(add(add("\\b([A-Z])\\s+(?:thuoc|nam\\s+tren|tren)\\s+(?:duong\\s+)?(?:trung\\s*truc|", or(call(tt, "group", 1), () => "trung")), "\\b)"), raw);
+        if (truthy(and(on, () => !truthy(call(s, "has", call(on, "group", 1)))))) {
+          call(s, "add", call(on, "group", 1), [div(size, 2.0), mul(size, 0.32)]);
+          call(s, "seg", call(on, "group", 1), at(ab, 0));
+          call(s, "seg", call(on, "group", 1), at(ab, 1));
+          call(s.equal, "append", [[call(on, "group", 1), at(ab, 0)], [call(on, "group", 1), at(ab, 1)]]);
+        }
+      }
+      return _done(s, text);
+    }
+    _SHAPES = new Map([["tam", 3], ["tu", 4], ["ngu", 5], ["luc", 6], ["that", 7], ["bat", 8]]);
+    function _polygon(raw, text) {
+      let m, first, names, s, n, inside, regular, turn, L, r, name, t, o, p, k, cut, P;
+      m = re.search("\\b(tu|ngu|luc|that|bat|da)\\s*giac\\s+(?:(deu|loi)\\s+)?(?:(\\d+)\\s*canh\\s+)?([A-Z]{4,10})(?![A-Za-z])", raw);
+      if ((!truthy(m) || (num(iter(new PySet(call(m, "group", 4))).length) < num(iter(call(m, "group", 4)).length)))) {
+        return null;
+      }
+      first = re.search("tam\\s*giac\\s+(?:[a-z]+\\s+)*[A-Z]{3}\\b|hinh\\s+[a-z ]+[A-Z]{4}\\b", raw);
+      if (truthy(and(first, () => (num(call(first, "start")) < num(call(m, "start")))))) {
+        return null;
+      }
+      names = iter(call(m, "group", 4)).slice();
+      if (((call(m, "group", 1) !== "da") && (!eq(at(_SHAPES, call(m, "group", 1)), iter(names).length)))) {
+        return null;
+      }
+      s = new (_rules()._Scene)();
+      n = iter(names).length;
+      inside = re.search("noi\\s*tiep", raw);
+      regular = truthy(re.search("giac\\s+(?:[A-Z]+\\s+)?deu", raw));
+      if (truthy(or(inside, () => regular))) {
+        turn = (((n === 4) && !truthy(regular)) ? [205.0, 335.0, 40.0, 115.0] : comp(range(n), function (k, out) { out.push(add(sub(270.0, div(180.0, n)), div(mul(360.0, k), n))); }));
+        L = call(call(_rules(), "_lengths", raw), "get", add(at(names, 0), at(names, 1)));
+        r = (truthy(and(L, () => regular)) ? div(L, mul(2, math.sin(div(math.pi, n)))) : 3.0);
+        for (const it1409 of iter(zip(names, turn)).slice()) {
+          [name, t] = iter(it1409);
+          put(s.points, name, [mul(r, math.cos(math.radians(t))), mul(r, math.sin(math.radians(t)))]);
+        }
+        if (truthy(regular)) {
+          call(s.equal, "append", comp(range(n), function (k, out) { out.push([at(names, k), at(names, mod(add(k, 1), n))]); }));
+        }
+        o = re.search("\\(\\s*([A-Z])\\b|\\btam\\s+([A-Z])\\b", raw);
+        name = (truthy(o) ? or(call(o, "group", 1), () => call(o, "group", 2)) : "");
+        if (truthy(and(or(inside, () => name), () => (!has(names, name))))) {
+          if (truthy(name)) {
+            put(s.points, name, [0.0, 0.0]);
+          } else {
+            name = "l0";
+            _far(s, name, 0.0, 0.0, "");
+          }
+          if (truthy(inside)) {
+            call(s.circles, "append", new Map([["center", name], ["r", r]]));
+            s.ring = [name, r];
+          }
+        }
+      } else {
+        if ((n === 4)) {
+          for (const it1425 of iter(zip(names, [[0.0, 0.0], [5.2, 0.0], [6.0, 3.4], [1.2, 4.4]])).slice()) {
+            [name, p] = iter(it1425);
+            put(s.points, name, p);
+          }
+        } else {
+          for (const it1428 of iter(iter(names).map((v, i) => [i, v])).slice()) {
+            [k, name] = iter(it1428);
+            t = math.radians(add(sub(270.0, div(180.0, n)), div(mul(360.0, k), n)));
+            put(s.points, name, [mul(3.4, math.cos(t)), mul((truthy(mod(k, 2)) ? 3.0 : 2.6), math.sin(t))]);
+          }
+        }
+      }
+      call(s.polygons, "append", names);
+      if (truthy(and(re.search("duong\\s*cheo", raw), () => (n === 4)))) {
+        call(s, "seg", at(names, 0), at(names, 2));
+        call(s, "seg", at(names, 1), at(names, 3));
+        cut = re.search("cat\\s+nhau\\s+(?:tai|o)\\s+([A-Z])\\b", raw);
+        if (truthy(and(cut, () => !truthy(call(s, "has", call(cut, "group", 1)))))) {
+          P = s.points;
+          call(s, "add", call(cut, "group", 1), call(_rules(), "_intersect", at(P, at(names, 0)), at(P, at(names, 2)), at(P, at(names, 1)), at(P, at(names, 3))));
+        }
+      }
+      return _done(s, text);
+    }
+    function _two_circles(raw, text) {
+      let got, o, a, q, b, r1, r2, s, d, names, inner, touch, x, h;
+      if (!truthy(re.search("(?:hai|2)\\s+duong\\s+tron|duong\\s+tron\\s*\\([^()]*\\)\\s*(?:va|,)\\s*(?:duong\\s+tron\\s*)?\\(", raw))) {
+        return null;
+      }
+      got = re.findall(add(add("\\(\\s*([A-Z])\\s*(?:[;,]\\s*(?:[Rr]'?\\s*=?\\s*)?(", _NUM), ")?[^()]*)?\\)"), raw);
+      if (((num(iter(got).length) < num(2)) || (eq(at(at(got, 0), 0), at(at(got, 1), 0))))) {
+        return null;
+      }
+      [[o, a], [q, b]] = iter([at(got, 0), at(got, 1)]);
+      [r1, r2] = iter([(truthy(a) ? _f(a) : 3.0), (truthy(b) ? _f(b) : 2.2)]);
+      s = new (_rules()._Scene)();
+      d = call(call(_rules(), "_lengths", raw), "get", add(o, q));
+      names = re.search("\\b(?:tai|o)\\s+(?:hai\\s+diem\\s+)?(?:phan\\s+biet\\s+)?([A-Z])(?:\\s*(?:va|,)\\s*([A-Z]))?\\b", raw);
+      inner = re.search("tiep\\s*xuc\\s+trong|dung\\s+nhau", raw);
+      touch = re.search("tiep\\s*xuc", raw);
+      if (truthy(re.search("dong\\s*tam", raw))) {
+        d = 0.0;
+      } else {
+        if (truthy(touch)) {
+          d = (truthy(inner) ? Math.abs(num(sub(r1, r2))) : add(r1, r2));
+        } else {
+          if (truthy(re.search("cat\\s+nhau", raw))) {
+            d = or(d, () => pick([add(Math.abs(num(sub(r1, r2))), mul(0.35, pick([r1, r2], null, -1, undefined))), mul(0.75, add(r1, r2))], null, 1, undefined));
+            if (!((num(Math.abs(num(sub(r1, r2)))) < num(d) && num(d) < num(add(r1, r2))))) {
+              return null;
+            }
+          } else {
+            d = or(d, () => add(add(r1, r2), 1.2));
+          }
+        }
+      }
+      if ((d === 0)) {
+        return null;
+      }
+      { const tmp1467 = iter([[0.0, 0.0], [d, 0.0]]);
+        put(s.points, o, tmp1467[0]);
+        put(s.points, q, tmp1467[1]);
+      }
+      if (Array.isArray(s.circles)) s.circles.push(...iter([new Map([["center", o], ["r", r1]]), new Map([["center", q], ["r", r2]])]));
+      else s.circles = add(s.circles, [new Map([["center", o], ["r", r1]]), new Map([["center", q], ["r", r2]])]);
+      call(s, "seg", o, q);
+      if (truthy(and(names, () => touch))) {
+        call(s, "add", call(names, "group", 1), [(((num(r1) >= num(r2)) || !truthy(inner)) ? r1 : (-num(r1))), 0.0]);
+      } else {
+        if (truthy(and(names, () => call(names, "group", 2)))) {
+          x = div(sub(add(mul(d, d), mul(r1, r1)), mul(r2, r2)), mul(2, d));
+          h = sub(mul(r1, r1), mul(x, x));
+          if ((num(h) <= num(0))) {
+            return null;
+          }
+          call(s, "add", call(names, "group", 1), [x, math.sqrt(h)]);
+          call(s, "add", call(names, "group", 2), [x, (-num(math.sqrt(h)))]);
+          call(s, "seg", call(names, "group", 1), call(names, "group", 2));
+        }
+      }
+      return _done(s, text);
+    }
+    function _number_line(raw) {
+      let t, vals, a, b, v, label, s, lo, hi, step_, w, k;
+      if (!truthy(re.search("truc\\s*so", raw))) {
+        return null;
+      }
+      t = call(call(raw, "replace", "\u2212", "-"), "replace", "\u2013", "-");
+      vals = [];
+      for (const it1488 of iter(re.findall("(?<![A-Za-z0-9])(-?\\d+(?:[.,]\\d+)?)(?:\\s*/\\s*(\\d+))?(?![A-Za-z0-9])", t)).slice()) {
+        [a, b] = iter(it1488);
+        v = div(_f(a), (truthy(and(b, () => pyfloat(b))) ? pyfloat(b) : 1.0));
+        label = add(call(a, "replace", ".", ","), (truthy(b) ? add("/", b) : ""));
+        if (iter(comp(vals, function (q, out) { out.push((!eq(label, at(q, 1)))); })).every(truthy)) {
+          call(vals, "append", [v, label]);
+        }
+      }
+      if ((!truthy(vals) || (num(pick(comp(vals, function (v, out) { out.push(Math.abs(num(at(v, 0)))); }), null, 1, undefined)) > num(1000)))) {
+        return null;
+      }
+      s = new (_rules()._Scene)();
+      [lo, hi] = iter([pick(add([0.0], comp(vals, function (v, out) { out.push(at(v, 0)); })), null, -1, undefined), pick(add([0.0], comp(vals, function (v, out) { out.push(at(v, 0)); })), null, 1, undefined)]);
+      step_ = 1.0;
+      while ((num(div(sub(hi, lo), step_)) > num(10))) {
+        step_ = mul(step_, ((has([1.0, 10.0, 100.0], step_)) ? 2.0 : 5.0));
+      }
+      [a, b] = iter([mul(sub(math.floor(div(lo, step_)), 1), step_), mul(add(math.ceil(div(hi, step_)), 1), step_)]);
+      w = sub(b, a);
+      _far(s, "l1a", a, 0.0, "");
+      _far(s, "l1b", add(b, mul(0.04, w)), 0.0, "");
+      call(s.arrows, "append", ["l1a", "l1b"]);
+      k = add(a, step_);
+      while ((num(k) < num(sub(b, 1e-09)))) {
+        call(s.curves, "append", [[k, mul((-0.012), w)], [k, mul(0.012, w)]]);
+        if (iter(comp(vals, function (v, out) { out.push((num(Math.abs(num(sub(k, at(v, 0))))) > num(1e-09))); })).every(truthy)) {
+          call(s.texts, "append", new Map([["x", k], ["y", 0.0], ["t", fmt(k)], ["dx", 0.0], ["dy", 24.0]]));
+        }
+        if (Array.isArray(k)) k.push(...iter(step_));
+        else k = add(k, step_);
+      }
+      for (const it1511 of iter(vals).slice()) {
+        [v, label] = iter(it1511);
+        call(s.dots, "append", [v, 0.0]);
+        call(s.texts, "append", new Map([["x", v], ["y", 0.0], ["t", label], ["dx", 0.0], ["dy", (-12.0)]]));
+      }
+      return call(s, "out");
+    }
+    function _unit_circle(raw) {
+      let s, n, x, y, a, b, t, p, q, hit, frac, deg, k, c, d;
+      if (!truthy(re.search("duong\\s*tron\\s*luong\\s*giac", raw))) {
+        return null;
+      }
+      s = new (_rules()._Scene)();
+      for (const it1521 of iter([["O", 0.0, 0.0], ["A", 1.0, 0.0], ["B", 0.0, 1.0], ["A'", (-1.0), 0.0], ["B'", 0.0, (-1.0)]]).slice()) {
+        [n, x, y] = iter(it1521);
+        put(s.points, n, [x, y]);
+      }
+      call(s.circles, "append", new Map([["center", "O"], ["r", 1.0]]));
+      for (const it1524 of iter([["l1a", "l1b", "x", [(-1.35), 0.0], [1.4, 0.0]], ["l2a", "l2b", "y", [0.0, (-1.35)], [0.0, 1.4]]]).slice()) {
+        [a, b, t, p, q] = iter(it1524);
+        _far(s, a, at(p, 0), at(p, 1), "");
+        _far(s, b, at(q, 0), at(q, 1), t, ((t === "x") ? 0.0 : 12.0), ((t === "x") ? 16.0 : 4.0));
+        call(s.arrows, "append", [a, b]);
+      }
+      hit = re.search(add(add("(-?", _NUM), ")\\s*(?:\\u00b0|do\\b)"), raw);
+      frac = re.search("(-?\\d*)\\s*(?:pi|\\u03c0)\\s*(?:/\\s*(\\d+))?", raw);
+      deg = null;
+      if (truthy(hit)) {
+        deg = _f(call(hit, "group", 1));
+      } else {
+        if (truthy(frac)) {
+          k = call(frac, "group", 1);
+          deg = div(mul(180.0, ((!has(["", "-"], k)) ? pyfloat(k) : (truthy(k) ? (-1.0) : 1.0))), pyfloat(or(call(frac, "group", 2), () => 1)));
+        }
+      }
+      if ((deg !== null)) {
+        t = math.radians(deg);
+        [c, d] = iter([math.cos(t), math.sin(t)]);
+        put(s.points, "M", [c, d]);
+        call(s, "seg", "O", "M");
+        if (((num(Math.abs(num(c))) > num(1e-06)) && (num(Math.abs(num(d))) > num(1e-06)))) {
+          if (Array.isArray(s.dashes)) s.dashes.push(...iter([[[c, d], [c, 0.0]], [[c, d], [0.0, d]]]));
+          else s.dashes = add(s.dashes, [[[c, d], [c, 0.0]], [[c, d], [0.0, d]]]);
+          if ((num(0) < num(deg) && num(deg) < num(180))) {
+            call(s.angles, "append", new Map([["at", "O"], ["from", "A"], ["to", "M"], ["n", 1], ["text", (truthy(hit) ? add(fmt(deg), "\u00b0") : "")]]));
+          }
+        }
+      }
+      return call(s, "out");
+    }
+    function _vectors(raw, text) {
+      let got, a, b, s, spots, n;
+      if (truthy(or(!truthy(re.search("vec\\s*to", raw)), () => re.search("tam\\s*giac\\s+[A-Z]{3}|hinh\\s+[a-z ]*[A-Z]{4}", raw)))) {
+        return null;
+      }
+      got = [];
+      for (const it1553 of iter(re.findall("\\b([A-Z])([A-Z])\\b", raw)).slice()) {
+        [a, b] = iter(it1553);
+        if (((!eq(a, b)) && (!has(got, [a, b])))) {
+          call(got, "append", [a, b]);
+        }
+      }
+      if (!truthy(got)) {
+        return null;
+      }
+      s = new (_rules()._Scene)();
+      spots = [[0.0, 0.0], [4.6, 0.9], [1.6, 3.4], [6.0, 4.0], [(-1.4), 1.8], [3.0, (-1.8)]];
+      for (const it1560 of iter(comp(got, function (pair, out) { iter(pair).forEach(function (x) { out.push(x); }); })).slice()) {
+        n = it1560;
+        if (!truthy(call(s, "has", n))) {
+          if ((num(iter(s.points).length) >= num(iter(spots).length))) {
+            return null;
+          }
+          put(s.points, n, at(spots, iter(s.points).length));
+        }
+      }
+      if (Array.isArray(s.arrows)) s.arrows.push(...iter(got));
+      else s.arrows = add(s.arrows, got);
+      return call(s, "out");
+    }
+    function early(text) {
+      let raw;
+      raw = plain(text);
+      return or(_unit_circle(raw), () => or(_two_circles(raw, text), () => _polygon(raw, text)));
+    }
+    function basic(text) {
+      let raw, build, got;
+      raw = plain(text);
+      for (const it1578 of iter([function () { return _number_line(raw); }, function () { return _angle_basic(raw, text); }, function () { return _crossing_lines(raw, text); }, function () { return _vectors(raw, text); }, function () { return _line_basic(raw, text); }]).slice()) {
+        build = it1578;
+        got = build();
+        if (truthy(got)) {
+          return got;
+        }
+      }
+      return null;
+    }
+    _AFFINE = ["mid", "on", "on2", "ext", "free", "free2", "cut", "cut2"];
+    function _solid_done(s, text, faces, edges) {
+      let R_, P, before_, fixed, i, seg, need, seen;
+      R_ = _rules();
+      P = s.points;
+      before_ = iter(s.segments).length;
+      call(R_, "_constructions", text, s, null, _AFFINE);
+      function support(n) {
+        let a, b, foot, t;
+        if ((iter(comp(faces, function (f, out) { out.push((has(f, n))); })).some(truthy) || (!has(P, n)))) {
+          return [n];
+        }
+        for (const it1603 of iter(edges).slice()) {
+          [a, b] = iter(it1603);
+          if (((has(P, a)) && (has(P, b)))) {
+            [foot, t] = iter(call(R_, "_foot", at(P, n), at(P, a), at(P, b)));
+            if (((num(call(R_, "_dist", foot, at(P, n))) < num(1e-06)) && (num(0) <= num(t) && num(t) <= num(1)))) {
+              return [a, b];
+            }
+          }
+        }
+        return ["?"];
+      }
+      fixed = [];
+      for (const it1610 of iter(iter(s.segments).map((v, i) => [i, v])).slice()) {
+        [i, seg] = iter(it1610);
+        if ((num(i) < num(before_))) {
+          call(fixed, "append", seg);
+          continue;
+        }
+        need = add(support(at(seg, 0)), support(at(seg, 1)));
+        seen = iter(comp(faces, function (f, out) { out.push(iter(comp(need, function (k, out) { out.push((has(f, k))); })).every(truthy)); })).some(truthy);
+        call(fixed, "append", (truthy(seen) ? [at(seg, 0), at(seg, 1)] : [at(seg, 0), at(seg, 1), "d"]));
+      }
+      s.segments = fixed;
+      call(R_, "_measures", text, s);
+      return call(s, "out");
+    }
+    function _box(raw, text, m) {
+      let n, L, cube, side, base, w, dep, h, k, lean, s, flat, i, a, b, d, faces, edges;
+      n = iter(call(call(call(m, "group", 0), "replace", ".", ""), "replace", " ", "")).slice();
+      if ((num(iter(new PySet(n)).length) < num(8))) {
+        return null;
+      }
+      L = call(_rules(), "_lengths", raw);
+      function size(a, b, other) {
+        return or(call(L, "get", add(at(n, a), at(n, b))), () => or(call(L, "get", add(at(n, b), at(n, a))), () => other));
+      }
+      cube = re.search("lap\\s*phuong", raw);
+      side = re.search(add(add("canh\\s*(?:bang|=|la)?\\s*(", _NUM), ")"), raw);
+      base = (truthy(and(side, () => cube)) ? _f(call(side, "group", 1)) : (truthy(cube) ? 4.0 : 5.0));
+      w = (truthy(cube) ? base : size(1, 2, size(3, 0, base)));
+      dep = (truthy(cube) ? base : size(0, 1, size(2, 3, mul(base, 0.7))));
+      h = (truthy(cube) ? base : size(0, 4, size(1, 5, mul(base, 0.75))));
+      k = mul(0.42, dep);
+      lean = (truthy(or(cube, () => re.search("chu\\s*nhat|dung|lang\\s*tru\\s+tu\\s*giac\\s+deu", raw))) ? 0.0 : mul(0.22, h));
+      s = new (_rules()._Scene)();
+      flat = [[k, mul(0.9, k)], [0.0, 0.0], [w, 0.0], [add(w, k), mul(0.9, k)]];
+      for (const it1640 of iter(range(4)).slice()) {
+        i = it1640;
+        put(s.points, at(n, i), [pyfloat(at(at(flat, i), 0)), pyfloat(at(at(flat, i), 1))]);
+        put(s.points, at(n, add(i, 4)), [add(at(at(flat, i), 0), lean), add(at(at(flat, i), 1), h)]);
+      }
+      for (const it1643 of iter([[0, 1, 1], [0, 3, 1], [0, 4, 1], [1, 2, 0], [2, 3, 0], [1, 5, 0], [2, 6, 0], [3, 7, 0], [4, 5, 0], [5, 6, 0], [6, 7, 0], [7, 4, 0]]).slice()) {
+        [a, b, d] = iter(it1643);
+        call(s, "seg", at(n, a), at(n, b), truthy(d));
+      }
+      faces = [[at(n, 1), at(n, 2), at(n, 6), at(n, 5)], [at(n, 2), at(n, 3), at(n, 7), at(n, 6)], [at(n, 4), at(n, 5), at(n, 6), at(n, 7)]];
+      edges = comp(s.segments, function (x, out) { out.push([at(x, 0), at(x, 1)]); });
+      return _solid_done(s, text, faces, edges);
+    }
+    function _prism(raw, text, m) {
+      let n, s, flat, h, lean, i, a, b, d, faces;
+      n = iter(call(call(call(m, "group", 0), "replace", ".", ""), "replace", " ", "")).slice();
+      if ((num(iter(new PySet(n)).length) < num(6))) {
+        return null;
+      }
+      s = new (_rules()._Scene)();
+      [flat, h] = iter([[[0.0, 0.0], [1.9, (-1.5)], [5.2, 0.0]], 4.4]);
+      lean = (truthy(re.search("\\bxien\\b", raw)) ? 1.1 : 0.0);
+      for (const it1658 of iter(range(3)).slice()) {
+        i = it1658;
+        put(s.points, at(n, i), at(flat, i));
+        put(s.points, at(n, add(i, 3)), [add(at(at(flat, i), 0), lean), add(at(at(flat, i), 1), h)]);
+      }
+      for (const it1661 of iter([[0, 1, 0], [1, 2, 0], [0, 2, 1], [0, 3, 0], [1, 4, 0], [2, 5, 0], [3, 4, 0], [4, 5, 0], [3, 5, 0]]).slice()) {
+        [a, b, d] = iter(it1661);
+        call(s, "seg", at(n, a), at(n, b), truthy(d));
+      }
+      faces = [[at(n, 0), at(n, 1), at(n, 4), at(n, 3)], [at(n, 1), at(n, 2), at(n, 5), at(n, 4)], [at(n, 3), at(n, 4), at(n, 5)]];
+      return _solid_done(s, text, faces, comp(s.segments, function (x, out) { out.push([at(x, 0), at(x, 1)]); }));
+    }
+    function _pyramid(raw, text, top, base) {
+      let s, P, n, flat, ab, cd, long_cd, name, p, up, foot, high, cx, cy, R_, even, o, center, on, at_, back, i, j, near, faces, edges;
+      if ((num(iter(new PySet(add([top], base))).length) < num(add(iter(base).length, 1)))) {
+        return null;
+      }
+      s = new (_rules()._Scene)();
+      P = s.points;
+      n = iter(base).length;
+      flat = ((n === 3) ? [[0.0, 0.0], [1.9, (-1.6)], [5.4, 0.0]] : [[1.9, 1.5], [0.0, 0.0], [4.4, 0.0], [6.3, 1.5]]);
+      if (truthy(and((n === 4), () => re.search("day\\s+(?:[A-Z]{4}\\s+)?(?:la\\s+)?hinh\\s*thang|hinh\\s*thang", raw)))) {
+        flat = [[1.9, 1.5], [0.0, 0.0], [2.9, 0.0], [6.3, 1.5]];
+        [ab, cd] = iter([add(at(base, 0), at(base, 1)), add(at(base, 2), at(base, 3))]);
+        if (truthy(re.search(add(add(add(add(add(add(add(add(add(add(add(add(add(add(add(ab, "\\s*(?://|song\\s*song\\s+(?:voi\\s+)?)\\s*"), cd), "|"), cd), "\\s*(?://|song\\s*song\\s+(?:voi\\s+)?)\\s*"), ab), "|day\\s*lon\\s+(?:la\\s+)?(?:"), ab), "|"), cd), ")|(?:"), ab), "|"), cd), ")\\s+la\\s+day\\s*(?:lon|nho)"), raw))) {
+          long_cd = re.search(add(add(add(add(add(add(add(add(add("day\\s*lon\\s+(?:la\\s+)?", cd), "|"), cd), "\\s+la\\s+day\\s*lon|"), ab), "\\s+la\\s+day\\s*nho|"), cd), "\\s*=\\s*[2-9]\\s*"), ab), raw);
+          flat = (truthy(long_cd) ? [[1.9, 1.5], [0.95, 0.75], [4.4, 0.0], [6.3, 1.5]] : [[1.9, 1.5], [0.0, 0.0], [5.35, 0.75], [6.3, 1.5]]);
+        }
+      }
+      for (const it1684 of iter(zip(base, flat)).slice()) {
+        [name, p] = iter(it1684);
+        put(P, name, p);
+      }
+      up = re.search(add(add(add(add("\\b(?:", top), "([A-Z])|([A-Z])"), top), ")\\s+(?:vuong\\s*goc|\\u22a5)\\s*(?:voi\\s+)?(?:day|mat\\s*(?:phang\\s*)?(?:day)?\\s*\\(?|mp\\s*\\(?|\\()"), raw);
+      foot = "";
+      if (truthy(up)) {
+        foot = or(call(up, "group", 1), () => call(up, "group", 2));
+      }
+      high = re.search(add(add("(?:duong\\s*cao|chieu\\s*cao)\\s+(?:la\\s+)?", top), "([A-Z])\\b"), raw);
+      foot = or(foot, () => (truthy(high) ? call(high, "group", 1) : ""));
+      [cx, cy] = iter([div(iter(comp(flat, function (p, out) { out.push(at(p, 0)); })).reduce((s, v) => s + num(v), 0), n), div(iter(comp(flat, function (p, out) { out.push(at(p, 1)); })).reduce((s, v) => s + num(v), 0), n)]);
+      R_ = _rules();
+      if ((n === 4)) {
+        [cx, cy] = iter(call(R_, "_intersect", at(flat, 0), at(flat, 2), at(flat, 1), at(flat, 3)));
+      }
+      even = re.search("chop\\s+(?:(?:tam|tu)\\s*giac\\s+)?deu\\b|chop\\s+[A-Z]\\.\\s?[A-Z]{3,4}\\s+deu\\b", raw);
+      o = re.search(add(add(add(add(add(add("\\btam\\s+([A-Z])\\b|\\b([A-Z])\\s+la\\s+(?:trong\\s*tam|tam|giao\\s*diem\\s+(?:cua\\s+)?(?:hai\\s+duong\\s*cheo|", at(base, 0)), at(base, ((n === 4) ? (-2) : (-1)))), "|"), at(base, (-1))), at(base, 1)), "))"), raw);
+      center = (truthy(o) ? or(call(o, "group", 1), () => call(o, "group", 2)) : "");
+      if (truthy(and(foot, () => (!has(P, foot))))) {
+        on = re.search(add(foot, "\\s+la\\s+trung\\s*diem\\s+(?:cua\\s+)?(?:canh\\s+)?([A-Z])([A-Z])\\b"), raw);
+        if (truthy(and(on, () => and((has(P, call(on, "group", 1))), () => (has(P, call(on, "group", 2))))))) {
+          put(P, foot, call(R_, "_mid", at(P, call(on, "group", 1)), at(P, call(on, "group", 2))));
+        } else {
+          put(P, foot, [cx, cy]);
+        }
+      }
+      if (truthy(and(center, () => and((!has(P, center)), () => (!eq(center, top)))))) {
+        put(P, center, [cx, cy]);
+      }
+      if (truthy(and(!truthy(foot), () => even))) {
+        foot = or(center, () => ((l) => l.length ? l[0] : (() => { throw new PyErr('StopIteration'); })())(comp(["O", "H", "I"], function (k, out) { if (!((!has(P, k)) && (!eq(k, top)))) return; out.push(k); })));
+        put(P, foot, or(call(P, "get", foot), () => [cx, cy]));
+      }
+      at_ = (truthy(foot) ? at(P, foot) : [sub(cx, 0.3), cy]);
+      put(P, top, [at(at_, 0), add(((has(base, foot)) ? pick(comp(flat, function (p, out) { out.push(at(p, 1)); }), null, 1, undefined) : at(at_, 1)), 4.6)]);
+      back = ((n === 3) ? [[0, 2]] : [[0, 1], [0, 3]]);
+      for (const it1715 of iter(range(n)).slice()) {
+        i = it1715;
+        j = mod(add(i, 1), n);
+        call(s, "seg", at(base, i), at(base, j), (has(back, [pick([i, j], null, -1, undefined), pick([i, j], null, 1, undefined)])));
+      }
+      for (const it1718 of iter(range(n)).slice()) {
+        i = it1718;
+        call(s, "seg", top, at(base, i), ((n === 4) && (i === 0)));
+      }
+      if (truthy(and(or(even, () => center), () => (n === 4)))) {
+        call(s, "seg", at(base, 0), at(base, 2), true);
+        call(s, "seg", at(base, 1), at(base, 3), true);
+      }
+      if (truthy(and(foot, () => (!has(base, foot))))) {
+        call(s, "seg", top, foot, true);
+        near = ((n === 4) ? at(base, 1) : at(base, 2));
+        call(s.right_angles, "append", [top, foot, near]);
+        if (truthy(and((n === 3), () => even))) {
+          call(s, "seg", at(base, 0), foot, true);
+          call(s, "seg", at(base, 2), foot, true);
+        }
+      } else {
+        if (truthy(foot)) {
+          i = call(base, "index", foot);
+          if (Array.isArray(s.right_angles)) s.right_angles.push(...iter([[top, foot, at(base, mod(add(i, 1), n))], [top, foot, at(base, sub(i, 1))]]));
+          else s.right_angles = add(s.right_angles, [[top, foot, at(base, mod(add(i, 1), n))], [top, foot, at(base, sub(i, 1))]]);
+        }
+      }
+      faces = ((n === 3) ? [[top, at(base, 0), at(base, 1)], [top, at(base, 1), at(base, 2)]] : [[top, at(base, 1), at(base, 2)], [top, at(base, 2), at(base, 3)]]);
+      edges = add(comp(s.segments, function (x, out) { out.push([at(x, 0), at(x, 1)]); }), ((n === 4) ? [[at(base, 0), at(base, 2)], [at(base, 1), at(base, 3)]] : []));
+      return _solid_done(s, text, faces, edges);
+    }
+    function _measure_of(raw, words) {
+      let m;
+      m = re.search(add(add(add(add("(?:", words), ")\\s*(?:[a-zA-Z]\\s*)?(?:day\\s*)?(?:bang|=|la)?\\s*("), _NUM), ")\\s*(cm|dm|mm|m)?\\b"), raw);
+      return (truthy(m) ? [_f(call(m, "group", 1)), (truthy(call(m, "group", 2)) ? add(add(call(m, "group", 1), " "), call(m, "group", 2)) : call(m, "group", 1))] : [null, ""]);
+    }
+    function _round_solid(raw, text) {
+      let kind, s, r, rt, d, _dt, h, ht, ratio, R_, k, o, a, H, top, name, x, y;
+      kind = re.search("(?:hinh|khoi)\\s+(tru|non|cau)\\b|\\b(mat)\\s+cau\\b", raw);
+      if (truthy(or(!truthy(kind), () => re.search("lang\\s*tru", raw)))) {
+        return null;
+      }
+      kind = or(call(kind, "group", 1), () => "cau");
+      s = new (_rules()._Scene)();
+      [r, rt] = iter(_measure_of(raw, "ban kinh(?: duong tron)?"));
+      [d, _dt] = iter(_measure_of(raw, "duong kinh"));
+      [h, ht] = iter(_measure_of(raw, "chieu cao|duong cao|cao"));
+      r = or(r, () => (truthy(d) ? div(d, 2.0) : null));
+      ratio = (truthy(and(h, () => r)) ? div(h, r) : 1.5);
+      ratio = pick([0.6, pick([3.0, ratio], null, -1, undefined)], null, 1, undefined);
+      [R_, k] = iter([3.0, 0.28]);
+      o = re.search("\\btam\\s+(?:day\\s+)?([A-Z])\\b", raw);
+      o = (truthy(o) ? call(o, "group", 1) : "O");
+      put(s.points, o, [0.0, 0.0]);
+      put(s.points, ((o !== "A") ? "A" : "B"), [R_, 0.0]);
+      a = ((o !== "A") ? "A" : "B");
+      if ((kind === "cau")) {
+        call(s.circles, "append", new Map([["center", o], ["r", R_]]));
+        call(s.curves, "append", _ring(0.0, 0.0, R_, mul(R_, k), 180.0, 180.0, 40));
+        call(s.dcurves, "append", _ring(0.0, 0.0, R_, mul(R_, k), 0.0, 180.0, 40));
+        call(s, "seg", o, a, true);
+      } else {
+        H = mul(R_, ratio);
+        call(s.curves, "append", _ring(0.0, 0.0, R_, mul(R_, k), 180.0, 180.0, 40));
+        call(s.dcurves, "append", _ring(0.0, 0.0, R_, mul(R_, k), 0.0, 180.0, 40));
+        call(s, "seg", o, a, true);
+        if ((kind === "non")) {
+          top = re.search("\\bdinh\\s+([A-Z])\\b", raw);
+          top = (truthy(and(top, () => (!has(s.points, call(top, "group", 1))))) ? call(top, "group", 1) : "S");
+          put(s.points, top, [0.0, H]);
+          _far(s, "l1a", (-num(R_)), 0.0, "");
+          call(s, "seg", top, a);
+          call(s, "seg", top, "l1a");
+        } else {
+          top = add(o, "'");
+          put(s.points, top, [0.0, H]);
+          for (const it1783 of iter([["l1a", (-num(R_)), 0.0], ["l1b", (-num(R_)), H], ["l2b", R_, H]]).slice()) {
+            [name, x, y] = iter(it1783);
+            _far(s, name, x, y, "");
+          }
+          call(s.curves, "append", _ring(0.0, H, R_, mul(R_, k), 0.0, 360.0, 72));
+          call(s, "seg", "l1a", "l1b");
+          call(s, "seg", a, "l2b");
+        }
+        call(s, "seg", o, top, true);
+        call(s.right_angles, "append", [top, o, a]);
+        if (truthy(ht)) {
+          call(s.lengths, "append", [o, top, ht]);
+        }
+      }
+      if (truthy(rt)) {
+        call(s.lengths, "append", [o, a, rt]);
+      }
+      return call(s, "out");
+    }
+    function solid(text) {
+      let scene;
+      scene = _solid(text);
+      if (truthy(scene)) {
+        put(scene, "solid", true);
+      }
+      return scene;
+    }
+    function _solid(text) {
+      let raw, got, m;
+      raw = plain(text);
+      got = _round_solid(raw, text);
+      if (truthy(got)) {
+        return got;
+      }
+      if (!truthy(re.search("hinh\\s*hop|lap\\s*phuong|lang\\s*tru|hinh\\s*chop|khoi\\s*chop|chop\\s|tu\\s*dien", raw))) {
+        return null;
+      }
+      m = re.search("\\b[A-Z]{4}\\.\\s?[A-Z]{4}\\b", raw);
+      if (truthy(m)) {
+        return _box(raw, text, m);
+      }
+      m = re.search("\\b[A-Z]{3}\\.\\s?[A-Z]{3}\\b", raw);
+      if (truthy(m)) {
+        return _prism(raw, text, m);
+      }
+      m = re.search("\\b([A-Z])\\.\\s?([A-Z]{3,4})\\b", raw);
+      if (truthy(m)) {
+        return _pyramid(raw, text, call(m, "group", 1), iter(call(m, "group", 2)).slice());
+      }
+      m = re.search("tu\\s*dien\\s+(?:deu\\s+)?([A-Z])([A-Z]{3})\\b", raw);
+      if (truthy(m)) {
+        return _pyramid(raw, text, call(m, "group", 1), iter(call(m, "group", 2)).slice());
+      }
+      return null;
+    }
+    function _xy(p) {
+      return mod("%s,%s", [fmt(at(p, 0)), fmt(at(p, 1))]);
+    }
+    function rays_at(scene, to_px, name, ray) {
+      let x, y, axes, a, b, p, q;
+      [x, y] = iter(at(at(scene, "points"), name));
+      axes = call(scene, "get", "axes");
+      if (truthy(and(axes, () => (num(Math.abs(num(x))) < num(1e-09))))) {
+        ray(to_px(x, add(y, 1.0)));
+        ray(to_px(x, sub(y, 1.0)));
+      }
+      if (truthy(and(axes, () => (num(Math.abs(num(y))) < num(1e-09))))) {
+        ray(to_px(add(x, 1.0), y));
+        ray(to_px(sub(x, 1.0), y));
+      }
+      for (const it1843 of iter(or(call(scene, "get", "dashes"), () => [])).slice()) {
+        [a, b] = iter(it1843);
+        for (const it1844 of iter([[a, b], [b, a]]).slice()) {
+          [p, q] = iter(it1844);
+          if ((num(add(Math.abs(num(sub(at(p, 0), x))), Math.abs(num(sub(at(p, 1), y))))) < num(1e-09))) {
+            ray(to_px(at(q, 0), at(q, 1)));
+          }
+        }
+      }
+      return null;
+    }
+    function before(scene, to_px, parts) {
+      let poly;
+      for (const it1851 of iter(or(call(scene, "get", "fills"), () => [])).slice()) {
+        poly = it1851;
+        call(parts, "append", mod("<polygon points=\"%s\" fill=\"%s\" fill-opacity=\"0.75\" stroke=\"none\"/>", [call(" ", "join", comp(poly, function ([x, y], out) { out.push(_xy(to_px(x, y))); })), SHADE]));
+      }
+      return null;
+    }
+    function _text(x, y, size, body) {
+      return mod("<text x=\"%s\" y=\"%s\" font-family=\"Arial, sans-serif\" font-size=\"%d\" fill=\"%s\" text-anchor=\"middle\">%s</text>", [fmt(x), fmt(y), size, INK, body]);
+    }
+    function _angle_mark(pa, pv, pb, count, body, more) {
+      let a1, a2, d, out_, wide, r, k, q, s, t, m;
+      a1 = math.atan2(sub(at(pa, 1), at(pv, 1)), sub(at(pa, 0), at(pv, 0)));
+      a2 = math.atan2(sub(at(pb, 1), at(pv, 1)), sub(at(pb, 0), at(pv, 0)));
+      d = sub(a2, a1);
+      d = sub(d, mul(mul(2, math.pi), math.floor(div(add(d, math.pi), mul(2, math.pi)))));
+      out_ = [];
+      wide = (num(Math.abs(num(d))) > num(math.radians(28)));
+      r = add((truthy(wide) ? 18.0 : 30.0), more);
+      for (const it1870 of iter(range(count)).slice()) {
+        k = it1870;
+        q = add(r, mul(3.5, k));
+        s = [add(at(pv, 0), mul(q, math.cos(a1))), add(at(pv, 1), mul(q, math.sin(a1)))];
+        t = [add(at(pv, 0), mul(q, math.cos(add(a1, d)))), add(at(pv, 1), mul(q, math.sin(add(a1, d))))];
+        call(out_, "append", mod("<path d=\"M %s A %s %s 0 0 %d %s\" fill=\"none\" stroke=\"%s\" stroke-width=\"1.2\"/>", [_xy(s), fmt(q), fmt(q), ((num(d) >= num(0)) ? 1 : 0), _xy(t), STROKE]));
+      }
+      if (truthy(body)) {
+        [m, q] = iter([add(a1, div(d, 2.0)), add(add(r, mul(3.5, sub(count, 1))), (truthy(wide) ? 16.0 : 20.0))]);
+        call(out_, "append", _text(add(at(pv, 0), mul(q, math.cos(m))), add(add(at(pv, 1), mul(q, math.sin(m))), 4), 12, body));
+      }
+      return call("", "join", out_);
+    }
+    function _arrow(a, b) {
+      let d, u, c;
+      d = math.sqrt(add(Math.pow(num(sub(at(b, 0), at(a, 0))), num(2)), Math.pow(num(sub(at(b, 1), at(a, 1))), num(2))));
+      if ((num(d) < num(1e-06))) {
+        return "";
+      }
+      u = [div(sub(at(b, 0), at(a, 0)), d), div(sub(at(b, 1), at(a, 1)), d)];
+      c = [sub(at(b, 0), mul(at(u, 0), 10)), sub(at(b, 1), mul(at(u, 1), 10))];
+      return mod("<line x1=\"%s\" y1=\"%s\" x2=\"%s\" y2=\"%s\" stroke=\"%s\" stroke-width=\"1.8\"/><polygon points=\"%s %s %s\" fill=\"%s\"/>", [fmt(at(a, 0)), fmt(at(a, 1)), fmt(at(b, 0)), fmt(at(b, 1)), STROKE, _xy(b), _xy([sub(at(c, 0), mul(at(u, 1), 4)), add(at(c, 1), mul(at(u, 0), 4))]), _xy([add(at(c, 0), mul(at(u, 1), 4)), sub(at(c, 1), mul(at(u, 0), 4))]), STROKE]);
+    }
+    function after(scene, to_px, px, parts) {
+      let a, b, p, q, run, g, names, cx, cy, body, m, d, n, s, gap, k, w, t, x, y;
+      for (const it1895 of iter(or(call(scene, "get", "dashes"), () => [])).slice()) {
+        [a, b] = iter(it1895);
+        [p, q] = iter([to_px(at(a, 0), at(a, 1)), to_px(at(b, 0), at(b, 1))]);
+        call(parts, "append", mod("<line x1=\"%s\" y1=\"%s\" x2=\"%s\" y2=\"%s\" stroke=\"%s\" stroke-width=\"1.2\" stroke-dasharray=\"5 4\"/>", [fmt(at(p, 0)), fmt(at(p, 1)), fmt(at(q, 0)), fmt(at(q, 1)), STROKE]));
+      }
+      for (const it1899 of iter(or(call(scene, "get", "dcurves"), () => [])).slice()) {
+        run = it1899;
+        call(parts, "append", mod("<polyline points=\"%s\" fill=\"none\" stroke=\"%s\" stroke-width=\"1.5\" stroke-dasharray=\"6 5\"/>", [call(" ", "join", comp(run, function ([x, y], out) { out.push(_xy(to_px(x, y))); })), STROKE]));
+      }
+      for (const it1902 of iter(or(call(scene, "get", "arrows"), () => [])).slice()) {
+        [a, b] = iter(it1902);
+        call(parts, "append", _arrow(px(a), px(b)));
+      }
+      for (const it1904 of iter(or(call(scene, "get", "angles"), () => [])).slice()) {
+        g = it1904;
+        call(parts, "append", _angle_mark(px(at(g, "from")), px(at(g, "at")), px(at(g, "to")), at(g, "n"), at(g, "text"), call(g, "get", "r", 0)));
+      }
+      names = iter(at(scene, "points")).slice();
+      if (truthy(call(scene, "get", "lengths"))) {
+        cx = div(iter(comp(names, function (n, out) { out.push(at(px(n), 0)); })).reduce((s, v) => s + num(v), 0), iter(names).length);
+        cy = div(iter(comp(names, function (n, out) { out.push(at(px(n), 1)); })).reduce((s, v) => s + num(v), 0), iter(names).length);
+        for (const it1910 of iter(at(scene, "lengths")).slice()) {
+          [a, b, body] = iter(it1910);
+          [p, q] = iter([px(a), px(b)]);
+          m = [div(add(at(p, 0), at(q, 0)), 2.0), div(add(at(p, 1), at(q, 1)), 2.0)];
+          d = or(math.sqrt(add(Math.pow(num(sub(at(q, 0), at(p, 0))), num(2)), Math.pow(num(sub(at(q, 1), at(p, 1))), num(2)))), () => 1.0);
+          n = [div((-num(sub(at(q, 1), at(p, 1)))), d), div(sub(at(q, 0), at(p, 0)), d)];
+          s = ((num(add(mul(at(n, 0), sub(at(m, 0), cx)), mul(at(n, 1), sub(at(m, 1), cy)))) >= num((-1e-09))) ? 1.0 : (-1.0));
+          gap = add(11.0, mul(9.0, Math.abs(num(at(n, 0)))));
+          if (iter(comp(or(call(scene, "get", "polygons"), () => []), function (poly, out) { out.push(((has(poly, a)) && (has(poly, b)) && (!has([1, sub(iter(poly).length, 1)], mod(sub(call(poly, "index", a), call(poly, "index", b)), iter(poly).length))))); })).some(truthy)) {
+            m = [add(at(p, 0), mul(0.27, sub(at(q, 0), at(p, 0)))), add(at(p, 1), mul(0.27, sub(at(q, 1), at(p, 1))))];
+          }
+          for (const it1920 of iter(names).slice()) {
+            k = it1920;
+            w = px(k);
+            t = div(add(mul(sub(at(w, 0), at(p, 0)), sub(at(q, 0), at(p, 0))), mul(sub(at(w, 1), at(p, 1)), sub(at(q, 1), at(p, 1)))), mul(d, d));
+            if (((num(0.02) < num(t) && num(t) < num(0.98)) && (num(Math.abs(num(add(mul(sub(at(w, 0), at(p, 0)), at(n, 0)), mul(sub(at(w, 1), at(p, 1)), at(n, 1)))))) < num(0.5)))) {
+              gap = add(gap, 13.0);
+            }
+          }
+          call(parts, "append", _text(add(at(m, 0), mul(mul(s, at(n, 0)), gap)), add(add(at(m, 1), mul(mul(s, at(n, 1)), gap)), 4), 12, body));
+        }
+      }
+      for (const it1926 of iter(or(call(scene, "get", "texts"), () => [])).slice()) {
+        t = it1926;
+        p = to_px(at(t, "x"), at(t, "y"));
+        call(parts, "append", _text(add(at(p, 0), at(t, "dx")), add(at(p, 1), at(t, "dy")), 15, at(t, "t")));
+      }
+      for (const it1929 of iter(or(call(scene, "get", "dots"), () => [])).slice()) {
+        [x, y] = iter(it1929);
+        p = to_px(x, y);
+        call(parts, "append", mod("<circle cx=\"%s\" cy=\"%s\" r=\"2.6\" fill=\"%s\"/>", [fmt(at(p, 0)), fmt(at(p, 1)), INK]));
+      }
+      return null;
+    }
+    function pi_ticks(meta, to_px) {
+      let parts, texts, lo, hi, names, k, x, p;
+      [parts, texts] = iter([[], []]);
+      [lo, hi] = iter([at(meta, "min_x"), add(at(meta, "min_x"), at(meta, "span_x"))]);
+      names = new Map([[1, "\u03c0/2"], [2, "\u03c0"], [3, "3\u03c0/2"], [4, "2\u03c0"]]);
+      for (const it1939 of iter([(-4), (-3), (-2), (-1), 1, 2, 3, 4]).slice()) {
+        k = it1939;
+        x = div(mul(k, math.pi), 2);
+        if (((num(x) < num(add(lo, 0.05))) || (num(x) > num(sub(hi, 0.05))))) {
+          continue;
+        }
+        p = to_px(x, 0.0);
+        if ((num(at(p, 0)) > num(sub(at(to_px(hi, 0.0), 0), 24.0)))) {
+          continue;
+        }
+        call(parts, "append", mod("<line x1=\"%s\" y1=\"%s\" x2=\"%s\" y2=\"%s\"/>", [fmt(at(p, 0)), fmt(sub(at(p, 1), 4)), fmt(at(p, 0)), fmt(add(at(p, 1), 4))]));
+        call(texts, "append", mod("<text x=\"%s\" y=\"%s\" font-family=\"Arial, sans-serif\" font-size=\"11\" text-anchor=\"middle\" fill=\"%s\">%s</text>", [fmt(at(p, 0)), fmt(add(at(p, 1), 16)), INK, add(((num(k) < num(0)) ? "-" : ""), at(names, Math.abs(num(k))))]));
+      }
+      return add(add(add(mod("<g stroke=\"%s\" stroke-width=\"1.1\" fill=\"none\">", STROKE), call("", "join", parts)), "</g>"), call("", "join", texts));
+    }
+    function unit_x(scene, scale, span_x, span_y, inner) {
+      if (truthy(and(call(or(call(scene, "get", "axes"), () => new Map([])), "get", "free"), () => (num(span_y) > num(mul(2.0, span_x)))))) {
+        return div(mul(0.7, inner), span_x);
+      }
+      return scale;
+    }
+    function window(scene, xs, ys) {
+      let key_, run, x, y;
+      for (const it1961 of iter(["fills", "dcurves", "dashes"]).slice()) {
+        key_ = it1961;
+        for (const it1962 of iter(or(call(scene, "get", key_), () => [])).slice()) {
+          run = it1962;
+          for (const it1963 of iter(run).slice()) {
+            [x, y] = iter(it1963);
+            call(xs, "append", x);
+            call(ys, "append", y);
+          }
+        }
+      }
+      return null;
+    }
+    exports.INK = INK;
+    exports.STROKE = STROKE;
+    exports.SHADE = SHADE;
+    exports._NUM = _NUM;
+    exports.NOTE_PARAM = NOTE_PARAM;
+    exports.plain = plain;
+    exports.latex = latex;
+    exports._f = _f;
+    exports._snap = _snap;
+    exports.fmt = fmt;
+    exports._NAMES = _NAMES;
+    exports._FUNCS = _FUNCS;
+    exports._TOKEN = _TOKEN;
+    exports._RELS = _RELS;
+    exports.norm_expr = norm_expr;
+    exports._letter = _letter;
+    exports._is_param = _is_param;
+    exports.runs = runs;
+    exports._Bad = _Bad;
+    exports._Parser = _Parser;
+    exports.parse = parse;
+    exports.value = value;
+    exports.uses = uses;
+    exports._find = _find;
+    exports._roots = _roots;
+    exports._peak = _peak;
+    exports._extrema = _extrema;
+    exports._poles = _poles;
+    exports._slants = _slants;
+    exports._POINT_XY = _POINT_XY;
+    exports._PLOT = _PLOT;
+    exports._coord = _coord;
+    exports._points_xy = _points_xy;
+    exports._moving = _moving;
+    exports._relations = _relations;
+    exports._conic = _conic;
+    exports._ring = _ring;
+    exports._conic_curves = _conic_curves;
+    exports._names_after = _names_after;
+    exports._roles = _roles;
+    exports._clip_runs = _clip_runs;
+    exports._half_plane = _half_plane;
+    exports._line_of = _line_of;
+    exports._read_graph = _read_graph;
+    exports._half = _half;
+    exports._minus = _minus;
+    exports._guide = _guide;
+    exports.graph = graph;
+    exports.unreadable = unreadable;
+    exports.wants = wants;
+    exports._asymptotes = _asymptotes;
+    exports._region = _region;
+    exports._mark_points = _mark_points;
+    exports._plot_named = _plot_named;
+    exports._rules = _rules;
+    exports._is_free = _is_free;
+    exports._far = _far;
+    exports._ray = _ray;
+    exports._done = _done;
+    exports._ray_points = _ray_points;
+    exports._angle_basic = _angle_basic;
+    exports._extra_rays = _extra_rays;
+    exports._fan = _fan;
+    exports._crossing_lines = _crossing_lines;
+    exports._line_basic = _line_basic;
+    exports._SHAPES = _SHAPES;
+    exports._polygon = _polygon;
+    exports._two_circles = _two_circles;
+    exports._number_line = _number_line;
+    exports._unit_circle = _unit_circle;
+    exports._vectors = _vectors;
+    exports.early = early;
+    exports.basic = basic;
+    exports._AFFINE = _AFFINE;
+    exports._solid_done = _solid_done;
+    exports._box = _box;
+    exports._prism = _prism;
+    exports._pyramid = _pyramid;
+    exports._measure_of = _measure_of;
+    exports._round_solid = _round_solid;
+    exports.solid = solid;
+    exports._solid = _solid;
+    exports._xy = _xy;
+    exports.rays_at = rays_at;
+    exports.before = before;
+    exports._text = _text;
+    exports._angle_mark = _angle_mark;
+    exports._arrow = _arrow;
+    exports.after = after;
+    exports.pi_ticks = pi_ticks;
+    exports.unit_x = unit_x;
+    exports.window = window;
+  })(M);
 
-  window.FigureRules = {build: build, internals: {STEPS: STEPS, fold: fold, foldKeepCase: foldKeepCase,
-                                                  lengths: lengths, angles: angles}};
+  window.FigureRules = {
+    build: function (text) { return toScene(R.build(String(text === null || text === undefined ? "" : text))); },
+    internals: {fold: R._fold, foldKeepCase: R._fold_keep_case}
+  };
+  window.FigureMore = {
+    graph: function (text) { return toScene(M.graph(String(text === null || text === undefined ? "" : text))); },
+    wants: function (text) { return M.wants(String(text === null || text === undefined ? "" : text)); },
+    unreadable: function (text) { return M.unreadable(String(text === null || text === undefined ? "" : text)); },
+    unitX: M.unit_x, raysAt: M.rays_at, window: M.window, before: M.before, after: M.after, piTicks: M.pi_ticks
+  };
 })();

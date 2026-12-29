@@ -696,7 +696,7 @@
     if (!scene) return [null, "khong_co_canh"];
     var rep = cloneScene(scene);
     /* Cùng điều kiện với parseScene: cảnh đồ thị chỉ có đường cong và trục vẫn hợp lệ. */
-    if (!rep.points.size && !(toList(rep.curves).length && truthy(rep.axes))) {
+    if (!rep.points.size && !((toList(rep.curves).length || toList(rep.fills).length) && truthy(rep.axes))) {
       return [null, "khong_co_diem"];
     }
     var kind = figureKind(prompt);
@@ -704,6 +704,13 @@
     if (kind === fig("need_axes") && rep.axes === null) return [null, "do_thi_can_truc_toa_do"];
     var hasDash = toList(rep.segments).some(function (s) { return s.length > 2; });
     if (kind === fig("need_dashed") && !hasDash) return [null, "khoi_3d_can_net_khu"];
+    if (rep.exact) {                   // cảnh do luật dựng: phép nắn chỉ làm lệch, chỉ kiểm tỷ lệ số đo
+      if (!rep.solid && !truthy(rep.axes)) {
+        var em = lengthMismatch(rep, prompt);
+        if (em[0] >= 2 && em[1] > tol("ratio_tol")) return [null, "ty_le_do_dai_sai"];
+      }
+      return [rep, ""];
+    }
     // Ý đồ điểm phụ thuộc chỉ đọc được từ toạ độ GỐC, nên lập bảng trước khi nắn.
     var plan = derivedPlan(rep);
     repairScene(rep, plan);
@@ -745,10 +752,10 @@
     var points = new Map();
     sc.points.forEach(function (p, k) { points.set(k, [p[0], p[1]]); });
     function cp(v) { return v === null || v === undefined ? null : JSON.parse(JSON.stringify(v)); }
-    return {points: points, segments: cp(sc.segments), polygons: cp(sc.polygons),
-            circles: cp(sc.circles), right_angles: cp(sc.right_angles), labels: cp(sc.labels),
-            arcs: cp(sc.arcs), curves: cp(sc.curves), axes: cp(sc.axes),
-            parallel: cp(sc.parallel), equal: cp(sc.equal)};
+    var out = {};
+    Object.keys(sc).forEach(function (k) { out[k] = cp(k === "points" ? null : sc[k]); });
+    out.points = points;
+    return out;
   }
 
   /* `("%.2f" % v).rstrip("0").rstrip(".")` của Python. Không dùng `toFixed(2)`: JS làm tròn
@@ -759,15 +766,12 @@
     if (n === Infinity) return "inf";
     if (n === -Infinity) return "-inf";
     var neg = n < 0 || Object.is(n, -0);
-    var scaled = Math.abs(n) * 100;
-    var r = Math.round(scaled);
-    if (scaled - Math.floor(scaled) === 0.5) {
-      var fl = Math.floor(scaled);
-      r = (fl % 2 === 0) ? fl : fl + 1;                        // ties -> số chẵn, đúng như C
+    var a = Math.abs(n), s = a.toFixed(2);                     // làm tròn theo giá trị thập phân ĐÚNG của số
+    if (a < 1e12 && a * 8 === Math.floor(a * 8) && a * 4 !== Math.floor(a * 4)) {
+      var fl = Math.floor(a * 100);                            // hoà đúng nửa (x.125, x.375…): về số chẵn, như C
+      s = ((fl % 2 === 0 ? fl : fl + 1) / 100).toFixed(2);
     }
-    var s = r < 1e21 ? String(r) : n.toFixed(0);
-    while (s.length < 3) s = "0" + s;
-    var text = (neg ? "-" : "") + s.slice(0, s.length - 2) + "." + s.slice(-2);
+    var text = (neg ? "-" : "") + s;
     return text.replace(/0+$/, "").replace(/\.$/, "");
   }
 
@@ -785,6 +789,7 @@
     toList(scene.curves).forEach(function (cv) {
       cv.forEach(function (xy) { xs.push(xy[0], xy[0]); ys.push(xy[1], xy[1]); });
     });
+    if (window.FigureMore) window.FigureMore.window(scene, xs, ys);
     var axes = scene.axes;
     if (truthy(axes)) {
       xs = [axes.xmin, axes.xmax, 0.0];
@@ -802,10 +807,12 @@
     var w = windowOf(scene), minX = w[0], minY = w[1], spanX = w[2], spanY = w[3];
     var inner = CANVAS - 2 * PADN;
     var scale = Math.min(inner / spanX, inner / spanY);
-    var offX = (CANVAS - spanX * scale) / 2.0, offY = (CANVAS - spanY * scale) / 2.0;
-    function toPx(x, y) { return [offX + (x - minX) * scale, CANVAS - offY - (y - minY) * scale]; }
+    var side = window.FigureMore ? window.FigureMore.unitX(scene, scale, spanX, spanY, inner) : scale;
+    var offX = (CANVAS - spanX * side) / 2.0, offY = (CANVAS - spanY * scale) / 2.0;
+    function toPx(x, y) { return [offX + (x - minX) * side, CANVAS - offY - (y - minY) * scale]; }
     return {toPx: toPx, meta: {scale: scale, min_x: minX, min_y: minY, span_x: spanX, span_y: spanY,
-                               origin: toPx(0.0, 0.0), axes: truthy(scene.axes)}};
+                               origin: toPx(0.0, 0.0), axes: truthy(scene.axes),
+                               pi: Boolean(scene.axes && scene.axes.pi)}};
   }
 
   /* `html.escape(s, quote=True)`: thứ tự thay thế phải giữ nguyên, không con dấu nào được escape hai lần. */
@@ -835,7 +842,7 @@
               '" font-family="Arial, sans-serif" font-size="14" fill="' + INK + '">y</text>',
             '<text x="' + fmt(ox - 14) + '" y="' + fmt(oy + 15) +
               '" font-family="Arial, sans-serif" font-size="14" fill="' + INK + '">O</text>',
-            ticksSvg(meta, toPx, true), ticksSvg(meta, toPx, false)
+            meta.pi ? window.FigureMore.piTicks(meta, toPx) : ticksSvg(meta, toPx, true), ticksSvg(meta, toPx, false)
             ].join("");
   }
 
@@ -895,7 +902,7 @@
   /* Đặt nhãn điểm tránh mọi nét đi ra từ điểm — cùng thuật toán `label_spot` bên Python (23-12). */
   function angleGap(a, b) { return Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))); }
 
-  function labelSpot(scene, pxOf, scale, name) {
+  function labelSpot(scene, pxOf, scale, name, toPx) {
     var p = pxOf(name), rays = [], i, k;
     function ray(q) {
       var dx = q[0] - p[0], dy = q[1] - p[1];
@@ -931,6 +938,7 @@
         ray(o);
       }
     });
+    if (toPx && window.FigureMore) window.FigureMore.raysAt(scene, toPx, name, ray);
     var gap = 13.0;
     toList(scene.right_angles).forEach(function (tr) {
       if (tr[1] !== name) return;
@@ -965,6 +973,8 @@
     var parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + CANVAS + ' ' + CANVAS +
                  '" width="' + CANVAS + '" height="' + CANVAS + '" role="img">',
                  '<rect width="' + CANVAS + '" height="' + CANVAS + '" fill="#ffffff"/>'];
+    var More = window.FigureMore, hidden = toList(scene.hidden);
+    if (More) More.before(scene, toPx, parts);
     if (meta.axes) parts.push(axesSvg(meta, toPx));
     toList(scene.polygons).forEach(function (poly) {
       parts.push('<polygon points="' + poly.map(ptAttr).join(" ") + '" fill="' + FILLP +
@@ -1003,12 +1013,14 @@
         markSvg(pxOf(pair[0]), pxOf(pair[1]), "tick", g + 1).forEach(function (s) { parts.push(s); });
       });
     });
+    if (More) More.after(scene, toPx, pxOf, parts);
     points.forEach(function (_p, name) {
+      if (hidden.indexOf(name) >= 0) return;
       var q = pxOf(name);
       parts.push('<circle cx="' + fmt(q[0]) + '" cy="' + fmt(q[1]) + '" r="2.6" fill="' + INK + '"/>');
     });
     toList(scene.labels).forEach(function (lb) {
-      var q = labelSpot(scene, pxOf, meta.scale, lb.at);
+      var q = labelSpot(scene, pxOf, meta.scale, lb.at, toPx);
       parts.push('<text x="' + fmt(q[0]) + '" y="' + fmt(q[1] + 5.0) +
                  '" font-family="Arial, sans-serif" font-size="15" fill="' + INK +
                  '" text-anchor="middle">' + esc(lb.text) + '</text>');
@@ -1670,6 +1682,9 @@
   /** Cảnh đồ thị tất định từ công thức trong đề; null khi đọc không ra. */
   function graphScene(text) {
     var built = null;
+    if (window.FigureMore) {
+      try { return window.FigureMore.graph(text); } catch (e) { built = null; }
+    }
     try { built = fnBuildScene(text); } catch (e) { return null; }
     if (!built) return null;
     try { return parseScene(JSON.stringify(built)); } catch (e) { return null; }
@@ -1882,6 +1897,7 @@
         var px = toPx(value, 0.0);
         parts.push('<line x1="' + fmt(px[0]) + '" y1="' + fmt(px[1] - 4) + '" x2="' +
                    fmt(px[0]) + '" y2="' + fmt(px[1] + 4) + '"/>');
+        if (px[0] > toPx(high, 0.0)[0] - 20.0) { if (k > 400) break; continue; }   // sát mũi tên: đè chữ "x"
         texts.push('<text x="' + fmt(px[0]) + '" y="' + fmt(oy + 16) +
                    '" font-family="Arial, sans-serif" font-size="11" text-anchor="middle" fill="' +
                    INK + '">' + fmt(value) + '</text>');
@@ -1889,6 +1905,7 @@
         var py = toPx(0.0, value);
         parts.push('<line x1="' + fmt(py[0] - 4) + '" y1="' + fmt(py[1]) + '" x2="' +
                    fmt(py[0] + 4) + '" y2="' + fmt(py[1]) + '"/>');
+        if (py[1] < toPx(0.0, high)[1] + 16.0) { if (k > 400) break; continue; }   // sát mũi tên: đè chữ "y"
         texts.push('<text x="' + fmt(ox - 7) + '" y="' + fmt(py[1] + 4) +
                    '" font-family="Arial, sans-serif" font-size="11" text-anchor="end" fill="' +
                    INK + '">' + fmt(value) + '</text>');
@@ -1901,13 +1918,13 @@
 
   /* ===== Bộ dựng của tab "Vẽ hình" (yêu cầu 23-12) =====
      Bản JS của `figure_gen.sanitize_scene`, `_named_points`, `fixed_scene`, `draw`. Luật dựng hình
-     quen nằm ở thư viện riêng `static/js/figure_rules.js` (`window.FigureRules`, chép của
-     `services/figure_rules.py`). Phần cần AI thì gọi về MÁY qua cầu nối (`/api/draw` → đường hầm →
+     quen nằm ở thư viện riêng `static/js/figure_rules.js` (`window.FigureRules`, `window.FigureMore`,
+     sinh từ `services/figure_rules.py` + `services/figure_more.py`). Phần cần AI thì gọi về MÁY qua cầu nối (`/api/draw` → đường hầm →
      `figure_gen.draw` của Python), nên hình lạ trên Pages cũng do đúng bộ AI của máy dựng. */
   var DRAW_FALLBACK = {
     trong: "Em ghi đề hình cần vẽ trước nhé.",
     bieu_do: "Bộ vẽ chưa dựng biểu đồ (cột, tròn, đoạn thẳng). Em nhờ Giáo viên ở tab “Hỏi đáp Toán” lập bảng số liệu và mô tả biểu đồ nhé.",
-    do_thi_khong_doc_duoc: "Chưa đọc được công thức hàm số. Em ghi dạng y = 2x − 1, y = x^2 − 4x + 3 hoặc y = x^3 − 3x (nhiều hàm cách nhau dấu chấm phẩy).",
+    do_thi_khong_doc_duoc: "Chưa đọc được công thức hàm số. Em ghi công thức có số cụ thể (không còn tham số m, a, b), ví dụ y = 2x − 1, y = (2x + 1)/(x − 1), y = sin x (nhiều hàm cách nhau dấu chấm phẩy).",
     ai_tat: "Giáo viên AI chưa sẵn sàng để dựng hình (máy chủ AI đang tắt hoặc bận). Em thử lại sau ít phút nhé.",
     canh_hong: "Giáo viên chưa dựng được hình đúng đề bài này. Em ghi rõ hơn: tên các điểm, độ dài, góc vuông, song song… rồi bấm vẽ lại nhé."
   };
@@ -1966,13 +1983,17 @@
     return Object.keys(out);
   }
 
+  function moreWants(text) {
+    try { return Boolean(window.FigureMore && window.FigureMore.wants(text)); } catch (e) { return false; }
+  }
+
   /** Đề -> cảnh TẤT ĐỊNH đã qua cổng, hoặc null — `figure_gen.fixed_scene`. */
   function fixedScene(prompt) {
     var text = String(prompt == null ? "" : prompt).trim();
     if (!text) return null;
     var kind = figureKind(text);
     if (kind === "bieu_do") return null;
-    if (kind === fig("need_axes") || hasGraph(text)) {
+    if (kind === fig("need_axes") || hasGraph(text) || moreWants(text)) {
       var g = graphScene(text);
       if (g !== null) {
         var okg = validateScene(g, kind === fig("need_axes") ? text : "");
@@ -1980,12 +2001,15 @@
       }
       if (kind === fig("need_axes")) return null;
     }
+    if (window.FigureMore && window.FigureMore.unreadable(text)) return null;
     if (!window.FigureRules || typeof window.FigureRules.build !== "function") return null;
     var ruled = null;
     try { ruled = window.FigureRules.build(text); } catch (e) { return null; }
     if (ruled === null) return null;
     var built = ruled.points, al = ruled.aliases || {};
-    if (namedPoints(text).some(function (n) { return !built.has(n) && !has(al, n); })) return null;
+    var firsts = {};                       // tên "A'", "B1" tính theo chữ cái, như bản Python
+    built.forEach(function (_p, n) { firsts[n.charAt(0)] = 1; });
+    if (namedPoints(text).some(function (n) { return !has(firsts, n) && !has(al, n); })) return null;
     var ok = validateScene(ruled, text)[0];
     if (ok !== null && ruled.note) ok.note = ruled.note;   // "E trùng B": vẽ, kèm lời nhắc
     return ok;
@@ -1993,9 +2017,10 @@
 
   /** Lệnh dựng hình dạng GeoGebra — `figure_gen._commands`. */
   function commands(scene) {
-    var out = [];
-    scene.points.forEach(function (p, name) { out.push(name + " = (" + fmt(p[0]) + ", " + fmt(p[1]) + ")"); });
-    toList(scene.segments).forEach(function (sg) { out.push("Segment(" + sg[0] + ", " + sg[1] + ")"); });
+    var out = [], hidden = toList(scene.hidden);
+    function seen(n) { return hidden.indexOf(n) < 0; }
+    scene.points.forEach(function (p, name) { if (seen(name)) out.push(name + " = (" + fmt(p[0]) + ", " + fmt(p[1]) + ")"); });
+    toList(scene.segments).forEach(function (sg) { if (seen(sg[0]) && seen(sg[1])) out.push("Segment(" + sg[0] + ", " + sg[1] + ")"); });
     toList(scene.circles).forEach(function (c) { out.push("Circle(" + c.center + ", " + fmt(c.r) + ")"); });
     toList(scene.polygons).forEach(function (poly) { out.push("Polygon(" + poly.join(", ") + ")"); });
     return out;
