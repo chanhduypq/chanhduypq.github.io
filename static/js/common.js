@@ -3,6 +3,42 @@
    ========================================================================== */
 
 /* -----------------------------------------------------------------------
+   HÀNH ĐỘNG CỦA NÚT — thay cho onclick="…" viết trong HTML.
+   CSP cấm mọi mã nội tuyến (services/csp.py) nên nút chỉ mang TÊN việc: `data-act="tên"` (bấm),
+   `data-act-change="tên"` (đổi lựa chọn), `data-autosubmit` (đổi lựa chọn là nộp form).
+   Tên phải được tệp JS của trang đăng ký qua `smActions({tên: hàm})`: HTML bị chèn vào trang không
+   gọi được hàm nào khác, kể cả hàm toàn cục.
+----------------------------------------------------------------------- */
+var SM_ACTIONS = Object.create(null);
+function smActions(map) {
+  Object.keys(map || {}).forEach(function (name) { SM_ACTIONS[name] = map[name]; });
+}
+window.smActions = smActions;
+(function () {
+  if (typeof document === 'undefined' || !document.addEventListener) return;
+  function wire(type, attr) {
+    document.addEventListener(type, function (ev) {
+      var el = ev.target && ev.target.closest ? ev.target.closest('[' + attr + ']') : null;
+      if (!el || el.disabled) return;
+      var fn = SM_ACTIONS[el.getAttribute(attr)];
+      if (typeof fn === 'function') fn(el, ev);
+    });
+  }
+  wire('click', 'data-act');
+  wire('change', 'data-act-change');
+  document.addEventListener('change', function (ev) {
+    var el = ev.target;
+    if (!el || !el.hasAttribute) return;
+    if (el.hasAttribute('data-autosubmit') && el.form) el.form.requestSubmit();
+    /* Bản tĩnh: ô chọn lớp mở tệp của lớp đó (tools/export_static_site.py đổi thuộc tính). */
+    var page = el.getAttribute('data-goto') || '';
+    if (/^\/[\w-]+\{\}\.html$/.test(page) && /^[\w-]+$/.test(el.value || '')) {
+      window.location.href = page.replace('{}', el.value);
+    }
+  });
+})();
+
+/* -----------------------------------------------------------------------
    GIẢI MÃ SSE — chiều ngược lại của utils.sse_escape bên Python.
    Server gửi `\\` cho một backslash và `\n` cho một dấu xuống dòng. Hai loại
    phải đọc trong MỘT lượt: chỉ thay `\n` trước đây đã ăn mất hai ký tự đầu

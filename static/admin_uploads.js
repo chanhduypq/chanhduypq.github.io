@@ -54,7 +54,7 @@ function renderPreview() {
       : (it.figure_note ? '<div class="q-figure-note">' + escapeHtml(it.figure_note) + '</div>' : '');
     return '<div class="question-block">'
       + '<div class="q-number">Câu ' + (i + 1) + ' ' + badgeHtml(it)
-      +   '<button type="button" class="btn btn-outline-danger btn-sm float-end" onclick="removeItem(' + i + ')">Bỏ câu này</button></div>'
+      +   '<button type="button" class="btn btn-outline-danger btn-sm float-end" data-act="removeItem" data-arg="' + i + '">Bỏ câu này</button></div>'
       + '<textarea class="essay-box up-prompt" data-index="' + i + '" style="min-height:110px">'
       +   escapeHtml(it.prompt || '') + '</textarea>'
       + fig + '</div>';
@@ -140,4 +140,12 @@ function resetUpload() {
    trạng thái tách file phải về rỗng để không commit nhầm câu của lần trước. */
 document.addEventListener('ajax:swapped', function () {
   if (document.getElementById('up-file')) resetUpload();
+});
+
+/* Nút/ô có `data-act="…"` trong trang gọi vào đây (thay cho onclick nội tuyến — common.js, smActions). */
+if (window.smActions) window.smActions({
+  parseUpload: function () { parseUpload(); },
+  commitUpload: function () { commitUpload(); },
+  resetUpload: function () { resetUpload(); },
+  removeItem: function (el) { removeItem(Number(el.getAttribute('data-arg'))); }
 });

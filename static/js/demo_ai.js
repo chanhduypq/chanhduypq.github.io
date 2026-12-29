@@ -1957,7 +1957,8 @@
 
   /** Chữ cái tên điểm nhắc trong đề — `figure_gen._named_points`. */
   function namedPoints(text) {
-    var clean = String(text == null ? "" : text).replace(/\\[()\[\]]|\$/g, " ");
+    var clean = String(text == null ? "" : text).replace(/\\[()\[\]]|\$/g, " ")
+      .replace(/\bS\s*_?\s*[{(]?\s*(?=[A-Z]{3,4}\b)|(?<=k\u00ednh )R\b|;\s*R(?=\s*\))|\b(?:CMR|SGK|SBT|THCS|THPT|VD|GTLN|GTNN|VTCB)\b/g, " ");
     var re = new RegExp(String(fig("point_token") || POINT_TOKEN), "g"), m, out = {};
     while ((m = re.exec(clean)) !== null) {
       m[1].split("").forEach(function (ch) { out[ch] = 1; });

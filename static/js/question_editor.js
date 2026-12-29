@@ -417,3 +417,12 @@ function applyEditQuestion() {
     }).catch(function () { qeMsg('Lỗi mạng khi lưu phần đáp án'); });
   }).catch(function () { qeMsg('Lỗi mạng khi lưu'); });
 }
+
+/* Nút/ô có `data-act="…"` trong trang gọi vào đây (thay cho onclick nội tuyến — common.js, smActions). */
+if (window.smActions) window.smActions({
+  addEditOption: function () { addEditOption(); },
+  addEditStatement: function () { addEditStatement(); },
+  applyEditQuestion: function () { applyEditQuestion(); },
+  closeEditQuestion: function () { closeEditQuestion(); },
+  qeApplyFormat: function () { qeApplyFormat(); }
+});

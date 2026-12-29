@@ -286,6 +286,7 @@
   }
 
   function onKeydown(e) {
+    if (e.isComposing || e.keyCode === 229) return;   // Tab/Esc đang thuộc về bộ gõ tiếng Việt
     if (e.key === 'Escape') { if (S.text) hide(); return; }
     if (e.key !== 'Tab' || !S.text) return;
     if (qidFor(e.target) !== S.qid) return;

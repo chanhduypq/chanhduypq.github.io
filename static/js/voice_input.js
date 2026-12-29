@@ -22,12 +22,19 @@
 
   function byId(id) { return document.getElementById(id); }
 
+  /* Đường dẫn + nhãn do personal_study.html in ở khối dữ liệu #ps-config; đọc lại mỗi lượt vì AJAX thay trang. */
+  function pageConfig() {
+    var node = document.getElementById("ps-config");
+    if (!node) return window.PERSONAL_STUDY || {};
+    try { return JSON.parse(node.textContent); } catch (e) { return {}; }
+  }
+
   function init() {
     var input = byId("ps-chat-quick");
     var btn = byId("ps-chat-mic");
     var status = byId("ps-mic-status");
     if (!input || !btn) return;
-    var cfg = window.PERSONAL_STUDY || {};
+    var cfg = pageConfig();
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     var canRecord = !!(cfg.listen && navigator.mediaDevices &&
                        navigator.mediaDevices.getUserMedia && window.MediaRecorder);

@@ -1,4 +1,4 @@
-body{font-family: Arial, sans-serif}
+body{font-family: Arial, "SM Viet", sans-serif}
 .q{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin:16px 0}
 .opt{margin:4px 0}
 /* Câu Đúng/Sai: mỗi phát biểu a/b/c… một hàng, hai ô Đúng/Sai nằm cạnh nhau.

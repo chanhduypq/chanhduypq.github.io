@@ -32,7 +32,7 @@ function qidFromBox(box) {
 }
 
 function insertSolutionEditButton(box, meta, streamedText) {
-  if (!window.CAN_EDIT_SOLUTION) return;
+  if (!document.getElementById('modal-solution-edit')) return;   /* máy chủ chỉ in hộp sửa cho quản trị */
   /* Nút sửa lời giải chỉ có ở trang /admin_questions; mọi trang khác (kết quả làm bài,
      lịch sử, chi tiết bài nộp) không có phần tử đánh dấu nên không hiện nút. */
   if (!box.closest('[data-solution-edit-host]')) return;
@@ -66,7 +66,7 @@ function seEditorValue() {
 
 function seSetStatus(msg) {
   var el = document.getElementById('se-status');
-  if (el) el.innerHTML = msg;
+  if (el) el.innerHTML = msg;   /* người gọi đã escHtml mọi chữ động */
 }
 
 function openSolutionEditor(qid, meta, streamedText) {

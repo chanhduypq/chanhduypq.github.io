@@ -212,27 +212,33 @@
     });
   }
 
-  /* <script> chen qua innerHTML khong chay — tai tao chu de chay chung,
-     script co `src` thi chay theo thu tu de ham toan cuc da san sang. */
+  /* CHỈ chạy script nằm ở tệp của CHÍNH trang này. Trang của app không còn script nội tuyến
+     (services/csp.py), nên một <script> trần hay một `src` trỏ đi nơi khác trong mảnh vừa tải chắc
+     chắn là chữ lạ lọt vào HTML: bỏ qua, không dựng lại. Khối dữ liệu type="application/json" để nguyên. */
+  function runnable(script) {
+    var src = script.getAttribute('src');
+    if (!src) return false;
+    try {
+      return new URL(src, global.location.href).origin === global.location.origin;
+    } catch (e) { return false; }
+  }
+
+  /* <script> chen qua innerHTML khong chay — tai tao chu de chay chung theo thu tu, de ham
+     toan cuc da san sang. */
   function runScripts(container) {
-    var scripts = Array.prototype.slice.call(container.querySelectorAll('script'));
+    var scripts = Array.prototype.filter.call(container.querySelectorAll('script'), runnable);
     var chain = Promise.resolve();
     scripts.forEach(function (old) {
       var fresh = document.createElement('script');
       Array.prototype.forEach.call(old.attributes, function (attr) {
         fresh.setAttribute(attr.name, attr.value);
       });
-      if (old.src) {
-        chain = chain.then(function () {
-          return new Promise(function (resolve) {
-            fresh.onload = fresh.onerror = resolve;
-            old.parentNode.replaceChild(fresh, old);
-          });
+      chain = chain.then(function () {
+        return new Promise(function (resolve) {
+          fresh.onload = fresh.onerror = resolve;
+          old.parentNode.replaceChild(fresh, old);
         });
-      } else {
-        fresh.text = old.textContent;
-        old.parentNode.replaceChild(fresh, old);
-      }
+      });
     });
     return chain;
   }
@@ -265,30 +271,21 @@
      base.html) nam NGOAI #page-body nen khi chi thay cot noi dung thi chung bi bo
      quen. Chay lai nhung script chua co tren trang hien tai de cac trang nhu
      "Nap bai tap", "AI" van hoat dong sau luot thay manh.
-     Khoa theo `src`, con script inline thi khoa theo noi dung — nho vay script menu
-     cua base.html (da chay luc tai trang) khong bi chay lai moi luot doi trang. */
+     Khoa theo `src` — nho vay script cua base.html (da chay luc tai trang) khong bi chay
+     lai moi luot doi trang. */
   function runPageScripts(doc) {
     if (!doc || !doc.body) return;
     var live = Array.prototype.slice.call(document.scripts);
-    var scripts = Array.prototype.slice.call(doc.body.querySelectorAll('script'));
+    var scripts = Array.prototype.filter.call(doc.body.querySelectorAll('script'), runnable);
     scripts.forEach(function (s) {
       if (s.closest && s.closest(DEFAULT_TARGET)) return;   /* trong manh -> decorate lo */
       var src = s.getAttribute('src');
-      if (src) {
-        var loaded = live.some(function (x) { return x.getAttribute('src') === src; });
-        if (loaded) return;                    /* da co tren trang -> khong chay lai */
-      } else {
-        var text = s.textContent || '';
-        var seen = live.some(function (x) {
-          return !x.getAttribute('src') && (x.textContent || '') === text;
-        });
-        if (seen) return;                      /* script inline trung noi dung -> bo qua */
-      }
+      var loaded = live.some(function (x) { return x.getAttribute('src') === src; });
+      if (loaded) return;                      /* da co tren trang -> khong chay lai */
       var fresh = document.createElement('script');
       Array.prototype.forEach.call(s.attributes, function (a) {
         fresh.setAttribute(a.name, a.value);
       });
-      fresh.text = s.textContent || '';
       document.body.appendChild(fresh);
     });
   }

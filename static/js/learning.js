@@ -201,3 +201,9 @@ function guardAnswerFormEnter(ev) {
 }
 
 document.addEventListener('keydown', guardAnswerFormEnter, true);
+
+/* Nút/ô có `data-act="…"` trong trang gọi vào đây (thay cho onclick nội tuyến — common.js, smActions). */
+if (window.smActions) window.smActions({
+  showLesson: function (el) { showLesson(el, Number(el.getAttribute('data-qid'))); },
+  showLessonTopic: function (el) { showLessonTopic(el); }
+});

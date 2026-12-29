@@ -76,6 +76,33 @@
     return out;
   }
 
+  /* Lời đề: ký hiệu quan hệ đổi thành chữ; `given` cắt ở câu hỏi (chứng minh, tính…). */
+  function script(text) {
+    var raw = foldKeepCase(text)
+      .replace(/\u22a5|\\perp\b/g, " vuong goc voi ")
+      .replace(/\u2208|\\in\b/g, " thuoc ")
+      .replace(/\u2225|\/\/|\\parallel\b/g, " song song voi ")
+      .replace(/\u2229/g, " cat ")
+      .replace(/\\lt\b|&lt;/g, "<").replace(/\\gt\b|&gt;/g, ">");
+    return raw.replace(/\s+/g, " ").replace(/\bvuong\s+goc\s+voi\s+voi\b/g, "vuong goc voi");
+  }
+  function given(text) {
+    var raw = script(text), m = /\b(?:chung\s+minh|cmr|tinh|so\s+sanh|hoi)\b/.exec(raw);
+    return m ? raw.slice(0, m.index) : raw;
+  }
+
+  /** [[XY, ZT]] nghĩa là XY < ZT. */
+  function compares(text) {
+    return findAll(/(?=\b([A-Z])([A-Z])\s*(<|>|(?:nho|ngan|be|lon|dai)\s+hon)\s*([A-Z])([A-Z])\b)/, given(text))
+      .map(function (m) {
+        var x = m[1] + m[2], y = m[4] + m[5];
+        return (m[3] === "<" || /^(?:nho|ngan|be)/.test(m[3])) ? [x, y] : [y, x];
+      });
+  }
+  function holds(cmp, size) {
+    return cmp.every(function (p) { return !has(size, p[0]) || !has(size, p[1]) || size[p[0]] < size[p[1]]; });
+  }
+
   /* ---------------------------------------------------------------- hình học phẳng */
 
   function foot(p, a, b) {
@@ -166,8 +193,29 @@
   }
   function get(L, key) { return has(L, key) ? L[key] : null; }
 
+  var NICE = [[6.0, 5.0, 4.5], [6.0, 4.5, 5.0], [5.0, 6.0, 4.5], [5.0, 4.5, 6.0], [4.5, 6.0, 5.0],
+              [4.5, 5.0, 6.0]];
+  function sideMap(names, a, b, c) {
+    var A = names[0], B = names[1], C = names[2], out = {};
+    out[B + C] = out[C + B] = a; out[A + C] = out[C + A] = b; out[A + B] = out[B + A] = c;
+    return out;
+  }
+  /** Tam giác nhọn "đẹp" khi đề không đủ số đo; lấy bộ đầu tiên hợp với "AB < AC"… */
+  function niceSides(names, a, b, c, cmp) {
+    var first = null;
+    for (var i = 0; i < NICE.length; i++) {
+      var r = NICE[i];
+      var scale = a ? a / r[0] : (b ? b / r[1] : (c ? c / r[2] : 5.0 / 6.0));
+      var g = [a || r[0] * scale, b || r[1] * scale, c || r[2] * scale];
+      first = first || g;
+      if (g[0] < g[1] + g[2] && g[1] < g[0] + g[2] && g[2] < g[0] + g[1] &&
+          holds(cmp, sideMap(names, g[0], g[1], g[2]))) return g;
+    }
+    return first;
+  }
+
   /** [a, b, c] — cạnh đối diện đỉnh names[0], [1], [2] (apex = names[0]); null khi vô lý. */
-  function triangleSides(names, kind, L, ang) {
+  function triangleSides(names, kind, L, ang, cmp) {
     var A = names[0], B = names[1], C = names[2];
     var c = get(L, A + B), b = get(L, A + C), a = get(L, B + C);
     var leg;
@@ -188,16 +236,27 @@
         var other = Math.sqrt(a * a - leg * leg);
         return b ? [a, leg, other] : [a, other, leg];
       }
-      if (b || c) {
+      if ((b || c) && !(has(ang, B) || has(ang, C))) {
         leg = b || c;
-        return b ? [Math.hypot(leg, leg * 4 / 3.0), leg, leg * 4 / 3.0]
-                 : [Math.hypot(leg, leg * 4 / 3.0), leg * 4 / 3.0, leg];
+        var oth = leg * 4 / 3.0;
+        var got = b ? [Math.hypot(leg, oth), leg, oth] : [Math.hypot(leg, oth), oth, leg];
+        if (!holds(cmp, sideMap(names, got[0], got[1], got[2]))) {
+          oth = leg * 3 / 4.0;
+          got = b ? [Math.hypot(leg, oth), leg, oth] : [Math.hypot(leg, oth), oth, leg];
+        }
+        return got;
       }
       var ra = or_(get(ang, B), get(ang, C));
       if (a && ra) {
         var angB = has(ang, B) ? radians(ang[B]) : radians(90 - ang[C]);
         return [a, a * Math.sin(angB), a * Math.cos(angB)];
       }
+      if (ra) {
+        var aB = has(ang, B) ? radians(ang[B]) : radians(90 - ang[C]);
+        var hyp = b ? b / Math.sin(aB) : (c ? c / Math.cos(aB) : 5.0);
+        return [hyp, hyp * Math.sin(aB), hyp * Math.cos(aB)];
+      }
+      if (!holds(cmp, sideMap(names, 5.0, 3.0, 4.0))) return [5.0, 4.0, 3.0];
       return [5.0, 3.0, 4.0];
     }
     if (kind === "can") {
@@ -228,12 +287,7 @@
       return [a, a * Math.sin(radians(ang[B])) / Math.sin(angA),
               a * Math.sin(radians(ang[C])) / Math.sin(angA)];
     }
-    var known = [a, b, c].filter(function (v) { return v; });
-    var base = known.length ? known[0] : 5.0;
-    // Không đủ dữ kiện: tam giác nhọn "đẹp" 5-6-4.5 co theo cạnh đã biết.
-    var ratio = {0: 6.0, 1: 5.0, 2: 4.5};
-    var scale = base / (known.length ? ratio[[a, b, c].indexOf(known[0])] : 6.0);
-    return [a || 6.0 * scale, b || 5.0 * scale, c || 4.5 * scale];
+    return niceSides(names, a, b, c, cmp);
   }
 
   function triangle(text) {
@@ -260,7 +314,7 @@
     }
     var others = letters.filter(function (n) { return n !== apex; });
     var names = [apex].concat(others);
-    var sides = triangleSides(names, kind, L, ang);
+    var sides = triangleSides(names, kind, L, ang, compares(text));
     if (!sides) return null;
     var a = sides[0], b = sides[1], c = sides[2];
     var s = new Scene();
@@ -279,13 +333,36 @@
       s.equal.push([[names[0], names[1]], [names[0], names[2]], [names[1], names[2]]]);
     }
     triangleExtras(text, s, letters);
-    constructions(text, s);
-    return s.out();
+    constructions(text, s, letters);
+    return agrees(text, s) ? s.out() : null;
   }
 
   function freeName(points, prefer) {
     for (var i = 0; i < prefer.length; i++) if (!points.has(prefer[i])) return prefer[i];
     return "O1";
+  }
+
+  var CEVIAN = /(duong\s*cao|trung\s*tuyen|phan\s*giac)\s+([A-Z]{2}(?:\s*(?:,|va)\s*[A-Z]{2})*)\b(?:\s+cua\s+tam\s*giac\s+([A-Z]{3})\b)?/;
+
+  /** Đường cao / trung tuyến / phân giác `vn` của tam giác vpq. */
+  function cevian(s, word, v, n, p, q) {
+    var P = s.points, got;
+    if (word === "duongcao") {
+      var ft = foot(P.get(v), P.get(p), P.get(q)), f = ft[0], t = ft[1];
+      got = s.add(n, f);
+      if (got === n) {
+        s.right_angles.push([v, n, dist(f, P.get(q)) > 1e-6 ? q : p]);
+        if (t < 0 || t > 1) s.seg(t < 0 ? p : q, n, true);   // chân ngoài cạnh: kéo dài nét đứt
+      }
+    } else if (word === "trungtuyen") {
+      got = s.add(n, mid(P.get(p), P.get(q)));
+      if (got === n) s.equal.push([[p, n], [n, q]]);
+    } else {
+      var dp = dist(P.get(v), P.get(p)), dq = dist(P.get(v), P.get(q));
+      var k = dp / (dp + dq), pp = P.get(p), qq = P.get(q);
+      got = s.add(n, [pp[0] + k * (qq[0] - pp[0]), pp[1] + k * (qq[1] - pp[1])]);
+    }
+    s.seg(v, got);
   }
 
   function triangleExtras(text, s, tri) {
@@ -312,26 +389,15 @@
         s.equal.push([[sd[0], n], [n, sd[1]]]);
       }
     });
-    // Đường cao / trung tuyến / phân giác "đường cao AH"
-    findAll(/(duong\s*cao|trung\s*tuyen|phan\s*giac)\s+([A-Z])([A-Z])\b/, raw).forEach(function (m) {
-      var v = m[2], n = m[3];
-      if (tri.indexOf(v) < 0 || tri.indexOf(n) >= 0) return;
-      var pq = opposite(v), p = pq[0], q = pq[1];
-      var w = m[1].replace(/\s+/g, "");
-      if (w === "duongcao") {
-        var ft = foot(P.get(v), P.get(p), P.get(q)), f = ft[0], t = ft[1];
-        P.set(n, f);
-        s.right_angles.push([v, n, dist(f, P.get(q)) > 1e-6 ? q : p]);
-        if (t < 0 || t > 1) s.seg(t < 0 ? p : q, n, true);   // chân ngoài cạnh: kéo dài nét đứt
-      } else if (w === "trungtuyen") {
-        P.set(n, mid(P.get(p), P.get(q)));
-        s.equal.push([[p, n], [n, q]]);
-      } else {
-        var dp = dist(P.get(v), P.get(p)), dq = dist(P.get(v), P.get(q));
-        var k = dp / (dp + dq), pp = P.get(p), qq = P.get(q);
-        P.set(n, [pp[0] + k * (qq[0] - pp[0]), pp[1] + k * (qq[1] - pp[1])]);
-      }
-      s.seg(v, n);
+    // Đường cao / trung tuyến / phân giác "đường cao AH", "các đường cao AD, BE, CF"
+    findAll(CEVIAN, raw).forEach(function (m) {
+      if (m[3] && !sameSet(uniq(m[3].split("")), tri)) return;   // "của tam giác ABD": dựng ở bước sau
+      (m[2].match(/[A-Z]{2}/g) || []).forEach(function (pair) {
+        var v = pair[0], n = pair[1];
+        if (tri.indexOf(v) < 0 || tri.indexOf(n) >= 0 || P.has(n)) return;
+        var pq = opposite(v);
+        cevian(s, m[1].replace(/\s+/g, ""), v, n, pq[0], pq[1]);
+      });
     });
     // Đường trung bình "đường trung bình MN" (hai đầu phải đã có)
     findAll(/duong\s*trung\s*binh\s+([A-Z])([A-Z])\b/, raw).forEach(function (m) {
@@ -363,21 +429,37 @@
   }
 
   /* ---------------------------------------------------------------- bước dựng theo lời đề
-     Bản JS của `_constructions` (services/figure_rules.py): trung điểm, tia đối, kẻ song song /
-     vuông góc cắt tại một điểm, giao điểm — theo ĐÚNG thứ tự đề viết. */
-  var C_MID = new RegExp("\\b([A-Z])\\s+la\\s+trung\\s*diem\\s+(?:cua\\s+)?(?:doan\\s+(?:thang\\s+)?)?([A-Z])([A-Z])\\b");
-  var C_EXT = new RegExp("tia\\s+doi\\s+cua\\s+tia\\s+([A-Z])([A-Z])\\s*,?\\s*(?:lay\\s+)?(?:diem\\s+)?([A-Z])\\s+" +
-                         "sao\\s+cho\\s+([A-Z])([A-Z])\\s*=\\s*(?:([A-Z])([A-Z])\\b|" + NUM + ")");
-  var C_LINE = new RegExp("qua\\s+([A-Z])\\s+ke\\s+(?:duong\\s+thang\\s+)?(song\\s*song|vuong\\s*goc)\\s+voi\\s+" +
-                          "(?:duong\\s+thang\\s+|canh\\s+)?([A-Z])([A-Z])\\s*,?\\s*(?:no\\s+)?cat\\s+" +
-                          "(?:duong\\s+thang\\s+|canh\\s+|tia\\s+|doan\\s+(?:thang\\s+)?)?([A-Z])([A-Z])\\s+" +
-                          "(?:o|tai)\\s+([A-Z])\\b");
-  var C_CUT = /\b([A-Z])([A-Z])\s+cat\s+([A-Z])([A-Z])\s+tai\s+([A-Z])\b/;
+     Bản JS của `_constructions` (services/figure_rules.py): cùng bảng mẫu, cùng thứ tự, cùng phép dựng.
+     Bảng STEPS chép nguyên `_STEPS` — tests/test_figure_rules_parity.py so từng mẫu. */
+  var STEPS = [
+    ["mid", /\b([A-Z])\s+la\s+trung\s*diem\s+(?:cua\s+)?(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\b/],
+    ["mid", /\btrung\s*diem\s+([A-Z])\s+(?:cua\s+)?(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\b/],
+    ["ext", /\btia\s+doi\s+cua\s+(?:tia\s+)?([A-Z])([A-Z])\s*,?\s*(?:ta\s+)?(?:lay|ve|chon|dung|co)?\s*(?:mot\s+)?(?:diem\s+)?([A-Z])\s+sao\s+cho\s+([A-Z])([A-Z])\s*=\s*(?:(\d+\s*\/\s*\d+|\d+(?:[.,]\d+)?)\s*[.*]?\s*)?(?:([A-Z])([A-Z])\b)?/],
+    ["on", /\btren\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*,?\s*(?:ta\s+)?(?:lay|ve|chon|dung|co)?\s*(?:mot\s+)?(?:diem\s+)?([A-Z])\s+sao\s+cho\s+([A-Z])([A-Z])\s*=\s*(?:(\d+\s*\/\s*\d+|\d+(?:[.,]\d+)?)\s*[.*]?\s*)?(?:([A-Z])([A-Z])\b)?/],
+    ["on2", /\b([A-Z])\s+(?:thuoc|nam\s+tren|tren)\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s+sao\s+cho\s+([A-Z])([A-Z])\s*=\s*(?:(\d+\s*\/\s*\d+|\d+(?:[.,]\d+)?)\s*[.*]?\s*)?(?:([A-Z])([A-Z])\b)?/],
+    ["free", /\b([A-Z])\s+(?:bat\s+k[iy]\s+)?(?:thuoc|nam\s+tren|tren|nam\s+giua)\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])(?:\s+va\s+)?([A-Z])\b/],
+    ["free2", /\btren\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*,?\s*(?:lay|ve|chon|co)\s+(?:mot\s+)?(?:diem\s+)?([A-Z])\b/],
+    ["perp", /\b([A-Z])([A-Z])\s+vuong\s*goc\s+(?:voi\s+)?(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\b/],
+    ["drop", /\btu\s+(?:diem\s+)?([A-Z])\s+(?:ke|ha|ve)\s+duong\s+(?:thang\s+)?vuong\s*goc\s+(?:voi|xuong|den)?\s*(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*,?\s*(?:lan\s+luot\s+)?(?:o|tai)\s+(?:diem\s+)?([A-Z])\b/],
+    ["line", /\bqua\s+(?:diem\s+)?([A-Z])\s+(?:ta\s+)?(?:ke|ve|dung)?\s*(?:duong\s+thang\s+)?(?:[a-z]\s+)?(song\s*song|vuong\s*goc)\s+voi\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*,?\s*(?:duong\s+thang\s+nay\s+|no\s+|va\s+)?cat\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*,?\s*(?:lan\s+luot\s+)?(?:o|tai)\s+(?:diem\s+)?([A-Z])\b/],
+    ["par", /\b([A-Z])([A-Z])\s+song\s*song\s+(?:voi\s+)?(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*[(,]?\s*(?:voi\s+)?([A-Z])\s+thuoc\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\b/],
+    ["bis", /\bphan\s*giac\s+(?:trong\s+)?(?:cua\s+)?goc\s+([A-Z]{3}|[A-Z])\s+cat\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*,?\s*(?:lan\s+luot\s+)?(?:o|tai)\s+(?:diem\s+)?([A-Z])\b/],
+    ["tt", /\btrung\s*truc\s+(?:cua\s+)?(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s+cat\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*,?\s*(?:lan\s+luot\s+)?(?:o|tai)\s+(?:diem\s+)?([A-Z])\b/],
+    ["cut", /\b([A-Z])([A-Z])\s+cat\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*,?\s*(?:lan\s+luot\s+)?(?:o|tai)\s+(?:diem\s+)?([A-Z])\b/],
+    ["cut", /\b([A-Z])([A-Z])\s*(?:,|va)\s*(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s+cat\s+nhau\s*,?\s*(?:lan\s+luot\s+)?(?:o|tai)\s+(?:diem\s+)?([A-Z])\b/],
+    ["cut2", /\b([A-Z])\s+la\s+giao\s*diem\s+(?:cua\s+)?(?:hai\s+)?(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\s*(?:,|va|voi)\s*(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])\b/],
+    ["sym", /\b([A-Z])\s+(?:la\s+)?(?:diem\s+)?doi\s*xung\s+(?:cua\s+|voi\s+)?([A-Z])\s+qua\s+(?:(?:doan\s+thang|doan|canh|duong\s+thang|duong\s+cao|duong\s+cheo|tia|day)\s+)?([A-Z])([A-Z])?\b/],
+    ["cev", /\b(duong\s*cao|trung\s*tuyen|phan\s*giac)\s+([A-Z])([A-Z])\s+cua\s+tam\s*giac\s+([A-Z])([A-Z])([A-Z])\b/]
+  ];
+  var FREE_AT = 0.4;
 
-  function constructions(text, s) {
-    var raw = foldKeepCase(text), steps = [];
-    [["mid", C_MID], ["ext", C_EXT], ["line", C_LINE], ["cut", C_CUT]].forEach(function (pair) {
+  function constructions(text, s, tri) {
+    var raw = script(text), base = [], steps = [], whole = [];
+    s.points.forEach(function (_p, n) { base.push(n); });
+    STEPS.forEach(function (pair) {
       findAll(pair[1], raw).forEach(function (m) {
+        if (pair[0] === "cut" && whole.some(function (w) { return w[0] < m.index && m.index < w[1]; })) return;
+        if (/^(?:line|bis|tt|drop)$/.test(pair[0])) whole.push([m.index, m.index + m[0].length]);
         steps.push({pos: m.index, kind: pair[0], g: m.slice(1)});
       });
     });
@@ -385,80 +467,275 @@
       return x.pos - y.pos || (x.kind < y.kind ? -1 : (x.kind > y.kind ? 1 : 0));
     });
     var done = {};
-    for (var round = 0; round < 3; round++) {
-      var moved = false;
-      steps.forEach(function (st) {
-        var key = st.pos + "|" + st.kind;
-        if (done[key]) return;
-        if (construct(s, st.kind, st.g)) { done[key] = 1; moved = true; }
+    for (var round = 0; round < 12; round++) {
+      if (!runSteps(s, steps, done, tri, false) && !runSteps(s, steps, done, tri, true)) break;
+    }
+    joinNamed(s, raw, base);
+  }
+
+  function runSteps(s, steps, done, tri, free) {
+    var moved = false;
+    for (var i = 0; i < steps.length; i++) {
+      var st = steps[i], key = st.pos + "|" + st.kind;
+      if (done[key] || (st.kind.indexOf("free") === 0) !== free) continue;
+      if (construct(s, st.kind, st.g, tri)) {
+        done[key] = 1;
+        moved = true;
+        if (free) break;
+      }
+    }
+    return moved;
+  }
+
+  /** Đoạn ab đã nằm trọn trên một đoạn hay một cạnh có sẵn. */
+  function onEdge(s, a, b) {
+    var P = s.points, lines = s.segments.map(function (x) { return [x[0], x[1]]; });
+    s.polygons.forEach(function (poly) {
+      for (var k = 0; k < poly.length; k++) lines.push([poly[k], poly[(k + 1) % poly.length]]);
+    });
+    return lines.some(function (ln) {
+      var p = P.get(ln[0]), q = P.get(ln[1]), size = dist(p, q);
+      if (size <= 1e-12) return false;
+      return [a, b].every(function (n) {
+        var ft = foot(P.get(n), p, q);
+        return !(dist(ft[0], P.get(n)) > 1e-6 * size || ft[1] < -1e-6 || ft[1] > 1 + 1e-6);
       });
-      if (!moved) break;
+    });
+  }
+
+  function joinNamed(s, raw, base) {
+    var pairs = [];
+    findAll(/\b([A-Z])([A-Z])\b/, raw).forEach(function (m) { pairs.push([m[1], m[2]]); });
+    findAll(/\bnoi\s+([A-Z])\s*(?:voi|va)\s*([A-Z])\b/, raw).forEach(function (m) { pairs.push([m[1], m[2]]); });
+    findAll(/\btam\s*giac\s+([A-Z])([A-Z])([A-Z])\b/, raw).forEach(function (m) {
+      pairs.push([m[1], m[2]], [m[2], m[3]], [m[1], m[3]]);
+    });
+    pairs.forEach(function (pr) {
+      var a = s.name(pr[0]), b = s.name(pr[1]);
+      if (a === b || !s.points.has(a) || !s.points.has(b)) return;
+      if (base.indexOf(a) >= 0 && base.indexOf(b) >= 0) return;
+      if (!onEdge(s, a, b)) s.seg(a, b);
+    });
+  }
+
+  function ratio(raw) {
+    if (!raw) return null;
+    if (raw.indexOf("/") >= 0) { var pr = raw.split("/"); return parseFloat(pr[0]) / parseFloat(pr[1]); }
+    return num(raw);
+  }
+  /** Vế phải "= 3", "= HA", "= 2HA", "= 1/2 BC" -> độ dài; null khi chưa đủ điểm. */
+  function lengthOf(s, g) {
+    var k = ratio(g[0]);
+    if (!g[1]) return k;
+    var p = s.name(g[1]), q = s.name(g[2]);
+    if (!s.points.has(p) || !s.points.has(q)) return null;
+    return (k === null ? 1.0 : k) * dist(s.points.get(p), s.points.get(q));
+  }
+
+  function placeFrom(s, n, x, y, g, away) {
+    var P = s.points, length = lengthOf(s, g), px = P.get(x), py = P.get(y), d = dist(px, py);
+    if (!length || d <= 1e-12) return false;
+    var k = away ? -length / d : length / d;
+    var got = s.add(n, [px[0] + k * (py[0] - px[0]), px[1] + k * (py[1] - px[1])]);
+    if (away) {
+      s.seg(x, got);
+    } else {
+      extend(s, x, y, got);
+      if (!onEdge(s, x, got)) s.seg(x, got);
+    }
+    if (got === n && g[1] && !g[0]) {
+      var p = s.name(g[1]), q = s.name(g[2]);
+      if (!sameSet(uniq([p, q]), uniq([x, n]))) s.equal.push([[p, q], [x, n]]);
+    }
+    return true;
+  }
+
+  function constructOn(s, kind, g) {
+    var x, y, n, P = s.points;
+    if (kind === "on2") { n = g[0]; x = s.name(g[1]); y = s.name(g[2]); }
+    else { x = s.name(g[0]); y = s.name(g[1]); n = g[2]; }
+    if (s.has(n) || !P.has(x) || !P.has(y) || x === y || (n !== g[3] && n !== g[4])) return false;
+    var other = s.name(g[3] === n ? g[4] : g[3]), eq = g.slice(5, 8), t;
+    if (kind === "ext") return other === x && placeFrom(s, n, x, y, eq, true);
+    if (other === y) { t = x; x = y; y = t; }
+    return other === x && placeFrom(s, n, x, y, eq, false);
+  }
+
+  function missing(s, names) {
+    return names.some(function (n) { return !s.points.has(n); });
+  }
+
+  function constructCut(s, a, b, c, d, n) {
+    var P = s.points;
+    if (s.has(n) || missing(s, [a, b, c, d]) || a === b || c === d) return false;
+    var hit = intersect(P.get(a), P.get(b), P.get(c), P.get(d));
+    if (hit === null) return false;
+    var got = s.add(n, hit);
+    [[a, b], [c, d]].forEach(function (pr) {
+      if (!onEdge(s, pr[0], pr[1])) s.seg(pr[0], pr[1]);
+      extend(s, pr[0], pr[1], got);
+    });
+    return true;
+  }
+
+  function constructFoot(s, v, n, p, q) {
+    var P = s.points;
+    if (s.has(n) || missing(s, [v, p, q]) || p === q) return false;
+    var f = foot(P.get(v), P.get(p), P.get(q))[0];
+    var got = s.add(n, f);
+    if (got === v) return true;
+    s.seg(v, got);
+    extend(s, p, q, got);
+    if (got === n) s.right_angles.push([v, n, dist(f, P.get(q)) > 1e-6 ? q : p]);
+    return true;
+  }
+
+  function constructThrough(s, p, vertical, a, b, c, d, n) {
+    var P = s.points;
+    if (s.has(n) || missing(s, [p, a, b, c, d]) || a === b || c === d) return false;
+    var pa = P.get(a), pb = P.get(b), pp = P.get(p);
+    var dx = pb[0] - pa[0], dy = pb[1] - pa[1];
+    if (vertical) { var t0 = dx; dx = -dy; dy = t0; }
+    var hit = intersect(pp, [pp[0] + dx, pp[1] + dy], P.get(c), P.get(d));
+    if (hit === null) return false;
+    var got = s.add(n, hit);
+    if (got !== p) s.seg(p, got);
+    extend(s, c, d, got);
+    if (got === p) return true;
+    if (!vertical) {
+      if (uniq([a, b, p, got]).length === 4) s.parallel.push([[a, b], [p, got]]);
+      return true;
+    }
+    markRight(s, p, got, a, b);
+    return true;
+  }
+
+  /** Ký hiệu góc vuông đặt ở chỗ đường mới gặp ab: tại n (nằm trên ab) hoặc tại p. */
+  function markRight(s, p, got, a, b) {
+    var P = s.points, pa = P.get(a), pb = P.get(b), order = [[got, p], [p, got]];
+    for (var i = 0; i < 2; i++) {
+      var at = P.get(order[i][0]);
+      if (dist(foot(at, pa, pb)[0], at) <= 1e-6 * Math.max(1.0, dist(pa, pb))) {
+        s.right_angles.push([order[i][1], order[i][0], dist(pa, at) > dist(pb, at) ? a : b]);
+        return;
+      }
     }
   }
 
-  function construct(s, kind, g) {
-    var P = s.points, got, i;
-    function pt(n) { return P.get(n); }
-    if (kind === "mid") {
-      var n = g[0], a = s.name(g[1]), b = s.name(g[2]);
-      if (s.has(n) || !P.has(a) || !P.has(b) || a === b) return false;
-      got = s.add(n, mid(pt(a), pt(b)));
-      s.seg(a, b);
-      if (got === n) s.equal.push([[a, n], [n, b]]);
-      return true;
+  function constructBisector(s, g, tri) {
+    var P = s.points, name = g[0], c = s.name(g[1]), d = s.name(g[2]), n = g[3], p, v, q;
+    if (name.length === 3) {
+      p = s.name(name[0]); v = s.name(name[1]); q = s.name(name[2]);
+    } else if (tri && tri.indexOf(name) >= 0) {
+      v = name;
+      var rest = tri.filter(function (x) { return x !== v; });
+      p = rest[0]; q = rest[1];
+    } else {
+      return false;
     }
-    if (kind === "ext") {
-      var x = s.name(g[0]), y = s.name(g[1]), ne = g[2], length;
-      if (s.has(ne) || !P.has(x) || !P.has(y) || x === y) return false;
-      if (g[5]) {
-        var p1 = s.name(g[5]), q1 = s.name(g[6]);
-        if (!P.has(p1) || !P.has(q1)) return false;
-        length = dist(pt(p1), pt(q1));
-      } else {
-        length = num(g[7]);
-      }
-      var d = dist(pt(x), pt(y));
-      if (!length || d <= 1e-12) return false;
-      var ux = (pt(x)[0] - pt(y)[0]) / d, uy = (pt(x)[1] - pt(y)[1]) / d;
-      got = s.add(ne, [pt(x)[0] + ux * length, pt(x)[1] + uy * length]);
-      s.seg(x, got);
+    if (s.has(n) || missing(s, [p, v, q, c, d]) || c === d || uniq([p, v, q]).length < 3) return false;
+    var pv = P.get(v), pp = P.get(p), pq = P.get(q), dp = dist(pv, pp), dq = dist(pv, pq);
+    var way = [pv[0] + (pp[0] - pv[0]) / dp + (pq[0] - pv[0]) / dq,
+               pv[1] + (pp[1] - pv[1]) / dp + (pq[1] - pv[1]) / dq];
+    var hit = intersect(pv, way, P.get(c), P.get(d));
+    if (hit === null) return false;
+    var got = s.add(n, hit);
+    s.seg(v, got);
+    extend(s, c, d, got);
+    return true;
+  }
+
+  function constructPerpBisector(s, a, b, c, d, n) {
+    var P = s.points;
+    if (s.has(n) || missing(s, [a, b, c, d]) || a === b || c === d) return false;
+    var pa = P.get(a), pb = P.get(b), m = mid(pa, pb);
+    var hit = intersect(m, [m[0] - (pb[1] - pa[1]), m[1] + (pb[0] - pa[0])], P.get(c), P.get(d));
+    if (hit === null) return false;
+    var got = s.add(n, hit);
+    extend(s, c, d, got);
+    s.equal.push([[got, a], [got, b]]);
+    [a, b].forEach(function (end) { if (!onEdge(s, got, end)) s.seg(got, end); });
+    return true;
+  }
+
+  function constructMirror(s, n, a, p, q) {
+    var P = s.points;
+    if (s.has(n) || !P.has(a) || !P.has(p) || (q && (!P.has(q) || p === q))) return false;
+    var pa = P.get(a), c = q ? foot(pa, P.get(p), P.get(q))[0] : P.get(p);
+    if (dist(c, pa) <= 1e-9) return false;
+    var got = s.add(n, [2 * c[0] - pa[0], 2 * c[1] - pa[1]]);
+    s.seg(a, got);
+    if (!q && got === n) s.equal.push([[a, p], [p, n]]);
+    return true;
+  }
+
+  function constructMid(s, n, a, b) {
+    var P = s.points;
+    if (a === b) return false;
+    if (s.has(n)) {                                // "H là trung điểm của AD": biết H, A thì ra D
+      var m = s.name(n), pick = P.has(a) && !s.has(b) ? [a, b] : [b, a];
+      return P.has(pick[0]) && !s.has(pick[1]) && pick[0] !== m && constructMirror(s, pick[1], pick[0], m, null);
+    }
+    if (!P.has(a) || !P.has(b)) return false;
+    var got = s.add(n, mid(P.get(a), P.get(b)));
+    if (!onEdge(s, a, b)) s.seg(a, b);
+    if (got === n) s.equal.push([[a, n], [n, b]]);
+    return true;
+  }
+
+  function constructFree(s, n, a, b) {
+    var P = s.points;
+    if (s.has(n) || !P.has(a) || !P.has(b) || a === b) return false;
+    var pa = P.get(a), pb = P.get(b);
+    s.add(n, [pa[0] + FREE_AT * (pb[0] - pa[0]), pa[1] + FREE_AT * (pb[1] - pa[1])]);
+    if (!onEdge(s, a, b)) s.seg(a, b);
+    return true;
+  }
+
+  function construct(s, kind, g, tri) {
+    if (kind === "ext" || kind === "on" || kind === "on2") return constructOn(s, kind, g);
+    if (kind === "bis") return constructBisector(s, g, tri);
+    var n = g.map(function (x) { return x ? s.name(x) : x; });
+    if (kind === "cev") {
+      var abc = n.slice(3, 6);
+      if (s.has(g[2]) || abc.indexOf(g[1]) < 0 || missing(s, abc) || uniq(abc).length < 3) return false;
+      var rest = abc.filter(function (x) { return x !== g[1]; });
+      cevian(s, g[0].replace(/\s+/g, ""), g[1], g[2], rest[0], rest[1]);
       return true;
     }
     if (kind === "line") {
-      var p = s.name(g[0]), how = g[1].replace(/\s+/g, ""), la = s.name(g[2]), lb = s.name(g[3]);
-      var c = s.name(g[4]), dd = s.name(g[5]), nn = g[6];
-      var need = [p, la, lb, c, dd];
-      for (i = 0; i < need.length; i++) if (!P.has(need[i])) return false;
-      if (s.has(nn) || la === lb || c === dd) return false;
-      var dx = pt(lb)[0] - pt(la)[0], dy = pt(lb)[1] - pt(la)[1];
-      if (how === "vuonggoc") { var t0 = dx; dx = -dy; dy = t0; }
-      var hit = intersect(pt(p), [pt(p)[0] + dx, pt(p)[1] + dy], pt(c), pt(dd));
-      if (hit === null) return false;
-      got = s.add(nn, hit);
-      if (got !== p) s.seg(p, got);
-      extend(s, c, dd, got);
-      if (got !== p && how === "songsong") {
-        if (uniq([la, lb, p, got]).length === 4) s.parallel.push([[la, lb], [p, got]]);
-      } else if (got !== p) {
-        s.right_angles.push([p, got, c !== got ? c : dd]);
-      }
-      return true;
+      return constructThrough(s, n[0], g[1].replace(/\s+/g, "") === "vuonggoc", n[2], n[3], n[4], n[5], g[6]);
     }
-    if (kind === "cut") {
-      var A = s.name(g[0]), B = s.name(g[1]), C = s.name(g[2]), D = s.name(g[3]), nc = s.name(g[4]);
-      var all4 = [A, B, C, D];
-      for (i = 0; i < 4; i++) if (!P.has(all4[i])) return false;
-      if (s.has(nc) || A === B || C === D) return false;
-      var hc = intersect(pt(A), pt(B), pt(C), pt(D));
-      if (hc === null) return false;
-      got = s.add(nc, hc);
-      s.seg(A, B);
-      s.seg(C, D);
-      extend(s, A, B, got);
-      extend(s, C, D, got);
-      return true;
+    if (kind === "par") return g[1] === g[4] && constructThrough(s, n[0], false, n[2], n[3], n[5], n[6], g[1]);
+    if (kind === "mid") return constructMid(s, g[0], n[1], n[2]);
+    if (kind === "free") return constructFree(s, g[0], n[1], n[2]);
+    if (kind === "free2") return constructFree(s, g[2], n[0], n[1]);
+    if (kind === "perp") {
+      if (s.has(g[1]) && !s.has(g[0])) return constructFoot(s, n[1], g[0], n[2], n[3]);
+      return constructFoot(s, n[0], g[1], n[2], n[3]);
     }
-    return false;
+    if (kind === "drop") return constructFoot(s, n[0], g[3], n[1], n[2]);
+    if (kind === "tt") return constructPerpBisector(s, n[0], n[1], n[2], n[3], g[4]);
+    if (kind === "sym") return constructMirror(s, g[0], n[1], n[2], n[3]);
+    if (kind === "cut2") return constructCut(s, n[1], n[2], n[3], n[4], g[0]);
+    return constructCut(s, n[0], n[1], n[2], n[3], g[4]);
+  }
+
+  /** Hình dựng xong có đúng mọi "XY = ZT", "XY < ZT" mà ĐỀ CHO không. */
+  function agrees(text, s) {
+    var P = s.points;
+    function size(pair) {
+      var a = s.name(pair[0]), b = s.name(pair[1]);
+      return P.has(a) && P.has(b) && a !== b ? dist(P.get(a), P.get(b)) : null;
+    }
+    var same = findAll(/(?=\b([A-Z])([A-Z])\s*=\s*([A-Z])([A-Z])\b)/, given(text)).every(function (m) {
+      var x = size(m[1] + m[2]), y = size(m[3] + m[4]);
+      return x === null || y === null || Math.abs(x - y) <= 1e-6 * Math.max(x, y);
+    });
+    return same && compares(text).every(function (p) {
+      var x = size(p[0]), y = size(p[1]);
+      return x === null || y === null || x < y;
+    });
   }
 
   /** Điểm n trên ĐƯỜNG THẲNG ab nhưng ngoài đoạn ab: kéo dài bằng nét đứt tới n. */
@@ -496,6 +773,8 @@
     } else if (kind === "hinhchunhat") {
       var w = or_(g(A + B, C + D), 6.0);
       h = or_(g(B + C, A + D), w * 2 / 3.0);
+      var rs = {}; rs[A + B] = rs[C + D] = w; rs[B + C] = rs[A + D] = h;
+      if (!holds(compares(text), rs) && !g(B + C, A + D)) h = w * 3 / 2.0;
       var diag = g(A + C, B + D);
       if (diag && (g(A + B, C + D) || g(B + C, A + D)) && !(g(A + B, C + D) && g(B + C, A + D))) {
         var known = or_(g(A + B, C + D), g(B + C, A + D));
@@ -571,7 +850,7 @@
       }
     }
     constructions(text, s);
-    return s.out();
+    return agrees(text, s) ? s.out() : null;
   }
 
   /* ---------------------------------------------------------------- đường tròn */
@@ -642,7 +921,7 @@
       s.seg(center, nm);                            // vẽ một bán kính cho hình có điểm bám
     }
     constructions(text, s);
-    return s.out();
+    return agrees(text, s) ? s.out() : null;
   }
 
   /* Python ném lỗi khi chia 0 / căn âm thì bộ dựng trả None; JS ra NaN/Infinity — coi như lỗi. */
@@ -665,6 +944,6 @@
     return null;
   }
 
-  window.FigureRules = {build: build, internals: {fold: fold, foldKeepCase: foldKeepCase,
+  window.FigureRules = {build: build, internals: {STEPS: STEPS, fold: fold, foldKeepCase: foldKeepCase,
                                                   lengths: lengths, angles: angles}};
 })();

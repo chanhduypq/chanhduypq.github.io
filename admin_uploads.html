@@ -3,17 +3,11 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;self&#x27;; script-src &#x27;self&#x27; &#x27;sha256-KRbjbq5yJQkvu7umu1/do/hZdJNt2xPul3p/3SeLA2A=&#x27; &#x27;sha256-p38MoWRh/PIet+BRM9zPZkqs9fWe2h1z4JJ51WQw4sQ=&#x27; https://script.google.com https://script.googleusercontent.com; script-src-attr &#x27;none&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27; https://cdnjs.cloudflare.com; font-src &#x27;self&#x27; data: https://cdnjs.cloudflare.com; img-src &#x27;self&#x27; data: blob: https:; media-src &#x27;self&#x27; data: blob: https://softmath-demo-ai.softmath.workers.dev; connect-src &#x27;self&#x27; data: blob: https://softmath-demo-ai.softmath.workers.dev; worker-src &#x27;self&#x27; blob:; frame-src &#x27;self&#x27; blob:; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; form-action &#x27;self&#x27; https://softmath-demo-ai.softmath.workers.dev">
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
-  <script>
-    (function (d) {
-      var e = d.documentElement;
-      if (!e.classList) return;
-      e.classList.add('js-boot');
-      setTimeout(function () { e.classList.remove('js-boot'); }, 1500);
-    })(document);
-  </script>
+  <script src="/static/js/boot.js"></script>
   
   
   
@@ -50,6 +44,8 @@
   <script src="/static/js/jquery-3.7.1.min.js"></script>
   <script src="/static/bootstrap-5.0.2-dist/js/bootstrap.bundle.min.js"></script>
   <script defer src="/static/katex/katex.min.js"></script>
+  
+  <script src="/static/js/vn_text.js"></script>
   <script src="/static/js/common.js"></script>
   <script src="/static/js/ajax.js"></script>
   
@@ -116,8 +112,8 @@
   
   <div class="marquee-shell" role="note" aria-label="Lời tri ân">
     <div class="marquee-track">
-      <span class="marquee-text">Trần Công Tuệ xin chào Đồng bào cả nước ạ !</span>
-      <span class="marquee-text" aria-hidden="true">Trần Công Tuệ xin chào Đồng bào cả nước ạ !</span>
+      <span class="marquee-text">Đảng Cộng Sản Việt Nam Muôn Năm !</span>
+      <span class="marquee-text" aria-hidden="true">Đảng Cộng Sản Việt Nam Muôn Năm !</span>
     </div>
   </div>
   
@@ -218,9 +214,7 @@
 
 <script type="application/json" id="nav-path-map">{"admin_activation": ["/admin_activation"], "admin_build_exe": ["/admin_build_exe"], "admin_chat": ["/admin/tin-nhan"], "admin_console": ["/admin_console"], "admin_diagnosis": ["/admin_diagnosis"], "admin_exams": ["/admin_exams", "/admin/kho-de"], "admin_insights": ["/admin/hoat-dong"], "admin_people": ["/admin/nguoi-dung"], "admin_similar_exams": ["/admin_similar_exams"], "admin_topic_tree": ["/admin_topic_tree"], "admin_uploads": ["/admin_uploads"], "ai_generate": ["/ai/generate"], "app_settings": ["/cai-dat"], "capability": ["/capability"], "career": ["/dinh-huong-nghe-nghiep"], "document_converter": ["/document-converter"], "document_draft": ["/document_draft"], "exams": ["/exams", "/exam"], "facebook_post": ["/tao-bai-dang-facebook"], "help": ["/help"], "history": ["/history"], "human_assessment": ["/human-assessment"], "legal": ["/luat-su"], "livestream": ["/livestream"], "personal_study": ["/hoc-tap-ca-nhan"], "settings": ["/admin_settings", "/admin_ui"], "study": ["/study"], "symbols": ["/symbols"], "today": ["/today"], "trang_chu": ["/trang-chu"], "video": ["/video"], "weekly_report": ["/weekly_report"]}</script>
 
-<script>
-  if (window.NAV_ACTIVE && window.NAV_ACTIVE.mark) window.NAV_ACTIVE.mark();
-</script>
+<script src="/static/js/nav_boot.js"></script>
   </div>
   
   
@@ -276,7 +270,7 @@
         </div>
       </div>
       <div class="col-auto">
-        <button type="button" class="btn btn-primary" id="up-parse" onclick="parseUpload()">Tách nội dung</button>
+        <button type="button" class="btn btn-primary" id="up-parse" data-act="parseUpload">Tách nội dung</button>
       </div>
     </div>
     <div id="up-note" class="q-figure-note" style="display:none"></div>
@@ -297,8 +291,8 @@
     <div id="up-items"></div>
     <div class="actions">
       
-      <button type="button" class="btn btn-success" id="up-commit" onclick="commitUpload()">Lưu vào ngân hàng câu hỏi</button>
-      <button type="button" class="btn btn-outline-secondary" onclick="resetUpload()">Chọn File/Tập tin khác</button>
+      <button type="button" class="btn btn-success" id="up-commit" data-act="commitUpload">Lưu vào ngân hàng câu hỏi</button>
+      <button type="button" class="btn btn-outline-secondary" data-act="resetUpload">Chọn File/Tập tin khác</button>
     </div>
   </div>
 
@@ -342,52 +336,7 @@
   <script src="/static/js/pages_activate.js"></script>
   
   
-    <script>
-    (function () {
-      'use strict';
-      var KEYS = ['history', 'capability'];      // thứ tự đúng trong menu con
-
-      function stray(bar, key) {
-        var found = null;
-        Array.prototype.forEach.call(bar.children, function (el) {
-          if (!found && el.getAttribute('data-nav') === key) found = el;
-        });
-        return found;
-      }
-
-      function adopt() {
-        var bar = document.querySelector('.navbar-main');
-        var ul = document.getElementById('nav-track-menu');
-        if (!bar || !ul) return;
-        var moved = false;
-        KEYS.forEach(function (key) {
-          var node = stray(bar, key);
-          if (!node) return;
-          var holder = document.createElement('li');
-          holder.appendChild(node);
-          ul.appendChild(holder);
-          moved = true;
-        });
-        if (!moved) return;
-        var parent = document.getElementById('nav-track');
-        if (parent) parent.style.display = '';
-      }
-
-      function watch() {
-        adopt();
-        var bar = document.querySelector('.navbar-main');
-        if (bar && typeof MutationObserver === 'function') {
-          new MutationObserver(adopt).observe(bar, { childList: true });
-        }
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', watch);
-      } else {
-        watch();
-      }
-    })();
-  </script>
+    <script src="/static/js/nav_track.js"></script>
 
   <!-- Modal bai hoc ly thuyet: phat lại nội dung đã có (chữ lưu ở topic_lessons.lesson_text
        hoặc ảnh trang sách ở topic_lessons.image) qua SSE /ai/lesson_stream -->
@@ -411,7 +360,6 @@
       </div>
     </div>
   </div>  
-  <script>window.CAN_EDIT_SOLUTION = 1;</script>
   
   
   
@@ -493,7 +441,7 @@
   <script src="/static/js/chat_assistant.js"></script>
   
   
-  <script>window.HUB_CFG = window.HUB_CFG || {"admin": true, "base": "/hub", "channel": 2};</script>
+  <script type="application/json" id="hub-cfg">{"admin": true, "base": "/hub", "channel": 2}</script>
   <script src="/static/js/ua.js"></script>
   
   <script src="/static/js/hub_chat.js"></script>

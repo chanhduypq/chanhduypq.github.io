@@ -164,7 +164,7 @@ function renderResults(questions) {
       : '';
     var lock = q.verified === false
       ? '<button class="btn btn-outline-secondary save-btn" disabled>Không lưu được</button>'
-      : '<button class="btn btn-outline-success save-btn" onclick="saveOne(' + idx + ')">Lưu câu này</button>';
+      : '<button class="btn btn-outline-success save-btn" data-act="saveOne" data-arg="' + idx + '">Lưu câu này</button>';
     return '<div class="q-card">'
       + lock
       + '<div class="q-num">Câu ' + (idx+1) + '. ' + badge + verifyBadge(q) + '</div>'
@@ -235,4 +235,11 @@ function setLoading(on, msg) {
   document.getElementById('gen-status').textContent = msg;
 }
 
-
+/* Nút/ô có `data-act="…"` trong trang gọi vào đây (thay cho onclick nội tuyến — common.js, smActions). */
+if (window.smActions) window.smActions({
+  doGenerate: function () { doGenerate(); },
+  saveAll: function () { saveAll(); },
+  onGradeChange: function () { onGradeChange(); },
+  onTopicChange: function () { onTopicChange(); },
+  saveOne: function (el) { saveOne(Number(el.getAttribute('data-arg'))); }
+});

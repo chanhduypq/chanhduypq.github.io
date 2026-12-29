@@ -50,6 +50,13 @@
     }
   };
 
+  /* Ứng dụng in `HUB_CFG` ở khối dữ liệu #hub-cfg (CSP cấm script nội tuyến); trang tĩnh đặt sẵn biến. */
+  if (!global.HUB_CFG) {
+    try {
+      global.HUB_CFG = JSON.parse(global.document.getElementById("hub-cfg").textContent);
+    } catch (e) { global.HUB_CFG = {}; }
+  }
+
   /* Nơi gửi: trang tĩnh có địa chỉ hub thì gửi thẳng, còn lại đi qua ứng dụng. */
   /* `HUB_CFG` do base.html (ứng dụng: base "/hub") hoặc bộ xuất trang tĩnh (base = địa chỉ Worker)
      đặt — bản tĩnh đặt TRƯỚC nên base.html chỉ điền khi chưa có. */

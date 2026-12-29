@@ -2736,8 +2736,15 @@
     });
   }
 
+  /* Đường dẫn + nhãn do personal_study.html in ở khối dữ liệu #ps-config; đọc lại mỗi lượt vì AJAX thay trang. */
+  function pageConfig() {
+    var node = document.getElementById("ps-config");
+    if (!node) return window.PERSONAL_STUDY || {};
+    try { return JSON.parse(node.textContent); } catch (e) { return {}; }
+  }
+
   function boot() {
-    urls = window.PERSONAL_STUDY || {};
+    urls = pageConfig();
     box = byId("personal-study-chat");
     log = byId("personal-study-log");
     var chatForm = byId("ps-chat-form");

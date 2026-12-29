@@ -7,7 +7,10 @@
   var POLL_MS = 2000, POLL_MAX_MS = 10000;
   var ACTIVE_JOB_KEY = 'soft-math-video-job', busy = false;
   var doc = window.document;
-  var CAT = window.__videoCatalog || {languages: [], rates: ['+0%'], aspects: [], themes: [],
+  function catalog() {
+    try { return JSON.parse(doc.getElementById('video-catalog').textContent); } catch (e) { return null; }
+  }
+  var CAT = catalog() || {languages: [], rates: ['+0%'], aspects: [], themes: [],
                                       max_scenes: 8, max_bullets: 3};
   var scenes = [];
   var library = [];

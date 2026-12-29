@@ -17,6 +17,10 @@
 
   var doc = global.document;
   var cfg = function () { return global.HUB_CFG || {}; };
+  /* Tìm tên không phân biệt dấu và kiểu gõ (static/js/vn_text.js). */
+  function foldText(text) {
+    return global.vnText ? global.vnText.fold(text) : String(text || "").toLowerCase();
+  }
   var state = { me: "", signedIn: false, lastAt: 0, unread: 0, replied: 0, friendReq: 0,
     inbox: [], windows: [], panelOpen: false, tab: "chats", name: "", timer: null, page: null,
     friends: [] };
@@ -579,7 +583,7 @@
     var p = state.page;
     if (!p) return;
     p.list.textContent = "";
-    var items = state.inbox.filter(function (c) { return !p.filter || String(c.name).toLowerCase().indexOf(p.filter) >= 0; });
+    var items = state.inbox.filter(function (c) { return !p.filter || foldText(c.name).indexOf(foldText(p.filter)) >= 0; });
     if (!items.length) p.list.appendChild(el("p", "hc-empty", "Chưa có hội thoại."));
     items.forEach(function (c) {
       var r = convRow(c, function () { selectPageConv(c); });

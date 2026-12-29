@@ -93,7 +93,9 @@
   }
   function dollarize(html) {
     return String(html == null ? '' : html).replace(MATH_TAG_RE, function (m, tex) {
-      return '$' + unescapeTex(tex) + '$';
+      /* Vẫn là HTML nên dấu `<` của công thức phải ở dạng `&lt;`: in thô thì "AB < AC" bị mọi bộ đọc
+         tưởng là thẻ, mất cả phần chữ đứng sau (đề vẽ hình thiếu điểm, bài làm cụt). */
+      return '$' + unescapeTex(tex).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '$';
     });
   }
 
