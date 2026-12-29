@@ -1,0 +1,36 @@
+<svg height="340" viewBox="0 0 340 340" width="340" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#5252FF" stroke-width="1.5" x1="40" x2="290" y1="40" y2="40"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="290" x2="290" y1="40" y2="290"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="290" x2="40" y1="290" y2="290"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="40" x2="40" y1="290" y2="40"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="140" x2="140" y1="40" y2="290"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="215" x2="215" y1="40" y2="290"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="40" x2="290" y1="115" y2="115"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="40" x2="290" y1="165" y2="165"></line>
+<circle cx="40" cy="40" fill="#FC6803" r="3"></circle>
+<circle cx="140" cy="40" fill="#FC6803" r="3"></circle>
+<circle cx="215" cy="40" fill="#FC6803" r="3"></circle>
+<circle cx="290" cy="40" fill="#FC6803" r="3"></circle>
+<circle cx="40" cy="115" fill="#FC6803" r="3"></circle>
+<circle cx="290" cy="115" fill="#FC6803" r="3"></circle>
+<circle cx="40" cy="165" fill="#FC6803" r="3"></circle>
+<circle cx="290" cy="165" fill="#FC6803" r="3"></circle>
+<circle cx="40" cy="290" fill="#FC6803" r="3"></circle>
+<circle cx="140" cy="290" fill="#FC6803" r="3"></circle>
+<circle cx="215" cy="290" fill="#FC6803" r="3"></circle>
+<circle cx="290" cy="290" fill="#FC6803" r="3"></circle>
+<polygon fill="#888888" points="140,40 215,40 215,290 140,290" stroke="none"></polygon>
+<polygon fill="#888888" points="40,115 290,115 290,165 40,165" stroke="none"></polygon>
+<text fill="black" font-family="Google Sans" font-size="20" font-style="italic" x="25" y="30">A</text>
+<text fill="black" font-family="Google Sans" font-size="20" font-style="italic" x="135" y="30">F</text>
+<text fill="black" font-family="Google Sans" font-size="20" font-style="italic" x="210" y="30">E</text>
+<text fill="black" font-family="Google Sans" font-size="20" font-style="italic" x="295" y="30">B</text>
+<text fill="black" font-family="Google Sans" font-size="20" font-style="italic" x="20" y="120">I</text>
+<text fill="black" font-family="Google Sans" font-size="20" font-style="italic" x="300" y="120">L</text>
+<text fill="black" font-family="Google Sans" font-size="20" font-style="italic" x="20" y="170">J</text>
+<text fill="black" font-family="Google Sans" font-size="20" font-style="italic" x="300" y="170">K</text>
+<text fill="black" font-family="Google Sans" font-size="20" font-style="italic" x="25" y="315">D</text>
+<text fill="black" font-family="Google Sans" font-size="20" font-style="italic" x="135" y="315">G</text>
+<text fill="black" font-family="Google Sans" font-size="20" font-style="italic" x="210" y="315">H</text>
+<text fill="black" font-family="Google Sans" font-size="20" font-style="italic" x="295" y="315">C</text>
+</svg>

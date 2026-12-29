@@ -1,0 +1,20 @@
+<svg height="280" viewBox="0 0 340 280" width="340" xmlns="http://www.w3.org/2000/svg">
+<polygon fill="#FFFF99" points="30,30 90,30 90,150 240,150 300,240 30,240" stroke="#5252FF" stroke-width="1.5"></polygon>
+<line stroke="#5252FF" stroke-width="1.5" x1="30" x2="90" y1="240" y2="150"></line>
+<circle cx="30" cy="30" fill="#FC6803" r="3"></circle>
+<circle cx="90" cy="30" fill="#FC6803" r="3"></circle>
+<circle cx="90" cy="150" fill="#FC6803" r="3"></circle>
+<circle cx="240" cy="150" fill="#FC6803" r="3"></circle>
+<circle cx="300" cy="240" fill="#FC6803" r="3"></circle>
+<circle cx="30" cy="240" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Google Sans" font-size="16" font-style="italic" text-anchor="middle" x="25" y="20">A</text>
+<text fill="black" font-family="Google Sans" font-size="16" font-style="italic" text-anchor="middle" x="95" y="20">B</text>
+<text fill="black" font-family="Google Sans" font-size="16" font-style="italic" text-anchor="middle" x="100" y="145">C</text>
+<text fill="black" font-family="Google Sans" font-size="16" font-style="italic" text-anchor="middle" x="245" y="145">D</text>
+<text fill="black" font-family="Google Sans" font-size="16" font-style="italic" text-anchor="middle" x="310" y="250">E</text>
+<text fill="black" font-family="Google Sans" font-size="16" font-style="italic" text-anchor="middle" x="15" y="250">F</text>
+<text fill="black" font-family="Google Sans" font-size="14" text-anchor="middle" x="60" y="25">2 m</text>
+<text fill="black" font-family="Google Sans" font-size="14" text-anchor="middle" x="105" y="90">4 m</text>
+<text fill="black" font-family="Google Sans" font-size="14" text-anchor="middle" x="165" y="145">5 m</text>
+<text fill="black" font-family="Google Sans" font-size="14" text-anchor="middle" x="165" y="255">9 m</text>
+</svg>

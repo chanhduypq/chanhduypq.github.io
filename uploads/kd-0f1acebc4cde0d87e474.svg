@@ -1,0 +1,34 @@
+<svg height="250" viewBox="0 0 250 250" width="250" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="arrow_axis" markerheight="6" markerwidth="6" orient="auto" refx="8" refy="5" viewBox="0 0 10 10">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#5252FF"></path>
+</marker>
+</defs>
+<line marker-end="url(#arrow_axis)" stroke="#5252FF" stroke-width="1.5" x1="10" x2="240" y1="125" y2="125"></line>
+<line marker-end="url(#arrow_axis)" stroke="#5252FF" stroke-width="1.5" x1="125" x2="125" y1="240" y2="10"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="45" x2="45" y1="122" y2="128"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="85" x2="85" y1="122" y2="128"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="165" x2="165" y1="122" y2="128"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="205" x2="205" y1="122" y2="128"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="122" x2="128" y1="45" y2="45"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="122" x2="128" y1="85" y2="85"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="122" x2="128" y1="165" y2="165"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="122" x2="128" y1="205" y2="205"></line>
+<polyline fill="none" points="85,125 85,205 125,205" stroke="#5252FF" stroke-dasharray="4,4" stroke-width="1.5"></polyline>
+<polyline fill="none" points="165,125 165,45 125,45" stroke="#5252FF" stroke-dasharray="4,4" stroke-width="1.5"></polyline>
+<path d="M 41.8 14.6 C 69.5 291.4, 97.3 208.2, 125 125 C 152.7 41.8, 180.5 -41.4, 208.2 235.4" fill="none" stroke="#FC6803" stroke-width="2.5"></path>
+<circle cx="125" cy="125" fill="#FC6803" r="3"></circle>
+<circle cx="85" cy="205" fill="#FC6803" r="3"></circle>
+<circle cx="165" cy="45" fill="#FC6803" r="3"></circle>
+<circle cx="85" cy="125" fill="#FC6803" r="3"></circle>
+<circle cx="165" cy="125" fill="#FC6803" r="3"></circle>
+<circle cx="125" cy="45" fill="#FC6803" r="3"></circle>
+<circle cx="125" cy="205" fill="#FC6803" r="3"></circle>
+<text fill="black" font-size="16" font-style="italic" x="235" y="115">x</text>
+<text fill="black" font-size="16" font-style="italic" x="110" y="20">y</text>
+<text fill="black" font-size="16" font-style="italic" x="135" y="145">O</text>
+<text fill="black" font-size="16" text-anchor="middle" x="85" y="115">-1</text>
+<text fill="black" font-size="16" text-anchor="middle" x="165" y="148">1</text>
+<text fill="black" font-size="16" text-anchor="end" x="110" y="50">2</text>
+<text fill="black" font-size="16" text-anchor="start" x="135" y="210">-2</text>
+</svg>

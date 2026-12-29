@@ -1,0 +1,24 @@
+<svg height="350" viewBox="0 0 360 350" width="360" xmlns="http://www.w3.org/2000/svg">
+<line stroke="black" stroke-width="1.5" x1="20" x2="340" y1="220" y2="220"></line>
+<polygon fill="black" points="340,220 330,215 330,225"></polygon>
+<line stroke="black" stroke-width="1.5" x1="180" x2="180" y1="340" y2="10"></line>
+<polygon fill="black" points="180,10 175,20 185,20"></polygon>
+<polyline fill="none" points="130,220 130,70 180,70" stroke="black" stroke-dasharray="5,5" stroke-width="1.5"></polyline>
+<polyline fill="none" points="230,220 230,270 180,270" stroke="black" stroke-dasharray="5,5" stroke-width="1.5"></polyline>
+<line stroke="black" stroke-width="1.5" x1="130" x2="130" y1="217" y2="223"></line>
+<line stroke="black" stroke-width="1.5" x1="230" x2="230" y1="217" y2="223"></line>
+<line stroke="black" stroke-width="1.5" x1="177" x2="183" y1="70" y2="70"></line>
+<line stroke="black" stroke-width="1.5" x1="177" x2="183" y1="170" y2="170"></line>
+<line stroke="black" stroke-width="1.5" x1="177" x2="183" y1="270" y2="270"></line>
+<path d="M 74 340 Q 77 305, 80 270 C 96.67 120, 113.33 70, 130 70 C 146.67 70, 163.33 120, 180 170 C 196.67 220, 213.33 270, 230 270 C 246.67 270, 263.33 220, 280 70 Q 283 35, 285 20" fill="none" stroke="#5252FF" stroke-width="2.5"></path>
+<circle cx="130" cy="70" fill="#FC6803" r="4"></circle>
+<circle cx="230" cy="270" fill="#FC6803" r="4"></circle>
+<circle cx="180" cy="170" fill="#FC6803" r="4"></circle> <text fill="black" font-family="Arial" font-size="16" font-style="italic" x="330" y="210">x</text>
+<text fill="black" font-family="Arial" font-size="16" font-style="italic" x="195" y="25">y</text>
+<text fill="black" font-family="Arial" font-size="16" font-style="italic" x="160" y="215">O</text>
+<text fill="black" font-family="Arial" font-size="16" text-anchor="middle" x="130" y="240">-1</text>
+<text fill="black" font-family="Arial" font-size="16" text-anchor="middle" x="230" y="210">1</text>
+<text fill="black" font-family="Arial" font-size="16" x="195" y="75">3</text>
+<text fill="black" font-family="Arial" font-size="16" text-anchor="end" x="160" y="275">-1</text>
+<text fill="black" font-family="Arial" font-size="16" text-anchor="end" x="165" y="175">1</text>
+</svg>

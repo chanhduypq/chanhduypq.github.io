@@ -1,0 +1,26 @@
+<svg width="350" height="260" viewBox="30 10 340 260" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="200,80 240,80 240,200 160,160" fill="#FC6803"/>
+  <polygon points="80,80 240,80 240,240 80,240" fill="none" stroke="#5252FF" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="160,160 220,40 340,100 280,220" fill="none" stroke="#5252FF" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M 168,144 L 184,152 L 176,168" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <circle cx="80" cy="80" r="3.5" fill="#333"/>
+  <circle cx="240" cy="80" r="3.5" fill="#333"/>
+  <circle cx="240" cy="240" r="3.5" fill="#333"/>
+  <circle cx="80" cy="240" r="3.5" fill="#333"/>
+  <circle cx="160" cy="160" r="3.5" fill="#333"/>
+  <circle cx="220" cy="40" r="3.5" fill="#333"/>
+  <circle cx="340" cy="100" r="3.5" fill="#333"/>
+  <circle cx="280" cy="220" r="3.5" fill="#333"/>
+  <circle cx="200" cy="80" r="3.5" fill="#333"/>
+  <circle cx="240" cy="200" r="3.5" fill="#333"/>
+  <text x="60" y="75" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333">A</text>
+  <text x="246" y="81" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333" class="">B</text>
+  <text x="250" y="255" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333">C</text>
+  <text x="60" y="255" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333">D</text>
+  <text x="135" y="170" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333">E</text>
+  <text x="218" y="28" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333" class="">F</text>
+  <text x="350" y="105" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333">G</text>
+  <text x="284" y="240" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333" class="">H</text>
+  <text x="190" y="70" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333">I</text>
+  <text x="249" y="197" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333" class="">J</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg height="300" viewBox="0 0 350 300" width="350" xmlns="http://www.w3.org/2000/svg">
+<polyline fill="none" points="130,185 145,185 145,200" stroke="#5252FF" stroke-dasharray="4,4" stroke-width="1.5"></polyline>
+<line stroke="#5252FF" stroke-dasharray="4,4" stroke-width="1.5" x1="130" x2="130" y1="30" y2="200"></line>
+<line stroke="#5252FF" stroke-dasharray="4,4" stroke-width="1.5" x1="130" x2="50" y1="200" y2="277"></line>
+<line stroke="#5252FF" stroke-dasharray="4,4" stroke-width="1.5" x1="130" x2="300" y1="200" y2="200"></line>
+<line stroke="#5252FF" stroke-dasharray="4,4" stroke-width="1.5" x1="130" x2="90" y1="30" y2="238.5"></line>
+<line stroke="#5252FF" stroke-dasharray="4,4" stroke-width="1.5" x1="103.3" x2="216.7" y1="169" y2="169"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="130" x2="50" y1="30" y2="277"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="130" x2="220" y1="30" y2="277"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="130" x2="300" y1="30" y2="200"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="50" x2="220" y1="277" y2="277"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="220" x2="300" y1="277" y2="200"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="130" x2="260" y1="30" y2="238.5"></line>
+<circle cx="130" cy="30" fill="#FC6803" r="3"></circle>
+<circle cx="130" cy="200" fill="#FC6803" r="3"></circle>
+<circle cx="50" cy="277" fill="#FC6803" r="3"></circle>
+<circle cx="220" cy="277" fill="#FC6803" r="3"></circle>
+<circle cx="300" cy="200" fill="#FC6803" r="3"></circle>
+<circle cx="103.3" cy="169" fill="#FC6803" r="3"></circle>
+<circle cx="216.7" cy="169" fill="#FC6803" r="3"></circle>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="130" y="20">S</text>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="138" y="220">A</text>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="32" y="287">B</text>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="230" y="287">C</text>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="315" y="200">D</text>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="89" y="190">M</text>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="235" y="175">N</text>
+</svg>

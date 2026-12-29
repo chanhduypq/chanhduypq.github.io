@@ -1,0 +1,40 @@
+<svg width="360" height="228" viewBox="0 0 530 335" xmlns="http://www.w3.org/2000/svg">
+  <!-- Tọa độ lăng trụ đứng tam giác (quyển lịch để bàn):
+       Đáy trước (tam giác cân):
+       - Đỉnh trên A(165, 85)
+       - Đỉnh trái dưới B(105, 255)
+       - Đỉnh phải dưới C(225, 255)
+       Vector chiều sâu (dài 20 cm, hướng lên phải): dx = 230, dy = -45
+       Đáy sau:
+       - Đỉnh trên A'(395, 40)
+       - Đỉnh trái dưới B'(335, 210)
+       - Đỉnh phải dưới C'(455, 210)
+  -->
+
+  <!-- Tô màu nền nhẹ phân biệt tấm bìa cứng (cam nâu nhạt) -->
+  <!-- Mặt đáy đặt bàn BCB'C' (nằm dưới cùng) -->
+  <polygon points="105,255 225,255 455,210 335,210" fill="#FDBA74" fill-opacity="0.18" stroke="none"/>
+  <!-- Mặt bên nhìn thấy ACA'C' -->
+  <polygon points="165,85 225,255 455,210 395,40" fill="#FDBA74" fill-opacity="0.28" stroke="none"/>
+
+  <!-- Các cạnh khuất (nét đứt xanh) -->
+  <line x1="105" y1="255" x2="335" y2="210" stroke="#5252FF" stroke-width="1.5" stroke-dasharray="5,5"/>
+  <line x1="395" y1="40" x2="335" y2="210" stroke="#5252FF" stroke-width="1.5" stroke-dasharray="5,5"/>
+  <line x1="335" y1="210" x2="455" y2="210" stroke="#5252FF" stroke-width="1.5" stroke-dasharray="5,5"/>
+
+  <!-- Các cạnh nhìn thấy (nét liền xanh) -->
+  <polygon points="165,85 105,255 225,255" fill="none" stroke="#5252FF" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="165" y1="85" x2="395" y2="40" stroke="#5252FF" stroke-width="2"/>
+  <line x1="225" y1="255" x2="455" y2="210" stroke="#5252FF" stroke-width="2"/>
+  <line x1="395" y1="40" x2="455" y2="210" stroke="#5252FF" stroke-width="2"/>
+
+  <!-- Nhãn kích thước (số đứng, đơn vị in nghiêng) -->
+  <!-- Cạnh bên trái 9 cm -->
+  <text x="122" y="168" font-family="Palatino Linotype" font-size="28" fill="black" text-anchor="end">9 <tspan font-style="italic">cm</tspan></text>
+  <!-- Cạnh bên phải 9 cm -->
+  <text x="206" y="168" font-family="Palatino Linotype" font-size="28" fill="black" text-anchor="start">9 <tspan font-style="italic">cm</tspan></text>
+  <!-- Cạnh đáy 6 cm -->
+  <text x="165" y="294" font-family="Palatino Linotype" font-size="28" fill="black" text-anchor="middle">6 <tspan font-style="italic">cm</tspan></text>
+  <!-- Chiều dài quyển lịch 20 cm -->
+  <text x="355" y="266" font-family="Palatino Linotype" font-size="28" fill="black" text-anchor="start">20 <tspan font-style="italic">cm</tspan></text>
+</svg>

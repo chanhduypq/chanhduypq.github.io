@@ -1,0 +1,82 @@
+<svg width="400" height="419" viewBox="25 -32 348 364" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="60.0,300 210.0,300 210.0,150.0 60.0,150.0" fill="#FDE0C4" stroke="none"/>
+  <polygon points="210.0,300 285.0,300 285.0,225.0 210.0,225.0" fill="#FDE0C4" stroke="none"/>
+  <polygon points="285.0,300 322.5,300 322.5,262.5 285.0,262.5" fill="#FDE0C4" stroke="none"/>
+  <polygon points="322.5,300 341.2,300 341.2,281.2 322.5,281.2" fill="#FDE0C4" stroke="none"/>
+  <line x1="60.0" y1="300.0" x2="360.0" y2="300.0" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="60.0" y1="300.0" x2="60.0" y2="0.0" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="60.0" y1="0.0" x2="360.0" y2="300.0" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="60.0" y1="300.0" x2="60.0" y2="150.0" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="60.0" y1="150.0" x2="210.0" y2="150.0" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="210.0" y1="150.0" x2="210.0" y2="300.0" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="210.0" y1="300.0" x2="210.0" y2="225.0" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="210.0" y1="225.0" x2="285.0" y2="225.0" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="285.0" y1="225.0" x2="285.0" y2="300.0" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="285.0" y1="300.0" x2="285.0" y2="262.5" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="285.0" y1="262.5" x2="322.5" y2="262.5" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="322.5" y1="262.5" x2="322.5" y2="300.0" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="322.5" y1="300.0" x2="322.5" y2="281.2" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="322.5" y1="281.2" x2="341.2" y2="281.2" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="341.2" y1="281.2" x2="341.2" y2="300.0" stroke="#5252FF" stroke-width="1.5"/>
+  <polyline points="60,286 74,286 74,300" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <circle cx="60.0" cy="300.0" r="3" fill="#FC6803"/>
+  <circle cx="360.0" cy="300.0" r="3" fill="#FC6803"/>
+  <circle cx="60.0" cy="0.0" r="3" fill="#FC6803"/>
+  <circle cx="210.0" cy="300.0" r="3" fill="#FC6803"/>
+  <circle cx="210.0" cy="150.0" r="3" fill="#FC6803"/>
+  <circle cx="60.0" cy="150.0" r="3" fill="#FC6803"/>
+  <circle cx="285.0" cy="300.0" r="3" fill="#FC6803"/>
+  <circle cx="285.0" cy="225.0" r="3" fill="#FC6803"/>
+  <circle cx="210.0" cy="225.0" r="3" fill="#FC6803"/>
+  <circle cx="322.5" cy="300.0" r="3" fill="#FC6803"/>
+  <circle cx="322.5" cy="262.5" r="3" fill="#FC6803"/>
+  <circle cx="285.0" cy="262.5" r="3" fill="#FC6803"/>
+  <text x="60.0" y="324.7" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle">O</text>
+  <text x="360.0" y="324.7" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle">M</text>
+  <text x="60.0" y="-9.2" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle">N</text>
+  <text x="210.0" y="324.7" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle">
+    A
+    <tspan font-size="14" dy="5">1</tspan>
+    <tspan dy="-5"/>
+  </text>
+  <text x="219.0" y="138.7" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle">
+    B
+    <tspan font-size="14" dy="5">1</tspan>
+    <tspan dy="-5"/>
+  </text>
+  <text x="41.1" y="152.6" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle" class="">
+    C
+    <tspan font-size="14" dy="5">1</tspan>
+    <tspan dy="-5"/>
+  </text>
+  <text x="285.0" y="324.7" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle">
+    A
+    <tspan font-size="14" dy="5">2</tspan>
+    <tspan dy="-5"/>
+  </text>
+  <text x="306.6" y="224.9" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle">
+    B
+    <tspan font-size="14" dy="5">2</tspan>
+    <tspan dy="-5"/>
+  </text>
+  <text x="190.1" y="234.5" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle">
+    C
+    <tspan font-size="14" dy="5">2</tspan>
+    <tspan dy="-5"/>
+  </text>
+  <text x="322.5" y="324.7" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle">
+    A
+    <tspan font-size="14" dy="5">3</tspan>
+    <tspan dy="-5"/>
+  </text>
+  <text x="344.1" y="262.4" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle">
+    B
+    <tspan font-size="14" dy="5">3</tspan>
+    <tspan dy="-5"/>
+  </text>
+  <text x="265.1" y="272.0" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle">
+    C
+    <tspan font-size="14" dy="5">3</tspan>
+    <tspan dy="-5"/>
+  </text>
+</svg>

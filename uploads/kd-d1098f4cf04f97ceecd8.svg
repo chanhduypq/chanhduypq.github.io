@@ -1,0 +1,20 @@
+<svg height="170" viewBox="0 0 350 170" width="350" xmlns="http://www.w3.org/2000/svg">
+<line stroke="black" stroke-width="1.5" x1="25" x2="325" y1="120" y2="120"></line>
+<line stroke="black" stroke-width="1.5" x1="175" x2="175" y1="120" y2="50"></line>
+<path d="M 25 120 Q 175 -20 325 120" fill="none" stroke="#5252FF" stroke-width="2"></path>
+<line stroke="black" stroke-width="1.5" x1="40" x2="220" y1="95.5" y2="11.5"></line>
+<line stroke="black" stroke-width="1" x1="100" x2="160" y1="67.5" y2="67.5"></line>
+<path d="M 120 67.5 A 20 20 0 0 0 118.1 59.0" fill="none" stroke="black" stroke-width="1"></path>
+<circle cx="25" cy="120" fill="#FC6803" r="3"></circle>
+<circle cx="325" cy="120" fill="#FC6803" r="3"></circle>
+<circle cx="175" cy="120" fill="#FC6803" r="3"></circle>
+<circle cx="100" cy="67.5" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="15" y="142">A</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="335" y="142">B</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="175" y="142">O</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="end" x="105" y="92">M</text>
+<text fill="black" font-family="Arial" font-size="18" text-anchor="middle" x="100" y="142">200 m</text>
+<text fill="black" font-family="Arial" font-size="18" text-anchor="middle" x="250" y="142">200 m</text>
+<text fill="black" font-family="Arial" font-size="18" text-anchor="start" x="182" y="90">8 m</text>
+<text fill="black" font-family="Times New Roman" font-size="18" text-anchor="middle" transform="rotate(-25 140 42)" x="130" y="40">Độ dốc tại <tspan font-style="italic">M</tspan></text>
+</svg>

@@ -1,0 +1,38 @@
+<svg height="260" viewBox="0 0 340 260" width="340" xmlns="http://www.w3.org/2000/svg">
+
+<line stroke="#5252FF" stroke-width="1.5" x1="220" x2="40" y1="30" y2="220"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="220" x2="300" y1="30" y2="220"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="40" x2="300" y1="220" y2="220"></line>
+
+<line stroke="#5252FF" stroke-width="1.5" x1="190" x2="220" y1="160" y2="30"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="190" x2="40" y1="160" y2="220"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="190" x2="300" y1="160" y2="220"></line>
+
+
+<path d="M 80 220 A 40 40 0 0 0 77.14 205.14" fill="none" stroke="#5252FF" stroke-width="1.5"></path>
+
+<path d="M 67.85 208.86 A 30 30 0 0 0 60.63 198.22" fill="none" stroke="#5252FF" stroke-width="1.5"></path>
+
+
+<path d="M 264.9 200.85 A 40 40 0 0 0 260 220" fill="none" stroke="#5252FF" stroke-width="1.5"></path>
+<line stroke="#5252FF" stroke-width="1.5" x1="259.5" x2="263" y1="206" y2="215"></line>
+
+<path d="M 288.4 192.35 A 30 30 0 0 0 273.7 205.64" fill="none" stroke="#5252FF" stroke-width="1.5"></path>
+<line stroke="#5252FF" stroke-width="1.5" x1="277" x2="283.5" y1="195" y2="202"></line>
+
+<path d="M 209.9 73.8 A 45 45 0 0 0 237.4 71.4" fill="none" stroke="#5252FF" stroke-width="1.5"></path>
+
+<circle cx="220" cy="30" fill="#FC6803" r="3"></circle>
+<circle cx="300" cy="220" fill="#FC6803" r="3"></circle>
+<circle cx="40" cy="220" fill="#FC6803" r="3"></circle>
+<circle cx="190" cy="160" fill="#FC6803" r="3"></circle>
+
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="220" y="20">A</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="315" y="240">B</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="25" y="240">C</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="175" y="150">I</text>
+
+<text fill="black" font-family="Arial" font-size="16" text-anchor="middle" x="100" y="215">23°</text>
+<text fill="black" font-family="Arial" font-size="16" text-anchor="middle" x="240" y="215">37°</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="224" y="90">x</text>
+</svg>

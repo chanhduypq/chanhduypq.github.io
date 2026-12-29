@@ -1,0 +1,24 @@
+<svg width="606" height="344" viewBox="7 -21 606 344" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="20,310 600,310 600,20 20,20" fill="none" stroke="#5252FF" stroke-width="2" stroke-linejoin="round"></polygon>
+  <line x1="310" y1="165" x2="389.7" y2="26.9" stroke="#FC6803" stroke-width="2"></line>
+  <line x1="393.7" y1="20" x2="451" y2="119.2" stroke="#FC6803" stroke-width="2"></line>
+  <line x1="310" y1="165" x2="310" y2="20" stroke="#5252FF" stroke-width="1.5" stroke-dasharray="5,5"></line>
+  <line x1="393.7" y1="20" x2="393.7" y2="147.6" stroke="#5252FF" stroke-width="1.5" stroke-dasharray="5,5"></line>
+  <line x1="310" y1="165" x2="455" y2="126.1" stroke="#FC6803" stroke-width="1.5" stroke-dasharray="5,5"></line>
+  <polygon points="393.7,20 392,34 382.5,28.5" fill="#FC6803"></polygon>
+  <polygon points="455,126.1 443.7,117.6 453.3,112.1" fill="#FC6803"></polygon>
+  <path d="M 371.7,58.1 A 44,44 0 0 0 393.7,64" fill="none" stroke="#FC6803" stroke-width="1.5"></path>
+  <path d="M 393.7,64 A 44,44 0 0 0 415.7,58.1" fill="none" stroke="#FC6803" stroke-width="1.5"></path>
+  <path d="M 340.9,156.7 A 32,32 0 0 0 326,137.3" fill="none" stroke="#FC6803" stroke-width="1.5"></path>
+  <circle cx="310" cy="165" r="3.5" fill="#333"></circle>
+  <circle cx="393.7" cy="20" r="3.5" fill="#333"></circle>
+  <circle cx="455" cy="126.1" r="3.5" fill="#333"></circle>
+  <circle cx="310" cy="20" r="3.5" fill="#333"></circle>
+  <text x="294" y="173" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="middle">O</text>
+  <text x="310" y="8" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="middle">H</text>
+  <text x="393.7" y="8" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="middle">C</text>
+  <text x="469" y="134.1" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="start">M</text>
+  <text x="373" y="105.3" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="middle">30°</text>
+  <text x="414.4" y="105.3" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="middle">30°</text>
+  <text x="358.5" y="137.7" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="middle">45°</text>
+</svg>

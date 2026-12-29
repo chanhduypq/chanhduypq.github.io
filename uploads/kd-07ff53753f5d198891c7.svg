@@ -1,0 +1,15 @@
+<svg height="80" style="background-color: white;" viewBox="0 0 350 80" width="350" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#5252FF" stroke-width="1.5" x1="10" x2="340" y1="45" y2="45"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="53" x2="53" y1="10" y2="80"></line>
+<text font-family="Google Sans" font-size="20" font-style="italic" text-anchor="middle" x="30" y="32">x</text>
+<text font-family="Google Sans" font-size="20" font-style="italic" text-anchor="middle" x="30" y="67">f'(x)</text>
+<text font-family="Google Sans" font-size="20" text-anchor="middle" x="75" y="32">−∞</text>
+<text font-family="Google Sans" font-size="20" text-anchor="middle" x="165" y="32">−3</text>
+<text font-family="Google Sans" font-size="20" text-anchor="middle" x="255" y="32">2</text>
+<text font-family="Google Sans" font-size="20" text-anchor="middle" x="320" y="32">+∞</text>
+<text font-family="Google Sans" font-size="20" text-anchor="middle" x="120" y="67">−</text>
+<text font-family="Google Sans" font-size="20" text-anchor="middle" x="165" y="67">0</text>
+<text font-family="Google Sans" font-size="20" text-anchor="middle" x="210" y="67">+</text>
+<text font-family="Google Sans" font-size="20" text-anchor="middle" x="255" y="67">0</text>
+<text font-family="Google Sans" font-size="20" text-anchor="middle" x="290" y="67">−</text>
+</svg>

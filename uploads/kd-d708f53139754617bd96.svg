@@ -1,0 +1,61 @@
+<svg width="371" height="359" viewBox="1 -19 371 359" xmlns="http://www.w3.org/2000/svg">
+  <line x1="51.6" y1="20.4" x2="256.4" y2="327.6" stroke="#5252FF" stroke-width="2"></line>
+  <line x1="13.2" y1="270" x2="358.8" y2="270" stroke="#333" stroke-width="2"></line>
+  <line x1="90" y1="327.6" x2="90" y2="-5.2" stroke="#333" stroke-width="2"></line>
+  <polyline points="348.8,265 358.8,270 348.8,275" fill="none" stroke="#333" stroke-width="2" stroke-linejoin="round"></polyline>
+  <polyline points="85,4.8 90,-5.2 95,4.8" fill="none" stroke="#333" stroke-width="2" stroke-linejoin="round"></polyline>
+  <line x1="86" y1="78" x2="94" y2="78" stroke="#333" stroke-width="1.5"></line>
+  <line x1="218" y1="266" x2="218" y2="274" stroke="#333" stroke-width="1.5"></line>
+  <line x1="54.2" y1="24.3" x2="58.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="59.4" y1="32.1" x2="71.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="64.6" y1="39.9" x2="84.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="69.8" y1="47.7" x2="97.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="75" y1="55.5" x2="110.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="80.2" y1="63.3" x2="123.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="85.4" y1="71.1" x2="136.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="90.6" y1="78.9" x2="149.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="95.8" y1="86.7" x2="162.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="101" y1="94.5" x2="175.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="106.2" y1="102.3" x2="188.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="111.4" y1="110.1" x2="201.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="116.6" y1="117.9" x2="214.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="121.8" y1="125.7" x2="227.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="127" y1="133.5" x2="240.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="132.2" y1="141.3" x2="253.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="137.4" y1="149.1" x2="266.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="142.6" y1="156.9" x2="279.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="147.8" y1="164.7" x2="292.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="153" y1="172.5" x2="305.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="158.2" y1="180.3" x2="318.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="163.4" y1="188.1" x2="331.1" y2="20.4" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="168.6" y1="195.9" x2="333.2" y2="31.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="173.8" y1="203.7" x2="333.2" y2="44.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="179" y1="211.5" x2="333.2" y2="57.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="184.2" y1="219.3" x2="333.2" y2="70.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="189.4" y1="227.1" x2="333.2" y2="83.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="194.6" y1="234.9" x2="333.2" y2="96.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="199.8" y1="242.7" x2="333.2" y2="109.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="205" y1="250.5" x2="333.2" y2="122.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="210.2" y1="258.3" x2="333.2" y2="135.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="215.4" y1="266.1" x2="333.2" y2="148.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="220.6" y1="273.9" x2="333.2" y2="161.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="225.8" y1="281.7" x2="333.2" y2="174.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="231" y1="289.5" x2="333.2" y2="187.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="236.2" y1="297.3" x2="333.2" y2="200.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="241.4" y1="305.1" x2="333.2" y2="213.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="246.6" y1="312.9" x2="333.2" y2="226.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="251.8" y1="320.7" x2="333.2" y2="239.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="257.9" y1="327.6" x2="333.2" y2="252.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="270.9" y1="327.6" x2="333.2" y2="265.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="283.9" y1="327.6" x2="333.2" y2="278.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="296.9" y1="327.6" x2="333.2" y2="291.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="309.9" y1="327.6" x2="333.2" y2="304.3" stroke="#FC6803" stroke-width="1"></line>
+  <line x1="322.9" y1="327.6" x2="333.2" y2="317.3" stroke="#FC6803" stroke-width="1"></line>
+  <circle cx="218" cy="270" r="3.5" fill="#333"></circle>
+  <circle cx="90" cy="78" r="3.5" fill="#333"></circle>
+  <text x="352.8" y="296" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="middle">x</text>
+  <text x="74" y="6.8" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="middle">y</text>
+  <text x="80" y="86" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="end">3</text>
+  <text x="204" y="296" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="middle">2</text>
+  <text x="76" y="296" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="middle">O</text>
+</svg>

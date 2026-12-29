@@ -1,0 +1,9 @@
+<svg height="252" viewBox="0 0 250 360" width="175" xmlns="http://www.w3.org/2000/svg">
+<rect fill="none" height="240" stroke="#5252FF" stroke-width="1.5" width="80" x="85" y="20"></rect>
+<path d="M 85 260 L 45 330 L 205 330 L 165 260" fill="none" stroke="#5252FF" stroke-width="1.5"></path>
+<path d="M 65 330 A 20 20 0 0 0 55 312.68" fill="none" stroke="#5252FF" stroke-width="1.5"></path>
+<text fill="black" font-size="14" font-weight="bold" text-anchor="middle" x="78" y="315">60°</text>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="125" y="253">x</text>
+<text fill="black" font-size="18" font-style="italic" text-anchor="start" x="185" y="145">3x</text>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="125" y="352">2x</text>
+</svg>

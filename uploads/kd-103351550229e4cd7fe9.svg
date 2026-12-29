@@ -1,0 +1,27 @@
+<svg height="300" viewBox="0 0 350 300" width="350" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="12" id="hatch" patterntransform="rotate(45)" patternunits="userSpaceOnUse" width="12">
+<line stroke="black" stroke-width="1" x1="0" x2="0" y1="0" y2="12"></line>
+</pattern>
+<marker id="arrow" markerheight="6" markerwidth="6" orient="auto" refx="8" refy="5" viewBox="0 0 10 10">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="black"></path>
+</marker>
+</defs>
+<path d="M 60 150 L 60 240 C 100 180, 170 165, 220 150 Z" fill="url(#hatch)"></path>
+<path d="M 220 150 C 245 142.5, 252.5 110, 260 70 L 260 150 Z" fill="url(#hatch)"></path>
+<line marker-end="url(#arrow)" stroke="black" stroke-width="1.5" x1="10" x2="340" y1="150" y2="150"></line>
+<line marker-end="url(#arrow)" stroke="black" stroke-width="1.5" x1="180" x2="180" y1="290" y2="10"></line>
+<line stroke="black" stroke-dasharray="5,5" stroke-width="1.5" x1="60" x2="60" y1="150" y2="240"></line>
+<line stroke="black" stroke-dasharray="5,5" stroke-width="1.5" x1="260" x2="260" y1="150" y2="70"></line>
+<path d="M 40 275 Q 50 255, 60 240 C 100 180, 170 165, 220 150 C 245 142.5, 252.5 110, 260 70 Q 263.75 50, 267.5 30" fill="none" stroke="#5252FF" stroke-width="2.5"></path>
+<circle cx="60" cy="150" fill="#FC6803" r="3"></circle>
+<circle cx="180" cy="150" fill="#FC6803" r="3"></circle>
+<circle cx="220" cy="150" fill="#FC6803" r="3"></circle>
+<circle cx="260" cy="150" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Arial" font-size="20" text-anchor="middle" x="60" y="140">-3</text>
+<text fill="black" font-family="Arial" font-size="20" text-anchor="middle" x="163" y="140">0</text>
+<text fill="black" font-family="Arial" font-size="20" text-anchor="middle" x="217" y="140">1</text>
+<text fill="black" font-family="Arial" font-size="20" text-anchor="middle" x="260" y="175">2</text>
+<text fill="black" font-family="Arial" font-size="20" font-style="italic" text-anchor="middle" x="335" y="135">x</text>
+<text fill="black" font-family="Arial" font-size="20" font-style="italic" text-anchor="middle" x="165" y="25">y</text>
+</svg>

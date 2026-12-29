@@ -1,0 +1,18 @@
+<svg height="280" viewBox="0 0 340 280" width="340" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#5252FF" stroke-width="1.5" x1="20" x2="320" y1="240" y2="240"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="150" x2="306" y1="40" y2="280"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="150" x2="186" y1="40" y2="280"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="20" x2="320" y1="258" y2="76"></line>
+<circle cx="150" cy="40" fill="#FC6803" r="3"></circle>
+<circle cx="50" cy="240" fill="#FC6803" r="3"></circle>
+<circle cx="180" cy="240" fill="#FC6803" r="3"></circle>
+<circle cx="280" cy="240" fill="#FC6803" r="3"></circle>
+<circle cx="215" cy="140" fill="#FC6803" r="3"></circle>
+<circle cx="169.2" cy="167.8" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="152" y="25">A</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="45" y="265">B</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="170" y="265">C</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="275" y="265">D</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="223" y="125">E</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="155" y="165">F</text>
+</svg>

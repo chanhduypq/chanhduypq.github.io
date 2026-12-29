@@ -1,0 +1,13 @@
+<svg width="540" height="320" viewBox="0 40 540 320" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="150" cy="200" r="130" fill="none" stroke="#5252FF" stroke-width="2.5"></circle>
+    <line x1="150" y1="200" x2="200" y2="80" stroke="#5252FF" stroke-width="2.5"></line>
+    <line x1="200" y1="80" x2="488" y2="200" stroke="#FC6803" stroke-width="2.5"></line>
+    <line x1="150" y1="200" x2="488" y2="200" stroke="#FC6803" stroke-width="2.5"></line>
+    <path d="M 194.2,93.9 L 208.1,99.6 L 213.9,85.8" fill="none" stroke="#5252FF" stroke-width="1.2"></path>
+    <circle cx="150" cy="200" r="3.5" fill="#333"></circle>
+    <circle cx="200" cy="80" r="3.5" fill="#333"></circle>
+    <circle cx="488" cy="200" r="3.5" fill="#333"></circle>
+    <text x="130" y="215" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333">O</text>
+    <text x="185" y="65" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333">A</text>
+    <text x="498" y="208" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333">M</text>
+</svg>

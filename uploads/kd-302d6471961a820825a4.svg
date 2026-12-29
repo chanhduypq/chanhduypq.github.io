@@ -1,0 +1,29 @@
+<svg height="252" viewBox="20 20 440 320" width="336" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="arrow_a" markerheight="6" markerwidth="6" orient="auto-start-reverse" refx="8" refy="5" viewBox="0 0 10 10">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#5252FF"></path>
+</marker>
+</defs>
+<path d="M 60 320 Q 160 60 220 60 Q 230 60 260 320 Z" fill="#E0E0E0" stroke="none"></path>
+<path d="M 260 320 Q 230 60 220 60 Q 295 60 380 180 Z" fill="#E0E0E0" stroke="none"></path>
+<path d="M 180 180 Q 206 60 220 60" fill="none" stroke="black" stroke-dasharray="5,5" stroke-width="1.5"></path>
+<line stroke="black" stroke-dasharray="5,5" stroke-width="1.5" x1="60" x2="180" y1="320" y2="180"></line>
+<line stroke="black" stroke-dasharray="5,5" stroke-width="1.5" x1="180" x2="380" y1="180" y2="180"></line>
+<path d="M 60 320 Q 160 60 220 60" fill="none" stroke="black" stroke-width="1.5"></path>
+<path d="M 260 320 Q 230 60 220 60" fill="none" stroke="black" stroke-width="1.5"></path>
+<path d="M 380 180 Q 295 60 220 60" fill="none" stroke="black" stroke-width="1.5"></path>
+<line stroke="black" stroke-width="1.5" x1="60" x2="260" y1="320" y2="320"></line>
+<line stroke="black" stroke-width="1.5" x1="260" x2="380" y1="320" y2="180"></line>
+<path d="M 290 285 Q 280 160 320 160 Q 360 160 350 215 L 290 285 Z" fill="white" stroke="black" stroke-width="1.5"></path>
+<line stroke="black" stroke-dasharray="5,5" stroke-width="1.5" x1="290" x2="353" y1="180" y2="180"></line>
+<line marker-end="url(#arrow_a)" stroke="#5252FF" stroke-width="2" x1="140" x2="90" y1="180" y2="90"></line>
+<line marker-end="url(#arrow_a)" stroke="#5252FF" stroke-width="2" x1="285" x2="400" y1="180" y2="100"></line>
+<circle cx="220" cy="60" fill="#FC6803" r="3"></circle>
+<circle cx="60" cy="320" fill="#FC6803" r="3"></circle>
+<circle cx="260" cy="320" fill="#FC6803" r="3"></circle>
+<circle cx="380" cy="180" fill="#FC6803" r="3"></circle>
+<circle cx="180" cy="180" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" font-weight="bold" x="215" y="50">S</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" font-weight="bold" x="75" y="85">a</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" font-weight="bold" x="405" y="105">b</text>
+</svg>

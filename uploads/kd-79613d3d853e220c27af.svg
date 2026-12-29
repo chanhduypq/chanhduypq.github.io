@@ -1,0 +1,58 @@
+<svg width="360" height="248" viewBox="0 0 580 400" xmlns="http://www.w3.org/2000/svg">
+  <!-- Tọa độ hệ thống:
+       Đường 1 (MD): y = 60, từ x = 110 (M) đến x = 470 (D)
+       Đường 2 (KF): y = 200, từ x = 55 (K) đến x = 470 (F)
+       Đường 3 (EN): y = 340, từ x = 65 (E) đến x = 540 (N)
+       Đường thẳng đứng DH: x = 470, từ y = 60 (D) đến y = 340 (H)
+       Đỉnh A: (335, 60)
+       Cát tuyến AE: A(335, 60) qua B(200, 200) đến E(65, 340)
+       Cát tuyến AG: A(335, 60) qua C(310, 200) đến G(285, 340)
+  -->
+
+  <!-- Các đường thẳng chính -->
+  <line x1="110" y1="60" x2="470" y2="60" stroke="#5252FF" stroke-width="2"/>
+  <line x1="55" y1="200" x2="470" y2="200" stroke="#5252FF" stroke-width="2"/>
+  <line x1="65" y1="340" x2="540" y2="340" stroke="#5252FF" stroke-width="2"/>
+  <line x1="470" y1="60" x2="470" y2="340" stroke="#5252FF" stroke-width="2"/>
+  <line x1="335" y1="60" x2="65" y2="340" stroke="#5252FF" stroke-width="2"/>
+  <line x1="335" y1="60" x2="285" y2="340" stroke="#5252FF" stroke-width="2"/>
+
+  <!-- Kí hiệu góc vuông ADF = 90° và DHN = 90° -->
+  <path d="M 456,60 L 456,74 L 470,74" fill="none" stroke="#5252FF" stroke-width="2"/>
+  <path d="M 470,326 L 484,326 L 484,340" fill="none" stroke="#5252FF" stroke-width="2"/>
+
+  <!-- Cung tròn kí hiệu góc ACF = 80°
+       Tâm C(310, 200), bán kính r = 34
+       Cạnh CA: vector (25, -140), góc -79.88° -> điểm trên CA: (310 + 34*0.176, 200 - 34*0.984) = (316.0, 166.5)
+       Cạnh CF: hướng phải (1, 0), góc 0° -> điểm trên CF: (344, 200)
+  -->
+  <path d="M 316.0,166.5 A 34,34 0 0,1 344,200" fill="none" stroke="#5252FF" stroke-width="2"/>
+
+  <!-- Các điểm giao và đầu mút -->
+  <circle cx="335" cy="60" r="3.5" fill="#333"/>
+  <circle cx="470" cy="60" r="3.5" fill="#333"/>
+  <circle cx="200" cy="200" r="3.5" fill="#333"/>
+  <circle cx="310" cy="200" r="3.5" fill="#333"/>
+  <circle cx="470" cy="200" r="3.5" fill="#333"/>
+  <circle cx="65" cy="340" r="3.5" fill="#333"/>
+  <circle cx="285" cy="340" r="3.5" fill="#333"/>
+  <circle cx="470" cy="340" r="3.5" fill="#333"/>
+
+  <!-- Nhãn tên điểm -->
+  <text x="102" y="45" font-family="Palatino Linotype" font-size="28" font-style="italic" fill="black" text-anchor="end">M</text>
+  <text x="335" y="42" font-family="Palatino Linotype" font-size="28" font-style="italic" fill="black" text-anchor="middle">A</text>
+  <text x="475" y="42" font-family="Palatino Linotype" font-size="28" font-style="italic" fill="black" text-anchor="start">D</text>
+
+  <text x="45" y="194" font-family="Palatino Linotype" font-size="28" font-style="italic" fill="black" text-anchor="end">K</text>
+  <text x="180" y="186" font-family="Palatino Linotype" font-size="28" font-style="italic" fill="black" text-anchor="end">B</text>
+  <text x="292" y="186" font-family="Palatino Linotype" font-size="28" font-style="italic" fill="black" text-anchor="end">C</text>
+  <text x="484" y="208" font-family="Palatino Linotype" font-size="28" font-style="italic" fill="black" text-anchor="start">F</text>
+
+  <text x="65" y="376" font-family="Palatino Linotype" font-size="28" font-style="italic" fill="black" text-anchor="middle">E</text>
+  <text x="285" y="376" font-family="Palatino Linotype" font-size="28" font-style="italic" fill="black" text-anchor="middle">G</text>
+  <text x="470" y="376" font-family="Palatino Linotype" font-size="28" font-style="italic" fill="black" text-anchor="middle">H</text>
+  <text x="545" y="376" font-family="Palatino Linotype" font-size="28" font-style="italic" fill="black" text-anchor="middle">N</text>
+
+  <!-- Nhãn số đo góc 80° (số đứng, không in nghiêng) -->
+  <text x="348" y="176" font-family="Palatino Linotype" font-size="25" fill="black" text-anchor="start">80°</text>
+</svg>

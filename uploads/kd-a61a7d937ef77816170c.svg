@@ -1,0 +1,39 @@
+<svg width="446" height="445" viewBox="-30 -24 388 378" xmlns="http://www.w3.org/2000/svg">
+  <path d="M 0.0 0.0 L 330.0 0.0 L 330.0 330.0 A 330.0 330.0 0 0 0 0.0 0.0 Z" fill="#C0392B" fill-opacity="0.85" stroke="none"/>
+  <path d="M 0.0 96.7 L 233.3 96.7 L 233.3 330.0 A 233.3 233.3 0 0 0 0.0 96.7 Z" fill="#E0523F" fill-opacity="0.85" stroke="none"/>
+  <path d="M 0.0 165.0 L 165.0 165.0 L 165.0 330.0 A 165.0 165.0 0 0 0 0.0 165.0 Z" fill="#F08A3C" fill-opacity="0.85" stroke="none"/>
+  <path d="M 0.0 213.3 L 116.7 213.3 L 116.7 330.0 A 116.7 116.7 0 0 0 0.0 213.3 Z" fill="#F6A94A" fill-opacity="0.85" stroke="none"/>
+  <path d="M 0.0 247.5 L 82.5 247.5 L 82.5 330.0 A 82.5 82.5 0 0 0 0.0 247.5 Z" fill="#FAC85A" fill-opacity="0.85" stroke="none"/>
+  <path d="M 0.0 271.7 L 58.3 271.7 L 58.3 330.0 A 58.3 58.3 0 0 0 0.0 271.7 Z" fill="#FBE26A" fill-opacity="0.85" stroke="none"/>
+  <line x1="0.0" y1="0.0" x2="330.0" y2="330.0" stroke="#5252FF" stroke-width="1" stroke-opacity="0.35"/>
+  <line x1="0.0" y1="165.0" x2="165.0" y2="330.0" stroke="#5252FF" stroke-width="1" stroke-opacity="0.35"/>
+  <line x1="0.0" y1="330.0" x2="330.0" y2="0.0" stroke="#5252FF" stroke-width="1" stroke-opacity="0.35"/>
+  <path d="M 0.0 0.0 L 330.0 0.0 L 330.0 330.0" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <path d="M 0.0 0.0 A 330.0 330.0 0 0 1 330.0 330.0" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <path d="M 0.0 96.7 L 233.3 96.7 L 233.3 330.0" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <path d="M 0.0 96.7 A 233.3 233.3 0 0 1 233.3 330.0" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <path d="M 0.0 165.0 L 165.0 165.0 L 165.0 330.0" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <path d="M 0.0 165.0 A 165.0 165.0 0 0 1 165.0 330.0" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <path d="M 0.0 213.3 L 116.7 213.3 L 116.7 330.0" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <path d="M 0.0 213.3 A 116.7 116.7 0 0 1 116.7 330.0" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <path d="M 0.0 247.5 L 82.5 247.5 L 82.5 330.0" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <path d="M 0.0 247.5 A 82.5 82.5 0 0 1 82.5 330.0" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <path d="M 0.0 271.7 L 58.3 271.7 L 58.3 330.0" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <path d="M 0.0 271.7 A 58.3 58.3 0 0 1 58.3 330.0" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="0.0" y1="330.0" x2="0.0" y2="0.0" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="0.0" y1="330.0" x2="330.0" y2="330.0" stroke="#5252FF" stroke-width="1.5"/>
+  <circle cx="0.0" cy="0.0" r="3" fill="#FC6803"/>
+  <circle cx="330.0" cy="0.0" r="3" fill="#FC6803"/>
+  <circle cx="0.0" cy="330.0" r="3" fill="#FC6803"/>
+  <circle cx="330.0" cy="330.0" r="3" fill="#FC6803"/>
+  <circle cx="0.0" cy="96.7" r="3" fill="#FC6803"/>
+  <circle cx="233.3" cy="96.7" r="3" fill="#FC6803"/>
+  <circle cx="233.3" cy="330.0" r="3" fill="#FC6803"/>
+  <text x="-16.0" y="-2.0" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle">A</text>
+  <text x="346.0" y="-2.0" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle">D</text>
+  <text x="-6.4" y="352.4" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle" class="">B</text>
+  <text x="334.7" y="351.5" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle" class="">C</text>
+  <text x="-18.0" y="100.7" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle">M</text>
+  <text x="240.6" y="129.3" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle" class="">N</text>
+  <text x="232.4" y="353.1" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="black" text-anchor="middle" class="">E</text>
+</svg>

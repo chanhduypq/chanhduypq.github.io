@@ -1,0 +1,15 @@
+<svg width="375" height="166" viewBox="-235 -83 375 166" xmlns="http://www.w3.org/2000/svg">
+  <line x1="0" y1="0" x2="90.1" y2="-52" stroke="#5252FF" stroke-width="2"></line>
+  <line x1="0" y1="0" x2="90.1" y2="52" stroke="#5252FF" stroke-width="2"></line>
+  <line x1="0" y1="0" x2="-186" y2="0" stroke="#FC6803" stroke-width="2"></line>
+  <polygon points="97,-56 88.5,-44.7 83,-54.3" fill="#5252FF"></polygon>
+  <polygon points="97,56 83,54.3 88.5,44.7" fill="#5252FF"></polygon>
+  <polygon points="-194,0 -181,-5.5 -181,5.5" fill="#FC6803"></polygon>
+  <path d="M 31.2,18 A 36,36 0 0 0 31.2,-18" fill="none" stroke="#FC6803" stroke-width="1.5"></path>
+  <circle cx="0" cy="0" r="3.5" fill="#333"></circle>
+  <text x="111" y="-54" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="start">A</text>
+  <text x="111" y="70" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="start">B</text>
+  <text x="-208" y="8" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="end">C</text>
+  <text x="0" y="-14" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="middle">M</text>
+  <text x="44" y="8" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="start">60°</text>
+</svg>

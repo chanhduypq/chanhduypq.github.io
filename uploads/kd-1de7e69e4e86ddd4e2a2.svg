@@ -1,0 +1,12 @@
+<svg height="170" viewBox="0 0 350 170" width="350" xmlns="http://www.w3.org/2000/svg">
+<rect fill="none" height="110" stroke="#5252FF" stroke-width="1.5" width="310" x="20" y="20"></rect>
+<line stroke="#5252FF" stroke-dasharray="4" stroke-width="1.5" x1="140" x2="170" y1="20" y2="130"></line>
+<line stroke="#5252FF" stroke-dasharray="4" stroke-width="1.5" x1="180" x2="210" y1="20" y2="130"></line>
+<circle cx="140" cy="20" fill="#FC6803" r="2"></circle>
+<circle cx="180" cy="20" fill="#FC6803" r="2"></circle>
+<circle cx="170" cy="130" fill="#FC6803" r="2"></circle>
+<circle cx="210" cy="130" fill="#FC6803" r="2"></circle>
+<text fill="black" font-family="Google Sans" font-size="14" text-anchor="middle" x="173" y="75">Lối đi</text>
+<line stroke="black" stroke-dasharray="3" stroke-width="1" x1="170" x2="210" y1="140" y2="140"></line>
+<text fill="black" font-family="Arial" font-size="14" text-anchor="middle" x="190" y="155">2,5 m</text>
+</svg>

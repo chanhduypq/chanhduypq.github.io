@@ -1,0 +1,44 @@
+<svg height="300" viewBox="0 0 350 300" width="350" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="arrow" markerheight="6" markerwidth="6" orient="auto" refx="8" refy="5" viewBox="0 0 10 10">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="black"></path>
+</marker>
+</defs>
+<line stroke="#5252FF" stroke-dasharray="4,4" stroke-width="1.5" x1="40" x2="120" y1="260" y2="200"></line>
+<line stroke="#5252FF" stroke-dasharray="4,4" stroke-width="1.5" x1="120" x2="120" y1="200" y2="50"></line>
+<line stroke="#5252FF" stroke-dasharray="4,4" stroke-width="1.5" x1="120" x2="320" y1="200" y2="200"></line>
+<line stroke="#5252FF" stroke-dasharray="4,4" stroke-width="1.5" x1="40" x2="120" y1="110" y2="200"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="40" x2="120" y1="110" y2="50"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="120" x2="320" y1="50" y2="50"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="320" x2="240" y1="50" y2="110"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="40" x2="240" y1="110" y2="110"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="40" x2="40" y1="260" y2="110"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="240" x2="240" y1="260" y2="110"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="320" x2="320" y1="200" y2="50"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="40" x2="240" y1="260" y2="260"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="240" x2="320" y1="260" y2="200"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="240" x2="320" y1="260" y2="50"></line>
+<line marker-end="url(#arrow)" stroke="none" x1="40" x2="70" y1="110" y2="143.75"></line>
+<line marker-end="url(#arrow)" stroke="none" x1="120" x2="175" y1="200" y2="200"></line>
+<line marker-end="url(#arrow)" stroke="none" x1="240" x2="270" y1="260" y2="181.25"></line>
+<line marker-end="url(#arrow)" stroke="none" x1="320" x2="320" y1="50" y2="105"></line>
+<circle cx="40" cy="260" fill="#FC6803" r="3"></circle>
+<circle cx="240" cy="260" fill="#FC6803" r="3"></circle>
+<circle cx="40" cy="110" fill="#FC6803" r="3"></circle>
+<circle cx="240" cy="110" fill="#FC6803" r="3"></circle>
+<circle cx="120" cy="200" fill="#FC6803" r="3"></circle>
+<circle cx="320" cy="200" fill="#FC6803" r="3"></circle>
+<circle cx="120" cy="50" fill="#FC6803" r="3"></circle>
+<circle cx="320" cy="50" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Arial" font-size="18" paint-order="stroke fill" stroke="white" stroke-width="4" text-anchor="middle" x="60" y="205">3 m</text>
+<text fill="black" font-family="Arial" font-size="18" paint-order="stroke fill" stroke="white" stroke-width="4" text-anchor="middle" x="146" y="105">4 m</text>
+<text fill="black" font-family="Arial" font-size="18" paint-order="stroke fill" stroke="white" stroke-width="4" text-anchor="middle" x="200" y="193">4 m</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="end" x="35" y="280">A</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="start" x="245" y="280">D</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="end" x="35" y="105">A'</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="end" x="240" y="100">D'</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="start" x="125" y="222">B</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="start" x="325" y="205">C</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="120" y="40">B'</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="start" x="325" y="45">C'</text>
+</svg>

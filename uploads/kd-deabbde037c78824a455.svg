@@ -1,0 +1,81 @@
+<svg width="360" height="257" viewBox="0 0 660 470" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Họa tiết lưới ô vuông mờ cho Xe đạp (25%) -->
+    <pattern id="pat-grid" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M 12 0 L 0 0 0 12" fill="none" stroke="#94A3B8" stroke-width="1" stroke-dasharray="2,2"/>
+    </pattern>
+    <!-- Họa tiết sọc dọc cho Xe buýt (15%) -->
+    <pattern id="pat-vstripes" width="8" height="10" patternUnits="userSpaceOnUse">
+      <line x1="4" y1="0" x2="4" y2="10" stroke="#94A3B8" stroke-width="1.5"/>
+    </pattern>
+    <!-- Họa tiết chấm sỏi/đốm cho Ô tô (10%) -->
+    <pattern id="pat-dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="4" r="1.3" fill="#333"/>
+      <circle cx="10" cy="3" r="1" fill="#333"/>
+      <circle cx="6" cy="9" r="1.5" fill="#333"/>
+      <circle cx="12" cy="11" r="1.1" fill="#333"/>
+      <circle cx="2" cy="12" r="0.9" fill="#333"/>
+    </pattern>
+  </defs>
+
+  <!-- Khung viền ngoài biểu đồ -->
+  <rect x="8" y="8" width="644" height="454" fill="none" stroke="#5252FF" stroke-width="2"/>
+
+  <!-- Tiêu đề biểu đồ -->
+  <text x="330" y="42" font-family="Palatino Linotype" font-size="24" fill="black" text-anchor="middle">Tỉ lệ phần trăm các loại phương tiện đến trường</text>
+  <text x="330" y="72" font-family="Palatino Linotype" font-size="24" fill="black" text-anchor="middle">của <tspan font-weight="bold">40 học sinh</tspan> lớp 7B</text>
+
+  <!-- Tâm hình tròn O(210, 275), bán kính R = 145
+       - 50% (Xe máy): từ 12h (210, 130) theo chiều kim đồng hồ đến 6h (210, 420)
+       - 25% (Xe đạp): từ 6h (210, 420) đến 9h (65, 275)
+       - 10% (Ô tô): từ 9h (65, 275) lên 36° (180° -> 216°):
+         x = 210 + 145 * cos(216°) = 210 - 117.31 = 92.69
+         y = 275 + 145 * sin(216°) = 275 - 85.23 = 189.77
+       - 15% (Xe buýt): từ (92.69, 189.77) đến 12h (210, 130)
+  -->
+
+  <!-- Tô nền các hình quạt -->
+  <!-- 50% Xe máy (trắng) -->
+  <path d="M 210,275 L 210,130 A 145,145 0 1,1 210,420 Z" fill="white" stroke="none"/>
+  <!-- 25% Xe đạp (lưới ô vuông) -->
+  <path d="M 210,275 L 210,420 A 145,145 0 0,1 65,275 Z" fill="url(#pat-grid)" stroke="none"/>
+  <!-- 10% Ô tô (chấm đốm) -->
+  <path d="M 210,275 L 65,275 A 145,145 0 0,1 92.69,189.77 Z" fill="url(#pat-dots)" stroke="none"/>
+  <!-- 15% Xe buýt (sọc dọc) -->
+  <path d="M 210,275 L 92.69,189.77 A 145,145 0 0,1 210,130 Z" fill="url(#pat-vstripes)" stroke="none"/>
+
+  <!-- Đường viền hình tròn và các bán kính phân chia -->
+  <circle cx="210" cy="275" r="145" fill="none" stroke="#5252FF" stroke-width="2.5"/>
+  <line x1="210" y1="130" x2="210" y2="420" stroke="#5252FF" stroke-width="2.5"/>
+  <line x1="210" y1="275" x2="65" y2="275" stroke="#5252FF" stroke-width="2.5"/>
+  <line x1="210" y1="275" x2="92.69" y2="189.77" stroke="#5252FF" stroke-width="2.5"/>
+
+  <!-- Nhãn phần trăm bên trong từng hình quạt -->
+  <!-- 50% ở góc 0° (phải), r = 75 -> (285, 282) -->
+  <text x="285" y="282" font-family="Palatino Linotype" font-size="22" font-weight="bold" fill="black" text-anchor="middle">50%</text>
+  <!-- 25% ở góc 135° (dưới trái), r = 82 -> (152, 333) -->
+  <text x="152" y="338" font-family="Palatino Linotype" font-size="22" font-weight="bold" fill="black" text-anchor="middle">25%</text>
+  <!-- 10% ở góc 198° (trái trên nhẹ), r = 92 -> (122, 247) -->
+  <rect x="93" y="233" width="54" height="26" fill="white" fill-opacity="0.85" stroke="none"/>
+  <text x="120" y="253" font-family="Palatino Linotype" font-size="21" font-weight="bold" fill="black" text-anchor="middle">10%</text>
+  <!-- 15% ở góc 243° (trên trái), r = 90 -> (169, 195) -->
+  <rect x="142" y="182" width="52" height="26" fill="white" fill-opacity="0.85" stroke="none"/>
+  <text x="168" y="202" font-family="Palatino Linotype" font-size="21" font-weight="bold" fill="black" text-anchor="middle">15%</text>
+
+  <!-- Bảng chú giải bên phải -->
+  <!-- Mục 1: Xe máy -->
+  <rect x="425" y="135" width="34" height="34" fill="white" stroke="#333" stroke-width="1.5"/>
+  <text x="480" y="160" font-family="Palatino Linotype" font-size="23" fill="black" text-anchor="start">Xe máy</text>
+
+  <!-- Mục 2: Xe đạp -->
+  <rect x="425" y="205" width="34" height="34" fill="url(#pat-grid)" stroke="#333" stroke-width="1.5"/>
+  <text x="480" y="230" font-family="Palatino Linotype" font-size="23" fill="black" text-anchor="start">Xe đạp</text>
+
+  <!-- Mục 3: Xe buýt -->
+  <rect x="425" y="275" width="34" height="34" fill="url(#pat-vstripes)" stroke="#333" stroke-width="1.5"/>
+  <text x="480" y="300" font-family="Palatino Linotype" font-size="23" fill="black" text-anchor="start">Xe buýt</text>
+
+  <!-- Mục 4: Ô tô -->
+  <rect x="425" y="345" width="34" height="34" fill="url(#pat-dots)" stroke="#333" stroke-width="1.5"/>
+  <text x="480" y="370" font-family="Palatino Linotype" font-size="23" fill="black" text-anchor="start">Ô tô</text>
+</svg>

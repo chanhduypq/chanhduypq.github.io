@@ -1,0 +1,20 @@
+<svg height="210" viewBox="0 0 350 300" width="245" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#5252FF" stroke-dasharray="6,4" stroke-width="1.5" x1="120" x2="175" y1="200" y2="40"></line>
+<line stroke="#5252FF" stroke-dasharray="6,4" stroke-width="1.5" x1="120" x2="30" y1="200" y2="270"></line>
+<line stroke="#5252FF" stroke-dasharray="6,4" stroke-width="1.5" x1="120" x2="320" y1="200" y2="200"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="175" x2="30" y1="40" y2="270"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="175" x2="230" y1="40" y2="270"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="175" x2="320" y1="40" y2="200"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="30" x2="230" y1="270" y2="270"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="230" x2="320" y1="270" y2="200"></line>
+<circle cx="120" cy="200" fill="#FC6803" r="3"></circle>
+<circle cx="30" cy="270" fill="#FC6803" r="3"></circle>
+<circle cx="230" cy="270" fill="#FC6803" r="3"></circle>
+<circle cx="320" cy="200" fill="#FC6803" r="3"></circle>
+<circle cx="175" cy="40" fill="#FC6803" r="3"></circle>
+<text fill="black" font-size="22" font-style="italic" text-anchor="middle" x="135" y="220">A</text>
+<text fill="black" font-size="22" font-style="italic" text-anchor="middle" x="20" y="289">B</text>
+<text fill="black" font-size="22" font-style="italic" text-anchor="middle" x="240" y="289">C</text>
+<text fill="black" font-size="22" font-style="italic" text-anchor="middle" x="335" y="205">D</text>
+<text fill="black" font-size="22" font-style="italic" text-anchor="middle" x="175" y="25">S</text>
+</svg>

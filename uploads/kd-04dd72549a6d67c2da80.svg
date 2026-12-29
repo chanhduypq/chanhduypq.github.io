@@ -1,0 +1,12 @@
+<svg height="150" viewBox="0 0 340 150" width="340" xmlns="http://www.w3.org/2000/svg">
+<polygon fill="transparent" points="120,20 60,120 280,120" stroke="#5252FF" stroke-width="1.5"></polygon>
+<circle cx="120" cy="20" fill="#FC6803" r="3"></circle>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="120" y="15">F</text>
+<circle cx="60" cy="120" fill="#FC6803" r="3"></circle>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="45" y="125">G</text>
+<circle cx="280" cy="120" fill="#FC6803" r="3"></circle>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="295" y="125">H</text>
+<text fill="black" font-size="16" text-anchor="middle" x="60" y="70">3 cm</text>
+<text fill="black" font-size="16" text-anchor="middle" x="220" y="65">4 cm</text>
+<text fill="black" font-size="16" text-anchor="middle" x="170" y="140">4,5 cm</text>
+</svg>

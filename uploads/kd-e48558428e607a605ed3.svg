@@ -1,0 +1,25 @@
+<svg height="230" viewBox="0 0 360 230" width="360" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#5252FF" stroke-width="1.5" x1="40" x2="280" y1="40" y2="40"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="280" x2="280" y1="40" y2="190"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="280" x2="40" y1="190" y2="190"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="40" x2="40" y1="190" y2="40"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="136" x2="280" y1="100" y2="100"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="40" x2="136" y1="40" y2="100"></line>
+<line stroke="#5252FF" stroke-dasharray="5,5" stroke-width="1.5" x1="136" x2="280" y1="100" y2="190"></line>
+<path d="M 60 40 L 51 48 M 80 40 L 64 54 M 100 40 L 75 63 M 120 40 L 88 70 M 140 40 L 101 79 M 160 40 L 114 87 M 180 40 L 127 95 M 200 40 L 140 100 M 220 40 L 160 100 M 240 40 L 180 100 M 260 40 L 200 100 M 280 40 L 220 100 M 280 60 L 240 100 M 280 80 L 260 100" fill="none" stroke="#5252FF" stroke-width="0.5"></path>
+<circle cx="40" cy="40" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Google Sans" font-size="16" font-style="italic" x="25" y="35">A</text>
+<circle cx="280" cy="40" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Google Sans" font-size="16" font-style="italic" x="290" y="35">B</text>
+<circle cx="280" cy="190" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Google Sans" font-size="16" font-style="italic" x="290" y="205">C</text>
+<circle cx="40" cy="190" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Google Sans" font-size="16" font-style="italic" x="25" y="205">D</text>
+<circle cx="280" cy="100" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Google Sans" font-size="16" font-style="italic" x="290" y="105">E</text>
+<circle cx="136" cy="100" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Google Sans" font-size="16" font-style="italic" x="120" y="120">F</text>
+<text fill="black" font-family="Google Sans" font-size="16" x="140" y="30">16 m</text>
+<text fill="black" font-family="Google Sans" font-size="16" x="290" y="75">4 m</text>
+<text fill="black" font-family="Google Sans" font-size="16" x="290" y="150">6 m</text>
+</svg>

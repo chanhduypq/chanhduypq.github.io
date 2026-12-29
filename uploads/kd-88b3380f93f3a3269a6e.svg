@@ -1,0 +1,15 @@
+<svg width="420" height="90" viewBox="0 0 420 90" xmlns="http://www.w3.org/2000/svg" style="display: inline-block; width: inherit; height: inherit;">
+  <line x1="10" y1="45" x2="410" y2="45" stroke="#5252FF" stroke-width="2"></line>
+  <line x1="68" y1="10" x2="68" y2="80" stroke="#FC6803" stroke-width="2"></line>
+  <text x="38" y="33" font-family="Palatino Linotype" font-size="24" fill="black" text-anchor="middle" font-style="italic">x</text>
+  <text x="38" y="70" font-family="Palatino Linotype" font-size="24" fill="black" text-anchor="middle" font-style="italic">f(x)</text>
+  <text x="92" y="33" font-family="Palatino Linotype" font-size="24" fill="black" text-anchor="middle">−∞</text>
+  <text x="190" y="33" font-family="Palatino Linotype" font-size="24" fill="black" text-anchor="middle">−1</text>
+  <text x="288" y="33" font-family="Palatino Linotype" font-size="24" fill="black" text-anchor="middle">3</text>
+  <text x="386" y="33" font-family="Palatino Linotype" font-size="24" fill="black" text-anchor="middle">+∞</text>
+  <text x="141" y="70" font-family="Palatino Linotype" font-size="24" fill="black" text-anchor="middle">−</text>
+  <text x="190" y="70" font-family="Palatino Linotype" font-size="24" fill="black" text-anchor="middle">0</text>
+  <text x="239" y="70" font-family="Palatino Linotype" font-size="24" fill="black" text-anchor="middle">+</text>
+  <text x="288" y="70" font-family="Palatino Linotype" font-size="24" fill="black" text-anchor="middle">0</text>
+  <text x="337" y="70" font-family="Palatino Linotype" font-size="24" fill="black" text-anchor="middle">−</text>
+</svg>

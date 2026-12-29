@@ -1,0 +1,8 @@
+<svg height="120" viewBox="0 0 250 120" width="250" xmlns="http://www.w3.org/2000/svg">
+<path d="M 25 100 L 225 100" stroke="#5252FF" stroke-width="2"></path>
+<circle cx="125" cy="100" fill="#FC6803" r="3"></circle>
+<text fill="black" font-size="18" text-anchor="middle" x="125" y="115">O</text>
+<text fill="black" font-size="18" text-anchor="middle" x="25" y="90">x</text>
+<text fill="black" font-size="18" text-anchor="middle" x="225" y="90">y</text>
+<path d="M 105 100 A 20 20 0 0 1 145 100" fill="none" stroke="#5252FF"></path>
+</svg>

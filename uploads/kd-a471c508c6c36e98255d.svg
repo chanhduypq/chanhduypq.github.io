@@ -1,0 +1,26 @@
+<svg width="334" height="312" viewBox="-2 29 334 312" xmlns="http://www.w3.org/2000/svg">
+  <line x1="10" y1="300" x2="320" y2="300" stroke="#5252FF" stroke-width="2"></line>
+  <polygon points="220,300 310,300 310,135.5 220,135.5" fill="none" stroke="#5252FF" stroke-width="2" stroke-linejoin="round"></polygon>
+  <line x1="40" y1="300" x2="40" y2="286.5" stroke="#5252FF" stroke-width="2"></line>
+  <line x1="220" y1="135.5" x2="220" y2="72" stroke="#FC6803" stroke-width="2"></line>
+  <line x1="40" y1="286.5" x2="220" y2="135.5" stroke="#5252FF" stroke-width="2"></line>
+  <line x1="40" y1="286.5" x2="220" y2="72" stroke="#5252FF" stroke-width="2"></line>
+  <line x1="40" y1="286.5" x2="220" y2="286.5" stroke="#5252FF" stroke-width="1.5" stroke-dasharray="5,5"></line>
+  <path d="M 100,286.5 A 60,60 0 0 0 86,247.9" fill="none" stroke="#FC6803" stroke-width="1.5"></path>
+  <path d="M 82,286.5 A 42,42 0 0 0 67,254.3" fill="none" stroke="#FC6803" stroke-width="1.5"></path>
+  <circle cx="220" cy="135.5" r="3.5" fill="#333"></circle>
+  <circle cx="220" cy="72" r="3.5" fill="#333"></circle>
+  <circle cx="40" cy="286.5" r="3.5" fill="#333"></circle>
+  <circle cx="220" cy="286.5" r="3.5" fill="#333"></circle>
+  <circle cx="220" cy="300" r="3.5" fill="#333"></circle>
+  <circle cx="40" cy="300" r="3.5" fill="#333"></circle>
+  <text x="204" y="129.5" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="middle">A</text>
+  <text x="220" y="58" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="middle">B</text>
+  <text x="24" y="288.5" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="middle">C</text>
+  <text x="236" y="288.5" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="middle">D</text>
+  <text x="220" y="328" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="middle">E</text>
+  <text x="40" y="328" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="middle">F</text>
+  <text x="132" y="272.5" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="start">40°</text>
+  <text x="52" y="228.5" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="start">50°</text>
+  <text x="130" y="328" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="middle">20 m</text>
+</svg>

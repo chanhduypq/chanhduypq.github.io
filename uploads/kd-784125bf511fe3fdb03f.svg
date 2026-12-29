@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="290" height="262" viewBox="0 0 290 262">
+  <line x1="25" y1="232.0" x2="275" y2="232.0" stroke="black" stroke-width="1.5"/>
+  <line x1="55.0" y1="200.0" x2="235.6" y2="200.0" stroke="black" stroke-width="1.2" stroke-dasharray="4,4"/>
+  <line x1="55.0" y1="232.0" x2="55.0" y2="30.0" stroke="#5252FF" stroke-width="2"/>
+  <line x1="196.0" y1="232.0" x2="196.0" y2="200.0" stroke="#5252FF" stroke-width="1.8"/>
+  <line x1="235.6" y1="232.0" x2="235.6" y2="200.0" stroke="#5252FF" stroke-width="1.8"/>
+  <line x1="196.0" y1="200.0" x2="55.0" y2="30.0" stroke="#FC6803" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <line x1="235.6" y1="200" x2="55" y2="30" stroke="#FC6803" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <path d="M 55.0 192.0 L 63.0 192.0 L 63.0 200.0" fill="none" stroke="black" stroke-width="1.1"/>
+  <path d="M 196.0 225.0 L 189.0 225.0 L 189.0 232.0" fill="none" stroke="black" stroke-width="1.1"/>
+  <path d="M 235.6 225.0 L 228.6 225.0 L 228.6 232.0" fill="none" stroke="black" stroke-width="1.1"/>
+  <circle cx="55.0" cy="30.0" r="3" fill="#FC6803"/>
+  <circle cx="55.0" cy="200.0" r="3" fill="#FC6803"/>
+  <circle cx="55.0" cy="232.0" r="3" fill="#FC6803"/>
+  <circle cx="196.0" cy="200.0" r="3" fill="#FC6803"/>
+  <circle cx="235.6" cy="200.0" r="3" fill="#FC6803"/>
+  <circle cx="196.0" cy="232.0" r="3" fill="#FC6803"/>
+  <circle cx="235.6" cy="232.0" r="3" fill="#FC6803"/>
+  <text x="39.0" y="36.0" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">D</text>
+  <text x="39.0" y="206.0" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">H</text>
+  <text x="53" y="255" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">C</text>
+  <text x="203" y="193" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">A</text>
+  <text x="242.6" y="193" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">B</text>
+  <text x="196" y="255" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">M</text>
+  <text x="237.6" y="256" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">N</text>
+</svg>

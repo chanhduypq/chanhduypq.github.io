@@ -1,0 +1,13 @@
+<svg height="120" viewBox="0 0 340 100" width="340" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#5252FF" stroke-width="1.5" x1="20" x2="320" y1="40" y2="40"></line>
+<circle cx="30" cy="40" fill="#FC6803" r="3"></circle>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="30" y="30">O</text>
+<circle cx="100" cy="40" fill="#FC6803" r="3"></circle>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="100" y="30">A</text>
+<circle cx="240" cy="40" fill="#FC6803" r="3"></circle>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="240" y="30">B</text>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="310" y="30">x</text>
+<text fill="black" font-size="14" text-anchor="middle" x="65" y="65">2cm</text>
+<path d="M 30 70 Q 135 90 240 70" fill="transparent" stroke="#5252FF" stroke-dasharray="4" stroke-width="1"></path>
+<text fill="black" font-size="14" text-anchor="middle" x="135" y="95">6cm</text>
+</svg>

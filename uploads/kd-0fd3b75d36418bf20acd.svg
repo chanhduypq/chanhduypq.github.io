@@ -1,0 +1,30 @@
+<svg width="451" height="450" viewBox="12 10 392 391" xmlns="http://www.w3.org/2000/svg">
+  <line x1="115.0" y1="270.0" x2="310.0" y2="270.0" stroke="#5252FF" stroke-width="1.9" stroke-dasharray="6.6,6.6"/>
+  <line x1="115.0" y1="270.0" x2="60.0" y2="335.0" stroke="#5252FF" stroke-width="1.9" stroke-dasharray="6.6,6.6"/>
+  <line x1="115.0" y1="270.0" x2="140.0" y2="65.0" stroke="#5252FF" stroke-width="1.9" stroke-dasharray="6.6,6.6"/>
+  <line x1="60.0" y1="335.0" x2="255.0" y2="335.0" stroke="#5252FF" stroke-width="1.9"/>
+  <line x1="255.0" y1="335.0" x2="310.0" y2="270.0" stroke="#5252FF" stroke-width="1.9"/>
+  <line x1="85.0" y1="130.0" x2="280.0" y2="130.0" stroke="#5252FF" stroke-width="1.9"/>
+  <line x1="280.0" y1="130.0" x2="335.0" y2="65.0" stroke="#5252FF" stroke-width="1.9"/>
+  <line x1="335.0" y1="65.0" x2="140.0" y2="65.0" stroke="#5252FF" stroke-width="1.9"/>
+  <line x1="140.0" y1="65.0" x2="85.0" y2="130.0" stroke="#5252FF" stroke-width="1.9"/>
+  <line x1="60.0" y1="335.0" x2="85.0" y2="130.0" stroke="#5252FF" stroke-width="1.9"/>
+  <line x1="255.0" y1="335.0" x2="280.0" y2="130.0" stroke="#5252FF" stroke-width="1.9"/>
+  <line x1="310.0" y1="270.0" x2="335.0" y2="65.0" stroke="#5252FF" stroke-width="1.9"/>
+  <circle cx="60.0" cy="335.0" r="4.7" fill="#FC6803"/>
+  <circle cx="115.0" cy="270.0" r="4.7" fill="#FC6803"/>
+  <circle cx="310.0" cy="270.0" r="4.7" fill="#FC6803"/>
+  <circle cx="255.0" cy="335.0" r="4.7" fill="#FC6803"/>
+  <circle cx="85.0" cy="130.0" r="4.7" fill="#FC6803"/>
+  <circle cx="140.0" cy="65.0" r="4.7" fill="#FC6803"/>
+  <circle cx="335.0" cy="65.0" r="4.7" fill="#FC6803"/>
+  <circle cx="280.0" cy="130.0" r="4.7" fill="#FC6803"/>
+  <text x="41.0" y="366.0" font-family="Palatino Linotype" font-size="33" font-style="italic" fill="black" text-anchor="middle">A</text>
+  <text x="96" y="268.2" font-family="Palatino Linotype" font-size="33" font-style="italic" fill="black" text-anchor="middle" class="">B</text>
+  <text x="336.0" y="278.0" font-family="Palatino Linotype" font-size="33" font-style="italic" fill="black" text-anchor="middle">C</text>
+  <text x="253.0" y="372.0" font-family="Palatino Linotype" font-size="33" font-style="italic" fill="black" text-anchor="middle">D</text>
+  <text x="61.4" y="141.8" font-family="Palatino Linotype" font-size="33" font-style="italic" fill="black" text-anchor="middle" class="">A'</text>
+  <text x="144" y="51.2" font-family="Palatino Linotype" font-size="33" font-style="italic" fill="black" text-anchor="middle" class="">B'</text>
+  <text x="353" y="54.1" font-family="Palatino Linotype" font-size="33" font-style="italic" fill="black" text-anchor="middle" class="">C'</text>
+  <text x="303.9" y="146.8" font-family="Palatino Linotype" font-size="33" font-style="italic" fill="black" text-anchor="middle" class="">D'</text>
+</svg>

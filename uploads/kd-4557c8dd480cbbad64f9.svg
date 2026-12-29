@@ -1,0 +1,30 @@
+<svg height="300" viewBox="0 0 350 300" width="350" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="arrow" markerheight="6" markerwidth="6" orient="auto" refx="8" refy="5" viewBox="0 0 10 10">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="black"></path>
+</marker>
+<clippath id="graph-clip">
+<rect height="250" width="310" x="25" y="25"></rect>
+</clippath>
+</defs>
+<line marker-end="url(#arrow)" stroke="black" stroke-width="1.5" x1="20" x2="340" y1="150" y2="150"></line>
+<line marker-end="url(#arrow)" stroke="black" stroke-width="1.5" x1="180" x2="180" y1="280" y2="20"></line>
+<line stroke="#FC6803" stroke-width="1" x1="145" x2="145" y1="20" y2="280"></line>
+<line stroke="#FC6803" stroke-width="1" x1="20" x2="280" y1="275" y2="15"></line>
+<g clip-path="url(#graph-clip)">
+<path d="M 152 -32 L 153.75 1.25 L 155.5 23 L 159 48.5 L 162.5 62.5 L 166 70.7 L 169.5 75.5 L 173 78.25 L 176.5 79.6 L 178.25 79.9 L 180 80 L 181.75 79.9 L 187 78.8 L 197.5 74.2 L 215 62.5 L 232.5 48.5 L 250 33.3 L 267.5 17.5 L 285 1.25 L 302.5 -15.3" fill="none" stroke="#5252FF" stroke-width="2"></path>
+<path d="M 138 332 L 136.25 298.75 L 134.5 277 L 131 251.5 L 127.5 237.5 L 124 229.3 L 120.5 224.5 L 117 221.75 L 113.5 220.4 L 111.75 220.1 L 110 220 L 108.25 220.1 L 103 221.2 L 92.5 225.8 L 75 237.5 L 57.5 251.5 L 40 266.7 L 22.5 282.5 L 5 298.75 L -12.5 315.3" fill="none" stroke="#5252FF" stroke-width="2"></path>
+</g>
+<circle cx="110" cy="150" fill="#FC6803" r="3"></circle>
+<circle cx="180" cy="115" fill="#FC6803" r="3"></circle>
+<circle cx="180" cy="80" fill="#FC6803" r="3"></circle>
+<circle cx="180" cy="220" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="335" y="140">x</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="195" y="25">y</text>
+<text fill="black" font-family="Arial" font-size="18" text-anchor="end" x="172" y="168">O</text>
+<text fill="black" font-family="Arial" font-size="18" text-anchor="end" x="139" y="143">-1</text>
+<text fill="black" font-family="Arial" font-size="18" text-anchor="end" x="109" y="143">-2</text>
+<text arial="" fill="black" font-size="18" text-anchor="end" x="171" y="123 font-family=">1</text>
+<text fill="black" font-family="Arial" font-size="18" text-anchor="end" x="171" y="92">2</text>
+<text fill="black" font-family="Arial" font-size="18" text-anchor="end" x="171" y="226">-2</text>
+</svg>

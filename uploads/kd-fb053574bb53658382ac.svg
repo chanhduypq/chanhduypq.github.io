@@ -1,0 +1,27 @@
+<svg height="150" viewBox="0 0 350 150" width="350" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="arrow_d1585d" markerheight="6" markerwidth="6" orient="auto" refx="8" refy="5" viewBox="0 0 10 10">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="black"></path>
+</marker>
+</defs>
+<rect fill="none" height="130" stroke="#5252FF" stroke-width="1.5" width="330" x="10" y="10"></rect>
+<line stroke="#5252FF" stroke-width="1.5" x1="10" x2="340" y1="40" y2="40"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="10" x2="340" y1="70" y2="70"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="60" x2="60" y1="10" y2="140"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="208" x2="208" y1="40" y2="140"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="212" x2="212" y1="40" y2="140"></line>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="35" y="30">x</text>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="35" y="60">y'</text>
+<text fill="black" font-size="18" font-style="italic" text-anchor="middle" x="35" y="110">y</text>
+<text fill="black" font-size="18" text-anchor="middle" x="85" y="30">-∞</text>
+<text fill="black" font-size="18" text-anchor="middle" x="210" y="30">-1</text>
+<text fill="black" font-size="18" text-anchor="middle" x="315" y="30">+∞</text>
+<text fill="black" font-size="18" text-anchor="middle" x="135" y="60">+</text>
+<text fill="black" font-size="18" text-anchor="middle" x="275" y="60">+</text>
+<text fill="black" font-size="18" text-anchor="middle" x="75" y="130">2</text>
+<text fill="black" font-size="18" text-anchor="middle" x="185" y="90">+∞</text>
+<text fill="black" font-size="18" text-anchor="middle" x="235" y="130">-∞</text>
+<text fill="black" font-size="18" text-anchor="middle" x="325" y="90">2</text>
+<line marker-end="url(#arrow_d1585d)" stroke="black" stroke-width="1.5" x1="90" x2="160" y1="120" y2="85"></line>
+<line marker-end="url(#arrow_d1585d)" stroke="black" stroke-width="1.5" x1="250" x2="310" y1="120" y2="85"></line>
+</svg>

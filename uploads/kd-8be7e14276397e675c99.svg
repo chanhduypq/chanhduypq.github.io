@@ -1,0 +1,34 @@
+<svg width="288" height="280" viewBox="0 0 288 280" xmlns="http://www.w3.org/2000/svg">
+  <line x1="34" y1="30" x2="254" y2="30" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="254" y1="30" x2="254" y2="250" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="254" y1="250" x2="34" y2="250" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="34" y1="250" x2="34" y2="30" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="34" y1="30" x2="254" y2="140" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="254" y1="30" x2="144" y2="250" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="254" y1="250" x2="34" y2="140" stroke="#5252FF" stroke-width="1.5"/>
+  <line x1="34" y1="250" x2="144" y2="30" stroke="#5252FF" stroke-width="1.5"/>
+  <circle cx="34" cy="30" r="3" fill="#FC6803"/>
+  <circle cx="254" cy="30" r="3" fill="#FC6803"/>
+  <circle cx="254" cy="250" r="3" fill="#FC6803"/>
+  <circle cx="34" cy="250" r="3" fill="#FC6803"/>
+  <circle cx="144" cy="30" r="3" fill="#FC6803"/>
+  <circle cx="254" cy="140" r="3" fill="#FC6803"/>
+  <circle cx="144" cy="250" r="3" fill="#FC6803"/>
+  <circle cx="34" cy="140" r="3" fill="#FC6803"/>
+  <circle cx="122" cy="74" r="3" fill="#FC6803"/>
+  <circle cx="210" cy="118" r="3" fill="#FC6803"/>
+  <circle cx="166" cy="206" r="3" fill="#FC6803"/>
+  <circle cx="78" cy="162" r="3" fill="#FC6803"/>
+  <text x="21" y="24" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">A</text>
+  <text x="267" y="24" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">B</text>
+  <text x="267" y="268" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">C</text>
+  <text x="21" y="268" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">D</text>
+  <text x="144" y="21" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">M</text>
+  <text x="269" y="147" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">N</text>
+  <text x="144" y="272" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">P</text>
+  <text x="20" y="147" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">Q</text>
+  <text x="118" y="63" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">E</text>
+  <text x="224" y="114" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">F</text>
+  <text x="172" y="230" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle">G</text>
+  <text x="58" y="178" font-family="Palatino Linotype" font-size="20" font-style="italic" fill="black" text-anchor="middle" class="">H</text>
+</svg>

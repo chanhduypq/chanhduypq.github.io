@@ -1,0 +1,31 @@
+<svg width="360" height="270" viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+  <!-- Tâm E(200, 150) A(55, 85), C(345, 215) ->
+  AE = CE
+       B(245, 45), D(155, 255) -> BE = DE
+  -->
+  <!-- Các đoạn thẳng chính -->
+  <line x1="55" y1="85" x2="345" y2="215" stroke="#5252FF" stroke-width="2"/>
+  <line x1="245" y1="45" x2="155" y2="255" stroke="#5252FF" stroke-width="2"/>
+  <line x1="55" y1="85" x2="155" y2="255" stroke="#5252FF" stroke-width="2"/>
+  <line x1="245" y1="45" x2="345" y2="215" stroke="#5252FF" stroke-width="2"/>
+  <!-- Kí hiệu AE = CE (1 gạch ngang vuông góc tại trung điểm AE và CE) Trung điểm AE: (127.5, 117.5), vector pháp tuyến đơn vị (-0.409, 0.912) Trung điểm CE: (272.5, 182.5), vector pháp tuyến đơn vị (-0.409, 0.912) -->
+  <line x1="124.2" y1="124.8" x2="130.8" y2="110.2" stroke="#5252FF" stroke-width="2"/>
+  <line x1="269.2" y1="189.8" x2="275.8" y2="175.2" stroke="#5252FF" stroke-width="2"/>
+  <!-- Kí hiệu DE = BE (2 gạch ngang vuông góc tại trung điểm BE và DE) Trung điểm BE: (222.5, 97.5), vector đơn vị BE: (0.394, -0.919), pháp tuyến: (0.919, 0.394) Trung điểm DE: (177.5, 202.5) -->
+  <line x1="216.2" y1="92.0" x2="231.0" y2="98.3" stroke="#5252FF" stroke-width="2"/>
+  <line x1="214.0" y1="96.7" x2="228.8" y2="103.0" stroke="#5252FF" stroke-width="2"/>
+  <line x1="171.2" y1="197.0" x2="186.0" y2="203.3" stroke="#5252FF" stroke-width="2"/>
+  <line x1="169.0" y1="201.7" x2="183.8" y2="208.0" stroke="#5252FF" stroke-width="2"/>
+  <!-- Các điểm A, B, C, D, E -->
+  <circle cx="55" cy="85" r="3.5" fill="#333"/>
+  <circle cx="245" cy="45" r="3.5" fill="#333"/>
+  <circle cx="345" cy="215" r="3.5" fill="#333"/>
+  <circle cx="155" cy="255" r="3.5" fill="#333"/>
+  <circle cx="200" cy="150" r="3.5" fill="#333"/>
+  <!-- Nhãn tên điểm -->
+  <text x="42" y="80" font-family="Palatino Linotype" font-size="28" font-style="italic" fill="black" text-anchor="end">A</text>
+  <text x="255" y="38" font-family="Palatino Linotype" font-size="28" font-style="italic" fill="black" text-anchor="start">B</text>
+  <text x="358" y="226" font-family="Palatino Linotype" font-size="28" font-style="italic" fill="black" text-anchor="start">C</text>
+  <text x="145" y="284" font-family="Palatino Linotype" font-size="28" font-style="italic" fill="black" text-anchor="end">D</text>
+  <text x="194.9" y="138" font-family="Palatino Linotype" font-size="28" font-style="italic" fill="black" text-anchor="end" class="">E</text>
+</svg>

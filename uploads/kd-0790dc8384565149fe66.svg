@@ -1,0 +1,22 @@
+<svg width="241" height="345" viewBox="-115 -159 241 345" xmlns="http://www.w3.org/2000/svg">
+  <line x1="0" y1="0" x2="71" y2="-123" stroke="#5252FF" stroke-width="2"></line>
+  <line x1="0" y1="0" x2="-68.1" y2="-39.3" stroke="#5252FF" stroke-width="2"></line>
+  <line x1="0" y1="0" x2="0" y2="165.2" stroke="#FC6803" stroke-width="2"></line>
+  <polygon points="75,-129.9 73.3,-115.9 63.7,-121.4" fill="#5252FF"></polygon>
+  <polygon points="-75,-43.3 -61,-41.6 -66.5,-32" fill="#5252FF"></polygon>
+  <polygon points="0,173.2 -5.5,160.2 5.5,160.2" fill="#FC6803"></polygon>
+  <path d="M 7,-12.1 L -5.1,-19.1 L -12.1,-7" fill="none" stroke="#5252FF" stroke-width="1.2"></path>
+  <path d="M -29.4,-17 A 34,34 0 0 0 0,34" fill="none" stroke="#FC6803" stroke-width="1.5"></path>
+  <path d="M 91,-143.9 L 111,-143.9" fill="none" stroke="#333" stroke-width="1.2"></path>
+  <polygon points="114,-143.9 108,-146.9 108,-140.9" fill="#333"></polygon>
+  <path d="M -103,-73.3 L -83,-73.3" fill="none" stroke="#333" stroke-width="1.2"></path>
+  <polygon points="-80,-73.3 -86,-76.3 -86,-70.3" fill="#333"></polygon>
+  <path d="M 16,143.2 L 36,143.2" fill="none" stroke="#333" stroke-width="1.2"></path>
+  <polygon points="39,143.2 33,140.2 33,146.2" fill="#333"></polygon>
+  <circle cx="0" cy="0" r="3.5" fill="#333"></circle>
+  <text x="89" y="-119.9" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="start"><tspan font-style="italic">F</tspan><tspan font-size="16" dy="6">1</tspan></text>
+  <text x="-81" y="-49.3" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="end"><tspan font-style="italic">F</tspan><tspan font-size="16" dy="6">2</tspan></text>
+  <text x="14" y="167.2" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="start"><tspan font-style="italic">F</tspan><tspan font-size="16" dy="6">3</tspan></text>
+  <text x="16" y="20" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="start">A</text>
+  <text x="-52" y="50" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="middle">120°</text>
+</svg>

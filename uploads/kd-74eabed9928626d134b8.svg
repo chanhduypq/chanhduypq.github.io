@@ -1,0 +1,5 @@
+<svg height="49" width="76" xmlns="http://www.w3.org/2000/svg"> <g>
+<title></title>
+<g id="svg_9">
+<title></title>
+<g id="svg_8"> <g id="svg_7"> <g id="svg_4"> <rect fill="none" height="51" id="canvas_background" width="78" x="-1" y="-1"></rect> <g display="none" id="canvasGrid"> <rect fill="url(#gridpattern)" height="100%" id="svg_3" stroke-width="0" width="100%" x="0" y="0"></rect> </g> </g> <g id="svg_5"> <line fill="none" id="svg_1" stroke="#333333" stroke-linecap="undefined" stroke-linejoin="undefined" stroke-width="1.5" x1="0.75" x2="62.73387" y1="29.17129" y2="29.17129"></line> <path d="m63.5721,34.67129l5,-11l5,11l-10.00001,0l0.00001,0z" fill="#333333" id="svg_2" stroke="#333333" stroke-width="1.5" transform="rotate(90 68.57209777832033,29.171291351318366) "></path> <text fill="#333333" font-family="Helvetica, Arial, sans-serif" font-size="18" id="svg_6" stroke="#000" stroke-width="0" text-anchor="start" x="23.496" xml:space="preserve" y="22.44973">: 3</text> </g> </g> </g> </g> </g> </svg>

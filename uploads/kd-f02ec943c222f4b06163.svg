@@ -1,0 +1,50 @@
+<svg width="600" height="550" viewBox="0 0 600 550" xmlns="http://www.w3.org/2000/svg">
+  <!-- Hình 1 -->
+  <circle cx="150" cy="150" r="80" fill="none" stroke="#5252FF" stroke-width="2.5"/>
+  <line x1="50" y1="50" x2="230" y2="114" stroke="#5252FF" stroke-width="2.5"/>
+  <line x1="50" y1="50" x2="125" y2="236" stroke="#5252FF" stroke-width="2.5"/>
+  <path d="M 68.8,56.6 Q 67,67 57.4,68.6" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <circle cx="150" cy="150" r="3.5" fill="#333"/>
+  <circle cx="50" cy="50" r="3.5" fill="#333"/>
+  <circle cx="121.4" cy="75.2" r="3.5" fill="#333"/>
+  <circle cx="219.3" cy="110.1" r="3.5" fill="#333"/>
+  <circle cx="77" cy="117.2" r="3.5" fill="#333"/>
+  <circle cx="120" cy="224" r="3.5" fill="#333"/>
+  <text x="160" y="160" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333">O</text>
+  <text x="35" y="45" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333">A</text>
+  <text x="115" y="260" font-family="Palatino Linotype" font-size="22" fill="#333">Hình 1</text>
+  <!-- Hình 2 -->
+  <circle cx="450" cy="150" r="80" fill="none" stroke="#5252FF" stroke-width="2.5"/>
+  <line x1="420" y1="100" x2="380.6" y2="190" stroke="#5252FF" stroke-width="2.5"/>
+  <line x1="420" y1="100" x2="519.3" y2="190" stroke="#5252FF" stroke-width="2.5"/>
+  <path d="M 412,118.4 Q 424,124 434.8,113.4" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <circle cx="450" cy="150" r="3.5" fill="#333"/>
+  <circle cx="420" cy="100" r="3.5" fill="#333"/>
+  <circle cx="380.6" cy="190" r="3.5" fill="#333"/>
+  <circle cx="519.3" cy="190" r="3.5" fill="#333"/>
+  <text x="443" y="171" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333" class="">O</text>
+  <text x="432" y="96" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333" class="">B</text>
+  <text x="415" y="260" font-family="Palatino Linotype" font-size="22" fill="#333">Hình 2</text>
+  <!-- Hình 3 -->
+  <circle cx="150" cy="400" r="80" fill="none" stroke="#5252FF" stroke-width="2.5"/>
+  <line x1="150" y1="400" x2="88.7" y2="348.6" stroke="#5252FF" stroke-width="2.5"/>
+  <line x1="150" y1="400" x2="211.3" y2="348.6" stroke="#5252FF" stroke-width="2.5"/>
+  <path d="M 134.7,387.2 Q 150,375 165.3,387.2" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <circle cx="150" cy="400" r="3.5" fill="#333"/>
+  <circle cx="88.7" cy="348.6" r="3.5" fill="#333"/>
+  <circle cx="211.3" cy="348.6" r="3.5" fill="#333"/>
+  <text x="150" y="430" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333">O</text>
+  <text x="115" y="510" font-family="Palatino Linotype" font-size="22" fill="#333">Hình 3</text>
+  <!-- Hình 4 -->
+  <circle cx="450" cy="400" r="80" fill="none" stroke="#5252FF" stroke-width="2.5"/>
+  <line x1="393.4" y1="343.4" x2="436.1" y2="478.7" stroke="#5252FF" stroke-width="2.5"/>
+  <line x1="393.4" y1="343.4" x2="528.7" y2="413.8" stroke="#5252FF" stroke-width="2.5"/>
+  <path d="M 399.4,362.4 Q 408,362 411,352.6" fill="none" stroke="#5252FF" stroke-width="1.5"/>
+  <circle cx="450" cy="400" r="3.5" fill="#333"/>
+  <circle cx="393.4" cy="343.4" r="3.5" fill="#333"/>
+  <circle cx="436.1" cy="478.7" r="3.5" fill="#333"/>
+  <circle cx="528.7" cy="413.8" r="3.5" fill="#333"/>
+  <text x="460" y="410" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333">O</text>
+  <text x="370" y="335" font-family="Palatino Linotype" font-style="italic" font-size="22" fill="#333">D</text>
+  <text x="415" y="510" font-family="Palatino Linotype" font-size="22" fill="#333">Hình 4</text>
+</svg>

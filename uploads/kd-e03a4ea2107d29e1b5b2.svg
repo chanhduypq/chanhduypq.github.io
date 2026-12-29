@@ -1,0 +1,53 @@
+<svg width="369" height="383" viewBox="2.68 -5.71 368.64 383.41" xmlns="http://www.w3.org/2000/svg">
+
+<polygon points="32.00,31.00 94.00,31.00 32.00,341.00" fill="#dddffe"></polygon>
+
+<polygon points="342.00,31.00 342.00,341.00 280.00,341.00" fill="#dddffe"></polygon>
+
+<line x1="32.00" y1="31.00" x2="342.00" y2="31.00" stroke="#5252FF" stroke-width="2.5"></line>
+
+<line x1="342.00" y1="31.00" x2="342.00" y2="341.00" stroke="#5252FF" stroke-width="2.5"></line>
+
+<line x1="342.00" y1="341.00" x2="32.00" y2="341.00" stroke="#5252FF" stroke-width="2.5"></line>
+
+<line x1="32.00" y1="341.00" x2="32.00" y2="31.00" stroke="#5252FF" stroke-width="2.5"></line>
+
+<line x1="32.00" y1="341.00" x2="94.00" y2="31.00" stroke="#FC6803" stroke-width="2.5"></line>
+
+<line x1="342.00" y1="31.00" x2="280.00" y2="341.00" stroke="#FC6803" stroke-width="2.5"></line>
+
+<polyline points="32.00,40.00 41.00,40.00 41.00,31.00" fill="none" stroke="#FC6803" stroke-width="2.5"></polyline>
+
+<polyline points="342.00,332.00 333.00,332.00 333.00,341.00" fill="none" stroke="#FC6803" stroke-width="2.5"></polyline>
+
+<line x1="94.00" y1="31.00" x2="32.00" y2="341.00" stroke="#FC6803" stroke-width="2.5"></line>
+
+<line x1="342.00" y1="31.00" x2="280.00" y2="341.00" stroke="#FC6803" stroke-width="2.5"></line>
+
+<circle cx="32.00" cy="31.00" r="3.5" fill="#333"></circle>
+
+<circle cx="342.00" cy="31.00" r="3.5" fill="#333"></circle>
+
+<circle cx="342.00" cy="341.00" r="3.5" fill="#333"></circle>
+
+<circle cx="32.00" cy="341.00" r="3.5" fill="#333"></circle>
+
+<circle cx="94.00" cy="31.00" r="3.5" fill="#333"></circle>
+
+<circle cx="280.00" cy="341.00" r="3.5" fill="#333"></circle>
+
+<text x="19.98" y="25.98" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="#333" text-anchor="middle">A</text>
+
+<text x="354.02" y="25.98" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="#333" text-anchor="middle">B</text>
+
+<text x="354.02" y="360.02" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="#333" text-anchor="middle">C</text>
+
+<text x="19.98" y="360.02" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="#333" text-anchor="middle">D</text>
+
+<text x="87.49" y="22.29" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="#333" text-anchor="middle">E</text>
+
+<text x="286.51" y="363.71" font-family="Palatino Linotype" font-size="22" font-style="italic" fill="#333" text-anchor="middle">F</text>
+
+
+
+</svg>

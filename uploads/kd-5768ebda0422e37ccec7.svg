@@ -1,0 +1,12 @@
+<svg height="250" viewBox="0 0 250 250" width="250" xmlns="http://www.w3.org/2000/svg">
+<circle cx="125" cy="125" fill="none" r="100" stroke="#5252FF" stroke-width="1.5"></circle>
+<polygon fill="none" points="125,25 211.6,75 211.6,175 125,225 38.4,175 38.4,75" stroke="black" stroke-width="1.5"></polygon>
+<circle cx="125" cy="125" fill="#FC6803" r="3"></circle>
+<text font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="125" y="15">A</text>
+<text font-family="Arial" font-size="18" font-style="italic" x="220" y="70">B</text>
+<text font-family="Arial" font-size="18" font-style="italic" x="220" y="185">C</text>
+<text font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="125" y="245">D</text>
+<text font-family="Arial" font-size="18" font-style="italic" x="20" y="185">E</text>
+<text font-family="Arial" font-size="18" font-style="italic" x="20" y="70">F</text>
+<text font-family="Arial" font-size="18" font-style="italic" x="135" y="130">O</text>
+</svg>

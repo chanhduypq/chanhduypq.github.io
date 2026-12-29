@@ -1,0 +1,18 @@
+<svg width="433" height="382" viewBox="-9 -9 433 382" xmlns="http://www.w3.org/2000/svg">
+  <polygon points="27.9,34.6 80,330 280,330 380,156.8" fill="none" stroke="#5252FF" stroke-width="2" stroke-linejoin="round"></polygon>
+  <path d="M 110,330 A 30,30 0 0 0 74.8,300.5" fill="none" stroke="#FC6803" stroke-width="1.5"></path>
+  <path d="M 295,304 A 30,30 0 0 0 250,330" fill="none" stroke="#FC6803" stroke-width="1.5"></path>
+  <circle cx="27.9" cy="34.6" r="3.5" fill="#333"></circle>
+  <circle cx="80" cy="330" r="3.5" fill="#333"></circle>
+  <circle cx="280" cy="330" r="3.5" fill="#333"></circle>
+  <circle cx="380" cy="156.8" r="3.5" fill="#333"></circle>
+  <text x="27.9" y="20.6" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="middle">A</text>
+  <text x="66" y="348" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="end">B</text>
+  <text x="294" y="348" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="start">C</text>
+  <text x="394" y="164.8" font-family="Palatino Linotype" font-style="italic" font-size="24" fill="#333" text-anchor="start">D</text>
+  <text x="42" y="190.3" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="end">6 m</text>
+  <text x="180" y="360" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="middle">4 m</text>
+  <text x="346" y="259.4" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="start">4 m</text>
+  <text x="100" y="290" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="start">100°</text>
+  <text x="254" y="288" font-family="Palatino Linotype" font-size="24" fill="#333" text-anchor="middle">120°</text>
+</svg>
