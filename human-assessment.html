@@ -506,6 +506,11 @@
               data-bs-target="#ha-pane-assess" type="button" role="tab"
               aria-controls="ha-pane-assess" aria-selected="false">Bài viết và kênh</button>
     </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" id="ha-tab-results" data-bs-toggle="tab"
+              data-bs-target="#ha-pane-results" type="button" role="tab"
+              aria-controls="ha-pane-results" aria-selected="false">Kết quả và Robot</button>
+    </li>
   </ul>
   </div>
 
@@ -533,7 +538,7 @@
         <span data-aspect-key="hop_tac" data-aspect-label="Hợp tác và đồng cảm"></span>
         
       </div>
-      <form id="ha-quiz-form" method="post" action="/human-assessment/questionnaire"><input type="hidden" name="_submit_ticket" value="TaffTN2lfp4F3kXVHIhtpg">
+      <form id="ha-quiz-form" method="post" action="/human-assessment/questionnaire"><input type="hidden" name="_submit_ticket" value="PxGKVsj8n9V4QKN7t2aj1A">
         
         <fieldset >
           
@@ -1308,7 +1313,7 @@
          aria-labelledby="ha-tab-assess" tabindex="0">
       <h2 class="h5">Bài viết và kênh</h2>
       <form id="ha-form" method="post" action="/human-assessment.html"
-            enctype="multipart/form-data"><input type="hidden" name="_submit_ticket" value="sMWeGDXzoutsEeQhI_wtPA">
+            enctype="multipart/form-data"><input type="hidden" name="_submit_ticket" value="lp0-Uub4RQWO9-XBGmHOlg">
         
         <fieldset >
           <div class="form-label">Nguồn dữ liệu</div>
@@ -1408,6 +1413,45 @@
           <div id="ha-submit-help" class="form-text" hidden></div>
         </fieldset>
       </form>
+    </div>
+
+    
+    <div class="tab-pane fade" id="ha-pane-results" role="tabpanel"
+         aria-labelledby="ha-tab-results" tabindex="0">
+      <div class="row g-3">
+        <div class="col-12 col-lg-5">
+          <h2 class="h5">Kết quả bảng tự trả lời</h2>
+          <div id="ha-quiz-result" aria-live="polite" hidden></div>
+          <p class="small text-muted mb-0" id="ha-quiz-empty">Chưa có. Hãy làm bảng ở tab “Bảng tự trả lời”.</p>
+        </div>
+        <div class="col-12 col-lg-7">
+          <h2 class="h5" id="ha-results-title">Phân tích bài viết</h2>
+          <div id="ha-results" aria-live="polite" hidden></div>
+          <p class="small text-muted mb-0" id="ha-results-empty">
+            Chưa có. Hãy dán chữ, tải tệp hoặc chọn kênh ở tab “Bài viết và kênh”.
+          </p>
+        </div>
+      </div>
+
+      
+      <div id="ha-coach" class="mt-4" data-ai-wait-keep hidden>
+        <h2 class="h5">Robot huấn luyện</h2>
+        <div class="d-flex gap-2 flex-wrap mb-2">
+          <button type="button" class="btn btn-primary btn-sm" id="ha-plan-btn">Lập kế hoạch 30 ngày</button>
+          <button type="button" class="btn btn-outline-success btn-sm" id="ha-save-btn">Lưu báo cáo</button>
+        </div>
+        <p id="ha-coach-msg" class="small mb-2" role="status" aria-live="polite" hidden></p>
+        <div id="ha-plan" aria-live="polite" hidden></div>
+        <h3 class="h6 mt-3">Hỏi Robot về báo cáo của bạn</h3>
+        <div id="ha-chat-log" class="ha-chat-log mb-2" aria-live="polite"></div>
+        <form id="ha-chat-form" class="d-flex gap-2" method="post" action="/human-assessment/chat"><input type="hidden" name="_submit_ticket" value="ZW0y-jxNZDVdfERzGqsnaA">
+          <label class="visually-hidden" for="ha-chat-input">Câu hỏi cho Robot</label>
+          <input type="text" class="form-control form-control-sm" id="ha-chat-input"
+                 maxlength="1000" autocomplete="off"
+                 placeholder="Ví dụ: Tôi nên bắt đầu rèn điều gì trước?">
+          <button type="submit" class="btn btn-outline-primary btn-sm" id="ha-chat-send">Gửi</button>
+        </form>
+      </div>
     </div>
 
     

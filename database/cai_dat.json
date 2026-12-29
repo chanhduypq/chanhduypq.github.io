@@ -134,142 +134,148 @@
    "upgrading": 0
   },
   {
-   "setting_key": "study",
-   "visible": 1,
-   "updated_at": "2026-12-28 17:37:19.840588",
-   "upgrading": 0
-  },
-  {
-   "setting_key": "symbols",
-   "visible": 1,
-   "updated_at": "2026-12-28 17:37:19.845725",
-   "upgrading": 0
-  },
-  {
-   "setting_key": "exams",
-   "visible": 1,
-   "updated_at": "2026-12-28 17:37:19.849451",
-   "upgrading": 3
-  },
-  {
-   "setting_key": "history",
-   "visible": 0,
-   "updated_at": "2026-12-28 17:37:19.854923",
-   "upgrading": 3
-  },
-  {
-   "setting_key": "capability",
-   "visible": 0,
-   "updated_at": "2026-12-28 17:37:19.859907",
-   "upgrading": 1
-  },
-  {
-   "setting_key": "human_assessment",
-   "visible": 1,
-   "updated_at": "2026-12-28 17:37:19.863835",
-   "upgrading": 3
-  },
-  {
-   "setting_key": "document_converter",
-   "visible": 1,
-   "updated_at": "2026-12-28 17:37:19.866848",
-   "upgrading": 3
-  },
-  {
-   "setting_key": "document_draft",
-   "visible": 1,
-   "updated_at": "2026-12-28 17:37:19.869679",
-   "upgrading": 3
-  },
-  {
-   "setting_key": "baby_care",
-   "visible": 1,
-   "updated_at": "2026-12-28 17:37:19.872849",
-   "upgrading": 3
-  },
-  {
-   "setting_key": "finance",
-   "visible": 0,
-   "updated_at": "2026-12-28 17:37:19.874934",
-   "upgrading": 1
-  },
-  {
-   "setting_key": "outreach",
-   "visible": 0,
-   "updated_at": "2026-12-28 17:37:19.877340",
-   "upgrading": 2
-  },
-  {
-   "setting_key": "investment",
-   "visible": 0,
-   "updated_at": "2026-12-28 17:37:19.879458",
-   "upgrading": 2
-  },
-  {
-   "setting_key": "facebook_post",
-   "visible": 1,
-   "updated_at": "2026-12-28 17:37:19.881247",
-   "upgrading": 3
-  },
-  {
-   "setting_key": "history_materials",
-   "visible": 1,
-   "updated_at": "2026-12-28 17:37:19.882846",
-   "upgrading": 1
-  },
-  {
-   "setting_key": "legal",
-   "visible": 0,
-   "updated_at": "2026-12-28 17:37:19.884940",
-   "upgrading": 2
-  },
-  {
-   "setting_key": "real_estate",
-   "visible": 0,
-   "updated_at": "2026-12-28 17:37:19.889241",
-   "upgrading": 1
-  },
-  {
-   "setting_key": "personal_study",
-   "visible": 1,
-   "updated_at": "2026-12-28 17:37:19.891147",
-   "upgrading": 3
-  },
-  {
    "setting_key": "video",
    "visible": 0,
-   "updated_at": "2026-12-28 17:37:19.892806",
+   "updated_at": "2026-12-29 00:45:19.869700",
    "upgrading": 1
   },
   {
    "setting_key": "livestream",
    "visible": 0,
-   "updated_at": "2026-12-28 17:37:19.894351",
+   "updated_at": "2026-12-29 00:45:19.871747",
    "upgrading": 3
   },
   {
    "setting_key": "help",
    "visible": 1,
-   "updated_at": "2026-12-28 17:37:19.895746",
+   "updated_at": "2026-12-29 00:45:19.874078",
    "upgrading": 0
   },
   {
    "setting_key": "today",
    "visible": 0,
-   "updated_at": "2026-12-28 17:37:19.897226",
+   "updated_at": "2026-12-29 00:45:19.875974",
    "upgrading": 1
   },
   {
    "setting_key": "weekly_report",
    "visible": 0,
-   "updated_at": "2026-12-28 17:37:19.898830",
+   "updated_at": "2026-12-29 00:45:19.877705",
    "upgrading": 1
+  },
+  {
+   "setting_key": "tab:human_assessment:ha-pane-results",
+   "visible": 1,
+   "updated_at": "2026-12-29 00:45:19.878887",
+   "upgrading": 0
+  },
+  {
+   "setting_key": "study",
+   "visible": 1,
+   "updated_at": "2026-12-29 00:45:19.827826",
+   "upgrading": 0
+  },
+  {
+   "setting_key": "symbols",
+   "visible": 1,
+   "updated_at": "2026-12-29 00:45:19.831954",
+   "upgrading": 0
+  },
+  {
+   "setting_key": "exams",
+   "visible": 1,
+   "updated_at": "2026-12-29 00:45:19.835024",
+   "upgrading": 3
+  },
+  {
+   "setting_key": "history",
+   "visible": 0,
+   "updated_at": "2026-12-29 00:45:19.838409",
+   "upgrading": 3
+  },
+  {
+   "setting_key": "capability",
+   "visible": 0,
+   "updated_at": "2026-12-29 00:45:19.840632",
+   "upgrading": 1
+  },
+  {
+   "setting_key": "human_assessment",
+   "visible": 1,
+   "updated_at": "2026-12-29 00:45:19.842470",
+   "upgrading": 3
+  },
+  {
+   "setting_key": "document_converter",
+   "visible": 1,
+   "updated_at": "2026-12-29 00:45:19.844707",
+   "upgrading": 3
+  },
+  {
+   "setting_key": "document_draft",
+   "visible": 1,
+   "updated_at": "2026-12-29 00:45:19.847615",
+   "upgrading": 3
+  },
+  {
+   "setting_key": "baby_care",
+   "visible": 1,
+   "updated_at": "2026-12-29 00:45:19.850783",
+   "upgrading": 3
   },
   {
    "setting_key": "tab:real_estate:re-pane-sources",
    "visible": 1,
    "updated_at": "2026-12-28 16:51:19.239628",
    "upgrading": 0
+  },
+  {
+   "setting_key": "finance",
+   "visible": 0,
+   "updated_at": "2026-12-29 00:45:19.852313",
+   "upgrading": 1
+  },
+  {
+   "setting_key": "outreach",
+   "visible": 0,
+   "updated_at": "2026-12-29 00:45:19.853748",
+   "upgrading": 2
+  },
+  {
+   "setting_key": "investment",
+   "visible": 0,
+   "updated_at": "2026-12-29 00:45:19.855182",
+   "upgrading": 2
+  },
+  {
+   "setting_key": "facebook_post",
+   "visible": 1,
+   "updated_at": "2026-12-29 00:45:19.856974",
+   "upgrading": 3
+  },
+  {
+   "setting_key": "history_materials",
+   "visible": 1,
+   "updated_at": "2026-12-29 00:45:19.859820",
+   "upgrading": 1
+  },
+  {
+   "setting_key": "legal",
+   "visible": 0,
+   "updated_at": "2026-12-29 00:45:19.861917",
+   "upgrading": 2
+  },
+  {
+   "setting_key": "real_estate",
+   "visible": 0,
+   "updated_at": "2026-12-29 00:45:19.865410",
+   "upgrading": 1
+  },
+  {
+   "setting_key": "personal_study",
+   "visible": 1,
+   "updated_at": "2026-12-29 00:45:19.867464",
+   "upgrading": 3
   },
   {
    "setting_key": "tab:human_assessment:ha-pane-invite",
@@ -281,12 +287,6 @@
    "setting_key": "tab:human_assessment:ha-pane-setup",
    "visible": 0,
    "updated_at": "2026-12-28 17:36:05.319117",
-   "upgrading": 0
-  },
-  {
-   "setting_key": "tab:human_assessment:ha-pane-results",
-   "visible": 0,
-   "updated_at": "2026-12-28 17:36:05.320100",
    "upgrading": 0
   },
   {
