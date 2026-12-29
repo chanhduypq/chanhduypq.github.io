@@ -112,12 +112,17 @@
   
   <div class="topband">
   
+  
+  
+  
   <div class="marquee-shell" role="note" aria-label="Lời tri ân">
     <div class="marquee-track">
-      <span class="marquee-text">Cảm ơn bạn đã tin tưởng và ủng hộ chúng tôi</span>
-      <span class="marquee-text" aria-hidden="true">Cảm ơn bạn đã tin tưởng và ủng hộ chúng tôi</span>
+      <span class="marquee-text">Trần Công Tuệ xin chào Đồng bào cả nước ạ !</span>
+      <span class="marquee-text" aria-hidden="true">Trần Công Tuệ xin chào Đồng bào cả nước ạ !</span>
     </div>
   </div>
+  
+  
   
   
 <div class="notif-shell" id="notif-shell">
@@ -157,9 +162,9 @@
   
   </div>
   
+  
   <div class="navbar-decoration">
-    <img src="/static/images/bac-ho.jpg" alt="Bác Hồ" class="navbar-decoration-left">
-    <img src="/static/images/thien-ton-phat-quang.png" alt="Thiền Tôn Phật Quang" class="navbar-decoration-right">
+    
   </div>
   </div>
   
@@ -323,6 +328,56 @@
         Ẩn menu <strong>không chặn truy cập</strong>: ai còn giữ đường dẫn trực tiếp (hoặc
         link ở nơi khác) vẫn mở được trang đó, bài đang làm dở không bị mất.
       </div>
+
+      
+      <form method="get" enctype="multipart/form-data" class="card card-body mb-3"
+            action="/admin_settings.html">
+        
+        <h3 class="h5 mb-1">Đầu trang: dòng chữ chạy và dải ảnh</h3>
+        <p class="text-muted small">
+          Lưu tại đây vừa ghi vào database của máy này, vừa đẩy ảnh và chữ lên Google Drive.
+          Trang demo trên GitHub Pages tự đọc lại từ Drive khi khách mở, nên <strong>không cần
+          xuất dữ liệu lên Pages và không cần deploy lại Pages</strong> sau mỗi lần sửa.
+        </p>
+        <table class="ui-table mb-2">
+          <thead>
+            <tr><th>Ảnh</th><th>Chữ mô tả ảnh</th><th>Hiển thị</th><th>Thứ tự</th><th>Bỏ ảnh</th></tr>
+          </thead>
+          <tbody>
+            
+            
+            <tr><td colspan="5" class="text-muted small">
+              Chưa chọn ảnh nào: trang đang dùng ảnh Bác Hồ bên trái và Thiền Tôn Phật Quang bên
+              phải như trước. Nạp ảnh ở ô bên dưới để thay bằng bộ ảnh của bạn.
+            </td></tr>
+            
+          </tbody>
+        </table>
+        <div class="row g-2 align-items-end">
+          <div class="col-md-3">
+            <label class="form-label small mb-1">Dòng chữ chạy</label>
+            <select class="form-select form-select-sm" name="brand_on">
+              <option value="true" selected>Bật</option>
+              <option value="false" >Tắt</option>
+            </select>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label small mb-1">Nội dung chạy</label>
+            <input class="form-control form-control-sm" type="text" maxlength="240"
+                   name="brand_text" value="Trần Công Tuệ xin chào Đồng bào cả nước ạ !">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small mb-1">Chọn thêm ảnh (được chọn nhiều tệp)</label>
+            <input class="form-control form-control-sm" type="file" name="brand_files"
+                   accept="image/*,.jfif" multiple>
+          </div>
+        </div>
+        <p class="text-muted small mb-0 mt-2">
+          Tối đa 8 ảnh, mỗi ảnh ≤ 12 MB; ảnh to được tự thu nhỏ. Không nhận SVG. Ảnh chưa lên Drive được (mất mạng, bản .exe không có chìa
+          quản trị) vẫn hiện trên máy này và sẽ đẩy tiếp ở lần lưu sau.
+        </p>
+        <button type="submit" class="btn btn-success mt-2">Lưu đầu trang</button>
+      </form>
 
       <form method="get" action="/admin_settings.html" class="card card-body">
         
@@ -606,6 +661,8 @@
   <script src="/static/js/social_guard.js"></script>
   
   <script src="/static/js/date_vn.js"></script>
+  
+  <script src="/static/js/site_branding.js"></script>
   
 </body>
 </html>
