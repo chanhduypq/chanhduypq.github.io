@@ -1,0 +1,15 @@
+<svg height="300" viewBox="0 0 300 300" width="300" xmlns="http://www.w3.org/2000/svg">
+<path d="M 150 150 L 150 10 A 140 140 0 0 1 290 150 Z" fill="#e9a7a7" stroke="black" stroke-width="1.5"></path>
+<path d="M 150 150 L 290 150 A 140 140 0 0 1 232 263 Z" fill="#f8f8f8" stroke="black" stroke-width="1.5"></path>
+<path d="M 150 150 L 232 263 A 140 140 0 0 1 11 167 Z" fill="#dcdcdc" stroke="black" stroke-width="1.5"></path>
+<path d="M 150 150 L 11 167 A 140 140 0 0 1 150 10 Z" fill="#98bfe9" stroke="black" stroke-width="1.5"></path>
+<text font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle" x="220" y="100">Loại bảo hiểm A</text>
+<text font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle" x="220" y="120">25%</text>
+<text font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle" x="235" y="195">Loại bảo hiểm</text>
+<text font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle" x="235" y="215">B</text>
+<text font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle" x="235" y="235">15%</text>
+<text font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle" x="110" y="215">Loại bảo hiểm C</text>
+<text font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle" x="110" y="235">33%</text>
+<text font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle" x="80" y="100">Loại bảo hiểm D</text>
+<text font-family="Arial" font-size="14" font-weight="bold" text-anchor="middle" x="80" y="120">27%</text>
+</svg>

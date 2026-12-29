@@ -1,0 +1,16 @@
+<svg height="300" viewBox="0 0 300 300" width="300" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#f0f0f0" height="200" stroke="#5252FF" stroke-width="1.5" width="200" x="50" y="50"></rect>
+<circle cx="150" cy="150" fill="white" r="100" stroke="black" stroke-width="1.5"></circle>
+<circle cx="110" cy="150" fill="#FC6803" r="60" stroke="black" stroke-width="1.5"></circle>
+<circle cx="210" cy="150" fill="#FC6803" r="40" stroke="black" stroke-width="1.5"></circle>
+<text fill="black" font-family="Palatino Linotype" font-size="16" font-weight="bold" text-anchor="middle" x="110" y="155">Hoa</text>
+<text fill="black" font-family="Palatino Linotype" font-size="12" font-weight="bold" text-anchor="middle" x="210" y="155">Hoa</text>
+<text fill="black" font-family="Palatino Linotype" font-size="16" font-weight="bold" text-anchor="middle" x="175" y="90">Cỏ</text>
+<text fill="black" font-family="Palatino Linotype" font-size="16" font-weight="bold" text-anchor="middle" x="175" y="225">Cỏ</text>
+<text fill="black" font-family="Palatino Linotype" font-size="18" font-style="italic" text-anchor="middle" x="40" y="45">B</text>
+<text fill="black" font-family="Palatino Linotype" font-size="18" font-style="italic" text-anchor="middle" x="260" y="45">C</text>
+<text fill="black" font-family="Palatino Linotype" font-size="18" font-style="italic" text-anchor="middle" x="260" y="270">D</text>
+<text fill="black" font-family="Palatino Linotype" font-size="18" font-style="italic" text-anchor="middle" x="40" y="270">A</text>
+<text fill="black" font-family="Palatino Linotype" font-size="18" font-style="italic" text-anchor="middle" x="35" y="155">M</text>
+<text fill="black" font-family="Palatino Linotype" font-size="18" font-style="italic" text-anchor="middle" x="265" y="155">N</text>
+</svg>

@@ -1,0 +1,28 @@
+<svg height="160" viewBox="0 0 440 200" width="352" xmlns="http://www.w3.org/2000/svg">
+<rect fill="none" height="150" stroke="black" stroke-width="2" width="300" x="50" y="40"></rect>
+<rect fill="#FC6803" height="70" stroke="black" stroke-width="2" width="220" x="90" y="80"></rect>
+<path d="M 50 20 L 350 20" stroke="black" stroke-dasharray="5,5" stroke-width="1.5"></path>
+<polygon fill="black" points="50,20 60,15 60,25"></polygon>
+<polygon fill="black" points="350,20 340,15 340,25"></polygon>
+<text font-family="Arial" font-size="16" font-style="italic" font-weight="bold" text-anchor="middle" x="200" y="15">2x (m)</text>
+<path d="M 370 40 L 370 190" stroke="black" stroke-dasharray="5,5" stroke-width="1.5"></path>
+<polygon fill="black" points="370,40 365,50 375,50"></polygon>
+<polygon fill="black" points="370,190 365,180 375,180"></polygon>
+<text font-family="Arial" font-size="16" font-style="italic" font-weight="bold" text-anchor="middle" x="395" y="120">x (m)</text>
+<path d="M 200 40 L 200 80" stroke="black" stroke-dasharray="3,3" stroke-width="1.5"></path>
+<polygon fill="black" points="200,40 195,47 205,47"></polygon>
+<polygon fill="black" points="200,80 195,73 205,73"></polygon>
+<text font-family="Arial" font-size="14" font-style="italic" font-weight="bold" x="220" y="65">2 m</text>
+<path d="M 200 150 L 200 190" stroke="black" stroke-dasharray="3,3" stroke-width="1.5"></path>
+<polygon fill="black" points="200,150 195,157 205,157"></polygon>
+<polygon fill="black" points="200,190 195,183 205,183"></polygon>
+<text font-family="Arial" font-size="14" font-style="italic" font-weight="bold" x="220" y="175">2 m</text>
+<path d="M 50 115 L 90 115" stroke="black" stroke-dasharray="3,3" stroke-width="1.5"></path>
+<polygon fill="black" points="50,115 57,110 57,120"></polygon>
+<polygon fill="black" points="90,115 83,110 83,120"></polygon>
+<text font-family="Arial" font-size="14" font-style="italic" font-weight="bold" text-anchor="middle" x="70" y="105">2 m</text>
+<path d="M 310 115 L 350 115" stroke="black" stroke-dasharray="3,3" stroke-width="1.5"></path>
+<polygon fill="black" points="310,115 317,110 317,120"></polygon>
+<polygon fill="black" points="350,115 343,110 343,120"></polygon>
+<text font-family="Arial" font-size="14" font-style="italic" font-weight="bold" text-anchor="middle" x="330" y="105">2 m</text>
+</svg>

@@ -466,6 +466,73 @@
     return card;
   }
 
+  /* Đề thi thật các tỉnh: chọn tỉnh rồi làm; máy chủ đã xếp đề chưa làm và đề chính thức lên trước. */
+  function drawRealExams(list, data) {
+    var rows = data.real || [];
+    if (!rows.length) return;
+    var box = el("div", "border rounded p-2");
+    box.id = "ps-real-exams";
+    box.style.gridColumn = "1 / -1";
+    var head = el("div", "d-flex flex-wrap align-items-center gap-2 mb-1");
+    head.appendChild(el("h3", "h6 mb-0 me-auto", "Đề thi các tỉnh thành (" + rows.length + " đề)"));
+    var pick = el("select", "form-select form-select-sm");
+    pick.style.width = "auto";
+    pick.setAttribute("aria-label", "Chọn tỉnh");
+    var first = el("option", null, "Mọi tỉnh");
+    first.value = "";
+    pick.appendChild(first);
+    rows.map(function (r) { return r.province; }).filter(function (p, i, all) { return all.indexOf(p) === i; })
+      .sort(function (a, b) { return a.localeCompare(b, "vi"); })
+      .forEach(function (p) { var o = el("option", null, p); o.value = p; pick.appendChild(o); });
+    head.appendChild(pick);
+    box.appendChild(head);
+    var body = el("div");
+    body.style.maxHeight = "300px";
+    body.style.overflowY = "auto";
+    box.appendChild(body);
+    function paint() {
+      clear(body);
+      rows.filter(function (r) { return !pick.value || r.province === pick.value; }).forEach(function (r) {
+        var row = el("div", "d-flex align-items-center gap-2 border-top py-1");
+        var name = el("div", "flex-grow-1");
+        name.style.minWidth = "0";
+        name.appendChild(el("div", null, r.title));
+        name.appendChild(el("div", "ps-exam-meta", r.province + " · " + r.year_label + " · " + r.questions +
+          " câu" + (r.official ? " · đề chính thức" : "") + (r.done ? " · em đã làm" : "")));
+        row.appendChild(name);
+        if (r.url) {
+          var go = el("a", "btn btn-sm flex-shrink-0 " + (r.done ? "btn-outline-primary" : "btn-primary"),
+                      r.done ? "Làm lại" : "Làm đề");
+          go.href = r.url;
+          row.appendChild(go);
+        }
+        body.appendChild(row);
+      });
+    }
+    pick.addEventListener("change", paint);
+    paint();
+    list.appendChild(box);
+  }
+
+  /* Câu mang từ trang kết quả bài thi: ba cách nhờ, gửi qua đúng ô hỏi đáp. */
+  function askedPrompt(how, box) {
+    var head = "Em học lớp " + box.getAttribute("data-grade") + ". ";
+    var mine = box.getAttribute("data-answer") || "";
+    var want = {
+      giang: "Thầy/cô giảng giúp em câu này, giải từng bước và nêu kiến thức cần nhớ:",
+      goi_y: "Thầy/cô chỉ gợi ý bước đầu tiên để em tự làm, chưa cho đáp án:",
+      cham: "Thầy/cô nhận xét bài làm của em ở câu này, chỉ ra chỗ sai rồi chữa lại:"
+    }[how];
+    return head + want + "\n" + box.getAttribute("data-question") +
+      (how === "cham" ? "\nBài làm của em: " + mine : "");
+  }
+
+  document.addEventListener("click", function (event) {
+    var btn = event.target && event.target.closest ? event.target.closest("[data-asked]") : null;
+    var box = btn && btn.closest("#ps-asked");
+    if (box && askTeacher(askedPrompt(btn.getAttribute("data-asked"), box))) box.remove();
+  });
+
   function drawExams(data) {
     var list = byId("ps-exams-list");
     if (!list) return;
@@ -477,6 +544,7 @@
       ? "Kho đề Toán lớp " + data.grade + ". Bấm nút trên mỗi loại đề: hệ thống bốc một đề em chưa làm " +
         "và mở phòng thi có tính giờ; nộp bài xong có điểm và lời giải."
       : "Kho chưa có đề nào cho lớp " + data.grade + ".");
+    drawRealExams(list, data);
     var focus = data.focus || [];
     if (focus.length) {
       // Luyện tập trung: câu trong kho ĐÃ CÓ đáp án kiểm chứng, chấm ngay, có gợi ý từng nấc.

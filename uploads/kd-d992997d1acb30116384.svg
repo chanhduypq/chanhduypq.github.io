@@ -1,0 +1,16 @@
+<svg height="240" viewBox="25 25 250 240" width="240" xmlns="http://www.w3.org/2000/svg">
+<circle cx="150" cy="150" fill="none" r="100" stroke="#5252FF" stroke-width="1.5"></circle>
+<polygon fill="none" points="150,50 245.1,119.1 208.8,230.9 91.2,230.9 54.9,119.1" stroke="#5252FF" stroke-width="1.5"></polygon>
+<circle cx="150" cy="150" fill="#FC6803" r="3"></circle>
+<circle cx="150" cy="50" fill="#FC6803" r="3"></circle>
+<circle cx="245.1" cy="119.1" fill="#FC6803" r="3"></circle>
+<circle cx="208.8" cy="230.9" fill="#FC6803" r="3"></circle>
+<circle cx="91.2" cy="230.9" fill="#FC6803" r="3"></circle>
+<circle cx="54.9" cy="119.1" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="145" y="175">O</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" text-anchor="middle" x="150" y="40">A</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="252" y="125">B</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="215" y="250">C</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="75" y="250">D</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="35" y="125">E</text>
+</svg>

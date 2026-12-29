@@ -1,0 +1,18 @@
+<svg height="220" viewBox="0 0 310 220" width="310" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="6" id="hatch" patterntransform="rotate(45 0 0)" patternunits="userSpaceOnUse" width="6">
+<line stroke="#5252FF" stroke-width="1" x1="0" x2="0" y1="0" y2="6"></line>
+</pattern>
+</defs>
+<path d="M 35 110 L 157.4 33.7 A 90 90 0 0 0 157.4 186.3 Z" fill="url(#hatch)" stroke="#5252FF" stroke-width="1.5"></path>
+<circle cx="205" cy="110" fill="none" r="90" stroke="#5252FF" stroke-width="1.5"></circle>
+<line stroke="#5252FF" stroke-width="1.5" x1="157.4" x2="157.4" y1="33.7" y2="186.3"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="157.4" x2="273.9" y1="186.3" y2="167.9"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="273.9" x2="157.4" y1="167.9" y2="33.7"></line>
+<circle cx="205" cy="110" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="12" y="116">M</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="146" y="24">A</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="146" y="210">B</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="278" y="180">C</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="210" y="126">O</text>
+</svg>

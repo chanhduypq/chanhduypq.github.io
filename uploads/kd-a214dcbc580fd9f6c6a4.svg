@@ -1,0 +1,27 @@
+<svg height="250" viewBox="-15 0 280 250" width="250" xmlns="http://www.w3.org/2000/svg">
+<polygon fill="none" points="125,25 175,38.4 211.6,75 225,125 211.6,175 175,211.6 125,225 75,211.6 38.4,175 25,125 38.4,75 75,38.4" stroke="#5252FF" stroke-width="1.5"></polygon>
+<circle cx="125" cy="25" fill="#FC6803" r="3"></circle>
+<circle cx="175" cy="38.4" fill="#FC6803" r="3"></circle>
+<circle cx="211.6" cy="75" fill="#FC6803" r="3"></circle>
+<circle cx="225" cy="125" fill="#FC6803" r="3"></circle>
+<circle cx="211.6" cy="175" fill="#FC6803" r="3"></circle>
+<circle cx="175" cy="211.6" fill="#FC6803" r="3"></circle>
+<circle cx="125" cy="225" fill="#FC6803" r="3"></circle>
+<circle cx="75" cy="211.6" fill="#FC6803" r="3"></circle>
+<circle cx="38.4" cy="175" fill="#FC6803" r="3"></circle>
+<circle cx="25" cy="125" fill="#FC6803" r="3"></circle>
+<circle cx="38.4" cy="75" fill="#FC6803" r="3"></circle>
+<circle cx="75" cy="38.4" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Google Sans" font-size="20" x="115" y="15">A1</text>
+<text fill="black" font-family="Google Sans" font-size="20" x="180" y="30">A2</text>
+<text fill="black" font-family="Google Sans" font-size="20" x="220" y="70">A3</text>
+<text fill="black" font-family="Google Sans" font-size="20" x="235" y="130">A4</text>
+<text fill="black" font-family="Google Sans" font-size="20" x="220" y="190">A5</text>
+<text fill="black" font-family="Google Sans" font-size="20" x="180" y="230">A6</text>
+<text fill="black" font-family="Google Sans" font-size="20" x="115" y="245">A7</text>
+<text fill="black" font-family="Google Sans" font-size="20" x="50" y="230">A8</text>
+<text fill="black" font-family="Google Sans" font-size="20" x="10" y="190">A9</text>
+<text fill="black" font-family="Google Sans" font-size="20" x="-14" y="130">A10</text>
+<text fill="black" font-family="Google Sans" font-size="20" x="10" y="70">A11</text>
+<text fill="black" font-family="Google Sans" font-size="20" x="50" y="30">A12</text>
+</svg>

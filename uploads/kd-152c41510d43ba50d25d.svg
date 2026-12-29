@@ -1,0 +1,26 @@
+<svg height="260" viewBox="20 30 260 260" width="260" xmlns="http://www.w3.org/2000/svg">
+<circle cx="150" cy="150" fill="none" r="100" stroke="#5252FF" stroke-width="1.5"></circle>
+<line stroke="#5252FF" stroke-width="1.5" x1="56" x2="133" y1="184" y2="52"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="133" x2="244" y1="52" y2="184"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="244" x2="150" y1="184" y2="250"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="150" x2="56" y1="250" y2="184"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="56" x2="244" y1="184" y2="184"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="133" x2="150" y1="52" y2="250"></line>
+<g transform="translate(103, 217) rotate(35)">
+<line stroke="#5252FF" stroke-width="1.5" x1="-3" x2="-3" y1="-6" y2="6"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="3" x2="3" y1="-6" y2="6"></line>
+</g>
+<g transform="translate(197, 217) rotate(-35)">
+<line stroke="#5252FF" stroke-width="1.5" x1="-3" x2="-3" y1="-6" y2="6"></line>
+<line stroke="#5252FF" stroke-width="1.5" x1="3" x2="3" y1="-6" y2="6"></line>
+</g>
+<circle cx="133" cy="52" fill="#FC6803" r="3"></circle>
+<circle cx="244" cy="184" fill="#FC6803" r="3"></circle>
+<circle cx="56" cy="184" fill="#FC6803" r="3"></circle>
+<circle cx="150" cy="250" fill="#FC6803" r="3"></circle>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="125" y="45">A</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="250" y="190">B</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="30" y="190">C</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="142" y="275">D</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="125" y="205">E</text>
+</svg>

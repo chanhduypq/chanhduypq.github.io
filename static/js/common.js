@@ -399,6 +399,8 @@ var VI_BLOCK_AFTER_RE = /^[/:%\-*+]/;
    chèn dấu chấm vào khối cuối là hỏng số liên hệ. Chỉ tính khoảng trắng nằm ngang
    để "1000\n2000" (hai đáp án liền dòng) vẫn được nhóm. */
 var VI_SPACED_DIGIT_BEFORE_RE = /\d[ \t\u00a0]$/;
+/* "năm 2026" là năm dương lịch, không phải số lượng: không tách hàng nghìn. */
+var VI_YEAR_BEFORE_RE = /năm(?:\s+học)?\s+$/i;
 var VI_SPACED_DIGIT_AFTER_RE = /^[ \t\u00a0]\d/;
 var VI_WORD_RE = /^[A-Za-zÀ-ỹ]+/;
 /* Một bảng đơn vị dùng cho HAI luật: gom hàng nghìn (chữ số sát đơn vị mới được
@@ -474,6 +476,10 @@ function viNumbersCore(s, decSep, thouSep) {
     if (VI_SPACED_DIGIT_AFTER_RE.test(rest)) return m;
     if (VI_BLOCK_AFTER_RE.test(rest)) return m;
     var word = rest.match(VI_WORD_RE);
+    if (/^(?:19|20)\d\d$/.test(digits) && VI_YEAR_BEFORE_RE.test(str.slice(0, offset))) {
+      var next = (rest.match(/^\s*([A-Za-zÀ-ỹ]+)/) || ['', ''])[1].toLowerCase();
+      if (!Object.prototype.hasOwnProperty.call(VI_UNITS, next)) return m;
+    }
     if (word && !Object.prototype.hasOwnProperty.call(VI_UNITS, word[0].toLowerCase())) return m;
     return viGroupDigits(digits, thouSep);
   });

@@ -1,0 +1,27 @@
+<svg height="200" viewBox="10 10 370 260" width="280" xmlns="http://www.w3.org/2000/svg">
+<ellipse cx="60" cy="30" fill="none" rx="30" ry="10" stroke="black" stroke-width="1.5"></ellipse>
+<path d="M 30 220 A 30 10 0 0 0 90 220" fill="none" stroke="black" stroke-width="1.5"></path>
+<line stroke="black" stroke-width="1.5" x1="30" x2="30" y1="30" y2="220"></line>
+<line stroke="black" stroke-width="1.5" x1="90" x2="90" y1="30" y2="220"></line>
+<circle cx="60" cy="54" fill="none" r="24" stroke="black" stroke-width="1.5"></circle>
+<circle cx="60" cy="102" fill="none" r="24" stroke="black" stroke-width="1.5"></circle>
+<circle cx="60" cy="150" fill="none" r="24" stroke="black" stroke-width="1.5"></circle>
+<circle cx="60" cy="198" fill="none" r="24" stroke="black" stroke-width="1.5"></circle>
+<text font-family="Arial" font-size="16" font-weight="bold" text-anchor="middle" x="60" y="250">Hình 1</text>
+<polygon fill="none" points="100,120 320,120 320,230 100,230" stroke="black" stroke-width="1.5"></polygon>
+<polygon fill="none" points="100,120 150,70 370,70 320,120" stroke="black" stroke-width="1.5"></polygon>
+<polygon fill="none" points="320,120 370,70 370,180 320,230" stroke="black" stroke-width="1.5"></polygon>
+<ellipse cx="136" cy="112" fill="none" rx="26" ry="7.5" stroke="black" stroke-width="1"></ellipse>
+<ellipse cx="191" cy="112" fill="none" rx="26" ry="7.5" stroke="black" stroke-width="1"></ellipse>
+<ellipse cx="246" cy="112" fill="none" rx="26" ry="7.5" stroke="black" stroke-width="1"></ellipse>
+<ellipse cx="301" cy="112" fill="none" rx="26" ry="7.5" stroke="black" stroke-width="1"></ellipse>
+<ellipse cx="153" cy="95" fill="none" rx="26" ry="7.5" stroke="black" stroke-width="1"></ellipse>
+<ellipse cx="208" cy="95" fill="none" rx="26" ry="7.5" stroke="black" stroke-width="1"></ellipse>
+<ellipse cx="263" cy="95" fill="none" rx="26" ry="7.5" stroke="black" stroke-width="1"></ellipse>
+<ellipse cx="318" cy="95" fill="none" rx="26" ry="7.5" stroke="black" stroke-width="1"></ellipse>
+<ellipse cx="169" cy="78" fill="none" rx="26" ry="7.5" stroke="black" stroke-width="1"></ellipse>
+<ellipse cx="224" cy="78" fill="none" rx="26" ry="7.5" stroke="black" stroke-width="1"></ellipse>
+<ellipse cx="279" cy="78" fill="none" rx="26" ry="7.5" stroke="black" stroke-width="1"></ellipse>
+<ellipse cx="334" cy="78" fill="none" rx="26" ry="7.5" stroke="black" stroke-width="1"></ellipse>
+<text font-family="Arial" font-size="16" font-weight="bold" text-anchor="middle" x="235" y="250">Hình 2</text>
+</svg>

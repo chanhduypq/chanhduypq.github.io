@@ -1,0 +1,27 @@
+<svg height="350" viewBox="0 0 400 350" width="400" xmlns="http://www.w3.org/2000/svg">
+<polygon fill="none" points="80,60 320,60 320,300 80,300" stroke="#FC6803" stroke-width="2"></polygon>
+<line stroke="#5252FF" stroke-width="2" x1="80" x2="260" y1="60" y2="300"></line>
+<circle cx="80" cy="60" fill="black" r="3"></circle>
+<circle cx="320" cy="60" fill="black" r="3"></circle>
+<circle cx="320" cy="300" fill="black" r="3"></circle>
+<circle cx="80" cy="300" fill="black" r="3"></circle>
+<circle cx="260" cy="300" fill="black" r="3"></circle>
+<circle cx="200" cy="60" fill="black" r="3"></circle>
+<text font-family="Arial" font-size="18" font-weight="bold" x="60" y="55">A</text>
+<text font-family="Arial" font-size="18" font-weight="bold" x="330" y="55">B</text>
+<text font-family="Arial" font-size="18" font-weight="bold" x="330" y="320">C</text>
+<text font-family="Arial" font-size="18" font-weight="bold" x="60" y="320">D</text>
+<text font-family="Arial" font-size="18" font-weight="bold" x="260" y="325">E</text>
+<text font-family="Arial" font-size="18" font-weight="bold" x="200" y="50">F</text>
+<line stroke="black" stroke-width="2" x1="80" x2="160" y1="45" y2="45"></line>
+<polygon fill="black" points="160,45 150,40 150,50"></polygon>
+<text font-family="Arial" font-size="16" font-weight="bold" text-anchor="middle" x="120" y="35">Hòa</text>
+<line stroke="black" stroke-width="2" x1="65" x2="65" y1="60" y2="120"></line>
+<polygon fill="black" points="65,120 60,110 70,110"></polygon>
+<text font-family="Arial" font-size="16" font-weight="bold" text-anchor="end" x="55" y="100">Bình</text>
+<text font-family="Arial" font-size="18" font-style="italic" font-weight="bold" x="190" y="200">1 km</text>
+<path d="M 80 80 L 200 80" stroke="black" stroke-dasharray="4,4" stroke-width="1.5"></path>
+<polygon fill="black" points="80,80 90,75 90,85"></polygon>
+<polygon fill="black" points="200,80 190,75 190,85"></polygon>
+<text font-family="Arial" font-size="14" font-style="italic" font-weight="bold" text-anchor="middle" x="140" y="100">0,4 km</text>
+</svg>

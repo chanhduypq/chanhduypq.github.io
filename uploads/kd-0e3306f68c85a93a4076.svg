@@ -1,0 +1,44 @@
+<svg height="310" viewBox="0 0 370 310" width="370" xmlns="http://www.w3.org/2000/svg">
+<line stroke="black" stroke-width="1.5" x1="80" x2="320" y1="242" y2="242"></line>
+<line stroke="black" stroke-width="1.5" x1="80" x2="72" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="95" x2="87" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="110" x2="102" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="125" x2="117" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="140" x2="132" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="155" x2="147" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="170" x2="162" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="185" x2="177" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="200" x2="192" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="215" x2="207" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="230" x2="222" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="245" x2="237" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="260" x2="252" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="275" x2="267" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="290" x2="282" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="305" x2="297" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="320" x2="312" y1="242" y2="250"></line>
+<line stroke="black" stroke-width="1.5" x1="200" x2="200" y1="242" y2="20"></line>
+<polygon fill="black" points="200,20 195,30 205,30"></polygon>
+<line stroke="black" stroke-width="1.5" x1="80" x2="350" y1="50" y2="50"></line>
+<polygon fill="black" points="350,50 340,45 340,55"></polygon>
+<path d="M 80 242 Q 200 -142 320 242" fill="none" stroke="#FC6803" stroke-width="2.5"></path>
+<polygon fill="none" points="140,98 260,98 260,242 140,242" stroke="#5252FF" stroke-width="1.5"></polygon>
+<line stroke="black" stroke-width="1" x1="80" x2="320" y1="280" y2="280"></line>
+<polygon fill="black" points="80,280 90,277 90,283"></polygon>
+<polygon fill="black" points="320,280 310,277 310,283"></polygon>
+<line stroke="black" stroke-dasharray="4,4" stroke-width="1" x1="80" x2="80" y1="255" y2="285"></line>
+<line stroke="black" stroke-dasharray="4,4" stroke-width="1" x1="320" x2="320" y1="255" y2="285"></line>
+<line stroke="black" stroke-width="1" x1="50" x2="50" y1="50" y2="242"></line>
+<polygon fill="black" points="50,50 47,60 53,60"></polygon>
+<polygon fill="black" points="50,242 47,232 53,232"></polygon>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="340" y="70">x</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="180" y="30">y</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="210" y="45">O</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="245" y="235">A</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="121" y="235">B</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="115" y="90">C</text>
+<text fill="black" font-family="Arial" font-size="18" font-style="italic" x="270" y="90">D</text>
+<text fill="black" font-family="Arial" font-size="18" text-anchor="middle" x="200" y="265">Mặt đất</text>
+<text fill="black" font-family="Arial" font-size="16" font-style="italic" text-anchor="middle" x="200" y="300">4 m</text>
+<text fill="black" font-family="Arial" font-size="16" font-style="italic" text-anchor="end" x="40" y="150">3,2 m</text>
+</svg>

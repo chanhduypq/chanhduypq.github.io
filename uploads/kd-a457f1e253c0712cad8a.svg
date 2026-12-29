@@ -1,0 +1,12 @@
+<svg height="240" viewBox="0 0 350 400" width="210" xmlns="http://www.w3.org/2000/svg">
+<path d="M 50 320 A 100 30 0 0 1 250 320" fill="none" stroke="black" stroke-dasharray="6,5" stroke-width="2"></path>
+<line stroke="black" stroke-width="2" x1="50" x2="50" y1="100" y2="320"></line>
+<line stroke="black" stroke-width="2" x1="250" x2="250" y1="100" y2="320"></line>
+<ellipse cx="150" cy="100" fill="none" rx="100" ry="30" stroke="black" stroke-width="2"></ellipse>
+<path d="M 50 320 A 100 30 0 0 0 250 320" fill="none" stroke="black" stroke-width="2"></path>
+<line stroke="black" stroke-dasharray="6,4" stroke-width="2" x1="150" x2="150" y1="100" y2="320"></line>
+<line stroke="black" stroke-dasharray="6,4" stroke-width="2" x1="150" x2="250" y1="320" y2="320"></line>
+<line stroke="black" stroke-width="2" x1="150" x2="250" y1="100" y2="100"></line>
+<text fill="black" font-family="sans-serif" font-size="18" text-anchor="middle" x="200" y="90">12 cm</text>
+<text fill="black" font-family="sans-serif" font-size="18" x="160" y="220">25 cm</text>
+</svg>
