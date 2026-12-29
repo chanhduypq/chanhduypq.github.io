@@ -219,7 +219,7 @@
         /* KHÔNG để trình duyệt tự vẽ ô ngày: Chromium xếp thứ tự nhập theo NGÔN NGỮ TRÌNH
            DUYỆT chứ không theo trang (đo thật 08-12, `static/js/date_vn.js`), nên người Việt
            thấy "08/12/2026" đọc là 8/12 — sai ngay trên văn bản hành chính. Đây là đúng khuôn
-           dd/mm/yyyy mà `investment.html` và `admin_activity.html` dùng: ô nhìn là văn bản,
+           dd/mm/yyyy của `static/js/date_vn.js`: ô nhìn là văn bản,
            nút 📅 mở lịch native của ô ISO. Ô ISO giữ `id` + `name` nên chữ gửi lên máy chủ
            vẫn là YYYY-MM-DD (`_format_ngay` không đổi), còn `date_vn.js` tự quét lấy khuôn
            nhờ MutationObserver — trang dựng form bằng JS không phải gọi hộ.

@@ -5,13 +5,13 @@
  * Month/Day/Year, và cả `lang="vi"` lẫn `locale="vi"` đều KHÔNG đổi thứ tự ô nhập. Người Việt
  * nhìn "08/12/2026" hiểu là 8/12 — đọc sai ngay trên đề bài, nên không thể dựa thuộc tính HTML.
  *
- * Khuôn bắt buộc (xem `investment.html` và `admin_activity.html`):
+ * Khuôn bắt buộc:
  *   <span class="input-group position-relative" data-date-vi>
  *     <input data-date-view type="text" placeholder="dd/mm/yyyy">   <- người dùng nhìn và gõ
  *     <button data-date-open>                                       <- mở lịch của trình duyệt
  *     <input data-date-iso type="date" name="...">                  <- giá trị ISO cho máy chủ
  *   </span>
- * Ô ISO vẫn nằm TRONG FORM nên `/admin_activity` và `investment_service._buy_date` giữ nguyên
+ * Ô ISO vẫn nằm TRONG FORM nên phía máy chủ giữ nguyên
  * kiểu parse: chữ gửi đi luôn là YYYY-MM-DD.
  */
 (function (global) {

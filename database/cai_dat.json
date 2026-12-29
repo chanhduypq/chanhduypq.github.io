@@ -224,58 +224,16 @@
    "upgrading": 3
   },
   {
-   "setting_key": "baby_care",
-   "visible": 1,
-   "updated_at": "2026-12-29 00:45:19.850783",
-   "upgrading": 3
-  },
-  {
-   "setting_key": "tab:real_estate:re-pane-sources",
-   "visible": 1,
-   "updated_at": "2026-12-28 16:51:19.239628",
-   "upgrading": 0
-  },
-  {
-   "setting_key": "finance",
-   "visible": 0,
-   "updated_at": "2026-12-29 00:45:19.852313",
-   "upgrading": 1
-  },
-  {
-   "setting_key": "outreach",
-   "visible": 0,
-   "updated_at": "2026-12-29 00:45:19.853748",
-   "upgrading": 2
-  },
-  {
-   "setting_key": "investment",
-   "visible": 0,
-   "updated_at": "2026-12-29 00:45:19.855182",
-   "upgrading": 2
-  },
-  {
    "setting_key": "facebook_post",
    "visible": 1,
    "updated_at": "2026-12-29 00:45:19.856974",
    "upgrading": 3
   },
   {
-   "setting_key": "history_materials",
-   "visible": 1,
-   "updated_at": "2026-12-29 00:45:19.859820",
-   "upgrading": 1
-  },
-  {
    "setting_key": "legal",
    "visible": 0,
    "updated_at": "2026-12-29 00:45:19.861917",
    "upgrading": 2
-  },
-  {
-   "setting_key": "real_estate",
-   "visible": 0,
-   "updated_at": "2026-12-29 00:45:19.865410",
-   "upgrading": 1
   },
   {
    "setting_key": "personal_study",
@@ -299,30 +257,6 @@
    "setting_key": "tab:human_assessment:ha-pane-history",
    "visible": 0,
    "updated_at": "2026-12-28 17:36:05.320848",
-   "upgrading": 0
-  },
-  {
-   "setting_key": "tab:history_materials:history-pane-figure",
-   "visible": 0,
-   "updated_at": "2026-12-28 17:36:05.321845",
-   "upgrading": 0
-  },
-  {
-   "setting_key": "tab:history_materials:history-pane-merit",
-   "visible": 0,
-   "updated_at": "2026-12-28 17:36:05.322902",
-   "upgrading": 0
-  },
-  {
-   "setting_key": "tab:history_materials:history-pane-traitor",
-   "visible": 0,
-   "updated_at": "2026-12-28 17:36:05.323609",
-   "upgrading": 0
-  },
-  {
-   "setting_key": "tab:history_materials:history-pane-phap",
-   "visible": 0,
-   "updated_at": "2026-12-28 17:36:05.324207",
    "upgrading": 0
   }
  ]

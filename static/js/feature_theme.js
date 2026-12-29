@@ -43,7 +43,7 @@
     }
   }
 
-  /* Cùng cách cắt dấu "/" thừa với nav_active.js: /quan-ly-tai-chinh/ vẫn là trang tài chính. */
+  /* Cùng cách cắt dấu "/" thừa với nav_active.js: /luat-su/ vẫn là trang Luật Sư. */
   function pathname() {
     var p = global.location.pathname || '/';
     return p.length > 1 ? p.replace(/\/+$/, '') : p;

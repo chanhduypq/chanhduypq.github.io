@@ -22,9 +22,6 @@
     ["GET", "/tao-bai-dang-facebook/drafts"],
     ["GET", "/tao-bai-dang-facebook/draft/(\\d{1,9})"],
     ["POST", "/tao-bai-dang-facebook/draft/(\\d{1,9})/delete"],
-    ["GET", "/bat-dong-san/(?:listings|articles|legal|overview|business/market)"],
-    ["POST", "/bat-dong-san/(?:advisor/search|advisor/chat|business/deals|business/calc|" +
-             "business/analyze|business/listing-writer)"],
     ["POST", "/livestream/robot/suggest"],
     ["GET", "/exam/\\d{1,9}"],
     ["POST", "/exam/\\d{1,9}/submit"],
@@ -41,23 +38,16 @@
     ["GET", "/weekly_report"],
     ["GET", "/luyen-mach"],
     ["POST", "/luyen-mach"],
-    ["GET", "/tiep-can-khach-hang/?"],
-    ["POST", "/tiep-can-khach-hang/?"],
-    ["POST", "/tiep-can-khach-hang/hanh-dong"],
-    ["GET", "/tiep-can-khach-hang/soan/\\d{1,9}"],
-    ["POST", "/tiep-can-khach-hang/soan/\\d{1,9}/lien-ket"],
     ["POST", "/luat-su/(?:draft|chat)"],
-    ["POST", "/me-va-be/ask"],
     ["POST", "/human-assessment"],
     ["GET", "/human-assessment"],
     ["POST", "/human-assessment/(?:questionnaire|plan|chat)"],
     ["GET", "/human-assessment/reports"],
     ["POST", "/human-assessment/reports(?:/delete)?"],
-    ["GET", "/tu-lieu-lich-su/(?:meritorious|meritorious/options|traitors|timeline|events|" +
-            "figures|stats)"],
-    ["GET", "/tu-lieu-lich-su/figure/[A-Za-z0-9_\\-]{1,120}"],
-    ["GET", "/tu-lieu-lich-su/material/\\d{1,9}"],
-    ["POST", "/tu-lieu-lich-su/person_ai/[A-Za-z0-9_\\-]{1,120}"]
+    ["GET", "/dinh-huong-nghe-nghiep"],
+    ["POST", "/dinh-huong-nghe-nghiep/(?:start|chat)"],
+    ["GET", "/dinh-huong-nghe-nghiep/sessions(?:/\\d{1,12})?"],
+    ["POST", "/dinh-huong-nghe-nghiep/sessions/\\d{1,12}/delete"]
   ];
   var COMPILED = RULES.map(function (r) { return [r[0], new RegExp("^" + r[1] + "$")]; });
 
@@ -74,7 +64,7 @@
   function on() { return staticPage() && Boolean(base()); }
 
   /* Trang của một chức năng đã nối cầu (lớp phủ chờ AI thôi đọc câu "chưa nối AI"). */
-  var BRIDGED_PAGES = /^\/(?:document-converter|document_draft|tao-bai-dang-facebook|bat-dong-san|livestream|luat-su|me-va-be|human-assessment|history|tu-lieu-lich-su|today|capability|weekly_report|exams|tiep-can-khach-hang|exams_lop-\d+|exam_de-\d+)(?:\.html|\/.*)?$/;
+  var BRIDGED_PAGES = /^\/(?:document-converter|document_draft|tao-bai-dang-facebook|livestream|luat-su|human-assessment|dinh-huong-nghe-nghiep|history|today|capability|weekly_report|exams|exams_lop-\d+|exam_de-\d+)(?:\.html|\/.*)?$/;
   function pageBridged() {
     return on() && Boolean(global.location) && BRIDGED_PAGES.test(String(global.location.pathname || ""));
   }
@@ -177,8 +167,7 @@
 
   /* Trang tĩnh có bản sống trên máy: mở lại ĐÚNG trang đó qua cầu nối (dữ liệu của tài khoản). */
   var LIVE_PAGES = {"/history": "/history", "/today": "/today", "/capability": "/capability",
-                    "/weekly_report": "/weekly_report",
-                    "/tiep-can-khach-hang": "/tiep-can-khach-hang/"};
+                    "/weekly_report": "/weekly_report"};
 
   function wireExam() {
     if (!on() || !pageBody()) return;

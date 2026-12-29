@@ -6,7 +6,7 @@
    "file": "database/cai_dat.json",
    "tables": {
     "system_settings": 15,
-    "ui_visibility": 38
+    "ui_visibility": 27
    }
   }
  },

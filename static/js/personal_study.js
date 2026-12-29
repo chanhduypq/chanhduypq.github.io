@@ -1390,7 +1390,7 @@
       url: box.getAttribute("data-url"),
       /* CSRF bắt buộc: `ai_stream.js` chỉ GỘP header mặc định của nó với header truyền ở đây, còn
          `/hoi` chặn bằng `X-CSRF-Token`. Quên một dòng là mọi câu hỏi chết ở 400 mà test không thấy
-         (bộ đếm thử tự tay thêm header — defect đo 11-12 trên `finance.js`). */
+         (bộ đếm thử tự tay thêm header — defect đo 11-12). */
       headers: { "X-CSRF-Token": csrf() },
       credentials: "same-origin",
       body: payload,
