@@ -1284,6 +1284,15 @@
           if (res && res.ok && res.figure) mountFigure(target, res.figure);
         });
       }
+      var solved = clean;
+      if (window.AnswerCheck && clean) {
+        /* Máy tính kiểm lại phép tính như bản máy (`answer_check.note`). */
+        var wrong = window.AnswerCheck.note(question, clean);
+        if (wrong) {
+          clean += "\n\n" + wrong;
+          target.appendChild(document.createTextNode("\n\n" + wrong));
+        }
+      }
       recordTurn("bot", clean);
       /* Chữ thật vừa dứt điểm: bóng nói chờ trở thành nội dung nghe được, nên phải cập nhật cả bản
          chữ (`_psText`) lẫn nút 🔊 — KaTeX đã thay text node nên đọc từ màn hình không còn đúng. */
@@ -1291,7 +1300,7 @@
       mountListen(pending, 0);
       /* Link bước nối vào CUỐI, sau lượt KaTeX của bóng nói: `appendSteps` tự typeset nhãn của nó
          và im lặng khi lời chỉ có một dòng (đúng luật `MIN_STEPS` của máy). */
-      appendSteps(pending, window.DemoAI.splitSteps ? window.DemoAI.splitSteps(clean) : []);
+      appendSteps(pending, window.DemoAI.splitSteps ? window.DemoAI.splitSteps(solved) : []);
       syncBridgeTurn(question, clean);
       var stamp = pending.querySelector(".ps-time");
       if (stamp && !full) stamp.textContent = nowText();
@@ -1321,6 +1330,8 @@
      nên JS không chép lại bất kỳ nhãn nào — hai bản cùng một chữ thế nào cũng lệch. */
   function postAsk(payload, pending, mine, restore) {
     payload.chat_id = parseInt(box.getAttribute("data-chat") || "0", 10) || 0;
+    var gradeBox = byId("ps-hub-grade");           // lớp đang chọn trên thanh: câu tự gõ cũng phải đi kèm
+    if (gradeBox && gradeBox.value) payload.grade = parseInt(gradeBox.value, 10) || 0;
     /* Có cầu nối AI thì đi cầu nối; trang tĩnh chưa nối (thiếu window.DEMO_AI_PROXY_URL) thì rơi
        xuống lối cũ để `AIWait` còn nói đúng sự thật. */
     if (window.DemoAI && window.DemoAI.online()) {
@@ -1451,7 +1462,31 @@
     hsDirty = true;
     // Luật người dùng 08-12: mỗi bước của bài giải phải có link hỏi tiếp.
     appendSteps(pending, data && data.steps);
+    if (data && data.reused && data.question) mountAgain(pending, data.question);
     scrollDown();
+  }
+
+  /* Lời chép từ lịch sử (câu này em đã hỏi): nói rõ và cho nút xin AI giải lại từ đầu. */
+  function mountAgain(pending, question) {
+    var row = document.createElement("div");
+    row.className = "small text-muted mt-1";
+    row.appendChild(document.createTextNode("Câu này em đã hỏi, đây là lời giải lần trước. "));
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-link btn-sm p-0 align-baseline";
+    btn.textContent = "Giải lại từ đầu";
+    btn.addEventListener("click", function () {
+      btn.disabled = true;
+      var mine = bubble("user", question, false);
+      log.appendChild(mine);
+      var wait = bubble("bot", window.AIWait.placeholderText("giao_vien"), false);
+      wait.querySelector(".ps-bubble").classList.add("text-muted");
+      log.appendChild(wait);
+      scrollDown();
+      postAsk({ text: question, again: 1 }, wait, mine, null);
+    });
+    row.appendChild(btn);
+    pending.appendChild(row);
   }
 
   /* ---- Hộp thoại "Hỏi thêm về bước này" ----

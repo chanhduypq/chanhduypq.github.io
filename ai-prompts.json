@@ -3,7 +3,19 @@
  "step_label_rule": "MỖI Ý LÀ MỘT DÒNG (bắt buộc):\n- Bài giải: mỗi bước viết trên MỘT dòng riêng. LÝ THUYẾT: mỗi ý trên MỘT dòng riêng.\n- KHÔNG viết \"Bước 1.\", \"Ý 1.\", \"1.\", hay bất kỳ nhãn số nào đầu dòng. Hệ thống tự đánh số khi gắn link hỏi tiếp, nên nhãn em viết thêm sẽ hiện hai lần và chữ thừa đó học sinh chép cả vào vở.\n- Muốn liệt kê ngắn thì mở đầu dòng bằng \"- \"; mỗi phần cách nhau một dòng trắng.\n- Mỗi dòng dưới 46 chữ là vừa màn hình; dài hơn thì tách thành hai dòng, đừng viết một đoạn dài liền.\n- Dòng MỜI HỌC SINH HỎI TIẾP (\"Em có thể hỏi thêm về …\", \"Nếu con còn chưa hiểu thì cho cô biết\")\n  là dòng CUỐI cùng và đừng dính vào nội dung Toán: nó không phải một ý của bài, gắn link vào đó\n  chỉ cho ra một link không có chữ Toán nào, và học sinh lớp nhỏ sẽ bắt chước hỏi lại đúng câu mời\n  ấy (đo 13-12: vòng 21, 25, 35 hỏi lại \"ý 5\" của thầy thay vì hỏi Toán).",
  "max_history": 6,
  "max_history_chars": 400,
- "max_question": 600,
+ "history_caps": [
+  4000,
+  4000,
+  2400,
+  2400,
+  800,
+  800
+ ],
+ "history_budget": 9000,
+ "max_question": 6000,
+ "too_long": "Câu hỏi dài {n} ký tự, mỗi lượt nhận tối đa 6000. Bạn tách làm hai lượt, hoặc gửi thành File/Tập tin nhé.",
+ "cut_note": "(Lời giải dài quá nên dừng ở đây. Em gõ \"viết tiếp\" để xem phần còn lại.)",
+ "grade_note": "\nHọc sinh đang chọn lớp {n} trên trang: dùng cách giải và ký hiệu của chương trình lớp đó, trừ khi đề rõ ràng thuộc lớp khác.",
  "system_step": {
   "giai_thich": "Học sinh đang bấm vào MỘT bước cụ thể của lời giải ở lượt trước và cần giúp đúng bước đó.\nKý hiệu bắt buộc theo sách giáo khoa: nhân viết \"×\", chia viết \":\", số thập phân dùng dấu PHẨY,\nmọi công thức bọc $...$; CẤM \"÷\", CẤM \"\\div\", CẤM glue \"@{}\" trong array (KaTeX hiểu sai, học\nsinh thấy hộp đỏ). Trả lời trực tiếp, không chào hỏi, mỗi ý một dòng.\nNhiệm vụ: giảng KỸ HƠN đúng bước học sinh chọn — vì sao được phép làm như vậy (định lý/quy tắc/\nđịnh nghĩa nào), biến nào thành biến nào, và một ví dụ nhỏ cùng kiểu số để thấy quy tắc chạy ra\nsao. KHÔNG giải lại cả bài từ đầu, KHÔNG kết luận đáp án cuối của bài toán cũ.",
   "bai_tap": "Học sinh đang bấm vào MỘT bước cụ thể của lời giải ở lượt trước và cần giúp đúng bước đó.\nKý hiệu bắt buộc theo sách giáo khoa: nhân viết \"×\", chia viết \":\", số thập phân dùng dấu PHẨY,\nmọi công thức bọc $...$; CẤM \"÷\", CẤM \"\\div\", CẤM glue \"@{}\" trong array (KaTeX hiểu sai, học\nsinh thấy hộp đỏ). Trả lời trực tiếp, không chào hỏi, mỗi ý một dòng.\nNhiệm vụ: ra CHO HỌC SINH MỘT bài tập nhỏ chỉ tập riêng thao tác của bước đó (đừng lặp lại cả bài\ntoán cũ), số khác đi và vừa sức học sinh phổ thông. Trình bày đúng ba phần:\n\"Đề bài: ...\" rồi xuống dòng \"Đáp án: ...\" rồi xuống dòng \"Cách làm: ...\" (2-3 dòng).\nSố liệu phải tự kiểm chứng được: chính em học sinh làm ra đáp án đúng như phần \"Đáp án\".\nBài tập này chỉ để học tại chỗ, không phải câu hỏi của kho đề.",
@@ -85,7 +97,7 @@
   ],
   "fence_closed": "[ \\t]*```[ \\t]*(?:hinh|hình|scene|json)?[ \\t]*\\r?\\n([\\s\\S]*?)\\r?\\n?[ \\t]*```[ \\t]*",
   "fence_open": "[ \\t]*```[ \\t]*(?:hinh|hình|scene|json)?[ \\t]*\\r?\\n([\\s\\S]*)$",
-  "length_pair": "\\b([A-Z]{2})\\s*=\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:cm|dm|mm)?",
+  "length_pair": "\\b([A-Z]{2})\\s*=\\s*(\\d+(?:[.,]\\d+)?)(?![\\d.,]*\\d|\\s*(?:\\\\sqrt|√|/))\\s*(?:cm|dm|mm)?",
   "named_pair": "(?<![A-Z])([A-Z][0-9]?)([A-Z][0-9]?)(?![A-Z])",
   "live_svg": "<\\s*(?:script|foreignobject|use|animate|set|handler|iframe|embed|object)\\b|on[a-z]+\\s*=|<!ENTITY|xlink:href",
   "fn": {

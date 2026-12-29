@@ -135,10 +135,21 @@
       /* Lượt hỏi TIẾP MỘT bước dùng lời dẫn riêng của máy (`system_for`): giảng kỹ hơn hay ra bài
          tập là hai việc khác nhau, gộp chung một lời dẫn thì model lẫn (đòi bài tập lại được giảng). */
       var system = (p.system_step && intent && p.system_step[intent]) || p.system_tutor;
+      var gradeBox = document.getElementById ? document.getElementById("ps-hub-grade") : null;
+      if (p.grade_note && gradeBox && gradeBox.value) system += String(p.grade_note).replace("{n}", gradeBox.value);
+      if (String(question || "").length > capAsk) {
+        onError("too_long", String(p.too_long || "Câu hỏi dài quá.").replace("{n}", String(question).length));
+        return;
+      }
       var messages = [{ role: "system", content: system }];
-      messages = messages.concat(history.slice(-capCount).map(function (item) {
-        return { role: item.role, content: clip(item.content, capChars) };
-      }));
+      /* Lời mới nhất được giữ dài nhất (`_conversation` của máy): bộ bài vừa ra phải còn nguyên khi chấm. */
+      var caps = p.history_caps || [], left = parseInt(p.history_budget, 10) || 0;
+      messages = messages.concat(history.slice(-capCount).reverse().map(function (item, k) {
+        var cap = caps.length ? Math.max(capChars, Math.min(caps[Math.min(k, caps.length - 1)], left)) : capChars;
+        var said = clip(item.content, cap);
+        left -= said.length;
+        return { role: item.role, content: said };
+      }).reverse());
       /* Khối chữ đọc từ tệp đứng RIÊNG MỘT LƯỢT, ngay trước câu hỏi — cùng chỗ với bản máy
          (`personal_chat.ask_prepare` đặt `chat_attach.block()` TRƯỚC câu hỏi). Không dán vào câu hỏi
          vì `capAsk` cắt đuôi đúng phần học sinh vừa gõ, còn phần của tệp thì đi trọn. */
@@ -182,6 +193,7 @@
               try { chunk = JSON.parse(line); } catch (err) { continue; }
               var piece = (chunk.message || {}).content || "";
               if (piece) { text += piece; onDelta(text, piece); }
+              if (chunk.done_reason === "length" && p.cut_note) { text += "\n\n" + p.cut_note; onDelta(text, ""); }
               if (chunk.done) break;
             }
             return pump();
@@ -359,7 +371,7 @@
     dash_words: ["d", "dis", "dashed", "khu", "netkhu", "hidden", "tokhu"],
     fence_closed: "[ \\t]*```[ \\t]*(?:hinh|hình|scene|json)?[ \\t]*\\r?\\n([\\s\\S]*?)\\r?\\n?[ \\t]*```[ \\t]*",
     fence_open: "[ \\t]*```[ \\t]*(?:hinh|hình|scene|json)?[ \\t]*\\r?\\n([\\s\\S]*)$",
-    length_pair: "\\b([A-Z]{2})\\s*=\\s*(\\d+(?:[.,]\\d+)?)\\s*(?:cm|dm|mm)?",
+    length_pair: "\\b([A-Z]{2})\\s*=\\s*(\\d+(?:[.,]\\d+)?)(?![\\d.,]*\\d|\\s*(?:\\\\sqrt|√|/))\\s*(?:cm|dm|mm)?",
     live_svg: "<\\s*(?:script|foreignobject|use|animate|set|handler|iframe|embed|object)\\b" +
               "|on[a-z]+\\s*=|<!ENTITY|xlink:href"
   };
@@ -1994,6 +2006,9 @@
     var text = String(prompt == null ? "" : prompt).trim();
     if (!text) return null;
     var kind = figureKind(text);
+    var D = window.FigureDiagram, special = D ? D.kind(text) : "";
+    if (special) { try { return D.build(text); } catch (e) { return null; } }
+    if (D && kind !== "bieu_do" && D.refuse(text)) return null;    // số liệu tự mâu thuẫn: báo, không vẽ
     if (kind === "bieu_do") {
       try { return window.FigureChart ? window.FigureChart.build(text) : null; } catch (e) { return null; }
     }
@@ -2054,6 +2069,8 @@
     var kind = figureKind(text);
     var fixed = null;
     try { fixed = fixedScene(text); } catch (e) { fixed = null; }
+    var refuse = fixed === null && window.FigureDiagram ? window.FigureDiagram.refuse(text) : "";
+    if (refuse) { done({ok: false, reason: "de_chua_ro", message: refuse}); return; }
     if (kind === "bieu_do" && fixed === null) { done(drawFail("bieu_do")); return; }
     if (fixed !== null) {
       try { done(drawOk(fixed, fixed.chart ? "so_lieu" : truthy(fixed.curves) ? "cong_thuc" : "quy_tac")); return; }
