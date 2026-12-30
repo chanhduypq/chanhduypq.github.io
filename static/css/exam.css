@@ -330,7 +330,7 @@ body:has(#exam-form) .page-upgrade { display: none; }
 .kd-img-missing { color: #92400e; }
 /* Hình nhỏ để đếm (10 con rùa, biểu đồ tranh) nằm cạnh nhau, không mỗi hình một dòng. */
 .kd-img + br:has(+ .kd-img) { display: none; }
-.kd-img.kd-many.kd-many { display: inline-block; vertical-align: middle; max-height: 96px; max-width: 120px; margin: 4px; }
+.kd-img.kd-many.kd-many { display: inline-block; vertical-align: middle; max-height: 96px; max-width: min(120px, calc(50% - 12px)); margin: 4px; }
 .kd-table .kd-img, .kd-table .kd-img.kd-many.kd-many { display: inline-block; vertical-align: middle; max-height: 64px; margin: 2px; }
 .opt .kd-img { display: inline-block; vertical-align: middle; margin: 4px; max-height: 260px; }
 .kd-table { max-width: 100%; display: block; width: max-content; overflow-x: auto; overscroll-behavior-x: contain; }
