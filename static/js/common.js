@@ -301,6 +301,16 @@ function unwrapLatexText(s) {
    thành "\text{...}" (nhiều ký tự) hoặc chỉ chen "~" (một ký tự). Che
    "\text{...}" trước lúc dò chữ trần để không sinh vỏ lồng "\text{120~\text{m}}"
    mà KaTeX từ chối render. */
+var SHORT_UNIT_VALUE_RE = new RegExp('\\d[ \\t]*(?:' + UNIT_MATH_SINGLE + ')(?![A-Za-z0-9])', 'g');
+var NAMED_VALUE_RE = new RegExp("^\\s*[A-Zabcdhrsl](?:_\\{?\\w{1,3}\\}?|')?\\s*=\\s*[\\d.,{}~ ]+(?:" + UNIT_MATH_SINGLE + ')(?:\\s*\\^\\s*\\{?[23]\\}?)?\\s*$');
+
+/* "3m" là 3 mét khi công thức chỉ gồm số đo ("3m + 2m", "S = 12m^2"); có biến khác ("(m^3 - 3m)x") thì m, t là
+   chữ của bài toán, chen khoảng trắng là đọc thành đơn vị. Bản Python: _short_unit_is_unit. */
+function shortUnitIsUnit(expr) {
+  var bare = expr.replace(/\x00U\d+\x00|\\(?:text|mathrm)\{[^{}]*\}|\\[A-Za-z]+/g, ' ').replace(SHORT_UNIT_VALUE_RE, '0');
+  return !/[A-Za-z]/.test(bare) || NAMED_VALUE_RE.test(expr);
+}
+
 function gapUnitsInMath(expr) {
   var s = String(expr == null ? '' : expr).replace(MATH_GLUED_UNIT_RE, '$1~');
   var keep = [];
@@ -309,7 +319,7 @@ function gapUnitsInMath(expr) {
     return '\x00U' + (keep.length - 1) + '\x00';
   });
   s = s.replace(BARE_UNIT_IN_MATH_RE, '$1~\\text{$2}');
-  s = s.replace(BARE_SHORT_UNIT_IN_MATH_RE, '$1~$2');
+  if (s.indexOf('$') >= 0 || shortUnitIsUnit(s)) s = s.replace(BARE_SHORT_UNIT_IN_MATH_RE, '$1~$2');
   return s.replace(/\x00U(\d+)\x00/g, function (m, i) { return keep[parseInt(i)]; });
 }
 

@@ -438,7 +438,7 @@
       nhiêu phút và kho đang có bao nhiêu đề. Bấm một lần là vào làm một đề bạn chưa làm.
     </p>
     
-    <form method="post" action="/exams.html" class="exams-grade"><input type="hidden" name="_submit_ticket" value="KSjXc3DZzNx3vXNhWiY9xQ">
+    <form method="post" action="/exams.html" class="exams-grade"><input type="hidden" name="_submit_ticket" value="M5ftJZaUz7vDeGuh3v3i5w">
       <select class="form-select" id="exam-grade" name="grade" aria-label="Chọn lớp"
               data-goto="/exams_lop-{}.html">
         <option value="">— Chọn lớp —</option>
@@ -472,6 +472,7 @@
   </div>
 
   
+  
 
   
   
@@ -502,15 +503,15 @@
   
   
   <a class="mach-pill m-dai_so" 
-     href="/exams_lop-8.html">Đại số</a>
+     href="/exams_lop-8.html#mach=dai_so">Đại số</a>
   
   
   <a class="mach-pill m-hinh_hoc" 
-     href="/exams_lop-8.html">Hình học</a>
+     href="/exams_lop-8.html#mach=hinh_hoc">Hình học</a>
   
   
   <a class="mach-pill m-thong_ke" 
-     href="/exams_lop-8.html">Thống kê &amp; Xác suất</a>
+     href="/exams_lop-8.html#mach=thong_ke">Thống kê &amp; Xác suất</a>
   
 </div>
   <div class="sub-card" style="flex-wrap:wrap; align-items:stretch; gap:10px">
@@ -518,7 +519,7 @@
     
     
     
-    <div style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
+    <div data-mach-card="dai_so" style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
       <div><span class="mach-tag m-dai_so">Đại số</span></div>
       <div class="sub-grade" style="margin:6px 0">32 câu khác nhau chấm được (+12 câu tương tự)</div>
       
@@ -529,7 +530,7 @@
     
     
     
-    <div style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
+    <div data-mach-card="hinh_hoc" style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
       <div><span class="mach-tag m-hinh_hoc">Hình học</span></div>
       <div class="sub-grade" style="margin:6px 0">8 câu khác nhau chấm được (+2 câu tương tự)</div>
       
@@ -540,7 +541,7 @@
     
     
     
-    <div style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
+    <div data-mach-card="thong_ke" style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
       <div><span class="mach-tag m-thong_ke">Thống kê &amp; Xác suất</span></div>
       <div class="sub-grade" style="margin:6px 0">5 câu khác nhau chấm được (+2 câu tương tự)</div>
       
@@ -895,7 +896,6 @@
   
 
   
-  <script src="/static/js/real_exams.js"></script>
   
   
   
@@ -1007,7 +1007,7 @@
               
               
               
-              <a href="/exam_de-27.html"
+              <a href="/exam_de-27.html" data-de="27 116 117"
                  class="btn btn-primary btn-sm">Làm đề ngẫu nhiên</a>
               
             </div>
@@ -1089,7 +1089,7 @@
               
               
               
-              <a href="/exam_de-29.html"
+              <a href="/exam_de-29.html" data-de="29 52"
                  class="btn btn-primary btn-sm">Làm đề ngẫu nhiên</a>
               
             </div>
@@ -1125,7 +1125,7 @@
               
               
               
-              <a href="/exam_de-186.html"
+              <a href="/exam_de-186.html" data-de="186 201 207 208 250 251 252 253 254 255 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282"
                  class="btn btn-primary btn-sm">Làm đề ngẫu nhiên</a>
               
             </div>
@@ -1138,6 +1138,7 @@
   </div>
   
 </div>
+<script src="/static/js/real_exams.js"></script>
 
   </div>
   

@@ -388,6 +388,35 @@
     if (at + 1 < fields.length) fields[at + 1].focus();
   }
 
+  /* Tab ở ô cuối của câu đang hiện: các câu sau đang ẩn nên trình duyệt nhảy thẳng ra chân trang. Đưa sang nút
+     "Sau"; Shift+Tab ở nút ấy thì về lại đúng ô vừa rời. */
+  function tabToNext(ev) {
+    if (ev.key !== 'Tab' || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    var from = ev.target;
+    if (!from || !from.closest) return;
+    var bar = ev.shiftKey ? from.closest('[data-pager]') : null;
+    if (bar) {
+      if (state.left && document.body.contains(state.left) && state.left.offsetParent) { ev.preventDefault(); state.left.focus(); }
+      state.left = null;
+      return;
+    }
+    var block = ev.shiftKey ? null : from.closest(BLOCK);
+    bar = block && barOfBlock(block);
+    if (!bar || bar.hidden || blocks(bar)[index(bar)] !== block) return;
+    var stops = [].slice.call(block.querySelectorAll('a[href], button, input, select, textarea, [contenteditable="true"], [tabindex]'))
+      .filter(function (el) { return !el.disabled && el.tabIndex >= 0 && el.offsetParent && el.type !== 'hidden'; });
+    var last = stops[stops.length - 1];
+    /* Nhóm nút chọn là MỘT điểm dừng của phím Tab: đứng ở phương án nào của nhóm cuối cũng là đứng ở cuối. */
+    var end = last === from || last && last.type === 'radio' && from.type === 'radio' && last.name === from.name;
+    if (!end) return;
+    var next = piece(bar, 'next');
+    if (!next || next.disabled) next = document.getElementById('exam-submit');
+    if (!next) return;
+    ev.preventDefault();
+    state.left = from;
+    next.focus();
+  }
+
   /* Palette của phòng thi đứng NGOÀI <form> nên phải tìm link trên cả trang, không tìm
      trong form — nếu không trang thi bị dựng thêm một hàng số trùng với palette. */
   function jumpLinksExist(bar) {
@@ -453,6 +482,7 @@
 
     document.addEventListener('keydown', arrowKeys, true);
     document.addEventListener('keydown', advanceBlank);
+    document.addEventListener('keydown', tabToNext);
 
     /* Phải đo lại tỉ lệ khi mọi thứ dựng XONG, mà dựng thì muộn hơn lượt vẽ đầu: ảnh tải
        xong (`load` nổi lên document ở pha bắt), CKEditor tạo xong (essay_editor.js báo

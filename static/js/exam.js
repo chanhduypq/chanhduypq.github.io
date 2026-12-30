@@ -75,6 +75,58 @@
     return DRAFT + (offline || !Number(a.value) ? 'de-' + paper[1] : a.value);
   }
 
+  function paperId() {
+    return (/\/exam\/(\d+)\//.exec((form() && form().getAttribute('action')) || '') || [0, ''])[1];
+  }
+
+  /* Chữ của phương án đã chọn: lượt khác xáo thứ tự khác, lấy lại bài phải tìm theo chữ, không theo A B C D. */
+  function optionText(el) {
+    var row = el.closest('.opt'), label = row && row.querySelector('strong');
+    return row ? row.textContent.replace(label ? label.textContent : '', '').replace(/\s+/g, ' ').trim()
+      + [].map.call(row.querySelectorAll('img'), function (i) { return i.getAttribute('src'); }).join('|') : '';
+  }
+
+  function words(out) {
+    var got = {};
+    fields().forEach(function (el) { if (el.type === 'radio' && /^q_/.test(el.name) && out[el.name] === el.value) got[el.name] = optionText(el); });
+    return got;
+  }
+
+  /* Mất cookie giữa giờ (xoá dữ liệu trang, hết phiên): máy chủ coi là người khác nên mở lượt trắng. Bài cũ vẫn
+     nằm trong máy này dưới số lượt cũ: hỏi em có muốn lấy lại không, không tự điền. */
+  function offerOld() {
+    var best = null, id = paperId();
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(DRAFT) !== 0 || k === draftKey()) continue;
+        var d = JSON.parse(localStorage.getItem(k)) || {};
+        if (d.p === id && id && Date.now() - d.t < 4 * 36e5 && (!best || d.t > best.d.t)) best = {k: k, d: d};
+      }
+    } catch (e) { return; }
+    if (!best) return;
+    var n = Object.keys(best.d.a || {}).length, note = document.getElementById('exam-unanswered');
+    if (!n || !note) return;
+    say('Máy này còn giữ bài em đang làm dở của đề này ở một lượt trước (' + n + ' chỗ đã điền). ');
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-sm btn-outline-primary';
+    button.textContent = 'Lấy lại bài đó';
+    button.addEventListener('click', function () {
+      var a = {}, w = best.d.w || {};
+      Object.keys(best.d.a).forEach(function (name) { if (!(name in w)) a[name] = best.d.a[name]; });
+      fields().forEach(function (el) { if (el.name in w && optionText(el) === w[el.name]) a[el.name] = el.value; });
+      try {
+        localStorage.setItem(draftKey(), JSON.stringify({t: Date.now(), a: a, p: id}));
+        localStorage.removeItem(best.k);
+      } catch (e) { return; }
+      var filled = restoreDraft();
+      refreshPalette();
+      say('Đã lấy lại ' + filled + ' chỗ em làm ở lượt trước.', 8);
+    });
+    note.appendChild(button);
+  }
+
   function fields() {
     return [].slice.call(form().querySelectorAll('.exam-q input, .exam-q textarea, .exam-q select'));
   }
@@ -109,7 +161,7 @@
     });
     state.base = mine;
     try {
-      if (Object.keys(out).length) localStorage.setItem(key, JSON.stringify({t: Date.now(), a: out}));
+      if (Object.keys(out).length) localStorage.setItem(key, JSON.stringify({t: Date.now(), a: out, p: paperId(), w: words(out)}));
       else localStorage.removeItem(key);
       return true;
     } catch (e) { return false; }                    /* bộ nhớ đầy hoặc bị chặn */
@@ -338,6 +390,7 @@
     state.draft = draftKey();
     dropOldDrafts();
     if (restoreDraft()) say('Đã khôi phục các đáp án em làm trước khi rời trang.', 8);
+    else offerOld();
     clearInterval(state.saver);
     state.saver = setInterval(function () { if (form()) saveDraft(); else clearInterval(state.saver); }, 5000);
     initClock();

@@ -56,7 +56,32 @@
   document.addEventListener('shown.bs.tab', function (ev) {
     if (ev.target && /^exam-tab-/.test(ev.target.id || '')) keep('sm-the-de', ev.target.id);
   });
+  /* Trang in sẵn trên web, không có máy chủ: lọc mạch và bốc đề ngẫu nhiên ngay trong trình duyệt. */
+  function filterCards() {
+    var cards = document.querySelectorAll('[data-mach-card]');
+    if (!cards.length || !/\.html$/.test(location.pathname)) return;
+    var want = (/[#&]mach=(\w+)/.exec(location.hash) || [0, ''])[1];
+    if (want === 'tat_ca') want = '';
+    if (want && ![].some.call(cards, function (c) { return c.getAttribute('data-mach-card') === want; })) return;
+    cards.forEach(function (c) { c.hidden = !!want && c.getAttribute('data-mach-card') !== want; });
+    document.querySelectorAll('.mach-pill').forEach(function (a) {
+      var on = a.classList.contains('m-' + (want || 'tat_ca'));
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[data-de]') : null;
+    if (!a || !/exam_de-\d+\.html/.test(a.getAttribute('href') || '')) return;
+    var ids = a.getAttribute('data-de').split(' '), last = keep('sm-de-vua-boc');
+    var fresh = ids.filter(function (i) { return i !== last; });
+    var id = (fresh.length ? fresh : ids)[Math.floor(Math.random() * (fresh.length || ids.length))];
+    keep('sm-de-vua-boc', id);
+    a.setAttribute('href', a.getAttribute('href').replace(/exam_de-\d+/, 'exam_de-' + id));
+  }, true);
+  window.addEventListener('hashchange', filterCards);
+  document.addEventListener('ajax:swapped', filterCards);
   document.addEventListener('ajax:swapped', restore);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restore); else restore();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { restore(); filterCards(); }); else { restore(); filterCards(); }
   window.addEventListener('pageshow', function (ev) { if (ev.persisted) restore(); });
 })();

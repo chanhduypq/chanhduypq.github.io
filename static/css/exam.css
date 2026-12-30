@@ -330,13 +330,15 @@ body:has(#exam-form) .page-upgrade { display: none; }
 .kd-img-missing { color: #92400e; }
 /* Hình nhỏ để đếm (10 con rùa, biểu đồ tranh) nằm cạnh nhau, không mỗi hình một dòng. */
 .kd-img + br:has(+ .kd-img) { display: none; }
-.kd-img:has(~ .kd-img ~ .kd-img ~ .kd-img), .kd-img ~ .kd-img ~ .kd-img ~ .kd-img, .kd-img + br + .kd-img + br + .kd-img + br + .kd-img { display: inline-block; vertical-align: middle; max-height: 96px; max-width: 120px; margin: 4px; }
-.kd-table .kd-img { display: inline-block; vertical-align: middle; max-height: 64px; margin: 2px; }
+.kd-img.kd-many.kd-many { display: inline-block; vertical-align: middle; max-height: 96px; max-width: 120px; margin: 4px; }
+.kd-table .kd-img, .kd-table .kd-img.kd-many.kd-many { display: inline-block; vertical-align: middle; max-height: 64px; margin: 2px; }
 .opt .kd-img { display: inline-block; vertical-align: middle; margin: 4px; max-height: 260px; }
 .kd-table { max-width: 100%; display: block; width: max-content; overflow-x: auto; overscroll-behavior-x: contain; }
-.kd-cell { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.kd-cell .blank-box { width: 78px; padding: 3px 8px; border: 2px solid #cbd5e1; border-radius: 8px; background: #fffbeb;
-  font-weight: 600; text-align: center; }
+/* Ô nhập nằm ngay trong ô bảng (đặt tính cột, bảng chục/đơn vị): gọn như ô vở. */
+.q-blanks .kd-table .blank-box { min-width: 2.6em; width: 2.6em; margin: 0; padding: 3px 4px; }
+.kd-table .kd-blank-sel { min-width: 56px; }
+.kd-decor .kd-img { max-height: 96px; }
+.kd-paper-notes summary { cursor: pointer; }
 .q-blanks .blank-box { field-sizing: content; min-width: 78px; max-width: 100%; }
 .opt { overflow-x: auto; }
 .q-prompt { overflow-wrap: break-word; }
@@ -347,8 +349,9 @@ body:has(#exam-form) .page-upgrade { display: none; }
 /* Màn hẹp: dòng "N câu chưa chấm điểm được" xuống hàng riêng, không đẩy các ô số ra ngoài màn hình. Còn cột bị khuất
    thì mép phải của bảng mờ đi để biết là kéo ngang được. */
 @media (max-width: 699px) {
-  .exam-palette:has(.exam-palette-note) { flex-wrap: wrap; }
-  .exam-palette-note { flex: 1 1 100% !important; margin: 0; }
+  .exam-palette-note { display: none; }                  /* đã có trong "Lưu ý về đề này": nhường chỗ cho đề bài */
+  body:has(#exam-form) .navbar-decoration, body:has(#exam-form) .marquee-shell { display: none; }
+  .kd-paper-notes { padding: 4px 12px; margin-bottom: 6px; }
   .exam-bar-meta { white-space: normal; }
   .kd-table { background: linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)), linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) 100% 0,
       linear-gradient(to right, rgba(15, 23, 42, .28), rgba(15, 23, 42, 0)), linear-gradient(to left, rgba(15, 23, 42, .28), rgba(15, 23, 42, 0)) 100% 0;

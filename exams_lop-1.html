@@ -438,7 +438,7 @@
       nhiêu phút và kho đang có bao nhiêu đề. Bấm một lần là vào làm một đề bạn chưa làm.
     </p>
     
-    <form method="post" action="/exams.html" class="exams-grade"><input type="hidden" name="_submit_ticket" value="nKtzkG25xdNCGmcfpnIXuA">
+    <form method="post" action="/exams.html" class="exams-grade"><input type="hidden" name="_submit_ticket" value="ji2LmCDWy9YDy28NbH25Sg">
       <select class="form-select" id="exam-grade" name="grade" aria-label="Chọn lớp"
               data-goto="/exams_lop-{}.html">
         <option value="">— Chọn lớp —</option>
@@ -472,6 +472,7 @@
   </div>
 
   
+  
 
   
   
@@ -502,11 +503,11 @@
   
   
   <a class="mach-pill m-dai_so" 
-     href="/exams_lop-1.html">Số và phép tính</a>
+     href="/exams_lop-1.html#mach=dai_so">Số và phép tính</a>
   
   
   <a class="mach-pill m-hinh_hoc" 
-     href="/exams_lop-1.html">Hình học và Đo lường</a>
+     href="/exams_lop-1.html#mach=hinh_hoc">Hình học và Đo lường</a>
   
 </div>
   <div class="sub-card" style="flex-wrap:wrap; align-items:stretch; gap:10px">
@@ -514,9 +515,9 @@
     
     
     
-    <div style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
+    <div data-mach-card="dai_so" style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
       <div><span class="mach-tag m-dai_so">Số và phép tính</span></div>
-      <div class="sub-grade" style="margin:6px 0">29 câu khác nhau chấm được (+100 câu tương tự)</div>
+      <div class="sub-grade" style="margin:6px 0">31 câu khác nhau chấm được (+100 câu tương tự)</div>
       
       <a class="btn btn-sm btn-primary" href="/luyen-mach?grade=1&amp;mach=dai_so">Luyện 10 câu Số và phép tính</a>
       
@@ -525,7 +526,7 @@
     
     
     
-    <div style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
+    <div data-mach-card="hinh_hoc" style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
       <div><span class="mach-tag m-hinh_hoc">Hình học và Đo lường</span></div>
       <div class="sub-grade" style="margin:6px 0">Chưa có câu chấm được</div>
       
@@ -538,7 +539,6 @@
   
 
   
-  <script src="/static/js/real_exams.js"></script>
   
   
   
@@ -586,10 +586,10 @@
 
           
           
-          <div class="sub-grade">Làm trong 40 phút. Đề trong kho có 18 câu:</div>
-          <div class="sub-grade">Theo phần: Số và phép tính 6 câu · Hình học và Đo lường 1 câu · 11 câu tổng hợp</div>
+          <div class="sub-grade">Làm trong 40 phút. Đề trong kho có 19 câu:</div>
+          <div class="sub-grade">Theo phần: Số và phép tính 6 câu · Hình học và Đo lường 1 câu · 12 câu tổng hợp</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>9 câu trắc nghiệm nhiều lựa chọn · 5 điểm</li><li>7 câu trả lời ngắn · 3,89 điểm</li><li>2 câu tự luận · 1,11 điểm</li>
+            <li>9 câu trắc nghiệm nhiều lựa chọn · 4,74 điểm</li><li>10 câu trả lời ngắn · 5,26 điểm</li>
           </ul>
           
 
@@ -627,10 +627,10 @@
 
           
           
-          <div class="sub-grade">Làm trong 40 phút. Đề trong kho có 22 câu:</div>
-          <div class="sub-grade">Theo phần: Số và phép tính 19 câu · 3 câu tổng hợp</div>
+          <div class="sub-grade">Làm trong 40 phút. Đề trong kho có 26 câu:</div>
+          <div class="sub-grade">Theo phần: Số và phép tính 20 câu · 6 câu tổng hợp</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>8 câu trắc nghiệm nhiều lựa chọn · 3,64 điểm</li><li>13 câu trả lời ngắn · 5,91 điểm</li><li>1 câu tự luận · 0,45 điểm</li>
+            <li>8 câu trắc nghiệm nhiều lựa chọn · 3,08 điểm</li><li>18 câu trả lời ngắn · 6,92 điểm</li>
           </ul>
           
 
@@ -684,7 +684,7 @@
               
               
               
-              <a href="/exam_de-2.html"
+              <a href="/exam_de-2.html" data-de="2 47 53"
                  class="btn btn-primary btn-sm">Làm đề ngẫu nhiên</a>
               
             </div>
@@ -725,7 +725,7 @@
               
               
               
-              <a href="/exam_de-3.html"
+              <a href="/exam_de-3.html" data-de="3 46"
                  class="btn btn-primary btn-sm">Làm đề ngẫu nhiên</a>
               
             </div>
@@ -738,6 +738,7 @@
   </div>
   
 </div>
+<script src="/static/js/real_exams.js"></script>
 
   </div>
   

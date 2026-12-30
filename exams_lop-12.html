@@ -438,7 +438,7 @@
       nhiêu phút và kho đang có bao nhiêu đề. Bấm một lần là vào làm một đề bạn chưa làm.
     </p>
     
-    <form method="post" action="/exams.html" class="exams-grade"><input type="hidden" name="_submit_ticket" value="U2xXDigWM0aQrv53r0hQNg">
+    <form method="post" action="/exams.html" class="exams-grade"><input type="hidden" name="_submit_ticket" value="S_lNUz3B8M1u8TLKHjgmeg">
       <select class="form-select" id="exam-grade" name="grade" aria-label="Chọn lớp"
               data-goto="/exams_lop-{}.html">
         <option value="">— Chọn lớp —</option>
@@ -472,6 +472,7 @@
   </div>
 
   
+  
 
   
   
@@ -502,15 +503,15 @@
   
   
   <a class="mach-pill m-dai_so" 
-     href="/exams_lop-12.html">Đại số &amp; Giải tích</a>
+     href="/exams_lop-12.html#mach=dai_so">Đại số &amp; Giải tích</a>
   
   
   <a class="mach-pill m-hinh_hoc" 
-     href="/exams_lop-12.html">Hình học</a>
+     href="/exams_lop-12.html#mach=hinh_hoc">Hình học</a>
   
   
   <a class="mach-pill m-thong_ke" 
-     href="/exams_lop-12.html">Thống kê &amp; Xác suất</a>
+     href="/exams_lop-12.html#mach=thong_ke">Thống kê &amp; Xác suất</a>
   
 </div>
   <div class="sub-card" style="flex-wrap:wrap; align-items:stretch; gap:10px">
@@ -518,9 +519,9 @@
     
     
     
-    <div style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
+    <div data-mach-card="dai_so" style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
       <div><span class="mach-tag m-dai_so">Đại số &amp; Giải tích</span></div>
-      <div class="sub-grade" style="margin:6px 0">40 câu khác nhau chấm được</div>
+      <div class="sub-grade" style="margin:6px 0">41 câu khác nhau chấm được</div>
       
       <a class="btn btn-sm btn-primary" href="/luyen-mach?grade=12&amp;mach=dai_so">Luyện 10 câu Đại số &amp; Giải tích</a>
       
@@ -529,9 +530,9 @@
     
     
     
-    <div style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
+    <div data-mach-card="hinh_hoc" style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
       <div><span class="mach-tag m-hinh_hoc">Hình học</span></div>
-      <div class="sub-grade" style="margin:6px 0">18 câu khác nhau chấm được</div>
+      <div class="sub-grade" style="margin:6px 0">19 câu khác nhau chấm được</div>
       
       <a class="btn btn-sm btn-primary" href="/luyen-mach?grade=12&amp;mach=hinh_hoc">Luyện 10 câu Hình học</a>
       
@@ -540,7 +541,7 @@
     
     
     
-    <div style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
+    <div data-mach-card="thong_ke" style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
       <div><span class="mach-tag m-thong_ke">Thống kê &amp; Xác suất</span></div>
       <div class="sub-grade" style="margin:6px 0">9 câu khác nhau chấm được</div>
       
@@ -855,7 +856,6 @@
   
 
   
-  <script src="/static/js/real_exams.js"></script>
   
   
   
@@ -910,10 +910,10 @@
 
           
           
-          <div class="sub-grade">Làm trong 90 phút. Đề trong kho có 21 câu:</div>
-          <div class="sub-grade">Theo phần: Đại số &amp; Giải tích 17 câu · Hình học 4 câu</div>
+          <div class="sub-grade">Làm trong 90 phút. Đề trong kho có 22 câu:</div>
+          <div class="sub-grade">Theo phần: Đại số &amp; Giải tích 17 câu · Hình học 5 câu</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>12 câu trắc nghiệm nhiều lựa chọn · 5,71 điểm</li><li>3 câu đúng/sai · 1,43 điểm</li><li>6 câu trả lời ngắn · 2,86 điểm</li>
+            <li>12 câu trắc nghiệm nhiều lựa chọn · 3 điểm</li><li>4 câu đúng/sai · 4 điểm</li><li>6 câu trả lời ngắn · 3 điểm</li>
           </ul>
           
 
@@ -972,7 +972,7 @@
               
               
               
-              <a href="/exam_de-43.html"
+              <a href="/exam_de-43.html" data-de="43 151"
                  class="btn btn-primary btn-sm">Làm đề ngẫu nhiên</a>
               
             </div>
@@ -1033,10 +1033,10 @@
 
           
           
-          <div class="sub-grade">Làm trong 90 phút. Đề trong kho có 21 câu:</div>
-          <div class="sub-grade">Theo phần: Đại số &amp; Giải tích 6 câu · Hình học 10 câu · Thống kê &amp; Xác suất 3 câu · 2 câu tổng hợp</div>
+          <div class="sub-grade">Làm trong 90 phút. Đề trong kho có 22 câu:</div>
+          <div class="sub-grade">Theo phần: Đại số &amp; Giải tích 7 câu · Hình học 10 câu · Thống kê &amp; Xác suất 3 câu · 2 câu tổng hợp</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>12 câu trắc nghiệm nhiều lựa chọn · 5,71 điểm</li><li>4 câu đúng/sai · 1,9 điểm</li><li>5 câu trả lời ngắn · 2,38 điểm</li>
+            <li>12 câu trắc nghiệm nhiều lựa chọn · 3 điểm</li><li>4 câu đúng/sai · 4 điểm</li><li>6 câu trả lời ngắn · 3 điểm</li>
           </ul>
           
 
@@ -1090,7 +1090,7 @@
               
               
               
-              <a href="/exam_de-89.html"
+              <a href="/exam_de-89.html" data-de="89 90 100 101 102 103 104 105 106 107 108 109 110 111 112 113 150 152 153 154 155 156 157 158 159 160 161 162 163 164 165 183 184"
                  class="btn btn-primary btn-sm">Làm đề ngẫu nhiên</a>
               
             </div>
@@ -1103,6 +1103,7 @@
   </div>
   
 </div>
+<script src="/static/js/real_exams.js"></script>
 
   </div>
   

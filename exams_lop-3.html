@@ -438,7 +438,7 @@
       nhiêu phút và kho đang có bao nhiêu đề. Bấm một lần là vào làm một đề bạn chưa làm.
     </p>
     
-    <form method="post" action="/exams.html" class="exams-grade"><input type="hidden" name="_submit_ticket" value="kH2tJDlMrErp1gCrxFZy2A">
+    <form method="post" action="/exams.html" class="exams-grade"><input type="hidden" name="_submit_ticket" value="HH6N19_URqkJeWv_Q-ExkA">
       <select class="form-select" id="exam-grade" name="grade" aria-label="Chọn lớp"
               data-goto="/exams_lop-{}.html">
         <option value="">— Chọn lớp —</option>
@@ -472,6 +472,7 @@
   </div>
 
   
+  
 
   
   
@@ -502,15 +503,15 @@
   
   
   <a class="mach-pill m-dai_so" 
-     href="/exams_lop-3.html">Số và phép tính</a>
+     href="/exams_lop-3.html#mach=dai_so">Số và phép tính</a>
   
   
   <a class="mach-pill m-hinh_hoc" 
-     href="/exams_lop-3.html">Hình học và Đo lường</a>
+     href="/exams_lop-3.html#mach=hinh_hoc">Hình học và Đo lường</a>
   
   
   <a class="mach-pill m-thong_ke" 
-     href="/exams_lop-3.html">Thống kê &amp; Xác suất</a>
+     href="/exams_lop-3.html#mach=thong_ke">Thống kê &amp; Xác suất</a>
   
 </div>
   <div class="sub-card" style="flex-wrap:wrap; align-items:stretch; gap:10px">
@@ -518,7 +519,7 @@
     
     
     
-    <div style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
+    <div data-mach-card="dai_so" style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
       <div><span class="mach-tag m-dai_so">Số và phép tính</span></div>
       <div class="sub-grade" style="margin:6px 0">26 câu khác nhau chấm được (+55 câu tương tự)</div>
       
@@ -529,7 +530,7 @@
     
     
     
-    <div style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
+    <div data-mach-card="hinh_hoc" style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
       <div><span class="mach-tag m-hinh_hoc">Hình học và Đo lường</span></div>
       <div class="sub-grade" style="margin:6px 0">1 câu khác nhau chấm được</div>
       
@@ -540,9 +541,11 @@
     
     
     
-    <div style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
+    <div data-mach-card="thong_ke" style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
       <div><span class="mach-tag m-thong_ke">Thống kê &amp; Xác suất</span></div>
-      <div class="sub-grade" style="margin:6px 0">Chưa có câu chấm được</div>
+      <div class="sub-grade" style="margin:6px 0">1 câu khác nhau chấm được</div>
+      
+      <a class="btn btn-sm btn-primary" href="/luyen-mach?grade=3&amp;mach=thong_ke">Luyện 1 câu Thống kê &amp; Xác suất</a>
       
     </div>
     
@@ -553,7 +556,6 @@
   
 
   
-  <script src="/static/js/real_exams.js"></script>
   
   
   
@@ -727,7 +729,7 @@
           <div class="sub-grade">Làm trong 40 phút. Đề trong kho có 13 câu:</div>
           <div class="sub-grade">Theo phần: Số và phép tính 8 câu · Hình học và Đo lường 1 câu · Thống kê &amp; Xác suất 3 câu · 1 câu tổng hợp</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>9 câu trắc nghiệm nhiều lựa chọn · 6,92 điểm</li><li>4 câu trả lời ngắn · 3,08 điểm</li>
+            <li>8 câu trắc nghiệm nhiều lựa chọn · 6,15 điểm</li><li>5 câu trả lời ngắn · 3,85 điểm</li>
           </ul>
           
 
@@ -758,6 +760,7 @@
   </div>
   
 </div>
+<script src="/static/js/real_exams.js"></script>
 
   </div>
   

@@ -345,6 +345,9 @@
   function setBusy(on, target, quiet) {
     var host = target || body();
     if (host) host.classList.toggle('ajax-loading', !!on);
+    /* Phòng thi đang được thay bằng đề thật: khoá cả bàn phím, kẻo em chọn đáp án trên tờ đề sắp biến mất. */
+    var sheet = host && host.querySelector && host.querySelector('#exam-form');
+    if (sheet) sheet.inert = !!on;
     if (quiet) return;
     pending += on ? 1 : -1;
     if (pending < 0) pending = 0;

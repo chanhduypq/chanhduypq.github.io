@@ -19,6 +19,11 @@ trường hợp chỉ cần đứng lại — danh sách tự nó đã nói hế
     if (!id) return;
     var link = doc.querySelector('a.btn-result[data-open-id="' + id + '"]');
     if (!link) return;
+    /* Bỏ `mo` khỏi địa chỉ của trang Lịch sử trước khi đi: bấm Quay lại thì về danh sách, không bị bật lại kết quả. */
+    if (window.history && history.replaceState && /[?&]mo=/.test(location.search)) {
+      var query = location.search.replace(/([?&])mo=[^&]*&?/, '$1').replace(/[?&]$/, '');
+      history.replaceState(history.state, '', location.pathname + query + location.hash);
+    }
     link.click();
   }
 
