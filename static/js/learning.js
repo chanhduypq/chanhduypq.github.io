@@ -165,6 +165,12 @@ function openLessonModal(url, btn, doneLabel, title, onDone, topicId) {
     if (onDone) onDone(gotText);
   }, lessonShowImage);
 }
+/* Trang khác ("Giáo viên 1 kèm 1") gọi: mở popup lý thuyết của một bài ngay tại chỗ. */
+window.openLessonTopic = function (btn) {
+  if (!lessonEl('modal-lesson') || !window.bootstrap || !bootstrap.Modal) return false;
+  showLessonTopic(btn);
+  return true;
+};
 
 function showLesson(btn, qid) {
   openLessonModal('/ai/lesson_stream?question_id=' + qid, btn,
@@ -181,7 +187,7 @@ function showLessonTopic(btn) {
   var tid = btn.getAttribute('data-topic-id') || '';
   var title = btn.getAttribute('data-topic-name') || LESSON_MODAL_TITLE;
   openLessonModal('/ai/lesson_stream?topic_id=' + encodeURIComponent(tid), btn,
-                  LESSON_OPEN_LABEL, '📖 ' + title, null, tid);
+                  btn.getAttribute('data-label') || LESSON_OPEN_LABEL, '📖 ' + title, null, tid);
 }
 
 /* Tra phần tử trong popup lý thuyết — dùng chung cho khung ảnh và khung nội dung. */

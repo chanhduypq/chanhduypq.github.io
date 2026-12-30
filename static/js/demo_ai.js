@@ -315,7 +315,9 @@
       var ln = line.trim();
       if (!ln || /^(?:\||\\(?:begin|end)\b)/.test(ln)) return;
       if (L.skip.some(function (head) { return ln.indexOf(head) === 0; })) return;
-      lines.push(ln);
+      /* `_join_display`: dòng dẫn "Chuyển vế:" đi liền công thức $$…$$ sau nó thành một bước. */
+      if (lines.length && ln.indexOf("$$") === 0 && /:$/.test(lines[lines.length - 1])) lines[lines.length - 1] += " " + ln;
+      else lines.push(ln);
     });
     if (lines.filter(function (ln) { return /^\**(?:Bài|Câu)\s*(?:số\s*)?\d+\s*[.:)]/.test(ln); }).length >= 2) return [];
     var found = [];
@@ -332,7 +334,8 @@
     if (found.length < L.minSteps) {
       found = [];
       lines.forEach(function (ln) {
-        if (ln.length < L.minChars || isInviteLine(L, ln)) return;
+        var shortMath = ln.indexOf("$$") === 0 && /[=<>≈≤≥]/.test(ln);      // `_short_display`
+        if ((ln.length < L.minChars && !shortMath) || isInviteLine(L, ln)) return;
         var hasMath = L.evidence.test(ln);
         if (!hasMath && /:\s*$/.test(ln)) return;
         found.push(["", ln, hasMath]);

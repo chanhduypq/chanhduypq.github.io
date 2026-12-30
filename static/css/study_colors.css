@@ -1,0 +1,143 @@
+/* Màu của "Giáo viên 1 kèm 1" (30-12): mỗi vùng nội dung một nền, mỗi loại nút một nền.
+   Nút cùng ý nghĩa thì cùng màu ở MỌI tab; hai ý nghĩa khác nhau không dùng chung màu.
+   Mọi cặp nền–chữ đều đạt tương phản từ 4,5:1 (ghim ở tests/test_study_colors.py).
+
+     hỏi / nhờ giảng  xanh dương      nộp / gửi / chấm  xanh lá       đáp số          nâu vàng
+     ra bài / soạn    tím             lý thuyết         xanh ngọc     vẽ hình         cam
+     mở / xem / tiếp  chàm            in ra giấy        xám đậm       tải về          xanh lơ
+     trắc nghiệm      tím hồng
+     đổi tên          hồng            xoá / dừng        đỏ            bày biện, lọc   xám nhạt */
+.ps-root {
+  --ask: #1e40af;    --ask-t: #dbeafe;
+  --send: #166534;   --send-t: #dcfce7;
+  --key: #854d0e;    --key-t: #fef3c7;
+  --make: #5b21b6;   --make-t: #ede9fe;
+  --theory: #115e59; --theory-t: #ccfbf1;
+  --draw: #9a3412;   --draw-t: #ffedd5;
+  --open: #3730a3;   --open-t: #e0e7ff;
+  --print: #334155;  --print-t: #e2e8f0;
+  --save: #155e75;   --save-t: #cffafe;
+  --name: #9d174d;   --name-t: #fce7f3;
+  --del: #991b1b;    --del-t: #fee2e2;
+  --quiz: #86198f;   --quiz-t: #fae8ff;
+  --tool: #1f2937;   --tool-t: #e5e7eb;
+}
+
+/* ---- Nút: `.pb-<loại>` nền đậm chữ trắng; thêm `.pb-soft` thì nền nhạt chữ đậm (nút trong hàng dài) ---- */
+.ps-root .pb-ask, .ps-root #ps-draw-ask, .ps-root [data-asked="giang"] { --c: var(--ask); --t: var(--ask-t) }
+.ps-root .pb-send, .ps-root #ps-chat-send, .ps-root #ps-work-send, .ps-root [data-asked="cham"] { --c: var(--send); --t: var(--send-t) }
+.ps-root .pb-key, .ps-root #ps-work-key, .ps-root [data-asked="goi_y"] { --c: var(--key); --t: var(--key-t) }
+.ps-root .pb-make, .ps-root #ps-ex-go { --c: var(--make); --t: var(--make-t) }
+.ps-root .pb-quiz { --c: var(--quiz); --t: var(--quiz-t) }
+.ps-root .pb-theory { --c: var(--theory); --t: var(--theory-t) }
+.ps-root .pb-draw, .ps-root #ps-draw-go, .ps-root #ps-draw-again, .ps-root [data-draw-sample] { --c: var(--draw); --t: var(--draw-t) }
+.ps-root .pb-open, .ps-root .ps-hs-open, .ps-root #ps-asked-attach { --c: var(--open); --t: var(--open-t) }
+.ps-root .pb-print, .ps-root #ps-print-chat, .ps-root #ps-work-print, .ps-root #ps-prog-print { --c: var(--print); --t: var(--print-t) }
+.ps-root .pb-save, .ps-root #ps-draw-svg, .ps-root #ps-draw-png { --c: var(--save); --t: var(--save-t) }
+.ps-root .pb-name, .ps-root .ps-hs-name { --c: var(--name); --t: var(--name-t) }
+.ps-root .pb-del, .ps-root .ps-hs-del, .ps-root #ps-hs-wipe, .ps-root .ps-halt { --c: var(--del); --t: var(--del-t) }
+.ps-root .pb-tool, .ps-root #ps-map-expand, .ps-root #ps-map-collapse, .ps-root #ps-mode-apply { --c: var(--tool); --t: var(--tool-t) }
+
+.ps-root .btn[class*="pb-"],
+.ps-root :is(#ps-chat-send, #ps-work-send, #ps-work-key, #ps-work-print, #ps-ex-go, #ps-draw-go, #ps-draw-again, #ps-draw-ask,
+             #ps-draw-svg, #ps-draw-png, #ps-print-chat, #ps-prog-print, #ps-asked-attach, #ps-hs-wipe, #ps-mode-apply,
+             #ps-map-expand, #ps-map-collapse, .ps-hs-open, .ps-hs-name, .ps-hs-del, .ps-halt, [data-asked]) {
+  background: var(--c) !important; border-color: var(--c) !important; color: #fff !important; font-weight: 600;
+}
+.ps-root .btn.pb-soft,
+.ps-root :is(.btn[data-draw-sample], #ps-map-expand, #ps-map-collapse, #ps-hs-body .btn) {
+  background: var(--t) !important; color: var(--c) !important; border-color: var(--c) !important;
+}
+.ps-root .btn[class*="pb-"]:hover, .ps-root .btn[class*="pb-"]:focus-visible,
+.ps-root :is(#ps-chat-send, #ps-work-send, #ps-work-key, #ps-work-print, #ps-ex-go, #ps-draw-go, #ps-draw-again, #ps-draw-ask,
+             #ps-draw-svg, #ps-draw-png, #ps-print-chat, #ps-prog-print, #ps-asked-attach, #ps-hs-wipe, #ps-mode-apply,
+             #ps-map-expand, #ps-map-collapse, .ps-hs-open, .ps-hs-name, .ps-hs-del, [data-asked], [data-draw-sample]):hover {
+  filter: brightness(.88);
+}
+.ps-root .btn[class*="pb-"]:focus-visible { outline: 2px solid #0f172a; outline-offset: 2px }
+
+/* ---- Vùng: thanh chọn, từng tab ---- */
+.ps-root .ps-hub-bar { background: #e2e8f0; border-color: #94a3b8 }
+.ps-root .ps-hub-bar .ps-hub-note { color: #334155 }
+/* Tab thứ bảy (Lịch sử) có màu riêng: bảng màu chung chỉ có sáu, để nguyên là trùng màu Hỏi đáp. */
+.ps-root .nav-tabs > li:nth-of-type(7), .ps-root .tab-content > .tab-pane:nth-of-type(7) {
+  --tb: #efe6dd; --to: #dcc9b6; --tf: #4a2c12; --td: #8b5e34; --tw: #f5ede4;
+}
+
+/* Hỏi đáp: ô chọn cách hỏi · khung nói chuyện (đen) · ô gõ */
+.ps-root #ps-mode-form { background: #f0f9ff; border: 1px solid #7dd3fc; border-radius: 10px; padding: .5rem .75rem }
+.ps-root #ps-chat-form { background: #fff7e6; border: 1px solid #f5c26b; border-radius: 10px; padding: .6rem }
+.ps-root #ps-asked { background: #fdf4ff; border-color: #d8b4fe !important }
+.ps-root .ps-msg-user .ps-bubble { background: #1e3a8a }
+.ps-root .ps-msg-bot .ps-bubble { background: #14352a }
+.ps-root .ps-msg-refused .ps-bubble { background: #78350f }
+.ps-root .ps-resume { display: inline-block; margin: .4rem 0 0 }
+
+/* Bài tập: yêu cầu · đề Giáo viên ra · bài làm của em · lời chấm */
+.ps-root #ps-ex-form { background: #f5f3ff; border: 1px solid #c4b5fd; border-radius: 10px; padding: .4rem .5rem .7rem; margin: 0 }
+.ps-root .ps-inline { background: #eff6ff; border-color: #93c5fd }
+.ps-root .ps-inline .ps-step-link { color: #1e40af }
+.ps-root #ps-work { background: #fffbeb; border-color: #fbbf24 !important }
+.ps-root #ps-work-answer { background: #ecfdf5; border-color: #6ee7b7 }
+.ps-root .ps-quiz { background: #fff; border: 1px solid #a78bfa; border-radius: 10px; padding: .75rem; margin-top: .75rem }
+.ps-root .ps-quiz-q { background: #faf5ff; border: 1px solid #ddd6fe; border-radius: 8px; padding: .6rem .75rem; margin-bottom: .6rem }
+.ps-root .ps-quiz-opt { display: flex; gap: .5rem; align-items: flex-start; padding: .35rem .6rem; margin-top: .3rem; border: 1px solid #cbd5e1;
+                        border-radius: 8px; background: #fff; cursor: pointer }
+.ps-root .ps-quiz-opt:hover { background: #eef2ff }
+.ps-root .ps-quiz-opt:has(input:checked) { background: #dbeafe; border-color: #1e40af }
+.ps-root .ps-quiz-opt.is-right { background: #dcfce7 !important; border-color: #166534 !important }
+.ps-root .ps-quiz-opt.is-wrong { background: #fee2e2 !important; border-color: #991b1b !important }
+.ps-root .ps-quiz-sol { background: #fefce8; border-left: 3px solid #ca8a04; padding: .4rem .6rem; margin-top: .4rem; white-space: pre-wrap }
+.ps-root .ps-quiz-score { background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 8px; padding: .5rem .75rem; font-weight: 600; color: #14532d }
+
+/* Vẽ hình: ô đề · hình vẽ · hình cũ */
+.ps-root #ps-draw-form { background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: .6rem }
+.ps-root .ps-draw-result { background: #fff; border-color: #fb923c }
+.ps-root .ps-draw-cmds { background: #f1f5f9; border-radius: 8px; padding: .4rem .6rem }
+.ps-root #ps-draw-history { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: .1rem .6rem .6rem; margin-top: .75rem }
+
+/* Sơ đồ chủ đề: thanh tìm · mỗi mạch một nền · chủ đề · bài */
+.ps-root .ps-map-tools { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 10px; padding: .45rem .6rem }
+.ps-root .ps-strand:nth-of-type(4n+1) { background: #e0f2fe; border-color: #38bdf8 }
+.ps-root .ps-strand:nth-of-type(4n+2) { background: #ffedd5; border-color: #fb923c }
+.ps-root .ps-strand:nth-of-type(4n+3) { background: #dcfce7; border-color: #4ade80 }
+.ps-root .ps-strand:nth-of-type(4n+4) { background: #ede9fe; border-color: #a78bfa }
+.ps-root .ps-topic { background: rgba(255, 255, 255, .72); border-radius: 0 8px 8px 0; padding: .1rem .6rem }
+.ps-root .ps-strand > summary .ps-strand-count, .ps-root .ps-topic > summary .ps-strand-count { color: #475569 }
+.ps-root .ps-lesson.is-xong { background: #dcfce7 }
+.ps-root .ps-lesson.is-yeu { background: #fef3c7 }
+.ps-root .ps-mark { border: 1px solid #94a3b8; background: #fff; color: #334155; border-radius: 99px; font-size: .75rem; padding: .05rem .5rem }
+.ps-root .ps-mark[data-mark="xong"][aria-pressed="true"] { background: #166534; border-color: #166534; color: #fff }
+.ps-root .ps-mark[data-mark="yeu"][aria-pressed="true"] { background: #b45309; border-color: #b45309; color: #fff }
+
+/* Kiểm tra: từng loại đề · đề các tỉnh · luyện tập trung */
+.ps-root .ps-exam-card { background: #fff }
+.ps-root .ps-exam-card:nth-of-type(4n+1) { background: #eff6ff; border-color: #93c5fd }
+.ps-root .ps-exam-card:nth-of-type(4n+2) { background: #f0fdf4; border-color: #86efac }
+.ps-root .ps-exam-card:nth-of-type(4n+3) { background: #fff7ed; border-color: #fdba74 }
+.ps-root .ps-exam-card:nth-of-type(4n+4) { background: #fdf4ff; border-color: #e9d5ff }
+.ps-root #ps-real-exams { background: #fffbeb; border-color: #fcd34d !important }
+.ps-root .ps-focus-box { grid-column: 1 / -1; background: #ecfeff; border-color: #67e8f9 !important }
+
+/* Tiến độ: tổng · biểu đồ · bảng */
+.ps-root .ps-prog-sum > div:nth-child(1) { background: #eff6ff; border-color: #93c5fd }
+.ps-root .ps-prog-sum > div:nth-child(2) { background: #f0fdf4; border-color: #86efac }
+.ps-root .ps-prog-sum > div:nth-child(3) { background: #fefce8; border-color: #fde047 }
+.ps-root .ps-chart { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: .6rem .75rem; margin-bottom: .75rem }
+.ps-root .ps-chart-head { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .4rem }
+.ps-root .ps-chart-bars { display: flex; gap: 2px; align-items: flex-end; height: 11rem; border-bottom: 1px solid #94a3b8 }
+.ps-root .ps-chart-col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center }
+.ps-root .ps-chart-col i { display: block; width: min(24px, 80%); background: #2563eb; border-radius: 4px 4px 0 0 }
+.ps-root .ps-chart-col b { font-size: .75rem; font-weight: 600; color: #0f172a }
+.ps-root .ps-chart-names { display: flex; gap: 2px }
+.ps-root .ps-chart-names span { flex: 1 1 0; min-width: 0; text-align: center; font-size: .75rem; color: #475569; overflow-wrap: anywhere }
+.ps-root .ps-seg { display: inline-flex; border: 1px solid #94a3b8; border-radius: 8px; overflow: hidden }
+.ps-root .ps-seg button { border: 0; background: #fff; color: #334155; padding: .2rem .7rem; font-size: .8125rem }
+.ps-root .ps-seg button[aria-pressed="true"] { background: #1f2937; color: #fff }
+
+/* Lịch sử: thanh lọc · bảng */
+.ps-root .ps-hs-bar { background: #fff; border: 1px solid #d6bfa6; border-radius: 10px; padding: .5rem .75rem }
+.ps-root #ps-history table, .ps-root #ps-progress table { background: #fff }
+
+/* Hồ sơ con */
+.ps-root .ps-profile { background: #fef9c3; border: 1px solid #facc15; border-radius: 8px; padding: .3rem .5rem }

@@ -47,7 +47,21 @@
     ["GET", "/dinh-huong-nghe-nghiep"],
     ["POST", "/dinh-huong-nghe-nghiep/(?:start|chat)"],
     ["GET", "/dinh-huong-nghe-nghiep/sessions(?:/\\d{1,12})?"],
-    ["POST", "/dinh-huong-nghe-nghiep/sessions/\\d{1,12}/delete"]
+    ["POST", "/dinh-huong-nghe-nghiep/sessions/\\d{1,12}/delete"],
+    ["GET", "/hoc-tap-ca-nhan/"],
+    ["GET", "/hoc-tap-ca-nhan/(?:so-do-chu-de|kho-de|tien-do|danh-dau|an)"],
+    ["GET", "/hoc-tap-ca-nhan/cuoc/\\d{1,12}/lich-su"],
+    ["GET", "/hoc-tap-ca-nhan/trac-nghiem/\\d{1,12}"],
+    ["POST", "/hoc-tap-ca-nhan/(?:hoi|dinh-kem|nghe|ve-hinh|che-do|khoi-dong-lai|danh-dau|ho-so|trac-nghiem)"],
+    ["POST", "/hoc-tap-ca-nhan/cuoc/(?:xoa-tat-ca|\\d{1,12}/(?:mo|xoa|ten))"],
+    ["POST", "/hoc-tap-ca-nhan/ho-so/\\d{1,12}/(?:chon|ten)"],
+    ["POST", "/hoc-tap-ca-nhan/trac-nghiem/\\d{1,12}/nop"],
+    ["GET", "/exam/ngau-nhien"],
+    ["GET", "/exams"],
+    ["POST", "/exams"],
+    ["POST", "/history"],
+    ["POST", "/capability"],
+    ["POST", "/weekly_report"]
   ];
   var COMPILED = RULES.map(function (r) { return [r[0], new RegExp("^" + r[1] + "$")]; });
 
@@ -65,7 +79,9 @@
 
   /* Trang của một chức năng đã nối cầu (lớp phủ chờ AI thôi đọc câu "chưa nối AI"). */
   var BRIDGED_PAGES = /^\/(?:document-converter|document_draft|tao-bai-dang-facebook|livestream|luat-su|human-assessment|dinh-huong-nghe-nghiep|history|today|capability|weekly_report|exams|exams_lop-\d+|exam_de-\d+)(?:\.html|\/.*)?$/;
+  var live = false;                                  // trang đã tự nối thẳng máy chủ ("Giáo viên 1 kèm 1")
   function pageBridged() {
+    if (live && on()) return true;
     return on() && Boolean(global.location) && BRIDGED_PAGES.test(String(global.location.pathname || ""));
   }
 
@@ -92,6 +108,23 @@
     /* Bộ xuất Pages đổi đích biểu mẫu sang tệp tĩnh ("/document-converter" -> ".html"): đường của
        route trên máy là bản không đuôi. */
     return {path: u.pathname.replace(/\.html$/, ""), search: u.search};
+  }
+
+  /* Hồ sơ con đang chọn (theo tài khoản): mỗi lượt gọi là một phiên mới trên máy nên phải nói lại. */
+  function profileKey() {
+    var s = session();
+    return "sm_ho_so:" + String((s && s.email) || "");
+  }
+  function profile(id) {
+    try {
+      if (id === undefined) return parseInt(global.localStorage.getItem(profileKey()) || "0", 10) || 0;
+      if (id) global.localStorage.setItem(profileKey(), String(id)); else global.localStorage.removeItem(profileKey());
+    } catch (e) { /* trình duyệt chặn bộ nhớ */ }
+    return id || 0;
+  }
+  function withProfile(search) {
+    var id = profile();
+    return id ? (search ? search + "&" : "?") + "hs=" + id : search;
   }
 
   function cleanHeaders(h) {
@@ -140,7 +173,7 @@
     var opts = {method: method, headers: headers, credentials: "omit"};
     if (method !== "GET" && init.body !== undefined) opts.body = init.body;
     if (init.signal) opts.signal = init.signal;
-    return nativeFetch(base() + "/api/app" + where.path + where.search, opts).then(relabel);
+    return nativeFetch(base() + "/api/app" + where.path + withProfile(where.search), opts).then(relabel);
   }
 
   /* Bọc LUÔN, quyết lúc gọi: bộ triển khai chèn `DEMO_AI_PROXY_URL` ở CUỐI <head>, tức là SAU khi
@@ -177,7 +210,7 @@
       return;
     }
     var path = String((global.location || {}).pathname || "").replace(/\.html$/, "");
-    if (LIVE_PAGES[path]) swap(LIVE_PAGES[path]);
+    if (LIVE_PAGES[path]) swap(LIVE_PAGES[path] + String((global.location || {}).search || ""));
   }
 
   /* Nộp đề (và mọi form khác tới route trong danh sách trắng): trình duyệt tự POST thì Pages trả
@@ -196,6 +229,19 @@
 
   /* Link trong mảnh vừa tải ("Xem kết quả", "Làm lại đề", "Lịch sử"…) trỏ đường của máy chủ;
      trên Pages bấm là 404 — đi qua cầu và thay tại chỗ nếu đường đó nằm trong danh sách trắng. */
+  /* Link kiểu máy chủ tới một trang có bản tĩnh: "/study?grade=6#bai-3" -> "/study.html?grade=6#bai-3",
+     "/exams?grade=6" -> "/exams_lop-6.html". */
+  var TWINS = /^\/(?:study|exams|today|history|capability|weekly_report|hoc-tap-ca-nhan|dinh-huong-nghe-nghiep|human-assessment)$/;
+  function staticTwin(raw, where) {
+    var path = where.path.replace(/(.)\/$/, "$1");
+    if (!TWINS.test(path)) return "";
+    if (!live && !/^\/(?:study|exams|hoc-tap-ca-nhan)$/.test(path)) return "";     // trang đề: thay tại chỗ như trước
+    var hash = raw.indexOf("#") >= 0 ? raw.slice(raw.indexOf("#")) : "";
+    var grade = /[?&]grade=(\d{1,2})(?:&|$)/.exec(where.search);
+    if (path === "/exams") return "/exams" + (grade ? "_lop-" + grade[1] : "") + ".html";
+    return path + ".html" + where.search + hash;
+  }
+
   function onClick(ev) {
     if (!on() || ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey) return;
     var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
@@ -203,7 +249,10 @@
     var raw = a.getAttribute("href") || "";
     if (/\.html(?:[?#]|$)/.test(raw)) return;          // trang tĩnh có thật: để trình duyệt mở
     var where = pathOf(raw);
-    if (!where || !allowed("GET", where.path) || !pageBody()) return;
+    if (!where || !pageBody()) return;
+    var twin = staticTwin(raw, where);
+    if (twin) { ev.preventDefault(); global.location.assign(twin); return; }
+    if (!allowed("GET", where.path)) return;
     ev.preventDefault();
     swap(where.path + where.search);
   }
@@ -222,6 +271,9 @@
     /** Chức năng gọi để biết có nên đi đường của máy (true) hay giữ nhánh "chỉ giao diện". */
     on: on,
     pageBridged: pageBridged,
+    /** "Giáo viên 1 kèm 1" báo đã nối được máy chủ: từ đây lớp chờ AI và mọi nút chạy như trong ứng dụng. */
+    setLive: function () { live = true; },
+    profile: profile,
     allowed: allowed,
     rules: RULES,
     fetch: bridgedFetch

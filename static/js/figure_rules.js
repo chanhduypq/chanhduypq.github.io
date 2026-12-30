@@ -7530,6 +7530,66 @@
       }
       return out_;
     }
+    function _lost_cells(text) {
+      let lines, many, i, got, size, rows, line, m, parts, head, marked, groups, w, cats, lead, out_;
+      lines = _cut(text, "[;\\n]|\\.(?=\\s|$)");
+      many = add(add(add(add("^(\\D*[^\\d\\s:])\\s*:?\\s+((?:", _VAL), "\\s+)+"), _VAL), ")$");
+      for (const it190 of iter(range(sub(iter(lines).length, 1))).slice()) {
+        i = it190;
+        got = re.match(many, at(lines, add(i, 1)));
+        if (truthy(or(!truthy(got), () => or((has(at(lines, i), ",")), () => and(re.search("bi\u1ec3u\\s*\u0111\u1ed3", at(lines, i), "i"), () => (!has(at(lines, i), ":"))))))) {
+          continue;
+        }
+        size = iter(_words(call(got, "group", 2))).length;
+        rows = [];
+        for (const it196 of iter(slice(lines, add(i, 1), null)).slice()) {
+          line = it196;
+          m = re.match(many, line);
+          if ((!truthy(m) || (!eq(iter(_words(call(m, "group", 2))).length, size)))) {
+            break;
+          }
+          call(rows, "append", [_tidy(call(m, "group", 1)), comp(_words(call(m, "group", 2)), function (v, out) { out.push(_number(v)); })]);
+        }
+        if ((!eq(add(add(i, 1), iter(rows).length), iter(lines).length))) {
+          return null;
+        }
+        parts = call(at(lines, i), "split", ":");
+        head = _words(at(parts, sub(iter(parts).length, 1)));
+        marked = comp(head, function (w, out) { if (!truthy(re.search("\\d", w))) return; out.push(w); });
+        groups = [];
+        for (const it207 of iter(head).slice()) {
+          w = it207;
+          if (truthy(and(groups, () => ((eq(w, call(w, "lower"))) || (at(groups, sub(iter(groups).length, 1)) === "Ti\u1ebfng"))))) {
+            put(groups, sub(iter(groups).length, 1), add(add(at(groups, sub(iter(groups).length, 1)), " "), w));
+          } else {
+            call(groups, "append", w);
+          }
+        }
+        if (((eq(iter(marked).length, size)) && (num(iter(head).length) > num(size)) && (eq(slice(head, sub(iter(head).length, size), null), marked)))) {
+          cats = marked;
+        } else {
+          if ((eq(iter(groups).length, add(size, 1)))) {
+            cats = slice(groups, 1, null);
+          } else {
+            if ((eq(iter(head).length, add(size, 1)))) {
+              cats = slice(head, 1, null);
+            } else {
+              return null;
+            }
+          }
+        }
+        if ((num(iter(new PySet(comp(cats, function (c, out) { out.push(call(c, "lower")); }))).length) < num(iter(cats).length))) {
+          return null;
+        }
+        lead = call(" ", "join", add(slice(lines, null, i), slice(parts, null, sub(iter(parts).length, 1))));
+        out_ = _grid(cats, rows, lead, "");
+        if ((iter(at(out_, "series")).length === 1)) {
+          put(out_, "unit", at(at(at(out_, "series"), 0), 0));
+        }
+        return out_;
+      }
+      return null;
+    }
     function _in_turn(text) {
       let m, unit, values, chunk, rx_, part, v, names, n, lead, last, first;
       m = re.search("^(.*?)\\s(?:l\u1ea7n\\s*l\u01b0\u1ee3t|t\u01b0\u01a1ng\\s*\u1ee9ng)\\s*((?:l\u00e0|c\u00f3|b\u1eb1ng|\u0111\u1ea1t|\u0111\u01b0\u1ee3c|b\u00e1n \u0111\u01b0\u1ee3c|:)?\\s*:?)\\s*(-?\\d.*)$", call(text, "replace", "\n", " "), "i");
@@ -7538,11 +7598,11 @@
       }
       [unit, values] = iter(["", []]);
       chunk = at(_cut(call(m, "group", 3), "\\.(?=\\s|$)"), 0);
-      for (const it194 of iter([",(?!\\d)|;|\\sv\u00e0\\s", "[,;]|\\sv\u00e0\\s"]).slice()) {
-        rx_ = it194;
+      for (const it238 of iter([",(?!\\d)|;|\\sv\u00e0\\s", "[,;]|\\sv\u00e0\\s"]).slice()) {
+        rx_ = it238;
         [values, unit] = iter([[], ""]);
-        for (const it196 of iter(_cut(chunk, rx_)).slice()) {
-          part = it196;
+        for (const it240 of iter(_cut(chunk, rx_)).slice()) {
+          part = it240;
           v = re.match(add(add("^(", _VAL), ")\\s*(%|[^\\d]*)$"), part);
           if (!truthy(v)) {
             break;
@@ -7569,9 +7629,9 @@
         last = call(" ", "join", slice(_words(last), null, pick([1, iter(_words(at(names, 1))).length], null, 1, undefined)));
       }
       put(names, (-1), last);
-      { const tmp216 = iter(_tail(at(names, 0), iter(_words(at(names, 1))).length));
-        first = tmp216[0];
-        put(names, 0, tmp216[1]);
+      { const tmp260 = iter(_tail(at(names, 0), iter(_words(at(names, 1))).length));
+        first = tmp260[0];
+        put(names, 0, tmp260[1]);
       }
       if (iter(comp(names, function (x, out) { out.push((!truthy(x) || (num(iter(x).length) > num(40)))); })).some(truthy)) {
         return null;
@@ -7581,11 +7641,11 @@
     function _nested(text) {
       let groups, lead, unit, outer, hit, k, ch, rows, keys, low, first, head, names, series, i, g, turned;
       [groups, lead, unit] = iter([[], "", ""]);
-      for (const it225 of iter(_cut(text, ";|\\n|\\.(?=\\s|$)")).slice()) {
-        outer = it225;
+      for (const it269 of iter(_cut(text, ";|\\n|\\.(?=\\s|$)")).slice()) {
+        outer = it269;
         hit = null;
-        for (const it227 of iter(iter(outer).map((v, i) => [i, v])).slice()) {
-          [k, ch] = iter(it227);
+        for (const it271 of iter(iter(outer).map((v, i) => [i, v])).slice()) {
+          [k, ch] = iter(it271);
           if ((ch !== ":")) {
             continue;
           }
@@ -7611,8 +7671,8 @@
       [first, head] = iter(_tail(at(at(groups, 0), 0), iter(_words(at(at(groups, 1), 0))).length));
       names = add([head], comp(slice(groups, 1, null), function (g, out) { out.push(_tidy(at(g, 0))); }));
       series = [];
-      for (const it245 of iter(iter(groups).map((v, i) => [i, v])).slice()) {
-        [i, g] = iter(it245);
+      for (const it289 of iter(iter(groups).map((v, i) => [i, v])).slice()) {
+        [i, g] = iter(it289);
         if (((!eq(comp(at(g, 1), function (r, out) { out.push(call(at(r, 0), "lower")); }), low)) || !truthy(at(names, i)))) {
           return null;
         }
@@ -7660,8 +7720,8 @@
       let low, spots, rx_, form, m, v;
       low = re.sub("\\s+", " ", call(text, "lower"));
       spots = [];
-      for (const it291 of iter([["qu\u1ea1t|bi\u1ec3u \u0111\u1ed3 (?:h\u00ecnh )?tr\u00f2n", "pie"], ["\u0111o\u1ea1n th\u1eb3ng|g\u1ea5p kh\u00fac|bi\u1ec3u \u0111\u1ed3 \u0111\u01b0\u1eddng", "line"], ["bi\u1ec3u \u0111\u1ed3 (?:h\u00ecnh )?c\u1ed9t|\\sc\u1ed9t|histogram", "bar"], ["bi\u1ec3u \u0111\u1ed3 tranh", "icon"]]).slice()) {
-        [rx_, form] = iter(it291);
+      for (const it335 of iter([["qu\u1ea1t|bi\u1ec3u \u0111\u1ed3 (?:h\u00ecnh )?tr\u00f2n", "pie"], ["\u0111o\u1ea1n th\u1eb3ng|g\u1ea5p kh\u00fac|bi\u1ec3u \u0111\u1ed3 \u0111\u01b0\u1eddng", "line"], ["bi\u1ec3u \u0111\u1ed3 (?:h\u00ecnh )?c\u1ed9t|\\sc\u1ed9t|histogram", "bar"], ["bi\u1ec3u \u0111\u1ed3 tranh", "icon"]]).slice()) {
+        [rx_, form] = iter(it335);
         m = re.search(rx_, low);
         if (truthy(m)) {
           call(spots, "append", [call(m, "start"), form]);
@@ -7686,7 +7746,7 @@
       } else {
         each = null;
       }
-      data = ((has(t, "|")) ? _table(t) : or(_in_turn(t), () => or(_nested(t), () => _flat(t))));
+      data = ((has(t, "|")) ? _table(t) : or(_lost_cells(t), () => or(_in_turn(t), () => or(_nested(t), () => _flat(t)))));
       if (!truthy(data)) {
         return null;
       }
@@ -7751,8 +7811,8 @@
     function _wrap(text, width) {
       let out_, cur, w;
       [out_, cur] = iter([[], ""]);
-      for (const it383 of iter(_words(text)).slice()) {
-        w = it383;
+      for (const it427 of iter(_words(text)).slice()) {
+        w = it427;
         if (truthy(and(cur, () => (num(add(add(iter(cur).length, 1), iter(w).length)) > num(width))))) {
           call(out_, "append", cur);
           cur = w;
@@ -7777,15 +7837,15 @@
     function _head(chart, parts) {
       let y, row, x, i, name, body, size;
       y = 8.0;
-      for (const it407 of iter(slice(_wrap(at(chart, "title"), 48), null, 2)).slice()) {
-        row = it407;
+      for (const it451 of iter(slice(_wrap(at(chart, "title"), 48), null, 2)).slice()) {
+        row = it451;
         y = add(y, 17.0);
         call(parts, "append", _t(200, y, 14, row, "middle", INK, " font-weight=\"bold\""));
       }
       if (((num(iter(at(chart, "names")).length) > num(1)) && (has(["bar", "line"], at(chart, "form"))))) {
         [x, y] = iter([24.0, add(y, 20.0)]);
-        for (const it412 of iter(iter(at(chart, "names")).map((v, i) => [i, v])).slice()) {
-          [i, name] = iter(it412);
+        for (const it456 of iter(iter(at(chart, "names")).map((v, i) => [i, v])).slice()) {
+          [i, name] = iter(it456);
           body = _short(name, 26);
           size = add(add(22.0, mul(6.4, iter(body).length)), 12.0);
           if (((num(add(x, size)) > num(392)) && (num(x) > num(24)))) {
@@ -7817,16 +7877,16 @@
       size = pick([4, Math.trunc(pyfloat(div(slot, 5.9)))], null, 1, undefined);
       rows = comp(at(chart, "cats"), function (c, out) { out.push(_wrap(c, size)); });
       if ((iter(comp(rows, function (r, out) { iter(r).forEach(function (w) { out.push((num(iter(w).length) > num(size))); }); })).some(truthy) || (num(pick(comp(rows, function (r, out) { out.push(iter(r).length); }), null, 1, undefined)) > num(3)))) {
-        for (const it440 of iter(zip(centers, at(chart, "cats"))).slice()) {
-          [x, c] = iter(it440);
+        for (const it484 of iter(zip(centers, at(chart, "cats"))).slice()) {
+          [x, c] = iter(it484);
           call(parts, "append", _t(add(x, 4), add(y, 13), 11, _short(c, 15), "end", INK, mod(" transform=\"rotate(-38 %s %s)\"", [_fmt(add(x, 4)), _fmt(add(y, 13))])));
         }
         return null;
       }
-      for (const it443 of iter(zip(centers, rows)).slice()) {
-        [x, r] = iter(it443);
-        for (const it444 of iter(iter(r).map((v, i) => [i, v])).slice()) {
-          [i, line] = iter(it444);
+      for (const it487 of iter(zip(centers, rows)).slice()) {
+        [x, r] = iter(it487);
+        for (const it488 of iter(iter(r).map((v, i) => [i, v])).slice()) {
+          [i, line] = iter(it488);
           call(parts, "append", _t(x, add(add(y, 16), mul(13, i)), 11, line));
         }
       }
@@ -7849,8 +7909,8 @@
       if (truthy(at(chart, "unit"))) {
         call(parts, "append", _t(6, sub(top, 18), 11, add(add("(", _short(at(chart, "unit"), 38)), ")"), "start", SOFT));
       }
-      for (const it463 of iter(ticks).slice()) {
-        t = it463;
+      for (const it507 of iter(ticks).slice()) {
+        t = it507;
         call(parts, "append", _line(left, at_(t), right, at_(t), GRID, 1.0));
         call(parts, "append", _t(sub(left, 6), add(at_(t), 4), 11, _vn(t), "end", SOFT));
       }
@@ -7870,10 +7930,10 @@
       }
       if ((at(chart, "form") === "bar")) {
         wide = pick([46.0, div(mul(slot, 0.7), count)], null, -1, undefined);
-        for (const it481 of iter(iter(at(chart, "rows")).map((v, i) => [i, v])).slice()) {
-          [s, row] = iter(it481);
-          for (const it482 of iter(iter(row).map((v, i) => [i, v])).slice()) {
-            [i, v] = iter(it482);
+        for (const it525 of iter(iter(at(chart, "rows")).map((v, i) => [i, v])).slice()) {
+          [s, row] = iter(it525);
+          for (const it526 of iter(iter(row).map((v, i) => [i, v])).slice()) {
+            [i, v] = iter(it526);
             [a, b] = iter((truthy(edges) ? [at(xs, i), at(xs, add(i, 1))] : [add(at(centers, i), mul(sub(s, div(count, 2.0)), wide)), add(at(centers, i), mul(sub(add(s, 1), div(count, 2.0)), wide))]));
             call(parts, "append", _box(add(a, 1), pick([at_(v), zero], null, -1, undefined), sub(sub(b, a), 2), Math.abs(num(sub(at_(v), zero))), at(COLORS, s)));
             if (truthy(shown)) {
@@ -7882,12 +7942,12 @@
           }
         }
       } else {
-        for (const it488 of iter(iter(at(chart, "rows")).map((v, i) => [i, v])).slice()) {
-          [s, row] = iter(it488);
+        for (const it532 of iter(iter(at(chart, "rows")).map((v, i) => [i, v])).slice()) {
+          [s, row] = iter(it532);
           spots = comp(iter(row).map((v, i) => [i, v]), function ([i, v], out) { out.push([at(centers, i), at_(v)]); });
           call(parts, "append", mod("<polyline points=\"%s\" fill=\"none\" stroke=\"%s\" stroke-width=\"2\"/>", [call(" ", "join", comp(spots, function (p, out) { out.push(mod("%s,%s", [_fmt(at(p, 0)), _fmt(at(p, 1))])); })), at(COLORS, s)]));
-          for (const it492 of iter(iter(spots).map((v, i) => [i, v])).slice()) {
-            [i, p] = iter(it492);
+          for (const it536 of iter(iter(spots).map((v, i) => [i, v])).slice()) {
+            [i, p] = iter(it536);
             call(parts, "append", mod("<circle cx=\"%s\" cy=\"%s\" r=\"4\" fill=\"%s\" stroke=\"#ffffff\" stroke-width=\"1.5\"/>", [_fmt(at(p, 0)), _fmt(at(p, 1)), at(COLORS, s)]));
             if (truthy(shown)) {
               under = ((count === 2) ? (num(at(row, i)) < num(at(at(at(chart, "rows"), sub(1, s)), i))) : ((num(0) < num(i) && num(i) < num(sub(n, 1))) && (num(at(row, sub(i, 1))) > num(at(row, i))) && (num(at(row, add(i, 1))) > num(at(row, i)))));
@@ -7899,8 +7959,8 @@
       call(parts, "append", _line(left, sub(top, 8), left, bottom, INK, 1.2));
       call(parts, "append", _line(left, zero, right, zero, INK, 1.2));
       if (truthy(edges)) {
-        for (const it502 of iter(zip(xs, edges)).slice()) {
-          [x, e] = iter(it502);
+        for (const it546 of iter(zip(xs, edges)).slice()) {
+          [x, e] = iter(it546);
           call(parts, "append", _line(x, zero, x, add(zero, 4), INK, 1.2));
           call(parts, "append", _t(x, add(bottom, 17), 11, _vn(e)));
         }
@@ -7927,8 +7987,8 @@
       r = pick([128.0, sub(div(sub(foot, top), 2.0), 18.0)], null, -1, undefined);
       [cx, cy] = iter([200.0, div(add(top, foot), 2.0)]);
       a = div((-num(math.pi)), 2);
-      for (const it528 of iter(iter(row).map((v, i) => [i, v])).slice()) {
-        [i, v] = iter(it528);
+      for (const it572 of iter(iter(row).map((v, i) => [i, v])).slice()) {
+        [i, v] = iter(it572);
         b = add(a, div(mul(mul(2, math.pi), v), total));
         if ((num(v) > num(0))) {
           call(parts, "append", _sector(cx, cy, r, a, b, at(COLORS, i)));
@@ -7940,8 +8000,8 @@
         }
         a = b;
       }
-      for (const it539 of iter(iter(at(chart, "cats")).map((v, i) => [i, v])).slice()) {
-        [i, c] = iter(it539);
+      for (const it583 of iter(iter(at(chart, "cats")).map((v, i) => [i, v])).slice()) {
+        [i, c] = iter(it583);
         x = (truthy(long) ? 60.0 : ((mod(i, 2) === 0) ? 40.0 : 220.0));
         y = add(add(foot, 16.0), mul(18.0, (truthy(long) ? i : Math.floor(div(i, 2)))));
         call(parts, "append", _box(x, sub(y, 10), 11, 11, at(COLORS, i)));
@@ -7959,14 +8019,14 @@
       most = math.ceil(sub(div(pick(row, null, 1, undefined), each), 1e-09));
       gap = pick([26.0, div(sub(sub(388.0, left), 10.0), most)], null, -1, undefined);
       r = mul(pick([gap, step_], null, -1, undefined), 0.4);
-      for (const it555 of iter(iter(row).map((v, i) => [i, v])).slice()) {
-        [i, v] = iter(it555);
+      for (const it599 of iter(iter(row).map((v, i) => [i, v])).slice()) {
+        [i, v] = iter(it599);
         y = add(top, mul(step_, add(i, 0.5)));
         call(parts, "append", _line(12, add(top, mul(step_, i)), 388, add(top, mul(step_, i)), GRID, 1.0));
         call(parts, "append", _t(16, add(y, 4), 12, _short(at(at(chart, "cats"), i), 18), "start"));
         full = Math.trunc(pyfloat(math.floor(add(div(v, each), 1e-09))));
-        for (const it560 of iter(range(full)).slice()) {
-          k = it560;
+        for (const it604 of iter(range(full)).slice()) {
+          k = it604;
           call(parts, "append", _sector(add(add(left, 10), mul(gap, add(k, 0.5))), y, r, 0.0, mul(2, math.pi), at(COLORS, 0)));
         }
         rest = sub(div(v, each), full);
@@ -8092,10 +8152,10 @@
       }
       _factors(f, 1, parts);
       stops = [];
-      for (const it668 of iter(parts).slice()) {
-        p = it668;
-        for (const it669 of iter(call(figure_more, "_roots", ((p) => function (x) { return call(figure_more, "value", p, x); })(p), (-60.0), 60.0, 4000)).slice()) {
-          r = it669;
+      for (const it712 of iter(parts).slice()) {
+        p = it712;
+        for (const it713 of iter(call(figure_more, "_roots", ((p) => function (x) { return call(figure_more, "value", p, x); })(p), (-60.0), 60.0, 4000)).slice()) {
+          r = it713;
           if (iter(comp(stops, function (s, out) { out.push((num(Math.abs(num(sub(r, s)))) > num(0.0001))); })).every(truthy)) {
             call(stops, "append", r);
           }
@@ -8107,12 +8167,12 @@
       }
       mids = (truthy(stops) ? add(add([sub(at(stops, 0), 1.0)], comp(range(sub(iter(stops).length, 1)), function (i, out) { out.push(div(add(at(stops, i), at(stops, add(i, 1))), 2.0)); })), [add(at(stops, (-1)), 1.0)]) : [0.0]);
       rows = [];
-      for (const it677 of iter(add(((num(iter(parts).length) > num(1)) ? parts : []), [f])).slice()) {
-        p = it677;
+      for (const it721 of iter(add(((num(iter(parts).length) > num(1)) ? parts : []), [f])).slice()) {
+        p = it721;
         last = ((eq(iter(rows).length, iter(parts).length)) || (iter(parts).length === 1));
         marks = [];
-        for (const it680 of iter(stops).slice()) {
-          s = it680;
+        for (const it724 of iter(stops).slice()) {
+          s = it724;
           v = call(figure_more, "value", p, s);
           call(marks, "append", (((v === null) || (num(Math.abs(num(v))) > num(10000000.0))) ? "pole" : ((num(Math.abs(num(v))) < num(1e-06)) ? "0" : "")));
         }
@@ -8137,12 +8197,12 @@
       gap = pick([70.0, pick([110.0, div(440.0, n)], null, -1, undefined)], null, 1, undefined);
       [w, h] = iter([add(add(x0, mul(gap, n)), 48.0), add(16.0, mul(34.0, add(iter(lines).length, 1)))]);
       out_ = [mod("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 %s %s\" width=\"%s\" height=\"%s\" role=\"img\">", [_fmt(w), _fmt(h), _fmt(w), _fmt(h)]), mod("<rect width=\"%s\" height=\"%s\" fill=\"#ffffff\"/>", [_fmt(w), _fmt(h)])];
-      for (const it704 of iter(range(add(iter(lines).length, 2))).slice()) {
-        i = it704;
+      for (const it748 of iter(range(add(iter(lines).length, 2))).slice()) {
+        i = it748;
         call(out_, "append", _line(8, add(8, mul(34.0, i)), sub(w, 8), add(8, mul(34.0, i)), INK, 1.2));
       }
-      for (const it706 of iter([8.0, x0, sub(w, 8.0)]).slice()) {
-        x = it706;
+      for (const it750 of iter([8.0, x0, sub(w, 8.0)]).slice()) {
+        x = it750;
         call(out_, "append", _line(x, 8, x, sub(h, 8), INK, 1.2));
       }
       [a, b] = iter([add(x0, 20.0), sub(w, 28.0)]);
@@ -8150,20 +8210,20 @@
       call(out_, "append", _t(div(add(8, x0), 2.0), 30, 15, "x"));
       call(out_, "append", _t(a, 30, 14, "-\u221e"));
       call(out_, "append", _t(b, 30, 14, "+\u221e"));
-      for (const it713 of iter(iter(stops).map((v, i) => [i, v])).slice()) {
-        [i, s] = iter(it713);
+      for (const it757 of iter(iter(stops).map((v, i) => [i, v])).slice()) {
+        [i, s] = iter(it757);
         call(out_, "append", _t(add(a, mul(step_, add(i, 1))), 30, 14, s));
       }
-      for (const it715 of iter(iter(lines).map((v, i) => [i, v])).slice()) {
-        [k, r] = iter(it715);
+      for (const it759 of iter(iter(lines).map((v, i) => [i, v])).slice()) {
+        [k, r] = iter(it759);
         y = add(8, mul(34.0, add(k, 1)));
         call(out_, "append", _t(div(add(8, x0), 2.0), add(y, 22), 14, at(r, "name")));
-        for (const it718 of iter(iter(at(r, "signs")).map((v, i) => [i, v])).slice()) {
-          [i, s] = iter(it718);
+        for (const it762 of iter(iter(at(r, "signs")).map((v, i) => [i, v])).slice()) {
+          [i, s] = iter(it762);
           call(out_, "append", _t(add(a, mul(step_, add(i, 0.5))), add(y, 22), 16, ((num(s) > num(0)) ? "+" : "\u2212")));
         }
-        for (const it720 of iter(iter(at(r, "marks")).map((v, i) => [i, v])).slice()) {
-          [i, m] = iter(it720);
+        for (const it764 of iter(iter(at(r, "marks")).map((v, i) => [i, v])).slice()) {
+          [i, m] = iter(it764);
           x = add(a, mul(step_, add(i, 1)));
           if ((m === "0")) {
             call(out_, "append", _t(x, add(y, 22), 14, "0"));
@@ -8185,11 +8245,11 @@
         return "0";
       }
       [sign, a] = iter([((num(v) < num(0)) ? "-" : ""), Math.abs(num(v))]);
-      for (const it737 of iter([1, 2, 3, 5, 6, 7, 10, 11, 13, 14, 15]).slice()) {
-        root = it737;
+      for (const it781 of iter([1, 2, 3, 5, 6, 7, 10, 11, 13, 14, 15]).slice()) {
+        root = it781;
         w = div(a, math.sqrt(root));
-        for (const it739 of iter(range(1, ((root === 1) ? 28 : 10))).slice()) {
-          q = it739;
+        for (const it783 of iter(range(1, ((root === 1) ? 28 : 10))).slice()) {
+          q = it783;
           p = math.floor(add(mul(w, q), 0.5));
           if (((num(p) > num(0)) && (num(Math.abs(num(sub(mul(w, q), p)))) < num(mul(2e-05, q))))) {
             top = ((root === 1) ? str(Math.trunc(pyfloat(p))) : add(add(((p === 1) ? "" : str(Math.trunc(pyfloat(p)))), "\u221a"), str(root)));
@@ -8199,16 +8259,121 @@
       }
       return add("\u2248 ", call(mod("%.2f", v), "replace", ".", ","));
     }
+    function _root_table(f) {
+      let figure_more, spans, start, before, i, x, ok, cols, signs, k, lo, hi, a, b, inner, ends, turns, first, last, r;
+      figure_more = M;
+      function d(x) {
+        let a, b;
+        [a, b] = iter([call(figure_more, "value", f, add(x, 1e-05)), call(figure_more, "value", f, sub(x, 1e-05))]);
+        return (((a === null) || (b === null)) ? null : div(sub(a, b), 2e-05));
+      }
+      function edge(good, bad) {
+        let _, m;
+        for (const it800 of iter(range(60)).slice()) {
+          _ = it800;
+          m = div(add(good, bad), 2.0);
+          if ((call(figure_more, "value", f, m) === null)) {
+            bad = m;
+          } else {
+            good = m;
+          }
+        }
+        return call(figure_more, "_snap", div(math.floor(add(mul(good, 1000000.0), 0.5)), 1000000.0));
+      }
+      [spans, start, before] = iter([[], null, null]);
+      for (const it808 of iter(range(1601)).slice()) {
+        i = it808;
+        x = add(add((-40.0), mul(i, 0.05)), ((mod(i, 20) === 0) ? 0.0 : 1e-09));
+        ok = (call(figure_more, "value", f, x) !== null);
+        if (truthy(and(ok, () => (start === null)))) {
+          start = ((i === 0) ? (-1000000000.0) : edge(x, before));
+        }
+        if ((!truthy(ok) && (start !== null))) {
+          call(spans, "append", [start, edge(before, x)]);
+          start = null;
+        }
+        before = x;
+      }
+      if ((start !== null)) {
+        call(spans, "append", [start, 1000000000.0]);
+      }
+      if ((!truthy(spans) || (num(iter(spans).length) > num(2)) || iter(comp(spans, function ([a, b], out) { out.push((num(sub(b, a)) < num(0.2))); })).some(truthy))) {
+        return null;
+      }
+      function close(x, side) {
+        let y;
+        y = call(figure_more, "value", f, x);
+        if ((y === null)) {
+          y = call(figure_more, "value", f, add(x, mul(side, 1e-07)));
+          if (((y === null) || (num(Math.abs(num(y))) > num(100.0)))) {
+            return ((y === null) ? null : ((num(y) > num(0)) ? "+\u221e" : "-\u221e"));
+          }
+        }
+        return _nice(call(figure_more, "_snap", y));
+      }
+      function far(side) {
+        let a, b;
+        [a, b] = iter([call(figure_more, "value", f, mul(side, 1000.0)), call(figure_more, "value", f, mul(side, 10000000.0))]);
+        if (((a === null) || (b === null))) {
+          return null;
+        }
+        if (((num(Math.abs(num(b))) > num(100.0)) && (num(Math.abs(num(b))) > num(mul(2, Math.abs(num(a))))))) {
+          return ((num(b) > num(0)) ? "+\u221e" : "-\u221e");
+        }
+        return _nice(div(math.floor(add(mul(b, 1000.0), 0.5)), 1000.0));
+      }
+      [cols, signs] = iter([[], []]);
+      for (const it838 of iter(range(iter(spans).length)).slice()) {
+        k = it838;
+        [lo, hi] = iter(at(spans, k));
+        [a, b] = iter([pick([lo, (-40.0)], null, 1, undefined), pick([hi, 40.0], null, -1, undefined)]);
+        inner = comp(comp(call(figure_more, "_roots", d, add(a, 0.001), sub(b, 0.001), 3000), function (r, out) { out.push(call(figure_more, "_snap", r)); }), function (r, out) { if (!(num(add(a, 0.002)) < num(r) && num(r) < num(sub(b, 0.002)))) return; out.push(r); });
+        if ((num(iter(inner).length) > num(3))) {
+          return null;
+        }
+        ends = add(add([a], inner), [b]);
+        turns = comp(range(sub(iter(ends).length, 1)), function (i, out) { out.push(d(div(add(at(ends, i), at(ends, add(i, 1))), 2.0))); });
+        if (iter(comp(turns, function (t, out) { out.push(((t === null) || (num(Math.abs(num(t))) < num(1e-09)))); })).some(truthy)) {
+          return null;
+        }
+        first = ((num(lo) < num((-100000000.0))) ? far((-1.0)) : close(lo, 1.0));
+        last = ((num(hi) > num(100000000.0)) ? far(1.0) : close(hi, (-1.0)));
+        if (((first === null) || (last === null))) {
+          return null;
+        }
+        if (truthy(k)) {
+          call(signs, "append", 0);
+        }
+        call(cols, "append", new Map([["x", ((num(lo) > num((-100000000.0))) ? _nice(lo) : "-\u221e")], ["kind", (truthy(k) ? "edge" : "end")], ["left", ""], ["right", first]]));
+        for (const it855 of iter(inner).slice()) {
+          r = it855;
+          call(cols, "append", new Map([["x", _nice(r)], ["kind", "zero"], ["left", _nice(call(figure_more, "_snap", call(figure_more, "value", f, r)))], ["right", ""]]));
+        }
+        call(cols, "append", new Map([["x", ((num(hi) < num(100000000.0)) ? _nice(hi) : "+\u221e")], ["kind", ((num(add(k, 1)) < num(iter(spans).length)) ? "edge" : "end")], ["left", last], ["right", ""]]));
+        if (Array.isArray(signs)) signs.push(...iter(comp(turns, function (t, out) { out.push(((num(t) > num(0)) ? 1 : (-1))); })));
+        else signs = add(signs, comp(turns, function (t, out) { out.push(((num(t) > num(0)) ? 1 : (-1))); }));
+      }
+      return [cols, signs];
+    }
+    function _table_scene(cols, signs) {
+      let chart;
+      chart = new Map([["form", "table"], ["title", ""], ["unit", ""], ["cats", []], ["names", []], ["rows", []], ["edges", []], ["each", 0], ["cols", cols], ["signs", signs]]);
+      return new Map([["points", new Map([])], ["segments", []], ["polygons", []], ["circles", []], ["right_angles", []], ["labels", []], ["arcs", []], ["curves", []], ["axes", null], ["parallel", []], ["equal", []], ["exact", true], ["solid", true], ["chart", chart]]);
+    }
     function table(text) {
-      let figure_more, funcs, verts, conics, _region, _points, _low, skipped, f, span, lo_x, hi_x, poles, stops, r, v, ends, signs, i, lo, hi, first, last, cols, x, kind, a, b, y, chart;
+      let figure_more, funcs, verts, conics, _region, _points, _low, skipped, f, rooted, span, lo_x, hi_x, poles, stops, r, v, ends, signs, i, lo, hi, first, last, cols, x, kind, a, b, y;
       figure_more = M;
       [funcs, verts, conics, _region, _points, _low, skipped] = iter(call(figure_more, "_read_graph", text));
       if (truthy(or((iter(funcs).length !== 1), () => or(conics, () => skipped)))) {
         return null;
       }
       f = at(funcs, 0);
-      if (truthy(call(figure_more, "uses", f, ["sin", "cos", "tan", "cot", "abs", "sqrt", "cbrt", "ln", "log"]))) {
+      if (truthy(call(figure_more, "uses", f, ["sin", "cos", "tan", "cot", "abs", "cbrt", "ln", "log"]))) {
         return null;
+      }
+      if (truthy(call(figure_more, "uses", f, ["sqrt"]))) {
+        rooted = (truthy(call(figure_more, "_domain", text)) ? null : _root_table(f));
+        return (truthy(rooted) ? _table_scene(at(rooted, 0), at(rooted, 1)) : null);
       }
       span = call(figure_more, "_domain", text);
       [lo_x, hi_x] = iter((truthy(span) ? [at(span, 0), at(span, 1)] : [(-1000000000.0), 1000000000.0]));
@@ -8222,14 +8387,14 @@
       }
       poles = call(figure_more, "_poles", f, (-40.0), 40.0);
       stops = comp(poles, function (p, out) { out.push([p, "pole"]); });
-      for (const it766 of iter(call(figure_more, "_roots", d, (-40.0), 40.0, 4000)).slice()) {
-        r = it766;
+      for (const it890 of iter(call(figure_more, "_roots", d, (-40.0), 40.0, 4000)).slice()) {
+        r = it890;
         if (iter(comp(poles, function (p, out) { out.push((num(Math.abs(num(sub(r, p)))) > num(0.01))); })).every(truthy)) {
           call(stops, "append", [call(figure_more, "_snap", r), "zero"]);
         }
       }
-      for (const it769 of iter(call(figure_more, "_extrema", d, (-40.0), 40.0, 4000)).slice()) {
-        [r, v] = iter(it769);
+      for (const it893 of iter(call(figure_more, "_extrema", d, (-40.0), 40.0, 4000)).slice()) {
+        [r, v] = iter(it893);
         if (((num(Math.abs(num(v))) < num(1e-05)) && iter(comp(stops, function (s, out) { out.push((num(Math.abs(num(sub(r, at(s, 0))))) > num(0.01))); })).every(truthy))) {
           call(stops, "append", [call(figure_more, "_snap", div(math.floor(add(mul(r, 10000.0), 0.5)), 10000.0)), "zero"]);
         }
@@ -8241,8 +8406,8 @@
       }
       ends = add(add([((num(lo_x) > num((-100000000.0))) ? lo_x : (-100000.0))], comp(stops, function (s, out) { out.push(at(s, 0)); })), [((num(hi_x) < num(100000000.0)) ? hi_x : 100000.0)]);
       signs = [];
-      for (const it778 of iter(range(sub(iter(ends).length, 1))).slice()) {
-        i = it778;
+      for (const it902 of iter(range(sub(iter(ends).length, 1))).slice()) {
+        i = it902;
         [lo, hi] = iter([pick([at(ends, i), ((eq(at(ends, i), (-100000.0))) ? sub(at(ends, add(i, 1)), 4) : at(ends, i))], null, 1, undefined), pick([at(ends, add(i, 1)), ((at(ends, add(i, 1)) === 100000.0) ? add(at(ends, i), 4) : at(ends, add(i, 1)))], null, -1, undefined)]);
         if (((eq(at(ends, i), (-100000.0))) && (at(ends, add(i, 1)) === 100000.0))) {
           [lo, hi] = iter([(-1.0), 2.0]);
@@ -8284,8 +8449,8 @@
         return null;
       }
       cols = [new Map([["x", ((num(lo_x) > num((-100000000.0))) ? _nice(lo_x) : "-\u221e")], ["kind", "end"], ["left", ""], ["right", first]])];
-      for (const it809 of iter(stops).slice()) {
-        [x, kind] = iter(it809);
+      for (const it933 of iter(stops).slice()) {
+        [x, kind] = iter(it933);
         if ((kind === "pole")) {
           [a, b] = iter([call(figure_more, "value", f, sub(x, 1e-05)), call(figure_more, "value", f, add(x, 1e-05))]);
           if (((a === null) || (b === null))) {
@@ -8298,8 +8463,7 @@
         }
       }
       call(cols, "append", new Map([["x", ((num(hi_x) < num(100000000.0)) ? _nice(hi_x) : "+\u221e")], ["kind", "end"], ["left", last], ["right", ""]]));
-      chart = new Map([["form", "table"], ["title", ""], ["unit", ""], ["cats", []], ["names", []], ["rows", []], ["edges", []], ["each", 0], ["cols", cols], ["signs", signs]]);
-      return new Map([["points", new Map([])], ["segments", []], ["polygons", []], ["circles", []], ["right_angles", []], ["labels", []], ["arcs", []], ["curves", []], ["axes", null], ["parallel", []], ["equal", []], ["exact", true], ["solid", true], ["chart", chart]]);
+      return _table_scene(cols, signs);
     }
     function _table_svg(chart) {
       let cols, signs, gap, w, x0, ys, out_, y, x, name, at_, high, low, i, c, flat, s, a, b, p, q, size, u;
@@ -8308,22 +8472,22 @@
       w = add(add(62.0, mul(gap, sub(iter(cols).length, 1))), 56.0);
       [x0, ys] = iter([46.0, [8.0, 42.0, 76.0, 192.0]]);
       out_ = [mod("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 %s 200\" width=\"%s\" height=\"200\" role=\"img\">", [_fmt(w), _fmt(w)]), mod("<rect width=\"%s\" height=\"200\" fill=\"#ffffff\"/>", _fmt(w))];
-      for (const it831 of iter(ys).slice()) {
-        y = it831;
+      for (const it953 of iter(ys).slice()) {
+        y = it953;
         call(out_, "append", _line(8, y, sub(w, 8), y, INK, 1.2));
       }
-      for (const it833 of iter([8.0, x0, sub(w, 8.0)]).slice()) {
-        x = it833;
+      for (const it955 of iter([8.0, x0, sub(w, 8.0)]).slice()) {
+        x = it955;
         call(out_, "append", _line(x, at(ys, 0), x, at(ys, 3), INK, 1.2));
       }
-      for (const it835 of iter([[30.0, "x"], [64.0, "y'"], [139.0, "y"]]).slice()) {
-        [y, name] = iter(it835);
+      for (const it957 of iter([[30.0, "x"], [64.0, "y'"], [139.0, "y"]]).slice()) {
+        [y, name] = iter(it957);
         call(out_, "append", _t(27, y, 15, name));
       }
       at_ = comp(range(iter(cols).length), function (i, out) { out.push(add(add(x0, 28.0), mul(gap, i))); });
       [high, low] = iter([96.0, 182.0]);
-      for (const it839 of iter(iter(cols).map((v, i) => [i, v])).slice()) {
-        [i, c] = iter(it839);
+      for (const it961 of iter(iter(cols).map((v, i) => [i, v])).slice()) {
+        [i, c] = iter(it961);
         x = at(at_, i);
         call(out_, "append", _t(x, 30, 14, at(c, "x")));
         if ((at(c, "kind") === "zero")) {
@@ -8337,16 +8501,20 @@
             call(out_, "append", _t(sub(x, 7), ((num(at(signs, sub(i, 1))) > num(0)) ? high : low), 14, at(c, "left"), "end"));
             call(out_, "append", _t(add(x, 7), ((num(at(signs, i)) > num(0)) ? low : high), 14, at(c, "right"), "start"));
           } else {
-            if ((i === 0)) {
-              call(out_, "append", _t(x, ((num(at(signs, 0)) > num(0)) ? low : high), 14, at(c, "right")));
+            if (((i === 0) || ((at(c, "kind") === "edge") && (at(signs, sub(i, 1)) === 0)))) {
+              call(out_, "append", _t(x, ((num(at(signs, i)) > num(0)) ? low : high), 14, at(c, "right")));
             } else {
               call(out_, "append", _t(x, ((num(at(signs, sub(i, 1))) > num(0)) ? high : low), 14, at(c, "left")));
             }
           }
         }
       }
-      for (const it855 of iter(iter(signs).map((v, i) => [i, v])).slice()) {
-        [i, s] = iter(it855);
+      for (const it977 of iter(iter(signs).map((v, i) => [i, v])).slice()) {
+        [i, s] = iter(it977);
+        if ((s === 0)) {
+          call(out_, "append", mod("<rect x=\"%s\" y=\"%s\" width=\"%s\" height=\"%s\" fill=\"#cbd5e1\"/>", [_fmt(add(at(at_, i), 16.0)), _fmt(add(at(ys, 1), 0.6)), _fmt(sub(sub(at(at_, add(i, 1)), at(at_, i)), 32.0)), _fmt(sub(sub(at(ys, 3), at(ys, 1)), 1.2))]));
+          continue;
+        }
         call(out_, "append", _t(div(add(at(at_, i), at(at_, add(i, 1))), 2.0), 64, 15, ((num(s) > num(0)) ? "+" : "\u2212")));
         a = add(at(at_, i), ((at(at(cols, i), "kind") === "pole") ? 34.0 : add(6.0, mul(3.6, iter(or(at(at(cols, i), "right"), () => at(at(cols, i), "left"))).length))));
         b = sub(at(at_, add(i, 1)), ((at(at(cols, add(i, 1)), "kind") === "pole") ? 34.0 : add(6.0, mul(3.6, iter(at(at(cols, add(i, 1)), "left")).length))));
@@ -8385,6 +8553,7 @@
     exports._grid = _grid;
     exports._is_value = _is_value;
     exports._table = _table;
+    exports._lost_cells = _lost_cells;
     exports._in_turn = _in_turn;
     exports._nested = _nested;
     exports._flat = _flat;
@@ -8417,6 +8586,8 @@
     exports.signs = signs;
     exports._signs_svg = _signs_svg;
     exports._nice = _nice;
+    exports._root_table = _root_table;
+    exports._table_scene = _table_scene;
     exports.table = table;
     exports._table_svg = _table_svg;
   })(C);

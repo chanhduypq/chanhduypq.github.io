@@ -29,6 +29,12 @@
     try { return JSON.parse(node.textContent); } catch (e) { return {}; }
   }
 
+  /* Trang web vừa nối được máy chủ: có đường nhận dạng giọng nói rồi thì bày nút micro. */
+  document.addEventListener("ps-live", function () {
+    var btn = byId("ps-chat-mic");
+    if (btn && btn.hidden) init();
+  });
+
   function init() {
     var input = byId("ps-chat-quick");
     var btn = byId("ps-chat-mic");

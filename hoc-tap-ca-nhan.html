@@ -4,7 +4,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;self&#x27;; script-src &#x27;self&#x27; &#x27;sha256-KRbjbq5yJQkvu7umu1/do/hZdJNt2xPul3p/3SeLA2A=&#x27; &#x27;sha256-p38MoWRh/PIet+BRM9zPZkqs9fWe2h1z4JJ51WQw4sQ=&#x27; https://script.google.com https://script.googleusercontent.com; script-src-attr &#x27;none&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27; https://cdnjs.cloudflare.com; font-src &#x27;self&#x27; data: https://cdnjs.cloudflare.com; img-src &#x27;self&#x27; data: blob: https:; media-src &#x27;self&#x27; data: blob: https://softmath-demo-ai.softmath.workers.dev; connect-src &#x27;self&#x27; data: blob: https://softmath-demo-ai.softmath.workers.dev; worker-src &#x27;self&#x27; blob:; frame-src &#x27;self&#x27; blob:; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; form-action &#x27;self&#x27; https://softmath-demo-ai.softmath.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;self&#x27;; script-src &#x27;self&#x27; &#x27;sha256-F9gzc3HkXl0fQjhfEhELb8ukZ2ebi+ImBm2ngNn9szI=&#x27; &#x27;sha256-KRbjbq5yJQkvu7umu1/do/hZdJNt2xPul3p/3SeLA2A=&#x27; &#x27;sha256-p38MoWRh/PIet+BRM9zPZkqs9fWe2h1z4JJ51WQw4sQ=&#x27; https://script.google.com https://script.googleusercontent.com; script-src-attr &#x27;none&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27; https://cdnjs.cloudflare.com; font-src &#x27;self&#x27; data: https://cdnjs.cloudflare.com; img-src &#x27;self&#x27; data: blob: https:; media-src &#x27;self&#x27; data: blob: https://softmath-demo-ai.softmath.workers.dev; connect-src &#x27;self&#x27; data: blob: https://softmath-demo-ai.softmath.workers.dev; worker-src &#x27;self&#x27; blob:; frame-src &#x27;self&#x27; blob:; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; form-action &#x27;self&#x27; https://softmath-demo-ai.softmath.workers.dev">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
   <script src="/static/js/boot.js"></script>
@@ -59,7 +59,8 @@
   <script src="/static/js/demo_ai.js"></script>
   
   <script src="/static/js/app_bridge.js"></script>
-  <script src="/static/js/remember_choice.js"></script>
+  <link rel="stylesheet" href="/static/css/study_colors.css">
+<script src="/static/js/remember_choice.js"></script>
 <script src="/static/js/personal_study.js"></script>
 <script src="/static/js/personal_hub.js"></script><link rel="stylesheet" href="/static/css/learning.css">
 <script src="/static/js/learning.js"></script>
@@ -79,6 +80,11 @@
   <link rel="stylesheet" href="/static/hub_chat.css">
   
   <link rel="stylesheet" href="/static/notifications.css">
+<script>
+  window.DEMO_STATIC_DATA = true;
+  window.DEMO_STATIC_IMAGES = false;
+  window.DEMO_STATIC_LESSONS = true;
+</script>
 <style id="demo-img-guard">img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}</style>
 <script id="demo-img-guard-js">document.addEventListener("contextmenu",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);document.addEventListener("dragstart",function(e){if(e.target&&e.target.tagName==="IMG"){e.preventDefault();}},true);</script>
 <script>
@@ -740,7 +746,7 @@
 </style>
 
 
-<section class="card card-body feature-page" aria-labelledby="personal-study-title">
+<section class="card card-body feature-page ps-root" aria-labelledby="personal-study-title">
   <h1 id="personal-study-title" class="h3">Giáo viên 1 kèm 1</h1>
   <noscript><div class="alert alert-info py-2 small" role="status">Trình duyệt đang tắt JavaScript nên các nút gửi trên trang này không chạy được; giao diện và nội dung vẫn xem đầy đủ, việc hỏi đáp chạy trong ứng dụng cài trên máy.</div></noscript>
   <p class="text-muted ps-intro">
@@ -763,7 +769,10 @@
   <div class="ps-hub-bar d-flex flex-wrap gap-2 align-items-end mb-3" id="ps-hub-bar"
        data-map-url="/hoc-tap-ca-nhan/so-do-chu-de"
        data-exams-url="/hoc-tap-ca-nhan/kho-de"
-       data-progress-url="/hoc-tap-ca-nhan/tien-do">
+       data-progress-url="/hoc-tap-ca-nhan/tien-do"
+       data-marks-url="/hoc-tap-ca-nhan/danh-dau"
+       data-quiz-url="/hoc-tap-ca-nhan/trac-nghiem"
+       data-profile-url="/hoc-tap-ca-nhan/ho-so">
     <div>
       <label class="form-label small mb-1" for="ps-hub-grade">Lớp</label>
       <select class="form-select form-select-sm" id="ps-hub-grade">
@@ -776,6 +785,7 @@
         <option value="Kết nối tri thức với cuộc sống">Kết nối tri thức với cuộc sống</option><option value="Chân trời sáng tạo">Chân trời sáng tạo</option><option value="Cánh diều">Cánh diều</option>
       </select>
     </div>
+    
     <p class="ps-hub-note">Hỏi đáp và bài tập bám theo lớp, bộ sách em chọn; sơ đồ chủ đề theo chương trình chung của lớp đó.</p>
   </div>
   <ul class="nav nav-tabs mb-3" role="tablist">
@@ -834,10 +844,11 @@
           <p class="ps-empty mb-0">
             
             Hệ thống sẽ hỏi bạn vài câu ngắn để bắt đầu.
+            
           </p>
           
         </div>
-        <form method="get" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="t1FGdObas77UCnwyyRWWnA">
+        <form method="get" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="HozYK_Qk9dHQNIKOafuWYA">
           
           
           <div class="ps-box ps-box-quick">
@@ -882,7 +893,7 @@
         </form>
         
         <form method="get" action="/hoc-tap-ca-nhan.html" class="mt-1"
-              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="q4cLX4rlma9YF3g3f7YM-w">
+              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="P8rwGHwLez9gYBESD1Wvtw">
           
           <input type="hidden" name="action" value="cuoc_moi">
           <button class="btn btn-sm ps-new-chat" type="submit" id="ps-new-chat"
@@ -895,7 +906,7 @@
 
     
     <div class="tab-pane fade" id="ps-practice" role="tabpanel" aria-labelledby="ps-tab-practice">
-      <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-ex-form" class="row g-2 align-items-end" autocomplete="off"><input type="hidden" name="_submit_ticket" value="eEmxOo6DCQSaLp-Im01clw">
+      <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-ex-form" class="row g-2 align-items-end" autocomplete="off"><input type="hidden" name="_submit_ticket" value="dYK3Uouu-Ypf9IR6WFvccw">
         
         <div class="col-12 col-md-6">
           <label class="form-label small mb-1" for="ps-ex-topic">Chủ đề / bài học</label>
@@ -922,6 +933,7 @@
         </div>
         <div class="col-12 d-flex flex-wrap gap-2 align-items-center">
           <button class="btn btn-primary btn-sm" type="submit" id="ps-ex-go">Nhờ Giáo viên ra bài</button>
+          <button class="btn btn-sm pb-quiz" type="button" id="ps-quiz-go">Trắc nghiệm chấm ngay</button>
           <span class="small text-muted">Bài hiện ngay bên dưới (em vẫn ở tab này). Cuộc trò chuyện cũng được lưu ở tab "Hỏi đáp Toán" — làm xong, em gửi bài làm ở đó để Giáo viên chấm.</span>
         </div>
       </form>
@@ -939,13 +951,14 @@
         <p class="small text-muted mb-0 mt-1">Bài làm viết tay thì chụp ảnh rồi đính kèm ở tab "Hỏi đáp Toán".</p>
         <div class="ps-inline" id="ps-work-answer" data-inline-answer hidden></div>
       </div>
+      <div class="ps-quiz" id="ps-quiz" hidden></div>
       <p class="small text-muted mt-3 mb-0">Muốn luyện bằng đề có sẵn trong kho? Sang tab "Kiểm tra".</p>
     </div>
 
     
     <div class="tab-pane fade" id="ps-draw" role="tabpanel" aria-labelledby="ps-tab-draw">
       <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-draw-form" autocomplete="off"
-            data-draw-url="/hoc-tap-ca-nhan/ve-hinh"><input type="hidden" name="_submit_ticket" value="UKVnW4HL_ooiLrdEwX8nBQ">
+            data-draw-url="/hoc-tap-ca-nhan/ve-hinh"><input type="hidden" name="_submit_ticket" value="p0EMIo19ZZmElgUM7ZHAvw">
         
         <label class="form-label small mb-1" for="ps-draw-text">Em muốn vẽ hình gì?</label>
         <textarea class="form-control form-control-sm essay-box" id="ps-draw-text" rows="3"
@@ -1001,6 +1014,8 @@
                placeholder="Tìm chủ đề hoặc bài, ví dụ: phân số" aria-label="Tìm trong sơ đồ chủ đề">
         <button class="btn btn-outline-secondary btn-sm" type="button" id="ps-map-expand">Mở hết</button>
         <button class="btn btn-outline-secondary btn-sm" type="button" id="ps-map-collapse">Thu gọn</button>
+        <label class="small mb-0"><input class="form-check-input me-1" type="checkbox" id="ps-map-weak">Chỉ bài còn yếu</label>
+        <span class="small" id="ps-map-marks" role="status"></span>
       </div>
       <p class="ps-hub-status" id="ps-map-status" role="status">Chọn lớp ở thanh phía trên để xem sơ đồ.</p>
       <div id="ps-map-tree"></div>
@@ -1019,6 +1034,7 @@
       <p class="ps-hub-status" id="ps-prog-status" role="status">Đang chờ tải…</p>
       <div id="ps-prog-more"></div>
       <div class="ps-prog-sum" id="ps-prog-sum" hidden></div>
+      <div class="ps-chart" id="ps-prog-chart" hidden></div>
       <div class="table-responsive">
         <table class="table table-sm table-bordered align-middle" id="ps-prog-table" hidden>
           <thead class="table-light">
@@ -1033,7 +1049,7 @@
     
     <div class="tab-pane fade" id="ps-history" role="tabpanel" aria-labelledby="ps-tab-history">
       
-      <div class="d-flex flex-wrap gap-2 align-items-end mb-2">
+      <div class="d-flex flex-wrap gap-2 align-items-end mb-2 ps-hs-bar">
         <div>
           <label class="form-label small mb-1" for="ps-hs-mode">Lọc theo</label>
           <select class="form-select form-select-sm" id="ps-hs-mode">
@@ -1166,7 +1182,7 @@
        data-remember-endpoint="">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="REuVuEnlQQRNDfwyvWffBw">
+        <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="WwxggMNtlLBCTTimY1eRJw">
           
           <input type="hidden" name="action" value="khoi_dong_lai">
           <div class="modal-header">

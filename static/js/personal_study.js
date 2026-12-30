@@ -1044,8 +1044,7 @@
      trỏ `window.DEMO_AI_PROXY_URL`, hoặc Worker bản cũ chưa có `/api/attach`, thì phải rơi về lối
      cũ thay vì bấm nút rồi im lặng. */
   function attachViaBridge() {
-    return !!(window.DemoAI && window.DemoAI.online && window.DemoAI.online()
-              && window.DemoAI.attach);
+    return demoOnline() && !!window.DemoAI.attach;
   }
 
   /* Trang này có lối đọc tệp thật không. Trang tĩnh mà thiếu cầu nối (hoặc cầu nối bản cũ chưa có
@@ -1305,6 +1304,7 @@
 
   function send(event) {
     if (event && event.preventDefault) event.preventDefault();
+    if (livePending) { livePending.then(function () { send(null); }); return; }     // đang nối máy chủ: chờ một nhịp rồi gửi
     var area = byId("ps-chat-text");
     var btnSend = byId("ps-chat-send");
     /* Câu nhờ từ tab khác (personal_hub.js) đi thẳng qua `form._ask`: giữ nguyên dòng, đúng lớp của đề,
@@ -1323,7 +1323,7 @@
        khai báo SAU ăn hàm khai báo TRƯỚC, nên bản 11-12 gọi `demoAsk(text)` chỉ trả `undefined`:
        mất cả hai đường, bóng nói in thẳng chữ DEMO_AI_MESSAGE mà không một request nào rời trang
        (đo trên Pages thật, /health đang 200). */
-    var bridge = !!(window.DemoAI && window.DemoAI.online());
+    var bridge = demoOnline();
     if (!bridge && demoAsk(text)) return;
     var demoText = bridge ? "" : demoNote();
     if (demoText) {
@@ -1531,7 +1531,7 @@
     if (!payload.grade && gradeBox && gradeBox.value && gradeBox.getAttribute("data-chosen") === "1") payload.grade = parseInt(gradeBox.value, 10) || 0;
     /* Có cầu nối AI thì đi cầu nối; trang tĩnh chưa nối (thiếu window.DEMO_AI_PROXY_URL) thì rơi
        xuống lối cũ để `AIWait` còn nói đúng sự thật. */
-    if (window.DemoAI && window.DemoAI.online()) {
+    if (demoOnline()) {
       /* Trang tĩnh không có server soạn câu hỏi: khuôn chữ lấy từ `step_ask` trong
          `ai-prompts.json`, tức nguyên văn `personal_chat.step_question()` — cùng chữ với lịch sử
          trên máy, không phải bản chép tay lần thứ hai. */
@@ -1701,6 +1701,7 @@
     if (data && data.reply_message_id) mountListen(pending, data.reply_message_id);
     // Một lượt hỏi = cuộc mới xuất hiện HOẶC số tin của cuộc cũ tăng: bảng lịch sử đã lỗi thời.
     hsDirty = true;
+    tellTabs(data && data.chat_id);
     // Luật người dùng 08-12: mỗi bước của bài giải phải có link hỏi tiếp.
     appendSteps(pending, data && data.steps);
     if (data && data.reused && data.question) mountAgain(pending, data.question);
@@ -1802,7 +1803,7 @@
        trang xuất nên `demoNote()` luôn có chữ. `send()` đã trừ trường hợp này từ 12-12, còn
        `askAboutStep()` thì chưa — vì vậy bấm link bước trên Pages chỉ nhận lời báo chưa nối, tức
        là_link có hiện ra mà bấm cũng vô nghĩa (defect 15-12). */
-    var bridge = !!(window.DemoAI && window.DemoAI.online());
+    var bridge = demoOnline();
     var demoText = bridge ? "" : demoNote();
     clearEmpty();
     if (demoText) {
@@ -2191,6 +2192,14 @@
     }
     var src = urls.speak + "?m=" + encodeURIComponent(mid) + "&g=" + encodeURIComponent(voice);
     var key = audioKey(mid, text, voice);
+    if (live) {        // trang web: thẻ <audio> không mang được phiên đăng nhập, phải tải tệp qua cầu nối rồi phát
+      if (audioReplay(audioFind(key))) return;
+      audioFetch(key, src, function () {
+        setBusy(false);
+        chatNotice("Máy chưa tạo được tiếng đọc cho nội dung này. Hãy bấm nghe lại.", true);
+      });
+      return;
+    }
     if (audioFind(key)) {
       /* Lần nghe LẠI: một request tải cả tệp về rồi phát từ bộ nhớ — máy đã giữ MP3 này trong RAM
          (`tts_service.peek`) nên không tổng hợp lại, và những lần sau nữa thì không gọi máy nữa. */
@@ -2347,6 +2356,7 @@
      tools/deploy_github_pages.py châm vào trang) thì chặn tại chỗ và nói rõ bằng đúng
      câu chữ ai_wait.js dùng ở các chức năng khác. Ứng dụng thật không có cờ này. */
   function demoNote() {
+    if (live) return "";                   // trang web đã nối thẳng máy chủ: không còn là bản xem thử
     return window.AIWait && window.AIWait.demoText
       ? String(window.AIWait.demoText()).trim() : "";
   }
@@ -2409,7 +2419,7 @@
        gì để chờ, mà hộp mở nguyên thì che mất chữ vừa in ra ở đầu trang. */
     if (f.id === "ps-reset-form") closeResetModal();
     ev.preventDefault();
-    if (window.DemoAI && window.DemoAI.online && window.DemoAI.online() && (f.id === "ps-reset-form" || f.id === "ps-mode-form")) {
+    if (demoOnline() && (f.id === "ps-reset-form" || f.id === "ps-mode-form")) {
       chatNotice("Đã bắt đầu một cuộc trò chuyện mới.", false);
       return;                              // cầu nối AI đang chạy: đừng báo "chưa nối được máy chủ"
     }
@@ -2540,6 +2550,11 @@
        được châm vào CUỐI <head> nên phải đọc lúc BẤM chứ không đọc lúc gắn listener (ngay đầu tệp
        đã cảnh báo chỗ này). Mạch xử lý riêng của bản demo (`applyModeDemo` ở listener cấp
        document) vẫn còn nguyên: thả cho sự kiện nổi lên đó. */
+    bindModeForm();
+    bindNewChat();
+  }
+
+  function bindModeForm() {
     var modeForm = byId("ps-mode-form");
     if (modeForm) modeForm.addEventListener("submit", function (ev) {
       if (demoNote()) return;
@@ -2549,6 +2564,9 @@
       })) return;
       submitOrNote(modeForm);     // JS không nối được đường JSON: bản tĩnh in chữ, máy thật nộp form
     });
+  }
+
+  function bindNewChat() {
 
     /* Nút "Cuộc trò chuyện mới" (yêu cầu người dùng 10-12): hai lối cũ gộp thành MỘT nút, nên bấm
        nút này là MỞ hộp thoại chọn cách hỏi — đúng hộp thoại mà "Khởi động lại" từng mở. Việc tạo
@@ -2827,7 +2845,7 @@
   var MSGS_MAX = 80;        // cuộc dài quá thì lời cũ nhất rơi trước
 
   function staticSite() {
-    return !!box && box.getAttribute("data-demo-user") === "1";
+    return !live && !!box && box.getAttribute("data-demo-user") === "1";
   }
 
   function setsKey() {
@@ -2865,12 +2883,20 @@
   /* Một "cuộc" của trang tĩnh = MỘT NGÀY nói chuyện. Trang tĩnh không có lối tạo cuộc thật
      (nút "Cuộc trò chuyện mới" POST về Flask nên chỉ mở hộp thoại chết), vì vậy tách theo ngày
      là ranh giới duy nhất vừa có nghĩa vừa không cần máy chủ. */
-  var demoFresh = false;         // vừa bấm "Cuộc trò chuyện mới" trên trang tĩnh
+  var demoFresh = true;          // mới vào trang, hoặc vừa bấm "Cuộc trò chuyện mới": câu kế mở cuộc mới
+  var demoAt = 0;                // cuộc đang mở là hàng thứ mấy trong danh sách
 
   function openSet(list) {
     var today = isoDay(new Date());
-    if (!demoFresh && list.length && list[0].day === today) return list[0];
+    if (!demoFresh && list[demoAt]) {               // nói tiếp cuộc đang mở: đưa nó lên đầu danh sách
+      var held = list.splice(demoAt, 1)[0];
+      held.day = today;
+      list.unshift(held);
+      demoAt = 0;
+      return held;
+    }
     demoFresh = false;
+    demoAt = 0;
     var set = { day: today, title: "", msgs: [] };
     list.unshift(set);
     while (list.length > SETS_MAX) list.pop();
@@ -2946,6 +2972,8 @@
   function demoOpen(index) {
     var set = setsLoad()[index];
     if (!set) { chatNotice("Không tìm thấy cuộc đã lưu trên máy này.", true); return; }
+    demoFresh = false;
+    demoAt = index;
     renderHistory(setMessages([set], 0));
     if (window.DemoAI && window.DemoAI.restore) window.DemoAI.restore(setMessages([set], 0));
     showChatTab();
@@ -2957,30 +2985,33 @@
     list.splice(index, 1);
     setsSave(list);
     drawDemoSets();
-    resetLog("Cuộc vừa xoá đang mở; hỏi tiếp sẽ thành cuộc mới.");
+    if (!demoFresh && index === demoAt) {
+      demoFresh = true;
+      if (window.DemoAI && window.DemoAI.reset) window.DemoAI.reset();
+      resetLog("Cuộc vừa xoá đang mở; hỏi tiếp sẽ thành cuộc mới.");
+    } else if (index < demoAt) demoAt -= 1;
     chatNotice("Đã xoá cuộc trò chuyện.", false);
   }
 
-  /* Đầu lượt ghé: vẽ danh sách + mở lại cuộc gần nhất vào khung chuyện trò. Không chờ khách bấm
-     tab nào — yêu cầu là "vào lại web thì hiển thị lại lịch sử cuộc nói chuyện". */
+  /* Đầu lượt ghé (30-12): khung hỏi đáp TRẮNG, cuộc trước nằm ở tab Lịch sử; kèm một nút nói tiếp cuộc gần nhất. */
   function restoreDemoChat() {
     if (!staticSite()) return;
     drawDemoSets();
-    var list = setsLoad();
-    if (!list.length || !log || log.querySelector(".ps-msg")) return;
-    renderHistory(setMessages(list, 0));
-    if (window.DemoAI && window.DemoAI.restore) window.DemoAI.restore(setMessages(list, 0));   // hỏi tiếp vẫn có mạch cũ
+    var list = setsLoad(), hint = log && log.querySelector(".ps-empty");
+    if (!list.length || !hint || log.querySelector(".ps-msg")) return;
+    hint.textContent = "Em hỏi câu mới ở đây. Những cuộc trước nằm trong tab \u201cLịch sử trò chuyện\u201d. ";
+    hint.appendChild(demoButton("btn btn-sm ps-resume ps-hs-open", "Nói tiếp cuộc gần nhất: " + (list[0].title || "Cuộc trò chuyện"), 1));
   }
 
   /* Mở lại một cuộc cũ: khung chuyện trò vẽ lại từ lịch sử máy chủ gửi về, đúng khuôn bóng nói của
      lượt vừa gửi — không hai cách trình bày cho cùng một lời. Mốc thời gian do Python `fmt_time`
      định dạng sẵn trong `/cuoc/<id>/mo`, JS không tự đoán format ngày giờ của máy chủ. */
-  function renderHistory(list) {
+  function renderHistory(list, keepFile) {
     if (!log) return;
     /* Mở một cuộc khác cũng là hết phiên của cuộc đang nghe (yêu cầu 12-14): tiếng của cuộc cũ
        không được nằm lại trong bộ nhớ trình duyệt. */
     clearAudioCache();
-    attachReset();          // phiếu đính kèm của cuộc cũ không đi theo cuộc mới
+    if (!keepFile) attachReset();          // phiếu đính kèm của cuộc cũ không đi theo cuộc mới
     [].slice.call(log.querySelectorAll(".ps-msg")).forEach(function (node) { node.remove(); });
     clearEmpty();
     var rows = list || [];
@@ -2995,6 +3026,7 @@
       if (stamp && m.time) stamp.textContent = m.time + (label ? " · " + label : "");
       // Cùng luật với trang Jinja: chỉ lời của máy, không lời bị chặn lạc đề.
       if (m.role !== "user" && !m.refused) mountListen(node, m.id);
+      if (m.reused && m.question) mountAgain(node, m.question);
       log.appendChild(node);
     });
     if (!rows.length) resetLog("");
@@ -3057,8 +3089,8 @@
   function hsRefresh() {
     if (!hsDirty || demoNote()) return;      // bản Pages không có máy chủ để hỏi lại
     hsDirty = false;
-    var live = document.getElementById("ps-history");
-    if (!live) return;
+    var host = document.getElementById("ps-history");
+    if (!host) return;
     var modeSel = byId("ps-hs-mode"), valSel = byId("ps-hs-value");
     var keepMode = modeSel ? modeSel.value : "";
     var keepVal = valSel ? valSel.value : "";
@@ -3069,10 +3101,17 @@
         var fresh = new DOMParser().parseFromString(html, "text/html")
           .getElementById("ps-history");
         if (!fresh) return;
+        adoptHistory(host, fresh, keepMode, keepVal);
+      })
+      .catch(function () { /* bảng giữ bản cũ: người dùng tải trang vẫn thấy đủ cuộc */ });
+  }
+
+  /** Dán bảng lịch sử mới của máy chủ vào tab, giữ bộ lọc đang chọn. */
+  function adoptHistory(host, fresh, keepMode, keepVal) {
         /* Dán bằng CÂY NÚT chứ không chép chuỗi danh sách: luật của tệp này (test
            `test_bo_loc_cua_tab_khong_dung_html_tu_chu_may_khac`) cấm chữ thô vào DOM bằng chuỗi. */
-        while (live.firstChild) live.removeChild(live.firstChild);
-        while (fresh.firstChild) live.appendChild(fresh.firstChild);
+        while (host.firstChild) host.removeChild(host.firstChild);
+        while (fresh.firstChild) host.appendChild(fresh.firstChild);
         if (!bindHsControls()) return;
         var ms = byId("ps-hs-mode");
         if (ms && keepMode) ms.value = keepMode;
@@ -3085,8 +3124,6 @@
         }
         hsApply();
         hsTabCount();
-      })
-      .catch(function () { /* bảng giữ bản cũ: người dùng tải trang vẫn thấy đủ cuộc */ });
   }
 
   function bindHistory() {
@@ -3164,6 +3201,127 @@
     try { return JSON.parse(node.textContent); } catch (e) { return {}; }
   }
 
+  /* ===== Trang web (GitHub Pages) nối thẳng máy chủ =====
+     Khách đã đăng nhập và máy đang bật: lấy đúng trang của ứng dụng qua cầu nối (static/js/app_bridge.js),
+     chép phần khác nhau (cách hỏi, lịch sử, đường dẫn) vào trang tĩnh. Từ đó mọi nút đi ĐÚNG đường của bản
+     cài trên máy: lịch sử, đổi tên, giải lại, tiến độ, đề thi. Không nối được thì giữ nguyên lối cũ. */
+  var live = false;
+  var livePending = null;
+
+  function demoOnline() {
+    return !live && !!(window.DemoAI && window.DemoAI.online && window.DemoAI.online());
+  }
+
+  function liveNote(state) {
+    var bar = byId("ps-hub-bar");
+    if (!bar) return;
+    var note = byId("ps-live-note");
+    if (!note) {
+      note = document.createElement("p");
+      note.id = "ps-live-note";
+      note.className = "ps-hub-note";
+      bar.appendChild(note);
+    }
+    while (note.firstChild) note.removeChild(note.firstChild);
+    note.hidden = !state;
+    if (!state) return;
+    note.textContent = state === "login"
+      ? "Em đăng nhập để hỏi Giáo viên, làm đề, lưu lịch sử và tiến độ như trong ứng dụng. "
+      : "Máy chủ đang tắt nên lịch sử và tiến độ tạm thời chưa mở được. Vẽ hình, sơ đồ và lý thuyết vẫn dùng được. ";
+    if (state === "login" && typeof window.authModalOpen === "function") {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-primary btn-sm";
+      btn.textContent = "Đăng nhập";
+      btn.addEventListener("click", function () { window.authModalOpen("/login", "Đăng nhập"); });
+      note.appendChild(btn);
+    }
+  }
+
+  function goLive() {
+    var bridge = window.AppBridge;
+    if (!staticSite() || !bridge || !bridge.on || !bridge.on() || !window.fetch) return;
+    var who = window.authStatic && window.authStatic.read ? window.authStatic.read() : null;
+    if (!who || !who.token) { liveNote("login"); return; }
+    var stop = typeof window.AbortController === "function" ? new window.AbortController() : null;
+    var timeout = window.setTimeout(function () { if (stop) stop.abort(); }, 9000);
+    livePending = window.fetch((urls.page || "/hoc-tap-ca-nhan/") + (window.location.search || ""),
+                               stop ? { signal: stop.signal } : {}).then(function (resp) {
+      return resp.ok ? resp.text() : "";
+    }).then(function (html) {
+      var doc = html ? new DOMParser().parseFromString(html, "text/html") : null;
+      var real = doc && doc.getElementById("personal-study-chat");
+      return real && real.getAttribute("data-demo-user") !== "1" ? adoptLive(doc, real) : false;
+    }).catch(function () { return false; }).then(function (ok) {
+      window.clearTimeout(timeout);
+      livePending = null;
+      window.PSLivePending = null;
+      liveNote(ok ? "" : "off");
+      return ok;
+    });
+    window.PSLivePending = livePending;
+  }
+
+  function adoptLive(doc, real) {
+    var conf = doc.getElementById("ps-config");
+    try { urls = JSON.parse(conf.textContent); } catch (e) { return false; }
+    live = true;
+    window.PSLive = true;
+    if (window.AppBridge.setLive) window.AppBridge.setLive();
+    ["data-demo-user", "data-chat", "data-who", "data-tts", "data-url"].forEach(function (key) {
+      box.setAttribute(key, real.getAttribute(key) || "");
+    });
+    var own = byId("ps-config");
+    if (own) own.textContent = conf.textContent;
+    var main = byId("ps-chat-main"), form = doc.getElementById("ps-mode-form");
+    if (main && form && !byId("ps-mode-form")) { main.parentNode.insertBefore(form, main); bindModeForm(); }
+    var asked = doc.getElementById("ps-asked");
+    if (asked && !byId("ps-asked")) box.parentNode.insertBefore(asked, box);
+    var hint = log && log.querySelector(".ps-empty"), fresh = doc.querySelector("#personal-study-log .ps-empty");
+    if (hint && fresh) hint.parentNode.replaceChild(fresh, hint);
+    var host = byId("ps-history"), rows = doc.getElementById("ps-history");
+    if (host && rows) adoptHistory(host, rows, "", "");
+    if (typeof window.CustomEvent === "function") document.dispatchEvent(new window.CustomEvent("ps-live", { detail: { doc: doc } }));
+    return true;
+  }
+
+  /* ===== Hai cửa sổ cùng mở một cuộc =====
+     Bên này hỏi xong thì báo; bên kia (cùng cuộc, không đang chờ) lấy lại lời mới. Quay lại cửa sổ sau khi
+     học ở máy khác cũng kiểm một lần. */
+  var bus = null;
+  var pulledAt = 0;
+  try { bus = typeof window.BroadcastChannel === "function" ? new window.BroadcastChannel("ps-chat") : null; } catch (e) { bus = null; }
+
+  function openedChat() { return box ? parseInt(box.getAttribute("data-chat") || "0", 10) || 0 : 0; }
+
+  function tellTabs(chatId) {
+    if (bus && chatId) { try { bus.postMessage({ chat: Number(chatId) }); } catch (e) { /* cửa sổ đang đóng */ } }
+  }
+
+  function pullChat() {
+    var id = openedChat();
+    if (id <= 0 || staticSite() || turnBusy || !log || !urls.openChat) return;
+    pulledAt = Date.now();
+    window.fetch(urls.openChat.replace(/\/0\/mo$/, "/" + id + "/mo"), {
+      method: "POST", credentials: "same-origin", body: "{}",
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() }
+    }).then(function (resp) { return resp.json(); }).then(function (data) {
+      if (!data || !data.ok || turnBusy || openedChat() !== id) return;
+      if ((data.messages || []).length > log.querySelectorAll(".ps-msg").length) {
+        renderHistory(data.messages, true);
+        chatNotice("Cuộc này vừa có lời mới từ cửa sổ khác.", false);
+      }
+    }).catch(function () { /* mất mạng: giữ nguyên màn hình */ });
+  }
+
+  if (bus) bus.onmessage = function (ev) {
+    hsDirty = true;
+    if (ev && ev.data && ev.data.chat === openedChat()) pullChat();
+  };
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && Date.now() - pulledAt > 20000) pullChat();
+  });
+
   /* Chữ gõ dở: tải lại trang hay lỡ đóng tab thì vẫn còn. Cất lúc rời trang, trả lại lúc mở. */
   var DRAFT_KEY = "ps-nhap";
 
@@ -3199,7 +3357,8 @@
     bindAttach();
     bindChatActions();
     bindHistory();
-    restoreDemoChat();      // bản Pages: mở lại đúng cuộc đã nói trên máy này (không có máy chủ)
+    restoreDemoChat();      // bản Pages chưa nối máy chủ: danh sách cuộc đã nói trên trình duyệt này
+    goLive();
     /* Cờ `data-ask` do máy chủ đặt ra: chế độ "Giáo viên hỏi trước" ĐÃ áp dụng và cuộc còn trắng.
        Bản demo không có máy chủ nên không xin câu hỏi mở đầu (chặn luôn ở `demoNote`). */
     if (box && box.getAttribute("data-ask") === "1" && !demoNote()) askOpening();
