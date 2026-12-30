@@ -154,6 +154,14 @@ Bốn hành động, đúng như người dùng cần:
     }
 
     update();
+    /* Đến từ nút "Lý thuyết" của Giáo viên 1 kèm 1 (`#bai-123`): cuộn tới đúng bài và viền đậm. */
+    var hash = global.location && /^#bai-\d+$/.test(global.location.hash || '') ? global.location.hash.slice(1) : '';
+    var aim = hash ? target.getElementById(hash) : null;
+    if (aim) {
+      aim.classList.add(HIT);
+      last = {el: aim};
+      if (aim.scrollIntoView) { global.setTimeout(function () { aim.scrollIntoView({block: 'center'}); }, 60); }
+    }
     return {index: index, update: update, input: input, clear: clear};
   }
 

@@ -17,6 +17,12 @@
 (function () {
   "use strict";
 
+  /* Nhiều người dùng chung một trình duyệt: lớp đang chọn và hình đã vẽ cất riêng theo tài khoản. */
+  function mine(key) {
+    var chat = document.getElementById("personal-study-chat");
+    var who = chat ? chat.getAttribute("data-who") || "" : "";
+    return who ? key + ":" + who : key;
+  }
   var STORE_KEY = "ps-hub";
   var cache = { map: {}, exams: {} };
   var progressLoaded = false;
@@ -35,13 +41,13 @@
 
   /* ---------- Lớp / Bộ sách: nhớ trên trình duyệt ---------- */
   function readStore() {
-    try { return JSON.parse(window.localStorage.getItem(STORE_KEY) || "{}") || {}; }
+    try { return JSON.parse(window.localStorage.getItem(mine(STORE_KEY)) || "{}") || {}; }
     catch (e) { return {}; }
   }
 
   function writeStore() {
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify({ g: grade(), b: book() }));
+      window.localStorage.setItem(mine(STORE_KEY), JSON.stringify({ g: grade(), b: book() }));
     } catch (e) { /* trình duyệt chặn bộ nhớ: vẫn dùng được, chỉ không nhớ */ }
   }
 
@@ -62,6 +68,7 @@
     var b = byId("ps-hub-book");
     if (g && saved.g && g.querySelector('option[value="' + parseInt(saved.g, 10) + '"]')) {
       g.value = String(parseInt(saved.g, 10));
+      g.setAttribute("data-chosen", "1");
     }
     if (b && saved.b) {
       for (var i = 0; i < b.options.length; i++) {
@@ -143,14 +150,15 @@
     var log = byId("personal-study-log");
     var box = mirror.box;
     if (!log || !box) return;
-    var bot = lastBot(log);
+    var bot = mirror.bot || lastBot(log);
     if (!bot || bot === mirror.from) return;   // chưa có bóng nói mới của lượt này
+    mirror.bot = bot;                          // bám đúng lời của lượt này, câu hỏi sau không ghi đè lên
     var bubbleNode = bot.querySelector(".ps-bubble");
     var waiting = bubbleNode && bubbleNode.classList.contains("text-muted");
     var busy = waiting || (window.AIWait && window.AIWait.visible && window.AIWait.visible());
     var body = inlineHead(box, busy);
     if (bubbleNode) body.appendChild(bubbleNode.cloneNode(true));
-    var steps = bot.querySelector(".ps-steps");
+    var steps = bot.querySelector(".ps-step-links");
     if (steps) body.appendChild(steps.cloneNode(true));
     /* Không tự ngắt khi hết "đang chờ": bản stream bỏ màu chờ ngay ở mẩu chữ đầu, chữ còn chạy
        tiếp. Quan sát chỉ dừng khi em nhờ lượt mới hoặc trang được tráo. */
@@ -166,6 +174,7 @@
     stopMirror(false);
     var log = byId("personal-study-log");
     mirror.box = box;
+    mirror.bot = null;
     mirror.from = lastBot(log);                 // bóng nói CŨ: bỏ qua, chờ bóng của lượt này
     inlineHead(box, true);
     if (!log || !window.MutationObserver) return;
@@ -179,26 +188,31 @@
                                    attributes: true, attributeFilter: ["class", "src"] });
   }
 
-  function askTeacher(text, anchor) {
+  /* Báo bận ngay tại chỗ bấm, không dời khối đang hiện lời của câu trước. */
+  function busyNote(anchor, pane) {
+    var note = el("div", "ps-inline small", "Giáo viên đang trả lời câu trước. Em chờ xong rồi bấm lại nhé.");
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(note, anchor.nextSibling);
+    else if (pane) pane.appendChild(note);
+    window.setTimeout(function () { note.remove(); }, 6000);
+  }
+
+  function askTeacher(text, anchor, gradeOf, slot) {
     var quick = byId("ps-chat-quick");
     var form = byId("ps-chat-form");
     var pane = activePaneNode();
     var stay = pane && pane.id !== "ps-chat";
     if (!quick || !form) { showTab("ps-tab-chat"); return false; }
-    var box = stay ? inlineBox(pane, anchor) : null;
-    if (quick.disabled) {
-      /* Ô gõ nhanh bị khoá khi ô soạn thảo đang có chữ, hoặc Giáo viên đang trả lời câu trước.
-         Gửi đè lúc này là xoá mất câu em đang viết dở, nên chỉ báo cho em biết. */
-      var msg = "Ô hỏi đáp đang bận (đang có câu em viết dở hoặc Giáo viên đang trả lời). " +
-                "Gửi hoặc xoá câu đó rồi bấm lại nhé.";
-      if (box) { inlineHead(box, false).textContent = msg; } else { notice(msg, true); }
+    if (window.PSChatBusy && window.PSChatBusy()) {
+      if (stay) busyNote(anchor, pane);
+      else notice("Giáo viên đang trả lời câu trước. Em chờ xong rồi bấm lại nhé.", true);
       return false;
     }
+    var box = stay ? slot || inlineBox(pane, anchor) : null;
     /* Chưa chọn cách hỏi ("bạn hỏi trước" / "hệ thống hỏi trước") thì khung hỏi đáp còn ẩn. Nhờ
        từ tab khác nghĩa là EM hỏi, nên vẫn gửi luôn (cuộc mặc định của máy chủ), không bắt em sang
        tab Hỏi đáp chọn trước — đúng yêu cầu 23-12 "giữ tab đang chọn". */
-    quick.value = text;
-    try { quick.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) { /* trình duyệt cũ */ }
+    /* Đi qua `form._ask` chứ không ghi vào ô gõ: chữ em viết dở còn nguyên, đề nhiều dòng không bị dồn. */
+    form._ask = { text: text, grade: gradeOf || 0 };
     notice("", false);
     if (box) startMirror(box);
     if (typeof form.requestSubmit === "function") {
@@ -218,12 +232,15 @@
     var opt = levelSel && levelSel.options[levelSel.selectedIndex];
     var desc = opt ? String(opt.getAttribute("data-desc") || "") : "";
     var count = String((byId("ps-ex-count") || {}).value || "5");
-    var extra = String((byId("ps-ex-extra") || {}).value || "").trim();
+    var extra = String((byId("ps-ex-extra") || {}).value || "").trim().replace(/[\s.]+$/, "");
     var text = "Em học " + context() + ". Thầy/cô ra cho em " + count + " bài tập về \u201c" +
       (topic || "ôn tập chung của lớp " + grade()) + "\u201d ở mức " + level.toLowerCase() +
       (desc ? " (" + desc + ")" : "") + ".";
     if (extra) text += " Yêu cầu thêm: " + extra + ".";
-    text += " Chỉ ghi đề bài trước, đánh số từng bài; em làm xong sẽ gửi bài làm để thầy/cô chấm.";
+    /* Phụ huynh xin kèm đáp án thì đừng ra lệnh "chỉ ghi đề bài": hai yêu cầu chỏi nhau. */
+    text += /đáp án|đáp số|lời giải|dap an|dap so|loi giai/i.test(extra)
+      ? " Ghi đủ đề bài trước, đánh số từng bài; cuối cùng mới tới phần \u201cĐÁP ÁN\u201d riêng, mỗi bài một dòng."
+      : " Chỉ ghi đề bài trước, đánh số từng bài; em làm xong sẽ gửi bài làm để thầy/cô chấm.";
     return text;
   }
 
@@ -242,10 +259,35 @@
 
   function practiceTopic(name) {
     var input = byId("ps-ex-topic");
-    if (input) input.value = name || "";
+    if (input) { input.value = name || ""; input.setAttribute("data-from-grade", String(grade())); }
     showTab("ps-tab-practice");
-    if (input) input.focus();
+    if (input) window.setTimeout(function () { input.focus(); }, 220);    // tab còn đang hiện dần thì ô chưa nhận con trỏ
   }
+
+  /* ---------- In ra giấy ----------
+     Chép khối cần in ra cuối trang, ẩn mọi thứ khác lúc in; in xong thì gỡ. Không mở cửa sổ mới nên không bị chặn. */
+  function printNode(title, node) {
+    if (!node) return;
+    var old = byId("ps-print");
+    if (old) old.remove();
+    var page = el("div");
+    page.id = "ps-print";
+    page.appendChild(el("h2", null, title));
+    var copy = node.cloneNode(true);
+    copy.removeAttribute("id");
+    [].forEach.call(copy.querySelectorAll("button, select, input, textarea, .ps-step-links, .ps-inline-head, a.btn"), function (n) { n.remove(); });
+    page.appendChild(copy);
+    document.body.appendChild(page);
+    document.documentElement.classList.add("ps-printing");
+    function clean() {
+      document.documentElement.classList.remove("ps-printing");
+      page.remove();
+      window.removeEventListener("afterprint", clean);
+    }
+    window.addEventListener("afterprint", clean);
+    window.print();
+  }
+  window.PSPrint = printNode;
 
   /* ---------- Tải JSON ---------- */
   function getJSON(url) {
@@ -276,6 +318,8 @@
   }
 
   function withGrade(url) {
+    /* Trang web tĩnh: sơ đồ chủ đề từng lớp đã được xuất sẵn thành tệp. */
+    if (staticPage() && /so-do-chu-de/.test(url)) return "/static/data/so-do-chu-de-" + grade() + ".json";
     return url + (url.indexOf("?") < 0 ? "?" : "&") + "grade=" + grade();
   }
 
@@ -285,13 +329,14 @@
     var tree = byId("ps-map-tree");
     if (!root || !tree) return;
     var g = grade();
+    /* Sang tab khác rồi quay lại: giữ nguyên cây đang mở và lời giảng dưới bài. */
+    if (!force && tree.firstChild && tree.getAttribute("data-grade") === String(g)) return;
     if (!force && cache.map[g]) { drawMap(cache.map[g]); return; }
     clear(tree);
     status("ps-map-status", "Đang tải bài học lớp " + g + "…");
     getJSON(withGrade(root.getAttribute("data-map-url"))).then(function (data) {
       cache.map[g] = data;
-      fillLessonList(data.strands);
-      if (g === grade()) drawMap(data);
+      if (g === grade()) { fillLessonList(data.strands); drawMap(data); }
     }).catch(function (err) { status("ps-map-status", failText(err), true); });
   }
 
@@ -300,10 +345,18 @@
     row.setAttribute("data-fold", fold(lesson.name));
     row.appendChild(el("span", "ps-lesson-name", lesson.name));
     if (lesson.practice) row.appendChild(el("span", "ps-badge-practice", "Luyện tập"));
-    if (lesson.has_questions) row.appendChild(el("span", "ps-badge", "có câu trong kho"));
+    if (lesson.has_questions) {
+      var stock = el("button", "ps-badge ps-badge-link", "có câu trong kho");
+      stock.type = "button";
+      stock.title = "Mở tab Kiểm tra để làm bài có sẵn của lớp này";
+      stock.setAttribute("aria-label", "Có câu luyện trong kho, mở tab Kiểm tra");
+      stock.addEventListener("click", function () { showTab("ps-tab-exams"); });
+      row.appendChild(stock);
+    }
     var ask = el("button", "btn btn-outline-primary", "Hỏi");
     ask.type = "button";
     ask.title = "Nhờ Giáo viên giải thích bài này";
+    ask.setAttribute("aria-label", "Hỏi Giáo viên về bài " + lesson.name);
     ask.addEventListener("click", function () {
       askTeacher("Em học " + context() + ". Thầy/cô giải thích giúp em bài \u201c" + lesson.name +
                  "\u201d: kiến thức chính, công thức cần nhớ, một ví dụ có lời giải từng bước và " +
@@ -312,13 +365,15 @@
     var ex = el("button", "btn btn-outline-secondary", "Ra bài");
     ex.type = "button";
     ex.title = "Nhờ Giáo viên ra bài tập về bài này";
+    ex.setAttribute("aria-label", "Ra bài tập về bài " + lesson.name);
     ex.addEventListener("click", function () { practiceTopic(lesson.name); });
     row.appendChild(ask);
     row.appendChild(ex);
     if (lesson.has_lesson && studyUrl) {
       var read = el("a", "btn btn-outline-success", "Lý thuyết");
-      read.href = studyUrl;
+      read.href = studyUrl + "#bai-" + lesson.id;            // tới đúng bài, không phải tìm lại trong 1000 bài
       read.title = "Mở trang Học tập để đọc lý thuyết bài này";
+      read.setAttribute("aria-label", "Đọc lý thuyết bài " + lesson.name);
       row.appendChild(read);
     }
     return row;
@@ -327,7 +382,7 @@
   function fold(text) {
     var t = String(text || "").toLowerCase();
     try { t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) { /* cũ */ }
-    return t.replace(/\u0111/g, "d");
+    return t.replace(/\u0111/g, "d").replace(/[\s\u00a0]+/g, " ").trim();
   }
 
   function topicBox(topic, data, open) {
@@ -346,7 +401,7 @@
         var names = topic.lessons.filter(function (l) { return !l.practice; })
           .map(function (l) { return l.name.replace(/^B\u00e0i\s*\d+\s*[.:]\s*/i, ""); });
         askTeacher("Em học " + context() + ". Thầy/cô tóm tắt giúp em chủ đề \u201c" + topic.label +
-                   "\u201d: các chủ đề con (" + names.slice(0, 12).join("; ") + "), kiến thức trọng tâm " +
+                   "\u201d: các chủ đề con (" + names.slice(0, 40).join("; ") + "), kiến thức trọng tâm " +
                    "và công thức của từng phần, mối liên hệ giữa các phần, rồi cho một ví dụ tổng hợp " +
                    "có lời giải từng bước.", box);
       });
@@ -366,6 +421,7 @@
     var tree = byId("ps-map-tree");
     if (!tree) return;
     clear(tree);
+    tree.setAttribute("data-grade", String(data.grade));
     var strands = data.strands || [];
     if (!strands.length) {
       status("ps-map-status", "Kho chưa có bài học SGK nào của lớp " + data.grade + ".");
@@ -374,6 +430,7 @@
     var total = 0, topicsCount = 0;
     strands.forEach(function (strand, index) {
       var box = el("details", "ps-strand");
+      box.setAttribute("data-fold", fold(strand.label));
       box.open = index === 0;
       var topics = strand.topics || [{ key: "khac", label: "Các bài", lessons: strand.lessons || [] }];
       var head = el("summary", null, strand.label + " ");
@@ -394,16 +451,22 @@
     filterMap();
   }
 
+  /* Cách viết tắt học sinh hay gõ. */
+  var SHORT = { "ucln": "uoc chung lon nhat", "bcnn": "boi chung nho nhat", "uc": "uoc chung", "bc": "boi chung", "pt": "phuong trinh",
+                "bpt": "bat phuong trinh", "hpt": "he phuong trinh", "ptb2": "phuong trinh bac hai", "hdt": "hang dang thuc",
+                "gtln": "gia tri lon nhat", "gtnn": "gia tri nho nhat", "tstp": "so thap phan", "stp": "so thap phan", "ps": "phan so",
+                "hcn": "hinh chu nhat", "hbh": "hinh binh hanh", "dt": "dien tich", "cv": "chu vi", "xs": "xac suat", "tk": "thong ke" };
+
   /* Ô tìm: giữ chủ đề/bài khớp chữ gõ (không dấu), tự mở nhánh chứa chỗ khớp. */
   function filterMap() {
     var input = byId("ps-map-filter");
     var tree = byId("ps-map-tree");
     if (!input || !tree) return;
-    var q = fold(input.value).trim();
+    var q = SHORT[fold(input.value)] || fold(input.value), found = 0;
     [].forEach.call(tree.querySelectorAll(".ps-strand"), function (strand) {
-      var strandHit = false;
+      var strandHit = false, whole = q && (strand.getAttribute("data-fold") || "").indexOf(q) >= 0;
       [].forEach.call(strand.querySelectorAll(".ps-topic"), function (topic) {
-        var topicHit = !q || topic.getAttribute("data-fold").indexOf(q) >= 0;
+        var topicHit = !q || whole || topic.getAttribute("data-fold").indexOf(q) >= 0;
         var any = false;
         [].forEach.call(topic.querySelectorAll(".ps-lesson"), function (row) {
           var hit = !q || topicHit || row.getAttribute("data-fold").indexOf(q) >= 0;
@@ -415,8 +478,17 @@
         strandHit = strandHit || any;
       });
       strand.hidden = !strandHit;
+      if (strandHit) found++;
       if (q && strandHit) strand.open = true;
     });
+    var none = byId("ps-map-none");
+    if (!none) {
+      none = el("p", "ps-hub-status");
+      none.id = "ps-map-none";
+      tree.parentNode.insertBefore(none, tree);
+    }
+    none.hidden = !q || found > 0;
+    none.textContent = "Không tìm thấy bài nào khớp \u201c" + input.value.trim() + "\u201d ở lớp " + grade() + ". Em thử gõ ngắn hơn hoặc đổi lớp.";
   }
 
   function toggleMap(open) {
@@ -433,6 +505,13 @@
     var g = grade();
     if (!force && cache.exams[g]) { drawExams(cache.exams[g]); return; }
     clear(list);
+    if (staticPage()) {                          // web tĩnh: đề của từng lớp là trang có sẵn, không có máy chủ bốc đề riêng
+      status("ps-exams-status", "Đề của lớp " + g + " trên trang web này nằm ở trang Luyện thi.", false);
+      var door = el("a", "btn btn-primary btn-sm", "Mở đề thi lớp " + g);
+      door.href = "/exams_lop-" + g + ".html";
+      list.appendChild(door);
+      return;
+    }
     status("ps-exams-status", "Đang tải kho đề lớp " + g + "…");
     getJSON(withGrade(root.getAttribute("data-exams-url"))).then(function (data) {
       cache.exams[g] = data;
@@ -485,6 +564,21 @@
       .sort(function (a, b) { return a.localeCompare(b, "vi"); })
       .forEach(function (p) { var o = el("option", null, p); o.value = p; pick.appendChild(o); });
     head.appendChild(pick);
+    var years = el("select", "form-select form-select-sm");
+    years.style.width = "auto";
+    years.setAttribute("aria-label", "Chọn năm học");
+    var anyYear = el("option", null, "Mọi năm");
+    anyYear.value = "";
+    years.appendChild(anyYear);
+    rows.map(function (r) { return r.year_label; }).filter(function (y, i, all) { return y && all.indexOf(y) === i; }).sort().reverse()
+      .forEach(function (y) { var o = el("option", null, y); o.value = y; years.appendChild(o); });
+    head.appendChild(years);
+    var label = el("label", "small mb-0"), real = document.createElement("input");
+    real.type = "checkbox";
+    real.className = "form-check-input me-1";
+    label.appendChild(real);
+    label.appendChild(document.createTextNode("Chỉ đề chính thức"));
+    head.appendChild(label);
     box.appendChild(head);
     var body = el("div");
     body.style.maxHeight = "300px";
@@ -492,7 +586,11 @@
     box.appendChild(body);
     function paint() {
       clear(body);
-      rows.filter(function (r) { return !pick.value || r.province === pick.value; }).forEach(function (r) {
+      var hits = rows.filter(function (r) {
+        return (!pick.value || r.province === pick.value) && (!years.value || r.year_label === years.value) && (!real.checked || r.official);
+      });
+      if (!hits.length) body.appendChild(el("p", "small text-muted mb-0 py-1", "Không có đề nào khớp ba ô lọc trên."));
+      hits.forEach(function (r) {
         var row = el("div", "d-flex align-items-center gap-2 border-top py-1");
         var name = el("div", "flex-grow-1");
         name.style.minWidth = "0";
@@ -510,6 +608,8 @@
       });
     }
     pick.addEventListener("change", paint);
+    years.addEventListener("change", paint);
+    real.addEventListener("change", paint);
     paint();
     list.appendChild(box);
   }
@@ -530,7 +630,7 @@
   document.addEventListener("click", function (event) {
     var btn = event.target && event.target.closest ? event.target.closest("[data-asked]") : null;
     var box = btn && btn.closest("#ps-asked");
-    if (box && askTeacher(askedPrompt(btn.getAttribute("data-asked"), box))) box.remove();
+    if (box && askTeacher(askedPrompt(btn.getAttribute("data-asked"), box), null, parseInt(box.getAttribute("data-grade"), 10) || 0)) box.remove();
   });
 
   function drawExams(data) {
@@ -568,14 +668,53 @@
   }
 
   /* ---------- Tab Tiến độ ---------- */
+  var progressAll = false;          // false: chỉ lớp đang chọn trên thanh
+
   function loadProgress(force) {
     var root = bar();
-    if (!root || (progressLoaded && !force)) return;
-    status("ps-prog-status", "Đang tải…");
-    getJSON(root.getAttribute("data-progress-url")).then(function (data) {
+    if (root && staticPage()) {
+      status("ps-prog-status", "Trang web này không lưu bài đã nộp, nên bảng tiến độ chỉ có trên phần mềm cài ở máy. Phần hỏi đáp của em vẫn xem lại được ở tab Lịch sử.", false);
+      return;
+    }
+    if (!root) return;                          // mở tab là tải lại: em có thể vừa nộp bài ở trang khác
+    if (!progressLoaded) status("ps-prog-status", "Đang tải…");
+    var link = root.getAttribute("data-progress-url");
+    getJSON(progressAll ? link : withGrade(link)).then(function (data) {
       progressLoaded = true;
       drawProgress(data);
-    }).catch(function (err) { status("ps-prog-status", failText(err), true); });
+    }).catch(function (err) {
+      /* Đã đăng xuất ở tab khác: bảng điểm của người trước không được nằm lại trên màn hình. */
+      clear(byId("ps-prog-sum")); clear(byId("ps-prog-body")); clear(byId("ps-prog-more"));
+      if (byId("ps-prog-table")) byId("ps-prog-table").hidden = true;
+      status("ps-prog-status", failText(err), true);
+    });
+  }
+
+  /* Đề làm dở, số câu đã luyện, và bài ở lớp khác. */
+  function drawMore(data) {
+    var more = byId("ps-prog-more");
+    clear(more);
+    if (!more) return;
+    (data.doing || []).forEach(function (d) {
+      var row = el("div", "alert alert-warning py-2 small mb-2 d-flex flex-wrap gap-2 align-items-center");
+      row.appendChild(el("span", "flex-grow-1", "Em đang làm dở: " + d.title + (d.grade ? " (lớp " + d.grade + ")" : "") + ", mở lúc " + d.when + "."));
+      var go = el("a", "btn btn-warning btn-sm", "Làm tiếp");
+      go.href = d.url;
+      row.appendChild(go);
+      more.appendChild(row);
+    });
+    if (data.practised) {
+      more.appendChild(el("p", "small mb-2", "Ngoài đề thi, em đã luyện " + data.practised + " câu (Ôn hôm nay, Luyện tập trung, câu tương tự), đúng " +
+        data.practised_right + " câu."));
+    }
+    if (progressAll || data.elsewhere) {
+      var line = el("p", "small mb-2", progressAll ? "Đang hiện bài của mọi lớp. " : "Còn " + data.elsewhere + " bài ở lớp khác. ");
+      var btn = el("button", "btn btn-link btn-sm p-0 align-baseline", progressAll ? "Chỉ xem lớp " + grade() : "Xem mọi lớp");
+      btn.type = "button";
+      btn.id = "ps-prog-all";
+      line.appendChild(btn);
+      more.appendChild(line);
+    }
   }
 
   function sumBox(label, value) {
@@ -591,13 +730,15 @@
     var body = byId("ps-prog-body");
     var links = byId("ps-prog-links");
     clear(sum); clear(body); clear(links);
+    drawMore(data);
     var items = data.items || [];
     if (!items.length) {
-      status("ps-prog-status", "Em chưa nộp bài nào. Sang tab \u201cKiểm tra\u201d để làm đề đầu tiên.");
+      status("ps-prog-status", (progressAll ? "Em chưa nộp bài nào." : "Em chưa nộp bài nào của lớp " + grade() + ".") + " Sang tab \u201cKiểm tra\u201d để làm đề đầu tiên.");
       if (sum) sum.hidden = true;
       if (table) table.hidden = true;
     } else {
-      status("ps-prog-status", "Các bài em nộp gần đây nhất.");
+      status("ps-prog-status", (data.count > items.length ? items.length + " bài nộp gần đây nhất trong " + data.count + " bài. " : "") +
+             "Điểm là phần máy chấm được; câu tự luận chưa tính vào. " + (progressAll ? "Tỉ lệ điểm gộp mọi lớp em đã làm." : "Tỉ lệ điểm tính riêng lớp " + grade() + "."));
       if (sum) {
         sum.appendChild(sumBox("bài đã nộp", String(data.count)));
         sum.appendChild(sumBox("bài đã chấm", String(data.graded)));
@@ -616,7 +757,7 @@
         } else if (item.percent === null || item.percent === undefined) {
           result.textContent = "—";
         } else {
-          result.appendChild(el("div", "small", item.score + "/" + item.count + " điểm (" + item.percent + "%)"));
+          result.appendChild(el("div", "small", item.score + "/" + item.count + " điểm (" + String(item.percent).replace(".", ",") + "%)"));
           var barBox = el("div", "ps-prog-bar");
           var fill = el("i");
           fill.style.width = Math.max(0, Math.min(100, item.percent)) + "%";
@@ -643,6 +784,12 @@
       a.href = data[pair[0]];
       links.appendChild(a);
     });
+    if (items.length && links) {
+      var printer = el("button", "btn btn-outline-secondary btn-sm", "In bảng này");
+      printer.type = "button";
+      printer.id = "ps-prog-print";
+      links.appendChild(printer);
+    }
   }
 
   /* ---------- Điều phối ---------- */
@@ -668,7 +815,10 @@
 
   document.addEventListener("shown.bs.tab", function (ev) {
     var target = ev.target && ev.target.getAttribute("data-bs-target");
-    if (target && bar()) loadFor(target.replace("#", ""), false);
+    if (target && bar()) {
+      try { window.sessionStorage.setItem("ps-tab", ev.target.id || ""); } catch (e) { /* bị chặn */ }
+      loadFor(target.replace("#", ""), false);
+    }
   });
 
   document.addEventListener("change", function (ev) {
@@ -676,6 +826,10 @@
     if (id !== "ps-hub-grade" && id !== "ps-hub-book") return;
     writeStore();
     if (id === "ps-hub-grade") {
+      ev.target.setAttribute("data-chosen", "1");      // em tự chọn: từ giờ câu hỏi mang theo lớp này
+      /* Chủ đề điền sẵn từ bài của lớp khác thì bỏ: "Toán lớp 2 ... Tập hợp" là đề vô lý. */
+      var topic = byId("ps-ex-topic"), from = topic && topic.getAttribute("data-from-grade");
+      if (from && from !== String(grade())) { topic.value = ""; topic.removeAttribute("data-from-grade"); }
       var data = cache.map[grade()];
       if (data) fillLessonList(data.strands); else fillLessonList([]);
       loadFor(activePane(), false);
@@ -687,7 +841,12 @@
     if (!form || (form.id !== "ps-ex-form" && form.id !== "ps-draw-form")) return;
     ev.preventDefault();
     if (form.id === "ps-ex-form") {
-      askTeacher(exercisePrompt());
+      if (askTeacher(exercisePrompt())) {
+        var work = byId("ps-work"), old = byId("ps-work-answer");
+        if (work) work.hidden = false;
+        if (old) old.hidden = true;
+        if (byId("ps-work-text")) byId("ps-work-text").value = "";
+      }
       return;
     }
     drawNow();
@@ -701,6 +860,24 @@
       return;
     }
     var id = t && t.id;
+    if (id === "ps-work-send") {
+      var area = byId("ps-work-text"), did = String((area && area.value) || "").trim();
+      if (!did) { if (area) area.focus(); return; }
+      askTeacher("Bài làm của em cho bộ bài tập vừa rồi:\n" + did + "\nThầy/cô chấm từng bài: ghi rõ đúng hay sai, chỗ sai thì chữa lại từng bước.",
+                 null, 0, byId("ps-work-answer"));
+      return;
+    }
+    if (id === "ps-work-key") {
+      askTeacher("Thầy/cô cho em đáp số của từng bài trong bộ bài tập vừa rồi, mỗi bài một dòng, chưa cần lời giải.", null, 0, byId("ps-work-answer"));
+      return;
+    }
+    if (id === "ps-work-print") {
+      var sheet = document.querySelector("#ps-practice > [data-inline-answer]:not(#ps-work-answer) .ps-inline-body");
+      if (sheet) printNode("Bài tập Toán lớp " + grade() + " — " + (String((byId("ps-ex-topic") || {}).value || "").trim() || "ôn tập"), sheet);
+      return;
+    }
+    if (id === "ps-prog-print") { printNode("Tiến độ học Toán", byId("ps-progress")); return; }
+    if (id === "ps-prog-all") { progressAll = !progressAll; loadProgress(true); return; }
     if (id === "ps-draw-png") savePng();
     else if (id === "ps-draw-again") drawNow();
     else if (id === "ps-draw-ask" && drawState.text) {
@@ -733,6 +910,7 @@
     drawState.text = text;
     drawState.figure = figure;
     img.src = figure;
+    img.alt = "Hình vẽ của đề: " + text.replace(/\s+/g, " ").slice(0, 300);
     if (svg) svg.href = figure;
     var cmds = byId("ps-draw-cmds"), cmdText = byId("ps-draw-cmds-text");
     if (cmds && cmdText) {
@@ -743,7 +921,7 @@
   }
 
   function galleryLoad() {
-    try { return JSON.parse(window.localStorage.getItem(DRAW_KEY) || "[]") || []; }
+    try { return JSON.parse(window.localStorage.getItem(mine(DRAW_KEY)) || "[]") || []; }
     catch (e) { return []; }
   }
 
@@ -751,7 +929,7 @@
     var list = galleryLoad().filter(function (it) { return it && it.t !== text; });
     list.unshift({ t: text, f: figure, c: commands || [] });
     list = list.slice(0, DRAW_KEEP);
-    try { window.localStorage.setItem(DRAW_KEY, JSON.stringify(list)); } catch (e) { list.pop(); }
+    try { window.localStorage.setItem(mine(DRAW_KEY), JSON.stringify(list)); } catch (e) { list.pop(); }
     drawGallery();
   }
 
@@ -815,6 +993,11 @@
   /** Kết quả vẽ (route máy hoặc `DemoAI.draw`) -> hình + lời báo, một chỗ cho cả hai đường. */
   function drawShow(what, body) {
     if (!body.ok || !body.figure) {
+      /* Lần này không vẽ được: cất hình của đề trước, để nguyên thì học sinh tưởng đó là hình của đề vừa ghi. */
+      var old = byId("ps-draw-result");
+      if (old) old.hidden = true;
+      drawState.text = "";
+      drawState.figure = "";
       drawStatus(body.message || "Chưa vẽ được hình này. Em thử ghi rõ hơn rồi bấm vẽ lại nhé.", true);
       return;
     }
@@ -905,6 +1088,12 @@
     stopMirror(false);
     restoreChoice();
     drawGallery();
+    var pane = activePane();
+    /* Tải lại trang thì về đúng tab đang xem (trừ khi đến từ trang kết quả bài thi). */
+    var last = "";
+    try { last = window.sessionStorage.getItem("ps-tab") || ""; } catch (e) { last = ""; }
+    if (last && !byId("ps-asked") && byId(last) && last !== "ps-tab-chat") showTab(last);
+    else if (pane && pane !== "ps-chat") loadFor(pane, false);
   }
 
   if (document.readyState === "loading") {

@@ -291,7 +291,10 @@ body:has(#exam-form) .page-upgrade { display: none; }
 @media (max-width: 600px) {
   .exam-head { flex-direction: column; }
   .exam-statement-pick { width: 100%; }
-  .exam-bar { padding: 8px 10px; gap: 8px 10px; }
+  .exam-bar { padding: 6px 8px; gap: 6px 8px; margin-bottom: 6px; }
+  .exam-bar-actions .btn { padding: 4px 8px; font-size: .85rem; }
+  .exam-palette { flex-wrap: nowrap; overflow-x: auto; }           /* một hàng, vuốt ngang: chừa màn hình cho đề bài */
+  .exam-palette > * { flex: 0 0 auto; }
   /* Dòng mô tả loại đề/số câu KHÔNG bị ẩn trên màn hẹp nữa: từ khi bỏ "Đề số …" nó là
      chữ duy nhất nói học sinh đang làm đề nào, và đề hiện tại bốc ngẫu nhiên nên em
      càng cần thấy "giữa kỳ 1 · 23 câu". Ellipsis đã lo phần tràn bề ngang. */

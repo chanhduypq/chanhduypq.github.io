@@ -172,10 +172,12 @@
         }
         var reader = resp.body.getReader();
         var decoder = new TextDecoder("utf-8");
-        var buffer = "";
+        var buffer = "", ended = false;
         function pump() {
           return reader.read().then(function (step) {
             if (step.done) {
+              /* Luồng đóng mà chưa có dòng "done": lời đứt giữa chừng, phải nói ra. */
+              if (text && !ended && p.cut_note && text.indexOf(p.cut_note) < 0) { text += "\n\n" + p.cut_note; onDelta(text, ""); }
               history.push({ role: "user", content: question }, { role: "assistant", content: text });
               /* Nguyên văn cả hai phía, không cắt: trần 20000 ký tự bên gương rộng hơn bất kỳ lời
                  giải nào của model, nên lượt về sau đọc lại vẫn đúng những gì khách đã thấy. */
@@ -194,7 +196,7 @@
               var piece = (chunk.message || {}).content || "";
               if (piece) { text += piece; onDelta(text, piece); }
               if (chunk.done_reason === "length" && p.cut_note) { text += "\n\n" + p.cut_note; onDelta(text, ""); }
-              if (chunk.done) break;
+              if (chunk.done) { ended = !chunk.error; break; }
             }
             return pump();
           });
@@ -205,6 +207,13 @@
   }
 
   function reset() { history = []; }
+
+  /** Mở lại cuộc đã cất trên trình duyệt: nạp vài lời cuối để câu "giải thích lại bước 2" còn mạch. */
+  function restore(rows) {
+    history = (rows || []).filter(function (m) { return m && m.content; }).slice(-6).map(function (m) {
+      return { role: m.role === "user" ? "user" : "assistant", content: String(m.content) };
+    });
+  }
 
   /* ===== LUẬT TÁCH BƯỚC cho trang tĩnh =====
      Máy cắt lời giải thành từng bước trong `personal_chat.split_steps` để route /hoi trả `steps`,
@@ -231,7 +240,8 @@
         mark: new RegExp(raw.mark, "i"),        // Python dùng re.IGNORECASE cho hai mẫu này
         evidence: new RegExp(raw.evidence),
         invite: new RegExp(raw.invite, "i"),
-        math: new RegExp(raw.math_span)
+        math: new RegExp(raw.math_span),
+        skip: (raw.skip || []).filter(Boolean)
       };
     } catch (err) {
       lawCache = null;                          // luật đọc hỏng -> trang vẫn chạy, chỉ mất link
@@ -299,10 +309,15 @@
     var text = String(answer || "").trim();
     if (!L || !text) return [];
     var lines = [];
+    /* Như `_marked_steps`: công thức $$…$$ nhiều dòng là một dòng; bảng, mảnh LaTeX, dòng máy tự báo không phải bước. */
+    text = text.replace(/\$\$[\s\S]+?\$\$/g, function (m) { return m.replace(/\s*\n\s*/g, " "); });
     text.split(/\r?\n/).forEach(function (line) {
       var ln = line.trim();
-      if (ln) lines.push(ln);
+      if (!ln || /^(?:\||\\(?:begin|end)\b)/.test(ln)) return;
+      if (L.skip.some(function (head) { return ln.indexOf(head) === 0; })) return;
+      lines.push(ln);
     });
+    if (lines.filter(function (ln) { return /^\**(?:Bài|Câu)\s*(?:số\s*)?\d+\s*[.:)]/.test(ln); }).length >= 2) return [];
     var found = [];
     lines.forEach(function (ln) {
       var m = ln.match(L.mark);
@@ -1989,7 +2004,8 @@
   /** Chữ cái tên điểm nhắc trong đề — `figure_gen._named_points`. */
   function namedPoints(text) {
     var clean = String(text == null ? "" : text).replace(/\\[()\[\]]|\$/g, " ")
-      .replace(/\bS\s*_?\s*[{(]?\s*(?=[A-Z]{3,4}\b)|(?<=k\u00ednh )R\b|;\s*R(?=\s*\))|\b(?:CMR|SGK|SBT|THCS|THPT|VD|GTLN|GTNN|VTCB)\b/g, " ");
+      .replace(/(k\u00ednh )R\b/g, "$1 ")
+      .replace(/\bS\s*_?\s*[{(]?\s*(?=[A-Z]{3,4}\b)|;\s*R(?=\s*\))|\b(?:CMR|SGK|SBT|THCS|THPT|VD|GTLN|GTNN|VTCB)\b/g, " ");
     var re = new RegExp(String(fig("point_token") || POINT_TOKEN), "g"), m, out = {};
     while ((m = re.exec(clean)) !== null) {
       m[1].split("").forEach(function (ch) { out[ch] = 1; });
@@ -2004,6 +2020,7 @@
   /** Đề -> cảnh TẤT ĐỊNH đã qua cổng, hoặc null — `figure_gen.fixed_scene`. */
   function fixedScene(prompt) {
     var text = String(prompt == null ? "" : prompt).trim();
+    if (text && window.FigureRules && window.FigureRules.lowerCaps) text = window.FigureRules.lowerCaps(text);
     if (!text) return null;
     var kind = figureKind(text);
     var D = window.FigureDiagram, special = D ? D.kind(text) : "";
@@ -2137,7 +2154,23 @@
 
   /** Lượt hỏi có phải xin VẼ HÌNH không — cùng hai mẫu regex với `personal_chat.wants_figure`. */
   function wantsFigure(text) {
-    var folded = fold(text);
+    var folded = fold(text), raw = prompts && prompts.draw_law;
+    if (raw && raw.yes) {
+      var given = String(text == null ? "" : text).normalize("NFC"), rule;
+      try {
+        rule = drawReCache.dau || (drawReCache.dau = {
+          yes: new RegExp(raw.yes, "iu"), no: new RegExp(raw.no, "iu"), fold: new RegExp(raw.fold),
+          work: (raw.new_work || []).map(function (src) { return new RegExp(src); })
+        });
+      } catch (e) { rule = null; }
+      if (rule) {
+        if (rule.no.test(given) || rule.work.some(function (re) { return re.test(folded); })) return false;
+        if (rule.yes.test(given)) return true;
+        if (/[\u00e0-\u00f6\u00f8-\u01b0\u1ea0-\u1ef9]/i.test(given)) return false;
+        var plain = drawRe("ask");
+        return Boolean((plain && plain.test(folded)) || rule.fold.test(folded));
+      }
+    }
     var ask = drawRe("ask"), noun = drawRe("noun");
     return Boolean((ask && ask.test(folded)) || (noun && noun.test(folded)));
   }
@@ -2151,6 +2184,7 @@
        là lối DUY NHẤT đưa được ảnh bài tập vào lời dẫn của model. */
     attach: attach,
     reset: reset,
+    restore: restore,
     splitSteps: splitSteps,
     stepQuestion: stepQuestion,
     /* MỘT lượt trả về của gia sư -> (chữ hiển thị, ảnh SVG dựng tại trình bày). Trang tĩnh

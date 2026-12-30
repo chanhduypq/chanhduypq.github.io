@@ -40,6 +40,11 @@
   function toText(html, rows) {
     var source = String(html || '');
     if (rows) {
+      /* Gõ "1) …" thì trình soạn tự đổi thành danh sách đánh số: trả lại đúng con số em đã gõ. */
+      source = source.replace(/<ol\b([^>]*)>([\s\S]*?)<\/ol>/gi, function (_m, attr, inner) {
+        var first = /start="(\d+)"/.exec(attr), n = first ? parseInt(first[1], 10) - 1 : 0;
+        return inner.replace(/<li\b[^>]*>/gi, function () { n += 1; return '<li>' + n + ') '; });
+      });
       source = source.replace(/\s+/g, ' ')
         .replace(/<(t[dh])\b[^>]*>(.*?)<\/\1>\s*/g, function (_m, _t, cell) { return cell.replace(/<[^>]*>/g, ' ') + '\u0001'; })
         .replace(/\u0001(?=\s*<\/tr>)/g, '').replace(/\u0001/g, ' | ')

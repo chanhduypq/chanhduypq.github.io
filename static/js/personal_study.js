@@ -80,7 +80,7 @@
     /* Chữ người dùng gõ thì giữ nguyên văn (khối ``` của họ là nội dung, không phải chỉ dẫn vẽ
        hình); chỉ lời của máy mới qua `stripFigureFence`. */
     span.textContent = role === "user" ? text : stripFigureFence(text);
-    if (role !== "user") mountFigure(span, figure);
+    if (role !== "user") { mountFigure(span, figure); richIn(span); }
     mathIn(span);
     wrap.appendChild(span);
     /* Giữ lại CHỮ NGUYÊN của lời máy trên khối bóng nói: KaTeX thay text node bằng span công thức nên
@@ -93,7 +93,105 @@
     var label = role === "user" ? "" : (urls.branches || {})[branch || ""] || "";
     time.textContent = nowText() + (label ? " · " + label : "");
     wrap.appendChild(time);
+    if (role !== "user" && steps) mountCopy(wrap);          // bóng đang chờ thì chưa có gì để chép
     return wrap;
+  }
+
+  /* Lời AI viết kiểu Markdown: bảng "| x | y |" dựng thành bảng thật, "### Tiêu đề" và "**đậm**" bỏ ký hiệu.
+     Mọi chữ vẫn đi qua `textContent`. */
+  var TABLE_LINE_RE = /^\s*\|.*\|\s*$/;
+
+  function tableOf(lines) {
+    var table = document.createElement("table");
+    table.className = "ps-table";
+    lines.forEach(function (line, i) {
+      if (/^\s*\|[\s:|-]+\|\s*$/.test(line)) return;             // dòng kẻ |---|---|
+      var tr = document.createElement("tr");
+      line.trim().replace(/^\||\|$/g, "").split("|").forEach(function (cell) {
+        var td = document.createElement(i === 0 ? "th" : "td");
+        td.textContent = cell.trim();
+        tr.appendChild(td);
+      });
+      table.appendChild(tr);
+    });
+    return table;
+  }
+
+  function richIn(node) {
+    if (!node || !node.ownerDocument || !node.appendChild) return node;
+    var text = String(node.textContent || "");
+    if (!/^\s*\|.*\|\s*$/m.test(text) && !/^#{1,6}\s/m.test(text) && text.indexOf("**") < 0) return node;
+    var keep = [].slice.call(node.querySelectorAll ? node.querySelectorAll("img") : []);
+    if (node.children && node.children.length > keep.length) return node;     // đã dựng công thức rồi
+    var lines = text.replace(/\*\*([^*\n]+)\*\*/g, "$1").split("\n"), part = [], i = 0;
+    while (node.firstChild) node.removeChild(node.firstChild);
+    function flush() {
+      if (part.length) node.appendChild(document.createTextNode(part.join("\n") + (i < lines.length ? "\n" : "")));
+      part = [];
+    }
+    while (i < lines.length) {
+      if (TABLE_LINE_RE.test(lines[i]) && i + 1 < lines.length && TABLE_LINE_RE.test(lines[i + 1])) {
+        flush();
+        var rows = [];
+        while (i < lines.length && TABLE_LINE_RE.test(lines[i])) { rows.push(lines[i]); i += 1; }
+        node.appendChild(tableOf(rows));
+        continue;
+      }
+      part.push(lines[i].replace(/^#{1,6}\s+/, ""));
+      i += 1;
+    }
+    flush();
+    keep.forEach(function (im) { node.appendChild(im); });
+    return node;
+  }
+
+  /* Nút "Chép": chữ nguyên của lời giải (công thức ở dạng gõ được), không phải chữ vỡ của KaTeX. */
+  function mountCopy(wrap) {
+    if (!wrap || !wrap._psText || wrap.querySelector(".ps-copy")) return wrap;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ps-copy";
+    btn.title = "Chép lời này";
+    btn.setAttribute("aria-label", "Chép lời này");
+    btn.textContent = "Chép";
+    wrap.appendChild(btn);
+    return wrap;
+  }
+
+  function copyText(text, btn) {
+    function done(ok) {
+      btn.textContent = ok ? "Đã chép" : "Chưa chép được";
+      window.setTimeout(function () { btn.textContent = "Chép"; }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      return;
+    }
+    var area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    area.remove();
+    done(ok);
+  }
+
+  /* Bôi đen rồi Ctrl+C: đổi khối KaTeX về "$…$", nếu không chữ dán ra vỡ từng ký tự và lặp đôi. */
+  function copyClean(event) {
+    var sel = window.getSelection ? window.getSelection() : null;
+    if (!sel || !sel.rangeCount || !event.clipboardData || !log || !log.contains(sel.anchorNode)) return;
+    var part = sel.getRangeAt(0).cloneContents();
+    var maths = part.querySelectorAll(".katex");
+    if (!maths.length) return;
+    [].forEach.call(maths, function (node) {
+      var tex = node.querySelector('annotation[encoding="application/x-tex"]');
+      if (tex) node.textContent = "$" + tex.textContent.trim() + "$";
+    });
+    [].forEach.call(part.querySelectorAll("button"), function (b) { b.remove(); });
+    [].forEach.call(part.querySelectorAll(".ps-msg, .ps-bubble, tr"), function (b) { b.appendChild(document.createTextNode("\n")); });
+    event.clipboardData.setData("text/plain", part.textContent.replace(/\n{3,}/g, "\n\n").trim());
+    event.preventDefault();
   }
 
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -128,7 +226,7 @@
      đọc `value` suông thì mãi thấy rỗng. essayText/essayWrite đi qua editor khi có, về lại
      `value` khi không có (CKEditor không tải được) — một lối dùng chung cho cả hai cảnh. */
   function chatText(area) {
-    return String(window.essayText ? window.essayText(area) : (area.value || ""));
+    return String(window.essayText ? window.essayText(area, true) : (area.value || ""));
   }
 
   function chatClear(area) {
@@ -590,6 +688,18 @@
       if (!event.clipboardData) return;
       if (takePastedImage(event)) return;      // dán ảnh chụp bài tập = gửi lên /dinh-kem
       var clean = texFromHtml(event.clipboardData.getData("text/html"));
+      var plain = clean || event.clipboardData.getData("text/plain") || "";
+      var big = el === quickBox() ? byId("ps-chat-text") : null;
+      if (big && window.essayWrite && /\n\s*\S/.test(plain.trim())) {
+        /* Đề nhiều dòng: ô một dòng sẽ dồn a) b) c) thành một mạch, nên chuyển sang ô soạn thảo. */
+        event.preventDefault();
+        var before = String(el.value || "").trim();
+        el.value = "";
+        window.essayWrite(big, (before ? before + "\n" : "") + plain.trim());
+        syncBoxLock();
+        chatNotice("Đề có nhiều dòng nên máy đã chuyển xuống ô soạn thảo bên dưới. Em xem lại rồi bấm Gửi.", false);
+        return;
+      }
       if (!clean) return;
       event.preventDefault();
       var val = String(el.value || "");
@@ -979,7 +1089,28 @@
     if (p.label) p.label.classList.toggle("is-off", state === "busy");
   }
 
+  /* Tải lại trang giữa chừng: phiếu tệp còn hạn 30 phút trên máy chủ, giữ lại để hỏi tiếp "câu 2 thì sao". */
+  var ATTACH_KEY = "ps-tep", attachExtra = "";
+
+  function attachKeep(name, note) {
+    try {
+      if (!name) { window.sessionStorage.removeItem(ATTACH_KEY); return; }
+      window.sessionStorage.setItem(ATTACH_KEY, JSON.stringify({
+        id: attachId, name: name, note: note || "", who: box ? box.getAttribute("data-who") || "" : "", until: Date.now() + 28 * 60000
+      }));
+    } catch (e) { /* trình duyệt chặn bộ nhớ */ }
+  }
+
+  function attachRestore() {
+    var kept = null;
+    try { kept = JSON.parse(window.sessionStorage.getItem(ATTACH_KEY) || "null"); } catch (e) { kept = null; }
+    if (!kept || !kept.id || !attachParts() || kept.until < Date.now() || kept.who !== (box ? box.getAttribute("data-who") || "" : "")) return;
+    attachId = kept.id;
+    attachPaint(attachParts(), "ok", kept.name, kept.note);
+  }
+
   function attachReset() {
+    attachKeep("");
     attachId = "";
     attachBlock = "";
     attachBusy = false;
@@ -997,7 +1128,9 @@
     }
     /* `note` (đọc được mấy trang, có soi hình không) và `tip` (ảnh chụp có thể sót phân số
        chồng) là chữ server viết — JS chỉ nối, không tự dịch. */
-    attachPaint(p, "ok", name, [note, tip].filter(Boolean).join(" "));
+    attachPaint(p, "ok", name, [attachExtra, note, tip].filter(Boolean).join(" "));
+    if (attachId) attachKeep(name, note);
+    attachExtra = "";
   }
 
   /**
@@ -1043,6 +1176,7 @@
       method: "POST", body: form, credentials: "same-origin",
       headers: { "X-CSRF-Token": csrf() }
     }).then(function (resp) {
+      if (resp.status === 413) return { message: "Tệp này lớn quá mức máy nhận được. Em chụp lại nhỏ hơn hoặc cắt bớt trang rồi gửi nhé." };
       return resp.json().catch(function () { return {}; });
     }).then(function (data) {
       if (!data || !data.ok || !data.attach_id) {
@@ -1128,6 +1262,18 @@
       attachUpload(p, file);
     });
     if (p.clear) p.clear.addEventListener("click", attachReset);
+    /* Câu mang từ bài thi có hình: lấy đúng tệp hình của đề, khỏi bắt em chụp lại. */
+    var carry = byId("ps-asked-attach");
+    if (carry) carry.addEventListener("click", function () {
+      var src = carry.getAttribute("data-src") || "";
+      if (attachBusy || !attachReady() || src.indexOf("/uploads/") !== 0) return;
+      window.fetch(src, { credentials: "same-origin" }).then(function (r) {
+        if (!r.ok) throw new Error("hinh");
+        return r.blob();
+      }).then(function (blob) {
+        attachUpload(p, new File([blob], src.split("/").pop() || "hinh.png", { type: blob.type || "image/png" }));
+      }).catch(function () { attachPaint(p, "err", "Hình của đề", ATTACH_BAD); });
+    });
     /* Kéo-thả tệp vào khung gõ = đúng đường nút "Đính kèm tập tin". Thiếu lối này thì học sinh thả
        ảnh xuống, trình duyệt chỉ mở ảnh đó ra xem, còn hệ thống không hề biết (defect 14-12). */
     var zone = byId("ps-chat-form") || byId("ps-chat-main");
@@ -1150,6 +1296,7 @@
         var file = dt.files && dt.files[0];
         if (!file) return;
         if (attachBusy) return;
+        attachExtra = dt.files.length > 1 ? "Mỗi lượt máy đọc một tệp nên chỉ lấy \u201c" + file.name + "\u201d; em gửi các tệp còn lại ở lượt sau." : "";
         attachUpload(p, file);
       });
     }
@@ -1160,8 +1307,16 @@
     if (event && event.preventDefault) event.preventDefault();
     var area = byId("ps-chat-text");
     var btnSend = byId("ps-chat-send");
-    var text = questionText(area);
+    /* Câu nhờ từ tab khác (personal_hub.js) đi thẳng qua `form._ask`: giữ nguyên dòng, đúng lớp của đề,
+       và không đụng vào chữ em đang gõ dở ở hai ô. */
+    var form = byId("ps-chat-form");
+    var given = form && form._ask ? form._ask : null;
+    if (form) form._ask = null;
+    var text = given ? given.text : questionText(area);
+    if (!text && attachId) text = "Giúp em làm bài trong tệp này.";
     if (!text || !box || !log) return;
+    if (turnBusy) { chatNotice("Giáo viên đang trả lời câu trước, em chờ một chút rồi gửi nhé.", true); return; }
+    revealChatMain();
     /* Ba mach, thu tu la co y: cau noi AI that -> ho so Góp y gui sang admin -> chu bao "chua
        noi duoc". `demoAsk` O DAY la mach Góp y (nhan MỘT tham số, tra true khi đã vẽ bóng nói);
        cầu nối dùng hàm KHÁC tên `bridgeAsk` — hai hàm trùng tên trong cùng một phạm vi thì hàm
@@ -1186,7 +1341,7 @@
     var mine = bubble("user", text, false);
     log.appendChild(mine);
     scrollDown();
-    if (area) chatClear(area);
+    if (area && !given) chatClear(area);
     setChatLocked(true);
     if (btnSend) btnSend.disabled = true;
 
@@ -1201,9 +1356,10 @@
     var asking = { text: text };
     /* Phiếu còn đó sau lượt gửi: học sinh hỏi tiếp "câu 3 thì sao" vẫn dùng lại tệp đã đọc
        (server giữ phiếu 30 phút), không phải chờ OCR lần nữa. */
-    if (attachId) asking.attach = attachId;
+    if (attachId && !given) asking.attach = attachId;
     /* Bản Pages: khối chữ đọc được đi theo lượt này (cầu nối không có kho phiếu). */
-    if (attachBlock) asking.attach_block = attachBlock;
+    if (attachBlock && !given) asking.attach_block = attachBlock;
+    if (given && given.grade) asking.grade = given.grade;
     postAsk(asking, pending, mine, function () {
       if (btnSend) btnSend.disabled = false;
       setChatLocked(false);
@@ -1297,6 +1453,8 @@
       /* Chữ thật vừa dứt điểm: bóng nói chờ trở thành nội dung nghe được, nên phải cập nhật cả bản
          chữ (`_psText`) lẫn nút 🔊 — KaTeX đã thay text node nên đọc từ màn hình không còn đúng. */
       pending._psText = clean;
+      richIn(target);
+      mountCopy(pending);
       mountListen(pending, 0);
       /* Link bước nối vào CUỐI, sau lượt KaTeX của bóng nói: `appendSteps` tự typeset nhãn của nó
          và im lặng khi lời chỉ có một dòng (đúng luật `MIN_STEPS` của máy). */
@@ -1306,9 +1464,11 @@
       if (stamp && !full) stamp.textContent = nowText();
       if (restore) restore();
     }, function (code, detail) {
-      target.textContent = detail || "Máy chưa trả lời được. Bạn thử lại sau nhé.";
+      target.textContent = navigator.onLine === false ? "Máy em đang mất mạng nên chưa gửi được. Có mạng lại thì em bấm Gửi nhé."
+        : detail || "Máy chưa trả lời được. Bạn thử lại sau nhé.";
       mathIn(target);
       if (restore) restore();
+      giveBack(question);
     }, fileBlock || "", intent || "");
   }
 
@@ -1328,10 +1488,47 @@
   /* MỘT lượt tới /hoi rồi điền bóng nói chờ. Ô gõ và hộp thoại bước giải đi chung lối này:
      server trả `question` (câu hỏi thật sự đã cất, do hệ thống soạn khi người dùng chỉ bấm link)
      nên JS không chép lại bất kỳ nhãn nào — hai bản cùng một chữ thế nào cũng lệch. */
-  function postAsk(payload, pending, mine, restore) {
+  window.PSChatBusy = function () { return turnBusy; };
+  var turnBusy = false;              // đang chờ một lời: chặn lượt gửi chồng (bấm link bước, bấm đúp)
+  var WAIT_KEY = "ps-cau-dang-cho";  // câu đã gửi mà chưa có lời: tải lại trang vẫn lấy lại được
+
+  function keepQuestion(text) {
+    try {
+      if (text) window.sessionStorage.setItem(WAIT_KEY, text); else window.sessionStorage.removeItem(WAIT_KEY);
+    } catch (e) { /* trình duyệt chặn bộ nhớ */ }
+  }
+
+  /* Chưa có lời giải (huỷ chờ, mất mạng, hết phiên): trả câu hỏi về ô gõ để em khỏi gõ lại. */
+  function giveBack(text) {
+    var q = quickBox(), area = byId("ps-chat-text");
+    if (!text || (area && boxHasText(area)) || !q || q.value.trim()) return;
+    if (text.indexOf("\n") >= 0 && area && window.essayWrite) window.essayWrite(area, text);
+    else q.value = text;
+    syncBoxLock();
+  }
+
+  function giveBackLost() {
+    var text = "";
+    try { text = window.sessionStorage.getItem(WAIT_KEY) || ""; } catch (e) { return; }
+    if (!text) return;
+    keepQuestion("");
+    var asked = log ? log.querySelectorAll(".ps-msg-user .ps-bubble") : [];
+    if (asked.length && asked[asked.length - 1].textContent.trim() === text.trim()) return;
+    giveBack(text);
+    chatNotice("Câu em gửi trước khi tải lại trang chưa có lời giải. Máy đã để lại trong ô gõ, em bấm Gửi để hỏi lại.", true);
+  }
+
+  function postAsk(payload, pending, mine, restoreBox) {
+    turnBusy = true;
+    revealChatMain();
+    keepQuestion(payload.text || "");
+    var restore = function () { turnBusy = false; keepQuestion(""); if (restoreBox) restoreBox(); };
     payload.chat_id = parseInt(box.getAttribute("data-chat") || "0", 10) || 0;
+    if (box.getAttribute("data-who")) payload.who = box.getAttribute("data-who");
+    if (pending) pending._psChat = payload.chat_id;
     var gradeBox = byId("ps-hub-grade");           // lớp đang chọn trên thanh: câu tự gõ cũng phải đi kèm
-    if (gradeBox && gradeBox.value) payload.grade = parseInt(gradeBox.value, 10) || 0;
+    /* Lớp 6 chỉ là giá trị mặc định của ô chọn: em chưa chọn lớp thì đừng bảo AI rằng em học lớp 6. */
+    if (!payload.grade && gradeBox && gradeBox.value && gradeBox.getAttribute("data-chosen") === "1") payload.grade = parseInt(gradeBox.value, 10) || 0;
     /* Có cầu nối AI thì đi cầu nối; trang tĩnh chưa nối (thiếu window.DEMO_AI_PROXY_URL) thì rơi
        xuống lối cũ để `AIWait` còn nói đúng sự thật. */
     if (window.DemoAI && window.DemoAI.online()) {
@@ -1384,7 +1581,18 @@
       if (restore) restore();
       return;
     }
-    var stream = null;
+    var stream = null, readSoFar = "";
+    var halt = document.createElement("button");       // lời dài đang chạy chữ mà em đã hiểu: cho dừng
+    halt.type = "button";
+    halt.className = "btn btn-outline-light btn-sm ps-halt";
+    halt.textContent = "■ Dừng trả lời";
+    halt.addEventListener("click", function () {
+      if (stream && typeof stream.abort === "function") stream.abort();
+      halt.remove();
+      stopped(quiet, readSoFar, "(Em đã bấm dừng. Lời này chưa trọn nên không được lưu vào lịch sử.)");
+      if (restore) restore();
+      giveBack(payload.text);
+    });
     window.AIWait.show(window.AIWait.waitingText("giao_vien"), function () {
       /* Nút "Hủy chờ" của lớp phủ (static/js/ai_wait.js) bấm vào là tới đây. Số đo 13-12 cho
          #bug_9d6f0acf: một lượt của thầy hết 73-112 s trên máy chưa có card đồ họa, mà lớp phủ
@@ -1396,6 +1604,7 @@
       quiet.textContent = "Bạn đã bấm Hủy chờ. Thầy chưa kịp trả lời xong câu này.";
       mathIn(quiet);
       if (restore) restore();
+      giveBack(payload.text);
     });
     payload.stream = 1;
     /* `stream: 1` nói route phát SSE (`services/ai_stream.py`): chữ lời giải hiện dần từng mẩu như
@@ -1417,20 +1626,42 @@
            hình rồi biến mất còn hại hơn không vẽ. Khung cuối thay bằng chữ chuẩn hóa của server. */
         quiet.classList.remove("text-muted");
         quiet.textContent = stripFigureFence(full);
+        readSoFar = full;
+        if (!halt.parentNode && pending.appendChild) pending.appendChild(halt);
         scrollDown();
       },
-      onDone: function (_text, meta) {
+      onDone: function (part, meta) {
         window.AIWait.hide();
+        halt.remove();
+        if (!meta || !(meta.answer || meta.message)) {     // luồng đóng sớm, thiếu khung kết thúc
+          stopped(quiet, part, "Đường truyền bị ngắt giữa chừng. Em gửi lại câu này nhé.");
+          if (restore) restore();
+          giveBack(payload.text);
+          return;
+        }
         fillAnswer(pending, mine, meta || {});
         if (restore) restore();
+        if (!meta.answer) giveBack(payload.text);          // hỏi nhanh quá, đề dài quá…: trả câu về ô gõ
       },
-      onError: function (msg) {
+      onError: function (msg, part) {
         window.AIWait.hide();
-        quiet.classList.remove("text-muted");
-        quiet.textContent = msg || "Không gửi được câu hỏi. Kiểm tra kết nối rồi thử lại.";
+        halt.remove();
+        if (navigator.onLine === false) msg = "Máy em đang mất mạng nên chưa gửi được. Có mạng lại thì em bấm Gửi nhé.";
+        stopped(quiet, part, msg || "Không gửi được câu hỏi. Kiểm tra kết nối rồi thử lại.");
+        if (/đính kèm/i.test(msg || "")) attachReset();     // phiếu tệp hết hạn: gỡ đi, kẻo câu nào cũng lỗi
         if (restore) restore();
+        giveBack(payload.text);
       }
     });
+  }
+
+  /* Đứt giữa chừng: giữ phần em đang đọc, thêm một dòng nói rõ là chưa xong. */
+  function stopped(node, part, msg) {
+    node.classList.remove("text-muted");
+    var had = stripFigureFence(part || "").trim();
+    node.textContent = (had ? had + "\n\n" : "") + msg;
+    richIn(node);
+    mathIn(node);
   }
 
   /* Khung `done` của luồng SSE mang đúng những gì lối JSON một khối từng trả (`answer`/`message`/
@@ -1449,13 +1680,23 @@
       : "Máy chưa trả lời được. Bạn thử lại sau nhé.";
     target.classList.remove("text-muted");
     target.textContent = stripFigureFence(answer);
+    pending._psText = stripFigureFence(answer);
     mountFigure(target, data && data.figure);
+    richIn(target);
     mathIn(target);
     if (data && data.refused) pending.classList.add("ps-msg-refused");
     var stamp = pending.querySelector(".ps-time");
     if (stamp) stamp.textContent = nowText() +
       " · " + ((urls.branches || {})[(data && data.branch) || ""] || "Toán");
-    if (data && data.chat_id) box.setAttribute("data-chat", String(data.chat_id));
+    /* Trong lúc chờ em đã mở cuộc khác thì đừng kéo khung về cuộc cũ: câu kế sẽ rơi nhầm chỗ. */
+    var nowChat = parseInt(box.getAttribute("data-chat") || "0", 10) || 0;
+    if (data && data.chat_id && (pending._psChat === undefined || pending._psChat === nowChat)) {
+      box.setAttribute("data-chat", String(data.chat_id));
+    }
+    if (data && data.chat_id && pending._psChat > 0 && pending._psChat === nowChat && Number(data.chat_id) !== nowChat) {
+      chatNotice("Cuộc đang mở đã bị xoá ở máy hoặc cửa sổ khác. Câu này được lưu vào một cuộc mới.", true);
+    }
+    if (data && data.answer && !data.refused) mountCopy(pending);
     // Lời vừa dứt điểm mới có id trong DB → lúc này nút "Nghe" mới có gì để đọc.
     if (data && data.reply_message_id) mountListen(pending, data.reply_message_id);
     // Một lượt hỏi = cuộc mới xuất hiện HOẶC số tin của cuộc cũ tăng: bảng lịch sử đã lỗi thời.
@@ -1476,6 +1717,7 @@
     btn.className = "btn btn-link btn-sm p-0 align-baseline";
     btn.textContent = "Giải lại từ đầu";
     btn.addEventListener("click", function () {
+      if (turnBusy) return;
       btn.disabled = true;
       var mine = bubble("user", question, false);
       log.appendChild(mine);
@@ -1518,10 +1760,33 @@
        hiện ra rồi đóng ngay chỉ tổ giật màn hình (yêu cầu 17-12). */
     if (el && window.RememberChoice && window.RememberChoice.apply(el)) {
       askAboutStep(chosenStepAction(), stepCurrent);
+      stepRemembered(el);
       return;
     }
     var modal = stepModal();
     if (modal) modal.show();
+  }
+
+  /* Đã tích "Nhớ chọn lựa này" thì mọi lần sau chạy thẳng: phải có chỗ đổi ý ngay tại đây. */
+  function stepRemembered(el) {
+    var old = byId("ps-step-remembered");
+    if (old) old.remove();
+    if (!log || !log.parentNode) return;
+    var row = document.createElement("div");
+    row.id = "ps-step-remembered";
+    row.className = "small text-muted";
+    row.appendChild(document.createTextNode("Máy đang tự chọn \u201c" + (chosenStepAction() === "bai_tap" ? "Cho một bài tập" : "Giải thích kỹ hơn") + "\u201d khi em bấm vào một bước. "));
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-link btn-sm p-0 align-baseline";
+    btn.textContent = "Hỏi lại mỗi lần";
+    btn.addEventListener("click", function () {
+      window.RememberChoice.drop(el);
+      row.remove();
+      chatNotice("Từ giờ bấm vào một bước, máy sẽ hỏi em muốn giải thích hay làm bài tập.", false);
+    });
+    row.appendChild(btn);
+    log.parentNode.insertBefore(row, log.nextSibling);
   }
 
   function chosenStepAction() {
@@ -1531,6 +1796,7 @@
 
   function askAboutStep(action, text) {
     if (!box || !log || !text) return;
+    if (turnBusy) { chatNotice("Giáo viên đang trả lời câu trước, em chờ một chút nhé.", true); return; }
     if (attachHold()) return;                   // chưa đọc xong tệp thì chưa có phiếu để hỏi về bước
     /* Cầu nối sống thì KHÔNG còn là bản "chưa phát hành": `DEMO_AI_MESSAGE` vẫn được châm vào mọi
        trang xuất nên `demoNote()` luôn có chữ. `send()` đã trừ trường hợp này từ 12-12, còn
@@ -1626,7 +1892,22 @@
     return hit && hit.value === "nam" ? "nam" : "nu";
   }
 
+  /* Nút "Dừng đọc" nổi ở góc màn hình, chỉ có mặt khi đang đọc hoặc đang chờ tiếng. */
+  function listenBar(on) {
+    var bar = byId("ps-listen-stop");
+    if (!on) { if (bar) bar.remove(); return; }
+    if (bar || !document.body) return;
+    bar = document.createElement("button");
+    bar.type = "button";
+    bar.id = "ps-listen-stop";
+    bar.className = "btn btn-danger btn-sm ps-listen-stop";
+    bar.textContent = "■ Dừng đọc";
+    bar.addEventListener("click", stopListen);
+    document.body.appendChild(bar);
+  }
+
   function setBusy(on) {
+    if (on) listenBar(true);
     if (!listenBtn) return;
     if (on) listenBtn.setAttribute("data-busy", "1");
     else listenBtn.removeAttribute("data-busy");
@@ -1639,6 +1920,7 @@
       player.load();
     }
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    listenBar(false);
     setBusy(false);
   }
 
@@ -1693,7 +1975,7 @@
   function audioElement() {
     player = player || new Audio();
     player.muted = false;
-    player.onended = null;
+    player.onended = function () { listenBar(false); };
     return player;
   }
 
@@ -1808,9 +2090,21 @@
   }
 
   /** Trả true khi đã nhận lời phát qua cầu nối; false thì người gọi rơi về `speakBrowser`. */
-  function speakViaBridge(text, voice) {
+  function speakViaBridge(text, voice, next) {
     var base = bridgeBase();
     if (!base || !text) return false;
+    if (text.length > 1900 && !next) {               // cầu nối đọc tối đa 2000 ký tự một lượt: chia theo câu, đọc nối nhau
+      var parts = [""];
+      text.split(/([.;:!?]\s+)/).forEach(function (piece) {
+        if ((parts[parts.length - 1] + piece).length > 1800) parts.push("");
+        parts[parts.length - 1] += piece.slice(0, 1800);
+      });
+      var at = 0, go = function () {
+        at += 1;
+        if (at < parts.length) speakViaBridge(parts[at], voice, go); else listenBar(false);
+      };
+      return speakViaBridge(parts[0], voice, go);
+    }
     var key = audioKey(0, text, voice);
     if (audioReplay(audioFind(key))) return true;   // tệp của cuộc này đang nằm sẵn trong trình duyệt
     setBusy(true);
@@ -1835,6 +2129,7 @@
          kêu tức thì. Dọn một lượt trong `clearAudioCache` khi sang cuộc khác hoặc rời trang. */
       var el = audioElement();
       el.src = audioPut(key, URL.createObjectURL(got.blob)).url;
+      if (next) el.onended = next;
       setBusy(false);
       /* Cầu nối có hai nguồn, và chúng KHÔNG giống nhau: giọng Google chỉ có MỘT tiếng Việt nên ô
          "Giọng đọc" mất tác dụng mà không báo. Im lặng phát thì khách tưởng hệ thống đổi giọng; nói
@@ -1868,6 +2163,8 @@
     var pick = vi.filter(function (v) { return want.test(String(v.name || "")); })[0] || vi[0] ||
                voices.filter(function (v) { return /^vi/i.test(String(v.lang || "")); })[0];
     if (pick) utter.voice = pick;
+    utter.onend = function () { listenBar(false); };
+    listenBar(true);
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utter);
   }
@@ -1882,6 +2179,8 @@
        máy đọc (7-11 s), nên nếu để dành tới lúc MP3 về thì quyền phát đã hết hạn. */
     unlockAudio();
     if (staticSite()) {
+      /* Cầu nối và trình duyệt đọc nguyên chữ được gửi: đổi công thức LaTeX thành lời trước. */
+      if (window.SpeechMath) text = window.SpeechMath.spoken(text);
       if (speakViaBridge(text, voice)) return;
       speakBrowser(text, voice);
       return;
@@ -2079,6 +2378,10 @@
     var main = byId("ps-chat-main");
     if (form.id === "ps-reset-form" && log) {
       while (log.firstChild) log.removeChild(log.firstChild);
+      if (window.DemoAI && window.DemoAI.reset) window.DemoAI.reset();     // bài của cuộc cũ không đi theo cuộc mới
+      demoFresh = true;
+      stopListen();
+      attachReset();
     }
     if (main) main.hidden = false;
     if (box) box.setAttribute("data-ask", "");
@@ -2106,6 +2409,10 @@
        gì để chờ, mà hộp mở nguyên thì che mất chữ vừa in ra ở đầu trang. */
     if (f.id === "ps-reset-form") closeResetModal();
     ev.preventDefault();
+    if (window.DemoAI && window.DemoAI.online && window.DemoAI.online() && (f.id === "ps-reset-form" || f.id === "ps-mode-form")) {
+      chatNotice("Đã bắt đầu một cuộc trò chuyện mới.", false);
+      return;                              // cầu nối AI đang chạy: đừng báo "chưa nối được máy chủ"
+    }
     showDemoNote(text);
   });
 
@@ -2143,6 +2450,7 @@
     /* Cuộc mới = phiên mới: mọi MP3 đã sinh trong cuộc vừa rồi bị rút khỏi bộ nhớ trình duyệt,
        đúng yêu cầu 12-14 ("sau phiên làm việc thì xoá âm thầm"). Tệp đính kèm cũng thuộc cuộc vừa
        rồi — để lại thì câu hỏi đầu của cuộc mới mang theo bài của cuộc cũ. */
+    stopListen();
     clearAudioCache();
     attachReset();
     if (!log) return;
@@ -2173,8 +2481,14 @@
       });
   }
 
+  var actionBusy = false;            // bấm đúp "Áp dụng" không được tạo hai cuộc
+
   function chatAction(url, body, done) {
     if (!url || !box) return false;                 // thiếu đường nối: để form POST gốc lo
+    if (actionBusy) return true;
+    actionBusy = true;
+    window.setTimeout(function () { actionBusy = false; }, 1500);
+    if (body && !body.chat_id) body.chat_id = parseInt(box.getAttribute("data-chat") || "0", 10) || 0;
     fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
@@ -2349,8 +2663,7 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "ck ck-button ck-button_with-text ps-ck-send";
-    btn.tabIndex = -1;
-    btn.setAttribute("title", "Gửi câu hỏi này");
+    btn.setAttribute("title", "Gửi câu hỏi này (Ctrl+Enter)");
     var label = document.createElement("span");
     label.className = "ck-button__label";
     label.textContent = "Gửi";
@@ -2359,6 +2672,7 @@
     btn.addEventListener("mousedown", function (ev) { ev.preventDefault(); });
     btn.addEventListener("click", function (ev) { ev.preventDefault(); send(ev); });
     bar.appendChild(btn);
+    try { editor.keystrokes.set("Ctrl+Enter", function (_ev, stop) { stop(); send(null); }); } catch (e) { /* bản editor cũ */ }
     var form = byId("ps-chat-form");
     if (form) form.classList.add("ps-has-editor");
   }
@@ -2425,29 +2739,46 @@
     return "Tuần " + hsDmy(d) + " – " + hsDmy(end);
   }
 
+  /* Tìm không dấu: "dao ham" ra "Đạo hàm". */
+  function hsFold(text) {
+    var t = String(text || "").toLowerCase();
+    try { t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (e) { /* trình duyệt cũ */ }
+    return t.replace(/\u0111/g, "d").replace(/\s+/g, " ").trim();
+  }
+
   function hsApply() {
     var modeSel = byId("ps-hs-mode"), valSel = byId("ps-hs-value");
     if (!modeSel) return;
     var mode = modeSel.value;
     var want = valSel ? valSel.value : "";
+    var find = hsFold((byId("ps-hs-find") || {}).value || "");
     var shown = 0;
     hsRows().forEach(function (tr) {
       var hit = mode === "all" || hsKey(mode, tr.getAttribute("data-nc") || "") === want;
+      if (hit && find) hit = hsFold(tr.cells[0] ? tr.cells[0].textContent : "").indexOf(find) >= 0;
       tr.hidden = !hit;
       if (hit) shown += 1;
     });
     var count = byId("ps-hs-count");
-    if (count) count.textContent = shown + " cuộc";
+    var total = hsRows().length;
+    if (count) count.textContent = shown + " cuộc" + (total > shown ? " (tất cả có " + total + ", chọn \u201cTất cả\u201d để xem hết)" : "");
     var none = byId("ps-hs-none");
-    if (none) none.hidden = shown > 0;
+    if (none) {
+      none.hidden = shown > 0;
+      none.textContent = !total ? "Chưa có cuộc trò chuyện nào. Sang tab \u201cHỏi đáp Toán\u201d để hỏi câu đầu tiên."
+        : find ? "Không có cuộc nào khớp chữ em tìm trong kỳ đang chọn." : "Không có cuộc trò chuyện nào trong kỳ đã chọn.";
+    }
+    var wipe = byId("ps-hs-wipe");
+    if (wipe) wipe.hidden = !total;
     var tbl = byId("ps-hs-body");
     if (tbl && tbl.closest) tbl.closest("table").hidden = shown === 0;
   }
 
   function hsFill() {
+    var keep = arguments[0];           // `true`: giữ kỳ đang xem (sau khi xoá một dòng)
     var modeSel = byId("ps-hs-mode"), valSel = byId("ps-hs-value");
     if (!modeSel || !valSel) return;
-    var mode = modeSel.value;
+    var mode = modeSel.value, was = valSel.value;
     var counts = {}, order = [];
     hsRows().forEach(function (tr) {
       var k = hsKey(mode, tr.getAttribute("data-nc") || "");
@@ -2465,7 +2796,7 @@
       valSel.appendChild(opt);
     });
     valSel.disabled = list.length < 2;
-    if (list.length) valSel.value = list[0];
+    if (list.length) valSel.value = keep === true && was && list.indexOf(was) >= 0 ? was : list[0];
     hsApply();
   }
 
@@ -2504,7 +2835,12 @@
     if (window.SoftMathIdentity && typeof window.SoftMathIdentity.userId === "function") {
       try { id = String(window.SoftMathIdentity.userId() || ""); } catch (e) { id = ""; }
     }
-    return /^u-[0-9a-z]{16}$/.test(id) ? SETS_PREFIX + id : "";
+    if (/^u-[0-9a-z]{16}$/.test(id)) return SETS_PREFIX + id;
+    /* Không có mã máy thì theo tài khoản đang đăng nhập trên trang web, còn lại một ngăn chung của trình duyệt. */
+    var who = null;
+    try { who = window.authStatic && window.authStatic.read ? window.authStatic.read() : null; } catch (e2) { who = null; }
+    var name = String((who && (who.email || (who.user && who.user.email) || who.id)) || "khach");
+    return SETS_PREFIX + "w-" + name.toLowerCase().replace(/[^0-9a-z]+/g, "-").slice(0, 60);
   }
 
   function setsLoad() {
@@ -2529,9 +2865,12 @@
   /* Một "cuộc" của trang tĩnh = MỘT NGÀY nói chuyện. Trang tĩnh không có lối tạo cuộc thật
      (nút "Cuộc trò chuyện mới" POST về Flask nên chỉ mở hộp thoại chết), vì vậy tách theo ngày
      là ranh giới duy nhất vừa có nghĩa vừa không cần máy chủ. */
+  var demoFresh = false;         // vừa bấm "Cuộc trò chuyện mới" trên trang tĩnh
+
   function openSet(list) {
     var today = isoDay(new Date());
-    if (list.length && list[0].day === today) return list[0];
+    if (!demoFresh && list.length && list[0].day === today) return list[0];
+    demoFresh = false;
     var set = { day: today, title: "", msgs: [] };
     list.unshift(set);
     while (list.length > SETS_MAX) list.pop();
@@ -2608,6 +2947,7 @@
     var set = setsLoad()[index];
     if (!set) { chatNotice("Không tìm thấy cuộc đã lưu trên máy này.", true); return; }
     renderHistory(setMessages([set], 0));
+    if (window.DemoAI && window.DemoAI.restore) window.DemoAI.restore(setMessages([set], 0));
     showChatTab();
   }
 
@@ -2629,6 +2969,7 @@
     var list = setsLoad();
     if (!list.length || !log || log.querySelector(".ps-msg")) return;
     renderHistory(setMessages(list, 0));
+    if (window.DemoAI && window.DemoAI.restore) window.DemoAI.restore(setMessages(list, 0));   // hỏi tiếp vẫn có mạch cũ
   }
 
   /* Mở lại một cuộc cũ: khung chuyện trò vẽ lại từ lịch sử máy chủ gửi về, đúng khuôn bóng nói của
@@ -2644,7 +2985,11 @@
     clearEmpty();
     var rows = list || [];
     rows.forEach(function (m) {
-      var node = bubble(m.role, m.content || "", m.refused, m.branch, m.steps, m.figure, m.id);
+      var steps = m.steps;
+      if (!steps && staticSite() && m.role !== "user" && !m.refused && window.DemoAI && window.DemoAI.splitSteps) {
+        steps = window.DemoAI.splitSteps(m.content || "");      // bộ nhớ máy chỉ cất chữ: tính lại các bước để vẫn bấm hỏi tiếp được
+      }
+      var node = bubble(m.role, m.content || "", m.refused, m.branch, steps, m.figure, m.id);
       var stamp = node.querySelector(".ps-time");
       var label = (urls.branches || {})[m.branch || ""] || "";
       if (stamp && m.time) stamp.textContent = m.time + (label ? " · " + label : "");
@@ -2653,6 +2998,12 @@
       log.appendChild(node);
     });
     if (!rows.length) resetLog("");
+    if (rows.some(function (m) { return m.role === "user" && /\(Kèm tệp: /.test(m.content || ""); })) {
+      window.setTimeout(function () {
+        chatNotice("Cuộc này có câu gửi kèm tệp. Muốn hỏi tiếp về tệp đó, em đính kèm lại nhé (máy không giữ tệp cũ).", false);
+      }, 0);
+    }
+    revealChatMain();
     scrollDown();
   }
 
@@ -2663,7 +3014,7 @@
     else tab.click();
   }
 
-  function hsPost(url, button, done) {
+  function hsPost(url, button, done, body) {
     var demo = demoNote();
     if (demo) { showDemoNote(demo); return; }      // bản Pages không có máy chủ để mở/xoá cuộc
     if (!url || !box) return;
@@ -2671,19 +3022,19 @@
     fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
-      credentials: "same-origin", body: "{}"
+      credentials: "same-origin", body: JSON.stringify(body || {})
     }).then(function (resp) { return resp.json().catch(function () { return { ok: false }; }); })
       .then(function (data) {
         button.disabled = false;
         if (!data || !data.ok) {
-          chatNotice((data && data.message) || "Hệ thống chưa mở được cuộc này.", true);
+          chatNotice((data && data.message) || "Hệ thống chưa làm được việc này, em thử lại nhé.", true);
           return;
         }
         done(data);
       })
       .catch(function () {
         button.disabled = false;
-        chatNotice("Không mở được cuộc trò chuyện. Kiểm tra kết nối rồi thử lại.", true);
+        chatNotice("Không kết nối được máy chủ nên chưa có gì thay đổi. Kiểm tra mạng rồi thử lại.", true);
       });
   }
 
@@ -2694,6 +3045,8 @@
     if (!modeSel) return false;
     modeSel.addEventListener("change", hsFill);
     if (valSel) valSel.addEventListener("change", hsApply);
+    var find = byId("ps-hs-find");
+    if (find) find.addEventListener("input", hsApply);
     return true;
   }
 
@@ -2746,6 +3099,26 @@
     document.addEventListener("click", function (ev) {
       var t = ev.target;
       if (!t || !t.classList) return;
+      if (t.id === "ps-hs-wipe") {
+        if (!window.confirm("Xoá TẤT CẢ " + hsRows().length + " cuộc trò chuyện? Không lấy lại được.")) return;
+        if (staticSite()) { setsSave([]); drawDemoSets(); resetLog("Em hỏi câu mới để mở một cuộc mới."); return; }
+        hsPost(urls.wipeChats || "", t, function (data) {
+          hsRows().forEach(function (tr) { tr.remove(); });
+          box.setAttribute("data-chat", "-1");
+          resetLog("Em hỏi câu mới để mở một cuộc mới.");
+          hsFill();
+          hsTabCount();
+          chatNotice(data.message || "Đã xoá.", false);
+        });
+        return;
+      }
+      if (t.classList.contains("ps-copy")) {
+        var owner = t.closest(".ps-msg");
+        /* Dán vào Zalo, Word: bỏ dấu "###" và hàng gạch của bảng, giữ chữ và công thức. */
+        copyText(String((owner && owner._psText) || "").replace(/^\s*#{1,6}\s+/gm, "").replace(/^\s*\|?[\s:|-]*-{3,}[\s:|-]*$\n?/gm, ""), t);
+        return;
+      }
+      if (t.id === "ps-print-chat" && log && window.PSPrint) { window.PSPrint("Hỏi đáp Toán", log); return; }
       var id = t.getAttribute("data-id");
       if (!id) return;
       if (t.classList.contains("ps-hs-open")) {
@@ -2758,16 +3131,25 @@
           showChatTab();
           chatNotice(data.notice || "", false);
         });
+      } else if (t.classList.contains("ps-hs-name")) {
+        var line = t.closest("tr"), cell = line && line.cells[0];
+        var name = window.prompt("Tên mới của cuộc trò chuyện:", cell ? cell.textContent.trim() : "");
+        if (!name || !name.trim()) return;
+        hsPost((urls.renameChat || "").replace(/\/0\/ten$/, "/" + id + "/ten"), t, function (data) {
+          if (cell) cell.textContent = data.title || name.trim();
+        }, { title: name.trim() });
       } else if (t.classList.contains("ps-hs-del")) {
+        var what = t.closest("tr") && t.closest("tr").cells[0] ? t.closest("tr").cells[0].textContent.trim() : "cuộc này";
+        if (!window.confirm("Xóa hẳn \"" + what + "\"? Mọi lời trong cuộc sẽ mất, không lấy lại được.")) return;
         if (staticSite()) { demoDelete(parseInt(t.getAttribute("data-id"), 10) - 1); return; }
         hsPost((urls.deleteChat || "").replace(/\/0\/xoa$/, "/" + id + "/xoa"), t, function () {
           var row = document.querySelector('#ps-hs-body tr[data-chat="' + id + '"]');
           if (row) row.remove();
           if (box && String(box.getAttribute("data-chat") || "") === String(id)) {
-            box.setAttribute("data-chat", "");
-            resetLog("Cuộc vừa xoá đang mở; bấm \"Cuộc trò chuyện mới\" để hỏi tiếp.");
+            box.setAttribute("data-chat", "-1");       // -1: câu kế mở cuộc MỚI, không nối vào cuộc cũ khác
+            resetLog("Cuộc vừa xoá đang mở. Em hỏi câu mới thì máy mở một cuộc mới.");
           }
-          hsFill();
+          hsFill(true);
           hsTabCount();
           chatNotice("Đã xoá cuộc trò chuyện.", false);
         });
@@ -2781,6 +3163,30 @@
     if (!node) return window.PERSONAL_STUDY || {};
     try { return JSON.parse(node.textContent); } catch (e) { return {}; }
   }
+
+  /* Chữ gõ dở: tải lại trang hay lỡ đóng tab thì vẫn còn. Cất lúc rời trang, trả lại lúc mở. */
+  var DRAFT_KEY = "ps-nhap";
+
+  function draftKeep() {
+    if (!box) return;
+    var area = byId("ps-chat-text"), text = quickText() || (area ? chatText(area).trim() : "");
+    try {
+      if (text) window.sessionStorage.setItem(DRAFT_KEY, text); else window.sessionStorage.removeItem(DRAFT_KEY);
+    } catch (e) { /* bị chặn */ }
+  }
+
+  function draftBack() {
+    var text = "";
+    try { text = window.sessionStorage.getItem(DRAFT_KEY) || ""; } catch (e) { return; }
+    if (!text) return;
+    if (text.indexOf("\n") < 0) { giveBack(text); return; }
+    var tries = 0, wait = window.setInterval(function () {        // đề nhiều dòng: chờ ô soạn thảo dựng xong
+      tries += 1;
+      if (chatEditor || tries > 20) { window.clearInterval(wait); giveBack(text); }
+    }, 300);
+  }
+
+  if (typeof window.addEventListener === "function") window.addEventListener("pagehide", draftKeep);
 
   function boot() {
     urls = pageConfig();
@@ -2797,6 +3203,17 @@
     /* Cờ `data-ask` do máy chủ đặt ra: chế độ "Giáo viên hỏi trước" ĐÃ áp dụng và cuộc còn trắng.
        Bản demo không có máy chủ nên không xin câu hỏi mở đầu (chặn luôn ở `demoNote`). */
     if (box && box.getAttribute("data-ask") === "1" && !demoNote()) askOpening();
+    document.addEventListener("copy", copyClean);
+    if (log) [].slice.call(log.querySelectorAll(".ps-msg-bot")).forEach(function (node) {
+      /* Lời do máy chủ in sẵn: giữ chữ nguyên và dựng bảng TRƯỚC khi KaTeX quét trang. */
+      var said = node.querySelector(".ps-bubble");
+      if (!said || node._psText || said.querySelector(".katex")) return;
+      node._psText = said.textContent.trim();
+      richIn(said);
+      if (!node.classList.contains("ps-msg-refused")) mountCopy(node);
+    });
+    if (box) { attachRestore(); giveBackLost(); draftBack(); }
+    scrollDown();
     var okBtn = byId("ps-step-ok");
     if (okBtn) okBtn.addEventListener("click", function () {
       if (window.RememberChoice) {

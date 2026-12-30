@@ -27,16 +27,19 @@
      HTML trở lại textarea cho tới lúc form submit, nên đọc value thô thì câu đã viết vẫn
      bị đếm là bỏ trống. */
   function blockAnswered(block) {
-    var i, list = block.querySelectorAll('input[type=radio]');
+    /* Câu có nhiều ý Đúng/Sai hay nhiều ô: phải làm HẾT các ý mới tính là xong. */
+    var i, groups = {}, list = block.querySelectorAll('input[type=radio]'), any = list.length > 0;
     for (i = 0; i < list.length; i++) {
-      if (list[i].checked) return true;
+      groups[list[i].name] = groups[list[i].name] || list[i].checked;
     }
+    for (var name in groups) if (!groups[name]) return false;
     list = block.querySelectorAll('input[type=text], textarea, select');
     for (i = 0; i < list.length; i++) {
       var text = window.essayText ? window.essayText(list[i]) : list[i].value;
-      if (String(text || '').trim()) return true;
+      if (!String(text || '').trim()) return false;
+      any = true;
     }
-    return false;
+    return any;
   }
 
   function blocks() {
@@ -52,6 +55,87 @@
       var dot = document.querySelector('[data-dot="' + b.dataset.qid + '"]');
       if (dot) dot.classList.toggle('done', blockAnswered(b));
     });
+  }
+
+  /* ---------------- Bản nháp trên máy ----------------
+
+     Tải lại trang, lỡ bấm "Rời phòng thi", mất mạng lúc nộp: đáp án vẫn còn. Khoá theo LƯỢT THI nên
+     lượt mới luôn trắng. Trình duyệt chặn bộ nhớ thì bỏ qua, làm bài như cũ. */
+  var DRAFT = 'softmath-exam-';
+
+  function draftKey() {
+    var f = form(), a = f && f.querySelector('input[name=attempt]');
+    return a ? DRAFT + a.value : '';
+  }
+
+  function answers() {
+    var out = {}, n = 0;
+    [].forEach.call(form().querySelectorAll('.exam-q input, .exam-q textarea, .exam-q select'), function (el) {
+      if (!el.name) return;
+      if (el.type === 'radio') { if (el.checked) { out[el.name] = el.value; n++; } return; }
+      var text = el.tagName === 'TEXTAREA' && window.essayText ? window.essayText(el) : el.value;
+      if (String(text || '').trim()) { out[el.name] = text; n++; }
+    });
+    return n ? out : null;
+  }
+
+  function saveDraft() {
+    var key = form() && draftKey();
+    if (!key) return;
+    try {
+      var got = answers();
+      if (got) localStorage.setItem(key, JSON.stringify({t: Date.now(), a: got}));
+    } catch (e) { /* bộ nhớ đầy hoặc bị chặn */ }
+  }
+
+  function dropOldDrafts() {
+    try {
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(DRAFT) === 0 && Date.now() - (JSON.parse(localStorage.getItem(k)).t || 0) > 3 * 864e5) {
+          localStorage.removeItem(k);
+        }
+      }
+    } catch (e) { /* như trên */ }
+  }
+
+  function restoreDraft() {
+    var got = null;
+    try { got = (JSON.parse(localStorage.getItem(draftKey()) || 'null') || {}).a; } catch (e) { got = null; }
+    if (!got) return false;
+    [].forEach.call(form().querySelectorAll('.exam-q input, .exam-q textarea, .exam-q select'), function (el) {
+      if (!(el.name in got)) return;
+      if (el.type === 'radio') {
+        el.checked = el.value === got[el.name];
+        var box = el.closest && el.closest('.tf-box');
+        if (box) box.classList.toggle('picked', el.checked);
+      } else if (el.tagName === 'TEXTAREA' && window.essayWrite) window.essayWrite(el, got[el.name]);
+      else el.value = got[el.name];
+    });
+    return true;
+  }
+
+  function say(text) {
+    var note = document.getElementById('exam-unanswered');
+    if (note) { note.textContent = text; note.style.display = 'block'; }
+  }
+
+  /* Nộp hỏng: gỡ bảng "đang chấm", mở lại nút, giữ bài; có mạng lại thì tự gửi nếu đã hết giờ. */
+  function onFailed(ev) {
+    var f = form();
+    if (!f || ev.target !== f) return;
+    hideGrading();
+    saveDraft();
+    delete f.dataset.examSubmitting;
+    var btn = document.getElementById('exam-submit');
+    if (btn) { btn.disabled = false; btn.textContent = 'Nộp bài'; }
+    var over = window.__examRemaining && window.__examRemaining() <= 0;
+    say('Chưa gửi được bài. Đáp án của em vẫn còn trên máy này. ' +
+        (over ? 'Máy sẽ tự gửi lại khi có mạng, hoặc em bấm "Nộp bài".' : 'Em kiểm tra mạng rồi bấm "Nộp bài" lần nữa.'));
+    if (over) {
+      clearTimeout(state.retry);
+      state.retry = setTimeout(function () { if (form() === f) submitNow(true); }, 20000);
+    }
   }
 
   /* ---------------- Đồng hồ ---------------- */
@@ -85,10 +169,8 @@
     box.className = 'exam-grading';
     box.id = 'exam-grading';
     box.innerHTML = '<div class="exam-grading-card">' +
-      '<div class="exam-grading-title">Đang chấm bài</div>' +
-      '<div class="exam-grading-note">Bài của em đã gửi xong và được lưu; máy đang giải ' +
-      'những câu cần tính thêm, vì thế có thể mất vài phút. Cứ đợi ở đây — trang này không ' +
-      'làm mất bài của em.</div>' +
+      '<div class="exam-grading-title">Đang nộp và chấm bài</div>' +
+      '<div class="exam-grading-note">Em đợi một chút. Mạng chậm hay bị ngắt thì đáp án vẫn còn trên máy này.</div>' +
       '<div class="exam-grading-wait" id="exam-grading-wait">0 giây</div></div>';
     host.appendChild(box);
     var t0 = Date.now();
@@ -137,7 +219,9 @@
     window.__examRemaining = function () {
       return parseInt(clock.dataset.remaining, 10) - Math.round((Date.now() - state.t0) / 1000);
     };
-    tick(clock, value);
+    /* Mở lại trang khi đã hết giờ: KHÔNG tự nộp thay em (bài trắng thành 0 điểm), để em bấm. */
+    if (window.__examRemaining() <= 0) { value.textContent = clockText(0); clock.classList.add('warn'); }
+    else tick(clock, value);
     if (window.__examRemaining() > 0) {
       state.timer = setInterval(function () { tick(clock, value); }, 1000);
     }
@@ -160,13 +244,48 @@
   }
 
   function init() {
+    if (!form()) return;
+    dropOldDrafts();
+    if (restoreDraft()) say('Đã khôi phục các đáp án em làm trước khi rời trang.');
+    clearInterval(state.saver);
+    state.saver = setInterval(function () { if (form()) saveDraft(); else clearInterval(state.saver); }, 5000);
     initClock();
     refreshPalette();
     wireGrading();
   }
 
   document.addEventListener('change', refreshPalette);
+  document.addEventListener('change', function (ev) { if (ev.target.closest && ev.target.closest('#exam-form')) saveDraft(); });
+  document.addEventListener('ajax:failed', onFailed);
+  window.addEventListener('pagehide', function () { if (form()) saveDraft(); });
+  window.addEventListener('online', function () {
+    if (form() && window.__examRemaining && window.__examRemaining() <= 0 && state.retry) submitNow(true);
+  });
+  /* Bấm lại phương án đang chọn là bỏ chọn. */
+  document.addEventListener('mousedown', function (ev) {
+    var lab = ev.target.closest && ev.target.closest('#exam-form .opt label');
+    var r = lab && lab.querySelector('input[type=radio]');
+    if (r) r.dataset.was = r.checked ? '1' : '';
+  });
+  document.addEventListener('click', function (ev) {
+    var r = ev.target;
+    if (!r.matches || !r.matches('#exam-form .opt input[type=radio]') || r.dataset.was !== '1') return;
+    r.dataset.was = '';
+    r.checked = false;
+    r.dispatchEvent(new Event('change', {bubbles: true}));
+  });
   document.addEventListener('input', refreshPalette);
+
+  /* "Rời phòng thi": hỏi lại một câu; đáp án đã cất trên máy, đồng hồ vẫn chạy. */
+  document.addEventListener('click', function (ev) {
+    var out = ev.target && ev.target.closest ? ev.target.closest('#exam-leave') : null;
+    if (!out || !form() || !answers()) return;
+    saveDraft();
+    if (!window.confirm('Em chưa nộp bài. Rời phòng thi thì đồng hồ vẫn chạy, đáp án được giữ trên máy này để em quay lại làm tiếp. Em có muốn rời không?')) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
+  }, true);
 
   /* Palette: nhảy tới câu. Dùng scrollIntoView thay vì để neo #q-... mặc định vì menu trên
      cùng fixed — nhảy kiểu cũ dựng đầu câu ngay dưới menu, không thấy gì. */
@@ -192,7 +311,7 @@
     ev.stopPropagation();
     var note = document.getElementById('exam-unanswered');
     if (note) {
-      note.textContent = 'Em còn ' + left + ' câu chưa làm. Bấm "Nộp bài" lần nữa để nộp.';
+      note.textContent = 'Em còn ' + left + ' câu chưa làm hoặc làm chưa hết các ý. Bấm "Nộp bài" lần nữa để nộp.';
       note.style.display = 'block';
     }
     state.confirmed = true;

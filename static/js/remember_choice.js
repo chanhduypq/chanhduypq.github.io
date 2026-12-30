@@ -56,6 +56,35 @@
     try { s.removeItem(PREFIX + scope); } catch (e) { /* hết chỗ cất: coi như không nhớ */ }
   }
 
+  /** Bỏ nhớ một hộp thoại NGAY trên trang: máy này quên, và báo tài khoản quên theo. */
+  function drop(root) {
+    var p = parts(root);
+    if (!p) return;
+    forget(p.scope);
+    p.box.checked = false;
+    root.setAttribute("data-remember-value", "");
+    showRow(p, true);
+    var url = root.getAttribute("data-remember-forget") || "";
+    if (!url || typeof window.fetch !== "function") return;
+    window.fetch(url, {
+      method: "POST", credentials: "same-origin",
+      headers: {"Content-Type": "application/x-www-form-urlencoded", "X-CSRF-Token": csrfToken()},
+      body: "scope=" + encodeURIComponent(p.scope) + "&csrf_token=" + encodeURIComponent(csrfToken())
+    }).catch(function () { /* mất mạng: máy này đã quên, tài khoản còn nhớ tới lần sau */ });
+  }
+
+  /* Trang "Sở thích" xoá trí nhớ trong tài khoản: trình duyệt này cũng phải quên theo, vì nó được hỏi trước. */
+  function onForget(ev) {
+    var form = ev.target;
+    if (!form || !form.action || !/\/so-thich\/quen$/.test(String(form.action).split("?")[0])) return;
+    var one = form.querySelector('[name="scope"]'), s = store();
+    if (one && one.value) { forget(one.value); return; }
+    if (!s) return;
+    var keys = [];
+    for (var i = 0; i < s.length; i++) if (String(s.key(i)).indexOf(PREFIX) === 0) keys.push(s.key(i));
+    keys.forEach(function (k) { try { s.removeItem(k); } catch (e) { /* kệ */ } });
+  }
+
   function roots() {
     return [].slice.call(document.querySelectorAll("[data-remember-scope]"));
   }
@@ -197,6 +226,7 @@
     get: read,
     set: write,
     forget: forget,
+    drop: drop,
     labelOf: labelOf,
     known: valueFor,
     refreshAll: refreshAll,
@@ -204,6 +234,7 @@
   };
 
   if (document.addEventListener) {
+    document.addEventListener("submit", onForget);
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", refreshAll);
     } else {

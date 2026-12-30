@@ -9,6 +9,13 @@
    Tên phải được tệp JS của trang đăng ký qua `smActions({tên: hàm})`: HTML bị chèn vào trang không
    gọi được hàm nào khác, kể cả hàm toàn cục.
 ----------------------------------------------------------------------- */
+/* Mẫu có "nhìn lùi" (?<!…): Safari cũ hơn 16.4 không hiểu, mà viết thẳng /…/ thì CẢ TỆP này hỏng cú pháp.
+   Dựng lúc chạy: máy không hiểu thì bỏ phần canh dấu gạch chéo, còn kiểu khác thì mẫu ấy đứng yên. */
+function LB(src, flags) {
+  try { return new RegExp(src, flags); } catch (e) {
+    try { return new RegExp(src.split('(?<!\\\\)').join(''), flags); } catch (e2) { return new RegExp('(?!)', flags); }
+  }
+}
 var SM_ACTIONS = Object.create(null);
 function smActions(map) {
   Object.keys(map || {}).forEach(function (name) { SM_ACTIONS[name] = map[name]; });
@@ -100,7 +107,7 @@ window.fixRadicals = fixRadicals;
 function fixEnvRows(s) {
   return String(s).replace(
     /\\begin\{[a-zA-Z*]+\}[\s\S]*?\\end\{[a-zA-Z*]+\}/g,
-    function (env) { return env.replace(/(?<!\\)\\(?= )/g, '\\\\'); });
+    function (env) { return env.replace(LB(String.raw`(?<!\\)\\(?= )`, 'g'), '\\\\'); });
 }
 window.fixEnvRows = fixEnvRows;
 
@@ -177,11 +184,11 @@ var LATEX_UNICODE = {
   '\\to': '→', '\\triangle': '△'
 };
 var MATHBB = { 'N': 'ℕ', 'Z': 'ℤ', 'Q': 'ℚ', 'R': 'ℝ' };
-var LATEX_MACRO_RE = /(?<!\\)\\(?:not\\in|notin|subseteq|supseteq|subset|supset|geqslant|leqslant|geq|leq|ge|le|neq|ne|equiv|approx|in|times|cdot|div|cup|cap|emptyset|varnothing|infty|pm|perp|parallel|to|triangle)(?![A-Za-z])/g;
+var LATEX_MACRO_RE = LB(String.raw`(?<!\\)\\(?:not\\in|notin|subseteq|supseteq|subset|supset|geqslant|leqslant|geq|leq|ge|le|neq|ne|equiv|approx|in|times|cdot|div|cup|cap|emptyset|varnothing|infty|pm|perp|parallel|to|triangle)(?![A-Za-z])`, 'g');
 
 // Lời giải cũ bị parser làm mất "u": \nderset -> \underset.
 function fixLimitNotation(expr) {
-  return String(expr).replace(/(?<!\\)\\nderset(?![A-Za-z])/g, '\\underset');
+  return String(expr).replace(LB(String.raw`(?<!\\)\\nderset(?![A-Za-z])`, 'g'), '\\underset');
 }
 window.fixLimitNotation = fixLimitNotation;
 
@@ -211,16 +218,16 @@ window.fixLatexMacros = fixLatexMacros;
    trường LaTeX; không chặn thì "\ y" bị đổi thành khoảng trắng và lời giải mất
    ngắt hàng.
    ----------------------------------------------------------------------- */
-var LATEX_TEXT_UNIT_RE = /(?<!\\)\\(?:text|textrm|mathrm|mathsf|operatorname)\s*\{([^{}]{1,24})\}/g;
-var LATEX_TEX_SPACE_RE = /(?<!\\)\\([,;: ])/g;
+var LATEX_TEXT_UNIT_RE = LB(String.raw`(?<!\\)\\(?:text|textrm|mathrm|mathsf|operatorname)\s*\{([^{}]{1,24})\}`, 'g');
+var LATEX_TEX_SPACE_RE = LB(String.raw`(?<!\\)\\([,;: ])`, 'g');
 /* $$...$$ (toán hiển thị) phải được che TRƯỚC $...$, cùng thứ tự bản Python
    (_MATH_SPAN trong math_symbols.py). Regex cũ `\$[^$]*\$` cắt hai dấu `$$`
    thành một span rỗng nên nội dung bên trong bị xử như văn thường: đơn vị
    "\text{cm}" bị bóc vỏ (KaTeX in "cm" nghiêng lệch, sai chuẩn SGK) và luật
    khoảng "~" giữa số với đơn vị không chạy. */
 var LATEX_MATH_SPAN_RE = /\$\$[\s\S]*?\$\$|\$[^$]*\$/g;
-var LATEX_UNIT_PROBE = /\\(?:text|textrm|mathrm|mathsf|operatorname)\s*\{|(?<!\\)\\([,;: ])|\^\s*\{?-?\d/;
-var MATH_GLUED_UNIT_RE = /(\d)\s*(?=(?<!\\)\\(?:text|textrm|mathrm|mathsf|operatorname)\s*\{)/g;
+var LATEX_UNIT_PROBE = LB(String.raw`\\(?:text|textrm|mathrm|mathsf|operatorname)\s*\{|(?<!\\)\\([,;: ])|\^\s*\{?-?\d`, '');
+var MATH_GLUED_UNIT_RE = LB(String.raw`(\d)\s*(?=(?<!\\)\\(?:text|textrm|mathrm|mathsf|operatorname)\s*\{)`, 'g');
 /* Đơn vị viết chữ trần BEN TRONG công thức ("$120m$", "$60cm^2$"): chế độ toán
    của TeX ăn khoảng trắng nên in ra dính — cùng lớp lỗi user báo ("22cm"). Hai
    nhóm như _BARE_UNIT_IN_MATH bên math_symbols.py: nhiều chữ thì đổi thành
@@ -244,7 +251,7 @@ var BARE_POWER_RE = /\^\s*(?:\{(-?\d{1,3})\}|(-?\d{1,3}))/g;
 var MATH_ENDPOINT = '[-+]?\\d+(?:[.,]\\d+)?|[-+]?\\s*∞';
 /* Nhóm 1 = dấu ngoặc KÈM CẢ khoảng trắng sau nó, dùng như `_ENDPOINT` bên Python,
    để "( 2 , 3 )" ra "( 2; 3 )" thay vì "(2; 3 )". */
-var BARE_INTERVAL_RE = new RegExp('([\\(\\[]\\s*)(' + MATH_ENDPOINT + ')\\s*,\\s*('
+var BARE_INTERVAL_RE = LB('(?<![A-Za-z])([\\(\\[]\\s*)(' + MATH_ENDPOINT + ')\\s*,\\s*('
                                   + MATH_ENDPOINT + ')(\\s*[\\)\\]])', 'g');
 
 /* Che mọi $...$ và $$...$$, cho `fn` chạy trên chữ văn thường rồi trả ven
@@ -322,7 +329,7 @@ function fixProseLatex(s) {
    `personal_chat_messages.content`, `exams.title`, `questions.ai_content` (500 dòng/cột,
    `D:/tmp/texdelim_bracket.py` + `D:/tmp/texdelim_all.py`): 0 dòng chứa `\(` và 0 dòng chứa
    `\[` — vỏ LaTeX chỉ tới từ chữ model vừa trả, không có trong kho. */
-var TEX_INLINE_DELIM_RE = /(?<!\\)\\\(|(?<!\\)\\\)/g;
+var TEX_INLINE_DELIM_RE = LB(String.raw`(?<!\\)\\\(|(?<!\\)\\\)`, 'g');
 /* `\[` chỉ là vỏ công thức hiển thị khi nó MỞ ĐẦU một dòng (theo đúng quy ước TeX).
    Bắt cả cặp đứng giữa câu thì nhầm với ngoặc khoảng cách: `\[` viết liền trong câu là
    kiểu một số model hay dùng cho tập hợp, đổi thành `$$…$$` là mất nghĩa. Ngược lại,
@@ -414,7 +421,7 @@ var VI_KEEP_RE = /(?:https?|ftp|mailto|data):[^\s<>"']+|(?:src|href|action|conte
    dưới đã đổi dấu chấm của chúng thành dấu cách trước, nên mẫu này chỉ còn gặp
    số thập phân thật ("3.14"). "1.2.3" (phiên bản) vẫn an toàn vì nhìn sau chặn
    dấu chấm kế tiếp và mỗi khối phải đủ ba chữ số. */
-var VI_DECIMAL_RE = /(?<![\d.])\d+\.\d+(?![\d.])/g;
+var VI_DECIMAL_RE = LB(String.raw`(?<![\d.])\d+\.\d+(?![\d.])`, 'g');
 
 /* Hàng nghìn đang viết bằng dấu chấm theo kiểu cũ ("1.000", "2.400.000"): đổi
    MỖI dấu chấm thành dấu ngăn cách mới. Chặn cùng ký tự với VI_GROUP_RE (số,
@@ -422,14 +429,14 @@ var VI_DECIMAL_RE = /(?<![\d.])\d+\.\d+(?![\d.])/g;
    danh; nhìn sau chặn số và dấu chấm nên "1.0000" và chuỗi ngày không bị cắt.
    Ngoại lệ duy nhất: đúng MỘT dấu chấm và phần trước là "0" ("0.833") — để lại
    cho VI_DECIMAL_RE xử thành số thập phân. */
-var VI_DOT_GROUP_RE = /(?<![\d.,/:%A-Za-z])\d{1,3}(?:\.\d{3})+(?![\d.])/g;
+var VI_DOT_GROUP_RE = LB(String.raw`(?<![\d.,/:%A-Za-z])\d{1,3}(?:\.\d{3})+(?![\d.])`, 'g');
 
 /* Nhóm hàng nghìn: chỉ chuỗi >=4 chữ số đứng một mình.
    Nhìn sau chặn số, dấu chấm/phẩy, "/", ":", "%", "-" và chữ cái ASCII =>
    tránh ngày "30/11/2026", giờ "12:30", khoảng "2024-2025", mã "AB1000CD".
    Nhìn trước chặn "/:-%" (tỉ lệ, khoảng năm) và chữ cái không phải đơn vị đo,
    nên "8000g" sửa được mà "…1000xYz…" (base64/dịnh danh) còn nguyên. */
-var VI_GROUP_RE = /(?<![\d.,/:%\-A-Za-z])(\d{4,})/g;
+var VI_GROUP_RE = LB(String.raw`(?<![\d.,/:%\-A-Za-z])(\d{4,})`, 'g');
 var VI_BLOCK_AFTER_RE = /^[/:%\-*+]/;
 /* SĐT và dãy số gõ rời ("096 196 9489" ở footer): mỗi khối là một phần của dãy,
    chèn dấu chấm vào khối cuối là hỏng số liên hệ. Chỉ tính khoảng trắng nằm ngang
@@ -597,7 +604,7 @@ var UNIT_ALT = Object.keys(VI_UNITS)
    (định danh/biến) không bị chèn; chữ số kề chữ số thì bỏ qua — máy sẽ khớp ở
    chữ số CUỐI của "1000kg". Nhìn trước chặn chữ cái nên "8gram" nguyên văn.
    "²"/"³" không phải chữ cái nên "3m²" khớp "m" rồi chèn, ra "3 m²". */
-var UNIT_SPACE_RE = new RegExp('(?<![A-Za-zÀ-ỹ_])(\\d)(' + UNIT_ALT + ')(?![A-Za-zÀ-ỹ])', 'g');
+var UNIT_SPACE_RE = LB('(?<![A-Za-zÀ-ỹ_])(\\d)(' + UNIT_ALT + ')(?![A-Za-zÀ-ỹ])', 'g');
 var UNIT_SPACE_PROBE = new RegExp('\\d(?:' + UNIT_ALT + ')');
 
 function spaceNumberUnits(text) {
@@ -705,7 +712,7 @@ function renderMd(text) {
     return escapeHtml(('$' + expr + '$')
       .replace(/(\d)\s*\^\{\\circ\}/g, '$1°')
       .replace(/\{([,.])\}/g, '$1')
-      .replace(/(?<=\d)~(?=[\d\\])/g, ' '));
+      .replace(LB(String.raw`(?<=\d)~(?=[\d\\])`, 'g'), ' '));
   });
 
   return text + escapeHtml(trailing);
@@ -718,7 +725,7 @@ function renderMd(text) {
    số thập phân kiểu "3.14", phải kể cả hàng nghìn viết bằng dấu chấm kiểu cũ
    ("1.000", "2.400.000") — nếu bỏ thì node chứa "2.400.000" bị coi là ổn và vẫn
    hiện dấu chấm. */
-var VI_PAGE_PROBE = /(?<![\d.,/:%\-A-Za-z])\d{4,}|(?<![\d.])\d+\.\d+(?![\d.])|\d{1,3}(?:\.\d{3})+/;
+var VI_PAGE_PROBE = LB(String.raw`(?<![\d.,/:%\-A-Za-z])\d{4,}|(?<![\d.])\d+\.\d+(?![\d.])|\d{1,3}(?:\.\d{3})+`, '');
 /* Lượt quét khoảng trắng cần cả hai dấu hiệu: ký hiệu toán học dính số ("10<x")
    và số dính đơn vị ("3m²", "4000đồng"). Ghép từ .source của hai luật nên bảng
    đơn vị thêm chữ nào cũng tự được lượt quét DOM biết. */

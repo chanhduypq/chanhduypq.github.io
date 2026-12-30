@@ -415,6 +415,7 @@
          mới để F5/chia sẻ link đúng chỗ đang xem. */
       if (opts.follow && d.redirected && d.url) opts = Object.assign({}, opts, { history: 'replace' });
       if (d.ok && d.html) {
+        if (d.page_url) { opts = Object.assign({}, opts, { history: 'replace' }); d.url = d.page_url; }
         target.innerHTML = d.html;
         return afterSwap(target, opts, method, d.url);
       }
@@ -432,7 +433,7 @@
         }
       }
       if (d.native) goto(d.native);            /* tai file / HTML khong co khung #page-body */
-      else if (d.error) message(d.error, target);
+      else if (d.message || d.error) message(d.message || d.error, target);
       return null;
     });
   }
@@ -458,12 +459,20 @@
       { method: 'POST', body: new global.FormData(form), button: button }, opts));
     /* Khoá của `guardSubmit` chỉ nên sống tới lúc lượt mạng xong: mạng lỗi mà khoá mãi thì người
        dùng phải tải lại trang mới nộp được. Đây là chỗ mở khoá duy nhất cho ngả AJAX. */
-    var settle = function (v) { unlockForm(form); return v; };
+    var settle = function (v) {
+      unlockForm(form);
+      /* Lượt gửi hỏng (mất mạng, bị chặn nhịp): trang làm bài cần biết để mở lại nút và giữ bài. */
+      if (!v && document.body.contains(form) && typeof global.CustomEvent === 'function') {
+        form.dispatchEvent(new global.CustomEvent('ajax:failed', { bubbles: true }));
+      }
+      return v;
+    };
     if (done && done.then) done.then(settle, settle);
     return done;
   }
 
   function urlParams(form) {
+    if (form.hasAttribute('data-answer-form')) return {};   // bài làm của học sinh chỉ đi trong thân yêu cầu
     var all = formToParams(form), keep = {};
     Object.keys(all).forEach(function (key) {
       if (SECRET_FIELD_RE.test(key)) return;

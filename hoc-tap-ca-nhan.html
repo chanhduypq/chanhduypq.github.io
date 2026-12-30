@@ -411,7 +411,7 @@
      bong bóng tràn khỏi khung dọc (`overflow-x` của khung mà bật thì dòng thời gian bị cắt). */
   .ps-msg .ps-bubble { display: block; width: 100%; max-width: 100%; box-sizing: border-box }
   .ps-msg-user .ps-bubble { background: #1e3a8a; color: #fff;
-                            padding: 6px 10px; border-radius: 10px 10px 2px 10px }
+                            padding: 6px 10px; border-radius: 10px 10px 2px 10px; white-space: pre-line }
   .ps-msg-bot .ps-bubble { background: #1f2937; color: #fff;
                            padding: 6px 10px; border-radius: 10px 10px 10px 2px;
                            text-align: left; white-space: pre-wrap }
@@ -708,13 +708,42 @@
                             padding: .25rem; font-size: .75rem; color: #334155; text-align: left }
   .ps-draw-gallery img { width: 100%; height: 5.5rem; object-fit: contain; display: block }
   .ps-draw-gallery span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+
+  /* 30-12: bảng trong lời giải, nút Chép / Dừng, in ra giấy, điện thoại. */
+  .ps-table { border-collapse: collapse; margin: .35rem 0; white-space: normal }
+  .ps-table th, .ps-table td { border: 1px solid #64748b; padding: .2rem .55rem; text-align: center }
+  .ps-msg-bot .ps-bubble { overflow-x: auto }
+  .ps-copy { border: 0; background: none; color: #93c5fd; font-size: .8rem; text-decoration: underline; padding: 0 .4rem 0 0; cursor: pointer }
+  .ps-halt { margin-top: .35rem }
+  .ps-listen-stop { position: fixed; right: 1rem; bottom: 1rem; z-index: 1080; box-shadow: 0 2px 8px rgba(0, 0, 0, .35) }
+  .ps-badge-link { border: 0; cursor: pointer }
+  .ps-badge-link:hover { text-decoration: underline }
+  #ps-print { display: none }
+  @media print {
+    html.ps-printing body > *:not(#ps-print) { display: none !important }
+    html.ps-printing #ps-print { display: block; color: #000; background: #fff }
+    html.ps-printing #ps-print * { color: #000 !important; background: none !important; max-height: none !important; overflow: visible !important }
+    html.ps-printing #ps-print .ps-msg-user .ps-bubble { font-weight: 600 }
+    html.ps-printing #ps-print img { max-width: 9cm }
+  }
+  @media (max-width: 575.98px) {
+    /* Bảy tab xếp bốn hàng đẩy ô hỏi xuống dưới hai màn hình: cho một hàng, vuốt ngang. */
+    .ps-hub-bar ~ .nav-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch }
+    .ps-hub-bar ~ .nav-tabs .nav-link { white-space: nowrap; padding: .4rem .6rem }
+    #personal-study-log { min-height: 120px; max-height: 55vh }
+    .ps-intro, .ps-hub-bar .ps-hub-note { display: none }        /* nhường chỗ cho ô hỏi */
+    /* Dưới 16px thì iPhone tự phóng to trang mỗi lần chạm vào ô. */
+    #ps-chat-quick, #ps-ex-topic, #ps-ex-extra, #ps-work-text, #ps-hs-find, #ps-map-filter { font-size: 1rem }
+  }
+  @media (max-height: 480px) { #personal-study-log { min-height: 140px; max-height: 60vh } }
+  @media (pointer: coarse) { .ps-listen { width: 2.5rem; height: 2.5rem; font-size: 1.1rem } .ps-msg-bot .ps-bubble { padding-right: 3.2rem } }
 </style>
 
 
 <section class="card card-body feature-page" aria-labelledby="personal-study-title">
   <h1 id="personal-study-title" class="h3">Giáo viên 1 kèm 1</h1>
   <noscript><div class="alert alert-info py-2 small" role="status">Trình duyệt đang tắt JavaScript nên các nút gửi trên trang này không chạy được; giao diện và nội dung vẫn xem đầy đủ, việc hỏi đáp chạy trong ứng dụng cài trên máy.</div></noscript>
-  <p class="text-muted">
+  <p class="text-muted ps-intro">
     Hỏi đáp Toán với Giáo viên của riêng máy bạn: bạn hỏi trước, hoặc chọn để hệ thống hỏi bạn vài
     câu ngắn (học lớp mấy, thích phần nào, muốn làm bài hay nghe giảng) rồi giảng theo đúng câu trả
     lời. Câu trả lời và lịch sử nói chuyện được lưu lại cho riêng máy này, mở lại được ở tab
@@ -747,36 +776,36 @@
         <option value="Kết nối tri thức với cuộc sống">Kết nối tri thức với cuộc sống</option><option value="Chân trời sáng tạo">Chân trời sáng tạo</option><option value="Cánh diều">Cánh diều</option>
       </select>
     </div>
-    <p class="ps-hub-note">Bám theo chương trình môn Toán hiện hành và sách giáo khoa em đang học.</p>
+    <p class="ps-hub-note">Hỏi đáp và bài tập bám theo lớp, bộ sách em chọn; sơ đồ chủ đề theo chương trình chung của lớp đó.</p>
   </div>
   <ul class="nav nav-tabs mb-3" role="tablist">
     <li class="nav-item" role="presentation">
       <button class="nav-link fade show active" id="ps-tab-chat" data-bs-toggle="tab"
-              data-bs-target="#ps-chat" type="button" role="tab">Hỏi đáp Toán</button>
+              data-bs-target="#ps-chat" type="button" role="tab" aria-controls="ps-chat" aria-selected="true">Hỏi đáp Toán</button>
     </li>
     <li class="nav-item" role="presentation">
       <button class="nav-link" id="ps-tab-practice" data-bs-toggle="tab"
-              data-bs-target="#ps-practice" type="button" role="tab">Bài tập</button>
+              data-bs-target="#ps-practice" type="button" role="tab" aria-controls="ps-practice" aria-selected="false">Bài tập</button>
     </li>
     <li class="nav-item" role="presentation">
       <button class="nav-link" id="ps-tab-draw" data-bs-toggle="tab"
-              data-bs-target="#ps-draw" type="button" role="tab">Vẽ hình</button>
+              data-bs-target="#ps-draw" type="button" role="tab" aria-controls="ps-draw" aria-selected="false">Vẽ hình</button>
     </li>
     <li class="nav-item" role="presentation">
       <button class="nav-link" id="ps-tab-map" data-bs-toggle="tab"
-              data-bs-target="#ps-map" type="button" role="tab">Sơ đồ chủ đề</button>
+              data-bs-target="#ps-map" type="button" role="tab" aria-controls="ps-map" aria-selected="false">Sơ đồ chủ đề</button>
     </li>
     <li class="nav-item" role="presentation">
       <button class="nav-link" id="ps-tab-exams" data-bs-toggle="tab"
-              data-bs-target="#ps-exams" type="button" role="tab">Kiểm tra</button>
+              data-bs-target="#ps-exams" type="button" role="tab" aria-controls="ps-exams" aria-selected="false">Kiểm tra</button>
     </li>
     <li class="nav-item" role="presentation">
       <button class="nav-link" id="ps-tab-progress" data-bs-toggle="tab"
-              data-bs-target="#ps-progress" type="button" role="tab">Tiến độ</button>
+              data-bs-target="#ps-progress" type="button" role="tab" aria-controls="ps-progress" aria-selected="false">Tiến độ</button>
     </li>
     <li class="nav-item" role="presentation">
       <button class="nav-link" id="ps-tab-history" data-bs-toggle="tab"
-              data-bs-target="#ps-history" type="button" role="tab">
+              data-bs-target="#ps-history" type="button" role="tab" aria-controls="ps-history" aria-selected="false">
         Lịch sử trò chuyện (0)</button>
     </li>
   </ul>
@@ -788,6 +817,7 @@
            data-chat=""
            data-url="/hoc-tap-ca-nhan/hoi"
            data-ask=""
+           data-who=""
            data-demo-user="1"
            data-tts="1"
            data-history="/hoc-tap-ca-nhan/cuoc/0/lich-su">
@@ -798,7 +828,7 @@
         <div id="ps-chat-main">
         
         <div id="ps-chat-notice" class="alert py-2 small" role="status" hidden></div>
-        <div id="personal-study-log" data-ai-wait-keep>
+        <div id="personal-study-log" data-ai-wait-keep role="log" aria-live="polite" aria-label="Lời hỏi và lời giải" tabindex="0">
           
           
           <p class="ps-empty mb-0">
@@ -807,7 +837,7 @@
           </p>
           
         </div>
-        <form method="get" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="MlE-Al3G7wlvPieFsn6yqg">
+        <form method="get" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="t1FGdObas77UCnwyyRWWnA">
           
           
           <div class="ps-box ps-box-quick">
@@ -852,11 +882,12 @@
         </form>
         
         <form method="get" action="/hoc-tap-ca-nhan.html" class="mt-1"
-              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="k3kYqg75jK_PBXcIu8NSOw">
+              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="q4cLX4rlma9YF3g3f7YM-w">
           
           <input type="hidden" name="action" value="cuoc_moi">
           <button class="btn btn-sm ps-new-chat" type="submit" id="ps-new-chat"
                   aria-haspopup="dialog" aria-controls="ps-reset-modal">Cuộc trò chuyện mới</button>
+          <button class="btn btn-outline-secondary btn-sm" type="button" id="ps-print-chat">In cuộc này</button>
         </form>
         </div>
       </div>
@@ -864,7 +895,7 @@
 
     
     <div class="tab-pane fade" id="ps-practice" role="tabpanel" aria-labelledby="ps-tab-practice">
-      <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-ex-form" class="row g-2 align-items-end" autocomplete="off"><input type="hidden" name="_submit_ticket" value="pJMmm2f_phGJGRgo4w9e_g">
+      <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-ex-form" class="row g-2 align-items-end" autocomplete="off"><input type="hidden" name="_submit_ticket" value="eEmxOo6DCQSaLp-Im01clw">
         
         <div class="col-12 col-md-6">
           <label class="form-label small mb-1" for="ps-ex-topic">Chủ đề / bài học</label>
@@ -881,7 +912,7 @@
         <div class="col-6 col-md-3">
           <label class="form-label small mb-1" for="ps-ex-count">Số bài</label>
           <select class="form-select form-select-sm" id="ps-ex-count">
-            <option value="3">3</option><option value="5" selected>5</option><option value="8">8</option><option value="10">10</option>
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option><option value="10">10</option><option value="15">15</option><option value="20">20</option>
           </select>
         </div>
         <div class="col-12">
@@ -895,13 +926,26 @@
         </div>
       </form>
       <div class="ps-inline" data-inline-answer hidden></div>
+      
+      <div id="ps-work" class="border rounded p-2 mt-2" hidden>
+        <label class="form-label small fw-semibold mb-1" for="ps-work-text">Bài làm của em</label>
+        <textarea class="form-control form-control-sm" id="ps-work-text" rows="4"
+                  placeholder="Ví dụ:&#10;1) 5/6&#10;2) x = 3&#10;3) Chu vi là 24 cm"></textarea>
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button class="btn btn-primary btn-sm" type="button" id="ps-work-send">Nộp cho Giáo viên chấm</button>
+          <button class="btn btn-outline-primary btn-sm" type="button" id="ps-work-key">Xem đáp số</button>
+          <button class="btn btn-outline-secondary btn-sm" type="button" id="ps-work-print">In đề ra giấy</button>
+        </div>
+        <p class="small text-muted mb-0 mt-1">Bài làm viết tay thì chụp ảnh rồi đính kèm ở tab "Hỏi đáp Toán".</p>
+        <div class="ps-inline" id="ps-work-answer" data-inline-answer hidden></div>
+      </div>
       <p class="small text-muted mt-3 mb-0">Muốn luyện bằng đề có sẵn trong kho? Sang tab "Kiểm tra".</p>
     </div>
 
     
     <div class="tab-pane fade" id="ps-draw" role="tabpanel" aria-labelledby="ps-tab-draw">
       <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-draw-form" autocomplete="off"
-            data-draw-url="/hoc-tap-ca-nhan/ve-hinh"><input type="hidden" name="_submit_ticket" value="F1C6aQTHbc4I8eZ-I3-Apw">
+            data-draw-url="/hoc-tap-ca-nhan/ve-hinh"><input type="hidden" name="_submit_ticket" value="UKVnW4HL_ooiLrdEwX8nBQ">
         
         <label class="form-label small mb-1" for="ps-draw-text">Em muốn vẽ hình gì?</label>
         <textarea class="form-control form-control-sm essay-box" id="ps-draw-text" rows="3"
@@ -973,6 +1017,7 @@
     
     <div class="tab-pane fade" id="ps-progress" role="tabpanel" aria-labelledby="ps-tab-progress">
       <p class="ps-hub-status" id="ps-prog-status" role="status">Đang chờ tải…</p>
+      <div id="ps-prog-more"></div>
       <div class="ps-prog-sum" id="ps-prog-sum" hidden></div>
       <div class="table-responsive">
         <table class="table table-sm table-bordered align-middle" id="ps-prog-table" hidden>
@@ -1002,7 +1047,12 @@
           <label class="form-label small mb-1" for="ps-hs-value">Kỳ</label>
           <select class="form-select form-select-sm" id="ps-hs-value"></select>
         </div>
+        <div>
+          <label class="form-label small mb-1" for="ps-hs-find">Tìm theo tên</label>
+          <input class="form-control form-control-sm" id="ps-hs-find" type="search" autocomplete="off" placeholder="ví dụ: đạo hàm">
+        </div>
         <p class="small text-muted mb-1" id="ps-hs-count" role="status"></p>
+        <button class="btn btn-outline-danger btn-sm ms-auto" type="button" id="ps-hs-wipe" hidden>Xoá tất cả</button>
       </div>
       
       <div class="table-responsive">
@@ -1030,6 +1080,7 @@
   <div class="modal fade" id="ps-step-modal" tabindex="-1" role="dialog"
        aria-labelledby="ps-step-modal-title" aria-hidden="true"
        data-remember-scope="ps-step" data-remember-group="ps-step-action"
+       data-remember-forget=""
        data-remember-value=""
        data-remember-endpoint="">
     <div class="modal-dialog modal-dialog-centered">
@@ -1115,7 +1166,7 @@
        data-remember-endpoint="">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="l6HK4mslOpyOkcf2n3WcUA">
+        <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="REuVuEnlQQRNDfwyvWffBw">
           
           <input type="hidden" name="action" value="khoi_dong_lai">
           <div class="modal-header">
@@ -1158,7 +1209,7 @@
 
 
 
-<script type="application/json" id="ps-config">{"attach": "/hoc-tap-ca-nhan/dinh-kem", "branches": {"": "", "dai_so": "\u0110\u1ea1i s\u1ed1", "hinh_hoc": "H\u00ecnh h\u1ecdc", "ngoai_toan": "Ngo\u00e0i To\u00e1n"}, "deleteChat": "/hoc-tap-ca-nhan/cuoc/0/xoa", "listen": "", "openChat": "/hoc-tap-ca-nhan/cuoc/0/mo", "page": "/hoc-tap-ca-nhan/", "restart": "/hoc-tap-ca-nhan/khoi-dong-lai", "setDelete": "/hoc-tap-ca-nhan/bo/0/xoa", "setDetail": "/hoc-tap-ca-nhan/bo/0", "setMode": "/hoc-tap-ca-nhan/che-do", "speak": "/hoc-tap-ca-nhan/an", "status": "/hoc-tap-ca-nhan/trang-thai/TOKEN"}</script>
+<script type="application/json" id="ps-config">{"attach": "/hoc-tap-ca-nhan/dinh-kem", "branches": {"": "", "dai_so": "\u0110\u1ea1i s\u1ed1", "hinh_hoc": "H\u00ecnh h\u1ecdc", "ngoai_toan": "Ngo\u00e0i To\u00e1n"}, "deleteChat": "/hoc-tap-ca-nhan/cuoc/0/xoa", "listen": "", "openChat": "/hoc-tap-ca-nhan/cuoc/0/mo", "page": "/hoc-tap-ca-nhan/", "renameChat": "/hoc-tap-ca-nhan/cuoc/0/ten", "restart": "/hoc-tap-ca-nhan/khoi-dong-lai", "setDelete": "/hoc-tap-ca-nhan/bo/0/xoa", "setDetail": "/hoc-tap-ca-nhan/bo/0", "setMode": "/hoc-tap-ca-nhan/che-do", "speak": "/hoc-tap-ca-nhan/an", "status": "/hoc-tap-ca-nhan/trang-thai/TOKEN", "wipeChats": "/hoc-tap-ca-nhan/cuoc/xoa-tat-ca"}</script>
 
 <script src="/static/js/math_suggest.js"></script>
 <script src="/static/js/essay_editor.js"></script>
