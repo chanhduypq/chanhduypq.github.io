@@ -53,7 +53,10 @@
   function refreshPalette() {
     blocks().forEach(function (b) {
       var dot = document.querySelector('[data-dot="' + b.dataset.qid + '"]');
-      if (dot) dot.classList.toggle('done', blockAnswered(b));
+      if (!dot) return;
+      var ok = blockAnswered(b);
+      dot.classList.toggle('done', ok);
+      dot.setAttribute('aria-label', 'Câu ' + dot.textContent.trim() + (ok ? ', đã làm' : ', chưa làm'));
     });
   }
 
@@ -63,29 +66,53 @@
      lượt mới luôn trắng. Trình duyệt chặn bộ nhớ thì bỏ qua, làm bài như cũ. */
   var DRAFT = 'softmath-exam-';
 
-  function draftKey() {
+  /* Khoá theo LƯỢT THI. Trang đề in sẵn trên web (máy chủ đang tắt) không có mã lượt: khoá theo mã đề, và lượt thật
+     mở sau đó nhận lại đúng các đáp án ấy. */
+  function draftKey(offline) {
     var f = form(), a = f && f.querySelector('input[name=attempt]');
-    return a ? DRAFT + a.value : '';
+    if (!a) return '';
+    var paper = /\/exam\/(\d+)\//.exec(f.getAttribute('action') || '') || [0, ''];
+    return DRAFT + (offline || !Number(a.value) ? 'de-' + paper[1] : a.value);
   }
 
+  function fields() {
+    return [].slice.call(form().querySelectorAll('.exam-q input, .exam-q textarea, .exam-q select'));
+  }
+
+  /* {tên ô: đáp án}. Ô tự luận giữ nguyên HTML của bộ soạn thảo (xuống dòng, bảng, công thức, ảnh đều còn). */
   function answers() {
     var out = {}, n = 0;
-    [].forEach.call(form().querySelectorAll('.exam-q input, .exam-q textarea, .exam-q select'), function (el) {
+    fields().forEach(function (el) {
       if (!el.name) return;
       if (el.type === 'radio') { if (el.checked) { out[el.name] = el.value; n++; } return; }
-      var text = el.tagName === 'TEXTAREA' && window.essayText ? window.essayText(el) : el.value;
-      if (String(text || '').trim()) { out[el.name] = text; n++; }
+      var essay = el.tagName === 'TEXTAREA';
+      var text = essay && window.essayData ? window.essayData(el) : el.value;
+      if (String(essay && window.essayText ? window.essayText(el) : text || '').trim() || /<img/i.test(text || '')) { out[el.name] = text; n++; }
     });
     return n ? out : null;
   }
 
+  function stored(key) {
+    try { return (JSON.parse(localStorage.getItem(key) || 'null') || {}).a || null; } catch (e) { return null; }
+  }
+
+  /* Hai cửa sổ cùng một đề ghi chung một ngăn: ô nào cửa sổ này KHÔNG đụng tới thì giữ bản của cửa sổ kia. */
   function saveDraft() {
     var key = form() && draftKey();
-    if (!key) return;
+    if (!key) return false;
+    var mine = answers() || {}, held = stored(key) || {}, base = state.base || {}, out = {};
+    fields().forEach(function (el) {
+      var k = el.name;
+      if (!k || k in out) return;
+      var v = mine[k] === base[k] && k in held ? held[k] : mine[k];
+      if (v !== undefined) out[k] = v;
+    });
+    state.base = mine;
     try {
-      var got = answers();
-      if (got) localStorage.setItem(key, JSON.stringify({t: Date.now(), a: got}));
-    } catch (e) { /* bộ nhớ đầy hoặc bị chặn */ }
+      if (Object.keys(out).length) localStorage.setItem(key, JSON.stringify({t: Date.now(), a: out}));
+      else localStorage.removeItem(key);
+      return true;
+    } catch (e) { return false; }                    /* bộ nhớ đầy hoặc bị chặn */
   }
 
   function dropOldDrafts() {
@@ -99,25 +126,44 @@
     } catch (e) { /* như trên */ }
   }
 
-  function restoreDraft() {
-    var got = null;
-    try { got = (JSON.parse(localStorage.getItem(draftKey()) || 'null') || {}).a; } catch (e) { got = null; }
-    if (!got) return false;
-    [].forEach.call(form().querySelectorAll('.exam-q input, .exam-q textarea, .exam-q select'), function (el) {
-      if (!(el.name in got)) return;
+  /* `onlyEmpty`: chỉ điền vào ô còn trống (lúc hết giờ, gộp phần em làm ở cửa sổ khác trước khi nộp). */
+  function restoreDraft(onlyEmpty) {
+    var key = draftKey(), got = stored(key), spare = draftKey(true);
+    if (!got && spare !== key) {
+      got = stored(spare);
+      try { if (got) localStorage.removeItem(spare); } catch (e) { /* như trên */ }
+    }
+    if (!got) return 0;
+    var mine = (onlyEmpty && answers()) || {}, filled = 0;
+    fields().forEach(function (el) {
+      if (!(el.name in got) || el.name in mine) return;
       if (el.type === 'radio') {
         el.checked = el.value === got[el.name];
+        if (el.checked) filled++;
         var box = el.closest && el.closest('.tf-box');
         if (box) box.classList.toggle('picked', el.checked);
-      } else if (el.tagName === 'TEXTAREA' && window.essayWrite) window.essayWrite(el, got[el.name]);
+        return;
+      }
+      filled++;
+      if (el.tagName === 'TEXTAREA' && window.essayLoad) window.essayLoad(el, got[el.name]);
       else el.value = got[el.name];
     });
-    return true;
+    if (!onlyEmpty) state.base = got;
+    return filled;
   }
 
-  function say(text) {
+  function say(text, seconds) {
     var note = document.getElementById('exam-unanswered');
-    if (note) { note.textContent = text; note.style.display = 'block'; }
+    if (!note) return;
+    note.textContent = text;
+    note.style.display = 'block';
+    clearTimeout(state.sayTimer);
+    if (seconds) state.sayTimer = setTimeout(hush, seconds * 1000);
+  }
+
+  function hush() {
+    var note = document.getElementById('exam-unanswered');
+    if (note) note.style.display = 'none';
   }
 
   /* Nộp hỏng: gỡ bảng "đang chấm", mở lại nút, giữ bài; có mạng lại thì tự gửi nếu đã hết giờ. */
@@ -125,16 +171,19 @@
     var f = form();
     if (!f || ev.target !== f) return;
     hideGrading();
-    saveDraft();
+    var kept = saveDraft(), why = (ev.detail || {});
     delete f.dataset.examSubmitting;
     var btn = document.getElementById('exam-submit');
     if (btn) { btn.disabled = false; btn.textContent = 'Nộp bài'; }
     var over = window.__examRemaining && window.__examRemaining() <= 0;
-    say('Chưa gửi được bài. Đáp án của em vẫn còn trên máy này. ' +
-        (over ? 'Máy sẽ tự gửi lại khi có mạng, hoặc em bấm "Nộp bài".' : 'Em kiểm tra mạng rồi bấm "Nộp bài" lần nữa.'));
+    state.confirmed = false;
+    say('Chưa gửi được bài. ' + (kept ? 'Đáp án của em vẫn còn trên máy này. ' : 'Em ĐỪNG tải lại hay đóng trang này: máy không cất được đáp án. ') +
+        (why.message ? why.message + ' ' : '') +
+        (over ? 'Máy sẽ tự gửi lại, hoặc em bấm "Nộp bài".'
+              : why.status ? 'Em chờ một lát rồi bấm "Nộp bài" lần nữa.' : 'Em kiểm tra mạng rồi bấm "Nộp bài" lần nữa.'));
     if (over) {
       clearTimeout(state.retry);
-      state.retry = setTimeout(function () { if (form() === f) submitNow(true); }, 20000);
+      state.retry = setTimeout(function () { if (form() === f) submitNow(true); }, why.status === 429 ? 60000 : 20000);
     }
   }
 
@@ -187,6 +236,7 @@
   function submitNow(auto) {
     var f = form();
     if (!f || f.dataset.examSubmitting) return;
+    if (auto) restoreDraft(true);                   // phần em làm ở cửa sổ khác của cùng đề cũng được nộp
     f.dataset.examSubmitting = '1';
     state.confirmed = true;
     // Nút đổi nhãn + tắt: lượt chấm tự luận có thể chạy hàng chục giây, và bấm thêm lần
@@ -201,12 +251,49 @@
     else f.dispatchEvent(new Event('submit', {cancelable: true, bubbles: true}));
   }
 
+  /* Đếm bằng đồng hồ chạy đều của trình duyệt chứ không bằng giờ của máy: máy cũ hết pin nhớ hay điện thoại tự chỉnh
+     giờ thì giờ máy nhảy vài tiếng, bài đang làm bị nộp ngay hoặc hiện thừa cả giờ. */
+  function mono() {
+    return window.performance && performance.now ? performance.now() : Date.now();
+  }
+
+  function left(clock) {
+    return Math.max(0, parseInt(clock.dataset.remaining, 10) - Math.round((mono() - state.t0) / 1000));
+  }
+
+  /* Hỏi lại máy chủ còn bao nhiêu giây. Không hỏi được (mất mạng) thì dùng số đang đếm. */
+  function resync(then) {
+    var f = form(), clock = document.getElementById('exam-clock'), a = f && f.querySelector('input[name=attempt]');
+    var paper = f && /^(.*\/exam\/\d+)\/submit/.exec(f.getAttribute('action') || '');
+    var done = function () { if (then && form() === f) then(); };
+    if (!paper || !Number(a.value) || !window.fetch) { done(); return; }
+    window.fetch(paper[1] + '/con-lai?attempt=' + a.value, {credentials: 'same-origin'}).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.ok && typeof d.left === 'number' && form() === f) {
+          clock.dataset.remaining = d.left;
+          state.t0 = mono();
+        }
+        done();
+      }, done);
+  }
+
   function tick(clock, value) {
-    var left = parseInt(clock.dataset.remaining, 10) - Math.round((Date.now() - state.t0) / 1000);
-    if (left < 0) left = 0;
-    value.textContent = clockText(left);
-    clock.classList.toggle('warn', left <= WARN_S);
-    if (left === 0) { stop(); submitNow(true); }
+    var rest = left(clock), say2 = document.getElementById('exam-time-say');
+    value.textContent = clockText(rest);
+    clock.classList.toggle('warn', rest <= WARN_S);
+    if (say2 && (rest === WARN_S || rest === 60)) say2.textContent = 'Còn ' + rest / 60 + ' phút.';
+    if (rest > 0 || state.asking) return;
+    state.asking = true;
+    resync(function () {                            // hỏi lại máy chủ trước khi tự nộp
+      state.asking = false;
+      if (left(clock) > 0) return;
+      stop();
+      if (!answers() && !restoreDraft(true)) {      // chưa làm câu nào: không nộp phiếu trắng thay em
+        say('Đã hết giờ và em chưa làm câu nào, nên máy không nộp phiếu trắng. Em có thể rời phòng thi rồi mở lại đề để làm lượt mới.');
+        return;
+      }
+      submitNow(true);
+    });
   }
 
   function initClock() {
@@ -214,10 +301,10 @@
     var value = document.getElementById('exam-clock-value');
     if (!clock || !value) return;
     stop();
-    state.t0 = Date.now();
+    state.t0 = mono();
     clock.dataset.remaining = parseInt(clock.dataset.remaining, 10) || 0;
     window.__examRemaining = function () {
-      return parseInt(clock.dataset.remaining, 10) - Math.round((Date.now() - state.t0) / 1000);
+      return parseInt(clock.dataset.remaining, 10) - Math.round((mono() - state.t0) / 1000);
     };
     /* Mở lại trang khi đã hết giờ: KHÔNG tự nộp thay em (bài trắng thành 0 điểm), để em bấm. */
     if (window.__examRemaining() <= 0) { value.textContent = clockText(0); clock.classList.add('warn'); }
@@ -245,24 +332,64 @@
 
   function init() {
     if (!form()) return;
+    state.confirmed = false;                        // trang web làm liền đề thứ hai: lời nhắc của đề trước không còn giá trị
+    state.asking = false;
+    state.base = null;
+    state.draft = draftKey();
     dropOldDrafts();
-    if (restoreDraft()) say('Đã khôi phục các đáp án em làm trước khi rời trang.');
+    if (restoreDraft()) say('Đã khôi phục các đáp án em làm trước khi rời trang.', 8);
     clearInterval(state.saver);
     state.saver = setInterval(function () { if (form()) saveDraft(); else clearInterval(state.saver); }, 5000);
     initClock();
     refreshPalette();
     wireGrading();
+    try {                                           // tải lại trang giữa đề 50 câu: về đúng câu đang làm
+      var at = sessionStorage.getItem(draftKey() + ':cau'), dot = at && document.querySelector('[data-dot="' + (Number(at) || 0) + '"]');
+      if (dot) setTimeout(function () { if (document.contains(dot)) dot.click(); }, 0);
+    } catch (e) { /* trình duyệt chặn bộ nhớ */ }
   }
 
+  function keepPlace() {
+    var here = form() && document.querySelector('.exam-dot.current');
+    try { if (here) sessionStorage.setItem(draftKey() + ':cau', here.dataset.dot); } catch (e) { /* như trên */ }
+  }
+
+  /* Trên trang web tệp này chạy lại mỗi lần đổi đề: các bộ nghe chung chỉ gắn một lần. */
+  if (window.__examWired) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', window.__examInit);
+    else window.__examInit();
+    return;
+  }
+  window.__examWired = true;
+  window.__examInit = init;
+
+  /* Em sửa bài sau lời nhắc "còn câu trống" thì lần bấm Nộp sau phải được nhắc lại. */
+  function edited(ev) {
+    var f = form();
+    if (!f || !ev.target.closest || ev.target.closest('#exam-form') !== f || f.dataset.examSubmitting) return;
+    state.confirmed = false;
+    clearTimeout(state.typing);                     // ô đang gõ dở cũng được cất ngay, không chờ rời khỏi ô
+    state.typing = setTimeout(function () { if (form() === f) saveDraft(); }, 400);
+    if (!missing().length) hush();
+  }
+  document.addEventListener('change', edited);
+  document.addEventListener('input', edited);
+  document.addEventListener('ajax:swapped', function () {      // đã có kết quả: máy dùng chung không giữ bài của em nữa
+    if (form() || !state.draft || !document.querySelector('.kd-v')) return;
+    try { localStorage.removeItem(state.draft); } catch (e) { /* như trên */ }
+    state.draft = '';
+  });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && form()) resync(); });
   document.addEventListener('change', refreshPalette);
   document.addEventListener('change', function (ev) { if (ev.target.closest && ev.target.closest('#exam-form')) saveDraft(); });
   document.addEventListener('ajax:failed', onFailed);
-  window.addEventListener('pagehide', function () { if (form()) saveDraft(); });
+  window.addEventListener('pagehide', function () { if (form()) { saveDraft(); keepPlace(); } });
   window.addEventListener('online', function () {
     if (form() && window.__examRemaining && window.__examRemaining() <= 0 && state.retry) submitNow(true);
   });
   /* Bấm lại phương án đang chọn là bỏ chọn. */
   document.addEventListener('mousedown', function (ev) {
+    if (ev.detail > 1) return;                      // nhấp đúp: chỉ là chọn, không phải bỏ chọn
     var lab = ev.target.closest && ev.target.closest('#exam-form .opt label');
     var r = lab && lab.querySelector('input[type=radio]');
     if (r) r.dataset.was = r.checked ? '1' : '';
@@ -271,6 +398,7 @@
     var r = ev.target;
     if (!r.matches || !r.matches('#exam-form .opt input[type=radio]') || r.dataset.was !== '1') return;
     r.dataset.was = '';
+    if (ev.detail > 1) return;
     r.checked = false;
     r.dispatchEvent(new Event('change', {bubbles: true}));
   });
@@ -278,8 +406,9 @@
 
   /* "Rời phòng thi": hỏi lại một câu; đáp án đã cất trên máy, đồng hồ vẫn chạy. */
   document.addEventListener('click', function (ev) {
-    var out = ev.target && ev.target.closest ? ev.target.closest('#exam-leave') : null;
-    if (!out || !form() || !answers()) return;
+    var out = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+    if (!out || !form() || out.classList.contains('exam-dot') || out.target === '_blank' || ev.ctrlKey || ev.metaKey || !answers()) return;
+    if (/^(?:#|javascript:|tel:|mailto:)/.test(out.getAttribute('href') || '#') || out.hasAttribute('data-auth-modal') || out.closest('.ck')) return;
     saveDraft();
     if (!window.confirm('Em chưa nộp bài. Rời phòng thi thì đồng hồ vẫn chạy, đáp án được giữ trên máy này để em quay lại làm tiếp. Em có muốn rời không?')) {
       ev.preventDefault();
@@ -315,6 +444,8 @@
       note.style.display = 'block';
     }
     state.confirmed = true;
+    var first = document.querySelector('[data-dot="' + missing()[0].dataset.qid + '"]');
+    if (first) first.click();                       // đưa em tới câu trống đầu tiên
   }, false);
 
   if (document.readyState === 'loading') {

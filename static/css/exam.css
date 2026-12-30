@@ -162,7 +162,10 @@ body:has(#exam-form) .page-upgrade { display: none; }
   font-size: .9rem; color: #374151; text-decoration: none; background: #f9fafb;
 }
 .exam-dot:hover { border-color: #9ca3af; background: #eef2ff; }
-.exam-dot.done { background: #dcfce7; border-color: #86efac; color: #166534; }
+.exam-dot.done { background: #bbf7d0; border-color: #16a34a; color: #14532d; position: relative; }
+/* Dấu tick: em mù màu, máy tương phản cao vẫn biết câu nào đã làm, kể cả câu đang xem. */
+.exam-dot.done::after { content: "✓"; position: absolute; top: -5px; right: -4px; font-size: .68rem; font-weight: 700; line-height: 1;
+  background: #15803d; color: #fff; border-radius: 999px; padding: 2px 3px; }
 /* Câu đang xem: nền xanh da trời, viền đỏ; hover đậm hơn. */
 .exam-dot.current { border-color: #ef4444; background: #e0f2fe; }
 .exam-dot.current:hover { border-color: #dc2626; background: #bae6fd; }
@@ -211,14 +214,14 @@ body:has(#exam-form) .page-upgrade { display: none; }
    một bậc (#1d4ed8) vì đây là nhãn điều hướng, không phải chữ phụ. */
 .exam-part-badge {
   font-size: .76rem; font-weight: 600; color: #1d4ed8; background: #eef2ff;
-  border-radius: 999px; padding: 2px 9px; margin-left: 6px; white-space: nowrap;
+  border-radius: 12px; padding: 2px 9px; margin-left: 6px; white-space: normal;
 }
 
 /* Nhảy tới câu theo palette: vùng cuộn hiện là .scroll-area chứ không phải cả
    trang, nên chỉ cần chừa một khe nhỏ phía trên đầu câu. */
 .exam-q { position: relative; scroll-margin-top: 8px; }
 .exam-points {
-  font-size: .76rem; font-weight: 600; color: #6b7280;
+  font-size: .76rem; font-weight: 600; color: #4b5563;
   background: #f3f4f6; border-radius: 999px; padding: 2px 9px; margin-left: 6px;
 }
 .exam-sub-hint { font-size: .8rem; color: #6b7280; margin: 2px 0 8px; }
@@ -320,4 +323,51 @@ body:has(#exam-form) .page-upgrade { display: none; }
    về 389px và nằm trọn trong khung. */
 @media (max-width: 768px) {
   .exam-breakdown td:first-child { white-space: normal; }
+}
+
+/* ---- Hình, bảng, công thức trong đề (phòng thi, kết quả, phiên ôn) ---- */
+.kd-img { max-width: 100%; height: auto; max-height: 460px; display: block; margin: 8px auto; }
+.kd-img-missing { color: #92400e; }
+/* Hình nhỏ để đếm (10 con rùa, biểu đồ tranh) nằm cạnh nhau, không mỗi hình một dòng. */
+.kd-img + br:has(+ .kd-img) { display: none; }
+.kd-img:has(~ .kd-img ~ .kd-img ~ .kd-img), .kd-img ~ .kd-img ~ .kd-img ~ .kd-img, .kd-img + br + .kd-img + br + .kd-img + br + .kd-img { display: inline-block; vertical-align: middle; max-height: 96px; max-width: 120px; margin: 4px; }
+.kd-table .kd-img { display: inline-block; vertical-align: middle; max-height: 64px; margin: 2px; }
+.opt .kd-img { display: inline-block; vertical-align: middle; margin: 4px; max-height: 260px; }
+.kd-table { max-width: 100%; display: block; width: max-content; overflow-x: auto; overscroll-behavior-x: contain; }
+.kd-cell { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.kd-cell .blank-box { width: 78px; padding: 3px 8px; border: 2px solid #cbd5e1; border-radius: 8px; background: #fffbeb;
+  font-weight: 600; text-align: center; }
+.q-blanks .blank-box { field-sizing: content; min-width: 78px; max-width: 100%; }
+.opt { overflow-x: auto; }
+.q-prompt { overflow-wrap: break-word; }
+.q-prompt .katex { line-height: 1.6; }
+@media (forced-colors: active) {
+  .tf-box.picked, .tf-box:has(input:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+}
+/* Màn hẹp: dòng "N câu chưa chấm điểm được" xuống hàng riêng, không đẩy các ô số ra ngoài màn hình. Còn cột bị khuất
+   thì mép phải của bảng mờ đi để biết là kéo ngang được. */
+@media (max-width: 699px) {
+  .exam-palette:has(.exam-palette-note) { flex-wrap: wrap; }
+  .exam-palette-note { flex: 1 1 100% !important; margin: 0; }
+  .exam-bar-meta { white-space: normal; }
+  .kd-table { background: linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)), linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) 100% 0,
+      linear-gradient(to right, rgba(15, 23, 42, .28), rgba(15, 23, 42, 0)), linear-gradient(to left, rgba(15, 23, 42, .28), rgba(15, 23, 42, 0)) 100% 0;
+    background-repeat: no-repeat; background-size: 36px 100%, 36px 100%, 14px 100%, 14px 100%; background-attachment: local, local, scroll, scroll; }
+}
+/* Điện thoại xoay ngang: đồng hồ và nút Nộp vẫn đứng ở đỉnh khi kéo xuống; phần đầu trang gọn lại. */
+@media (max-height: 480px) {
+  body:has(#exam-form) .navbar-decoration, body:has(#exam-form) .marquee-shell, body:has(#exam-form) .navbar-toggle-row { display: none; }
+  #exam-form .exam-bar { position: fixed; top: var(--fixed-top); left: 0; right: 0; z-index: 6; margin: 0; border-radius: 0; flex-wrap: nowrap; padding: 3px 8px; }
+  #exam-form .exam-bar-id { flex: 1 1 60px; }
+  #exam-form .exam-bar-meta { white-space: nowrap; }
+  #page-body:has(#exam-form) { padding-top: 56px; }
+}
+/* In cả đề ra giấy: mọi câu, không menu, không đồng hồ. */
+@media print {
+  body:has(#exam-form) .topband, body:has(#exam-form) .navbar-shell, body:has(#exam-form) .navbar-decoration,
+  body:has(#exam-form) .footer-shell, .exam-chrome, #exam-form .q-pager-btn, .kd-table::after, .ck-toolbar { display: none !important; }
+  html:has(#exam-form), body:has(#exam-form), #page-body:has(#exam-form), #exam-form, #exam-form > .scroll-area {
+    height: auto !important; max-height: none !important; overflow: visible !important; }
+  #exam-form .q-hidden { display: block !important; }
+  #exam-form .question-block { zoom: 1 !important; break-inside: avoid; }
 }

@@ -434,12 +434,11 @@
     <h1 class="band-title h2">Luyện thi</h1>
     <p class="text-muted" style="margin-bottom:0">
       Chọn lớp để xem các loại đề của lớp mình: giữa học kì 1, cuối học kì 1, giữa học kì 2,
-      cuối học kì 2, cuối năm, và đề thi của các tỉnh thành. Mỗi loại đề có cấu trúc thống nhất — mấy
-      câu mỗi phần, mỗi phần bao nhiêu điểm, làm trong bao nhiêu phút — và số đề đang có trong
-      kho theo mẫu đó. Bấm một lần là vào làm một đề bạn chưa làm.
+      cuối học kì 2, cuối năm, và đề thi của các tỉnh thành. Mỗi loại ghi rõ mấy câu, làm trong bao
+      nhiêu phút và kho đang có bao nhiêu đề. Bấm một lần là vào làm một đề bạn chưa làm.
     </p>
     
-    <form method="post" action="/exams.html" class="exams-grade"><input type="hidden" name="_submit_ticket" value="-UwOkrBSxN11pAn12hJT4Q">
+    <form method="post" action="/exams.html" class="exams-grade"><input type="hidden" name="_submit_ticket" value="U2xXDigWM0aQrv53r0hQNg">
       <select class="form-select" id="exam-grade" name="grade" aria-label="Chọn lớp"
               data-goto="/exams_lop-{}.html">
         <option value="">— Chọn lớp —</option>
@@ -561,7 +560,7 @@
       
       <select class="form-select form-select-sm" style="width:auto" data-real-filter="province" aria-label="Mọi tỉnh">
         <option value="">Mọi tỉnh</option>
-        <option value="Bình Dương">Bình Dương</option><option value="Bình Phước">Bình Phước</option><option value="Bắc Ninh">Bắc Ninh</option><option value="Cả nước">Cả nước</option><option value="Hà Nội">Hà Nội</option><option value="Hà Tĩnh">Hà Tĩnh</option><option value="Hòa Bình">Hòa Bình</option><option value="Hải Dương">Hải Dương</option><option value="Hải Phòng">Hải Phòng</option><option value="Nghệ An">Nghệ An</option><option value="Ninh Bình">Ninh Bình</option><option value="Phú Thọ">Phú Thọ</option><option value="Quảng Ninh">Quảng Ninh</option><option value="Thanh Hóa">Thanh Hóa</option><option value="Thái Bình">Thái Bình</option><option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option><option value="Tuyên Quang">Tuyên Quang</option><option value="Đồng Nai">Đồng Nai</option>
+        <option value="Bắc Ninh">Bắc Ninh</option><option value="Bình Dương">Bình Dương</option><option value="Bình Phước">Bình Phước</option><option value="Cả nước">Cả nước</option><option value="Đồng Nai">Đồng Nai</option><option value="Hà Nội">Hà Nội</option><option value="Hà Tĩnh">Hà Tĩnh</option><option value="Hải Dương">Hải Dương</option><option value="Hải Phòng">Hải Phòng</option><option value="Hòa Bình">Hòa Bình</option><option value="Nghệ An">Nghệ An</option><option value="Ninh Bình">Ninh Bình</option><option value="Phú Thọ">Phú Thọ</option><option value="Quảng Ninh">Quảng Ninh</option><option value="Thanh Hóa">Thanh Hóa</option><option value="Thái Bình">Thái Bình</option><option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option><option value="Tuyên Quang">Tuyên Quang</option>
       </select>
       
       <select class="form-select form-select-sm" style="width:auto" data-real-filter="year" aria-label="Mọi năm">
@@ -581,9 +580,9 @@
       <div class="real-exam-row" data-province="Cả nước" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="1">
         <div class="real-exam-name">
           <div>Đề chính thức thi tốt nghiệp THPT năm 2026 <span class="badge bg-success">Chính thức</span></div>
-          <div class="sub-grade">Cả nước · 2026 · 22 câu</div>
+          <div class="sub-grade">Cả nước · năm 2026 · 22 câu</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-89.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề chính thức thi tốt nghiệp THPT năm 2026, Cả nước" class="btn btn-sm btn-primary" href="/exam_de-89.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Hà Nội" data-year="2026-2027" data-kind="Kiểm tra học kì" data-official="1">
@@ -591,271 +590,273 @@
           <div>Đề kiểm tra học kì I (đề chính thức năm 2026-2027) - Hà Nội <span class="badge bg-success">Chính thức</span></div>
           <div class="sub-grade">Hà Nội · 2026-2027 · 22 câu, chưa chấm điểm được</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-151.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề kiểm tra học kì I (đề chính thức năm 2026-2027) - Hà Nội, Hà Nội" class="btn btn-sm btn-primary" href="/exam_de-151.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Cả nước" data-year="2025" data-kind="Tốt nghiệp THPT" data-official="1">
         <div class="real-exam-name">
           <div>Đề chính thức thi tốt nghiệp THPT năm 2025 <span class="badge bg-success">Chính thức</span></div>
-          <div class="sub-grade">Cả nước · 2025 · 22 câu</div>
+          <div class="sub-grade">Cả nước · năm 2025 · 22 câu</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-90.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề chính thức thi tốt nghiệp THPT năm 2025, Cả nước" class="btn btn-sm btn-primary" href="/exam_de-90.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Bình Dương" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
         <div class="real-exam-name">
           <div>Đề thi thử trường THPT Nguyễn Khuyến - Bình Dương năm 2026</div>
-          <div class="sub-grade">Bình Dương · 2026 · 22 câu, chưa chấm điểm được</div>
+          <div class="sub-grade">Bình Dương · năm 2026 · 22 câu, chưa chấm điểm được</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-150.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>Đề thi thử Sở Hà Tĩnh - Tháng 3 năm 2026</div>
-          <div class="sub-grade">Hà Tĩnh · 2026 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-100.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>Đề thi thử trường THPT Hồng Lĩnh - Hà Tĩnh năm 2026</div>
-          <div class="sub-grade">Hà Tĩnh · 2026 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-152.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>Đề thi thử trường THPT Cẩm Bình - Hà Tĩnh năm 2026</div>
-          <div class="sub-grade">Hà Tĩnh · 2026 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-153.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>Đề thi thử liên trường Hà Tĩnh năm 2026 - Đề số 1</div>
-          <div class="sub-grade">Hà Tĩnh · 2026 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-154.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>Đề thi thử liên trường Hà Tĩnh năm 2026 - Đề số 2</div>
-          <div class="sub-grade">Hà Tĩnh · 2026 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-155.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>Đề thi thử liên trường THPT Hà Tĩnh năm 2026</div>
-          <div class="sub-grade">Hà Tĩnh · 2026 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-156.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>Đề thi thử liên trường Hà Tĩnh năm 2026 - Đề số 3</div>
-          <div class="sub-grade">Hà Tĩnh · 2026 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-157.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>Đề thi thử liên trường Hà Tĩnh năm 2026 - Đề số 4</div>
-          <div class="sub-grade">Hà Tĩnh · 2026 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-158.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>Đề thi thử liên trường Hà Tĩnh năm 2026 - Đề số 5</div>
-          <div class="sub-grade">Hà Tĩnh · 2026 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-159.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Hải Phòng" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>Đề KSCL THPT An Dương - Hải Phòng năm 2026</div>
-          <div class="sub-grade">Hải Phòng · 2026 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-160.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Nghệ An" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>KSCL Cụm liên trường Nghệ An lần 1 - 2026</div>
-          <div class="sub-grade">Nghệ An · 2026 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-161.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Ninh Bình" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>Đề KSCL THPT Yên Mô B - Ninh Bình năm 2026</div>
-          <div class="sub-grade">Ninh Bình · 2026 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-162.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Phú Thọ" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>Đề KSCL THPT Nguyễn Viết Xuân - Phú Thọ năm 2026</div>
-          <div class="sub-grade">Phú Thọ · 2026 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-163.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="TP. Hồ Chí Minh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>Đề KSCL THPT Nguyễn Khuyến - HCM năm 2026</div>
-          <div class="sub-grade">TP. Hồ Chí Minh · 2026 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-164.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="TP. Hồ Chí Minh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>Đề KSCL THPT Nguyễn Khuyến - Lê Thánh Tông - TP HCM năm 2026</div>
-          <div class="sub-grade">TP. Hồ Chí Minh · 2026 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-165.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Tuyên Quang" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>Đề thi thử Sở Tuyên Quang - Tháng 3 năm 2026</div>
-          <div class="sub-grade">Tuyên Quang · 2026 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-101.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề thi thử trường THPT Nguyễn Khuyến - Bình Dương năm 2026, Bình Dương" class="btn btn-sm btn-primary" href="/exam_de-150.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Đồng Nai" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
         <div class="real-exam-name">
           <div>Đề thi thử Sở Đồng Nai - Tháng 4 năm 2026</div>
-          <div class="sub-grade">Đồng Nai · 2026 · 22 câu, chưa chấm điểm được</div>
+          <div class="sub-grade">Đồng Nai · năm 2026 · 22 câu, chưa chấm điểm được</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-102.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề thi thử Sở Đồng Nai - Tháng 4 năm 2026, Đồng Nai" class="btn btn-sm btn-primary" href="/exam_de-102.html">Làm đề</a>
       </div>
       
-      <div class="real-exam-row" data-province="Bình Phước" data-year="2025" data-kind="Tốt nghiệp THPT" data-official="">
+      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
         <div class="real-exam-name">
-          <div>Đề thi thử Sở Bình Phước năm 2025</div>
-          <div class="sub-grade">Bình Phước · 2025 · 22 câu, chưa chấm điểm được</div>
+          <div>Đề thi thử Sở Hà Tĩnh - Tháng 3 năm 2026</div>
+          <div class="sub-grade">Hà Tĩnh · năm 2026 · 22 câu, chưa chấm điểm được</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-103.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề thi thử Sở Hà Tĩnh - Tháng 3 năm 2026, Hà Tĩnh" class="btn btn-sm btn-primary" href="/exam_de-100.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>Đề thi thử trường THPT Hồng Lĩnh - Hà Tĩnh năm 2026</div>
+          <div class="sub-grade">Hà Tĩnh · năm 2026 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề thi thử trường THPT Hồng Lĩnh - Hà Tĩnh năm 2026, Hà Tĩnh" class="btn btn-sm btn-primary" href="/exam_de-152.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>Đề thi thử trường THPT Cẩm Bình - Hà Tĩnh năm 2026</div>
+          <div class="sub-grade">Hà Tĩnh · năm 2026 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề thi thử trường THPT Cẩm Bình - Hà Tĩnh năm 2026, Hà Tĩnh" class="btn btn-sm btn-primary" href="/exam_de-153.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>Đề thi thử liên trường Hà Tĩnh năm 2026 - Đề số 1</div>
+          <div class="sub-grade">Hà Tĩnh · năm 2026 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề thi thử liên trường Hà Tĩnh năm 2026 - Đề số 1, Hà Tĩnh" class="btn btn-sm btn-primary" href="/exam_de-154.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>Đề thi thử liên trường Hà Tĩnh năm 2026 - Đề số 2</div>
+          <div class="sub-grade">Hà Tĩnh · năm 2026 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề thi thử liên trường Hà Tĩnh năm 2026 - Đề số 2, Hà Tĩnh" class="btn btn-sm btn-primary" href="/exam_de-155.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>Đề thi thử liên trường THPT Hà Tĩnh năm 2026</div>
+          <div class="sub-grade">Hà Tĩnh · năm 2026 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề thi thử liên trường THPT Hà Tĩnh năm 2026, Hà Tĩnh" class="btn btn-sm btn-primary" href="/exam_de-156.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>Đề thi thử liên trường Hà Tĩnh năm 2026 - Đề số 3</div>
+          <div class="sub-grade">Hà Tĩnh · năm 2026 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề thi thử liên trường Hà Tĩnh năm 2026 - Đề số 3, Hà Tĩnh" class="btn btn-sm btn-primary" href="/exam_de-157.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>Đề thi thử liên trường Hà Tĩnh năm 2026 - Đề số 4</div>
+          <div class="sub-grade">Hà Tĩnh · năm 2026 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề thi thử liên trường Hà Tĩnh năm 2026 - Đề số 4, Hà Tĩnh" class="btn btn-sm btn-primary" href="/exam_de-158.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>Đề thi thử liên trường Hà Tĩnh năm 2026 - Đề số 5</div>
+          <div class="sub-grade">Hà Tĩnh · năm 2026 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề thi thử liên trường Hà Tĩnh năm 2026 - Đề số 5, Hà Tĩnh" class="btn btn-sm btn-primary" href="/exam_de-159.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Hải Phòng" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>Đề KSCL THPT An Dương - Hải Phòng năm 2026</div>
+          <div class="sub-grade">Hải Phòng · năm 2026 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề KSCL THPT An Dương - Hải Phòng năm 2026, Hải Phòng" class="btn btn-sm btn-primary" href="/exam_de-160.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Nghệ An" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>KSCL Cụm liên trường Nghệ An lần 1 - 2026</div>
+          <div class="sub-grade">Nghệ An · năm 2026 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: KSCL Cụm liên trường Nghệ An lần 1 - 2026, Nghệ An" class="btn btn-sm btn-primary" href="/exam_de-161.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Ninh Bình" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>Đề KSCL THPT Yên Mô B - Ninh Bình năm 2026</div>
+          <div class="sub-grade">Ninh Bình · năm 2026 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề KSCL THPT Yên Mô B - Ninh Bình năm 2026, Ninh Bình" class="btn btn-sm btn-primary" href="/exam_de-162.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Phú Thọ" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>Đề KSCL THPT Nguyễn Viết Xuân - Phú Thọ năm 2026</div>
+          <div class="sub-grade">Phú Thọ · năm 2026 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề KSCL THPT Nguyễn Viết Xuân - Phú Thọ năm 2026, Phú Thọ" class="btn btn-sm btn-primary" href="/exam_de-163.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="TP. Hồ Chí Minh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>Đề KSCL THPT Nguyễn Khuyến - HCM năm 2026</div>
+          <div class="sub-grade">TP. Hồ Chí Minh · năm 2026 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề KSCL THPT Nguyễn Khuyến - HCM năm 2026, TP. Hồ Chí Minh" class="btn btn-sm btn-primary" href="/exam_de-164.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="TP. Hồ Chí Minh" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>Đề KSCL THPT Nguyễn Khuyến - Lê Thánh Tông - TP HCM năm 2026</div>
+          <div class="sub-grade">TP. Hồ Chí Minh · năm 2026 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề KSCL THPT Nguyễn Khuyến - Lê Thánh Tông - TP HCM năm 2026, TP. Hồ Chí Minh" class="btn btn-sm btn-primary" href="/exam_de-165.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Tuyên Quang" data-year="2026" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>Đề thi thử Sở Tuyên Quang - Tháng 3 năm 2026</div>
+          <div class="sub-grade">Tuyên Quang · năm 2026 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề thi thử Sở Tuyên Quang - Tháng 3 năm 2026, Tuyên Quang" class="btn btn-sm btn-primary" href="/exam_de-101.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Bắc Ninh" data-year="2025" data-kind="Tốt nghiệp THPT" data-official="">
         <div class="real-exam-name">
           <div>Đề tập huấn Sở Bắc Ninh năm 2025</div>
-          <div class="sub-grade">Bắc Ninh · 2025 · 22 câu, chưa chấm điểm được</div>
+          <div class="sub-grade">Bắc Ninh · năm 2025 · 22 câu, chưa chấm điểm được</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-104.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề tập huấn Sở Bắc Ninh năm 2025, Bắc Ninh" class="btn btn-sm btn-primary" href="/exam_de-104.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Bình Phước" data-year="2025" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>Đề thi thử Sở Bình Phước năm 2025</div>
+          <div class="sub-grade">Bình Phước · năm 2025 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề thi thử Sở Bình Phước năm 2025, Bình Phước" class="btn btn-sm btn-primary" href="/exam_de-103.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Hà Nội" data-year="2025" data-kind="Tốt nghiệp THPT" data-official="">
         <div class="real-exam-name">
           <div>Đề khảo sát Sở Hà Nội năm 2025</div>
-          <div class="sub-grade">Hà Nội · 2025 · 22 câu, chưa chấm điểm được</div>
+          <div class="sub-grade">Hà Nội · năm 2025 · 22 câu, chưa chấm điểm được</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-105.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề khảo sát Sở Hà Nội năm 2025, Hà Nội" class="btn btn-sm btn-primary" href="/exam_de-105.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Hà Tĩnh" data-year="2025" data-kind="Tốt nghiệp THPT" data-official="">
         <div class="real-exam-name">
           <div>Đề thi thử Sở Hà Tĩnh năm 2025</div>
-          <div class="sub-grade">Hà Tĩnh · 2025 · 21 câu, chưa chấm điểm được · thiếu 1 câu so với đề gốc</div>
+          <div class="sub-grade">Hà Tĩnh · năm 2025 · 21 câu, chưa chấm điểm được · thiếu 1 câu so với đề gốc</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-106.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Hòa Bình" data-year="2025" data-kind="Tốt nghiệp THPT" data-official="">
-        <div class="real-exam-name">
-          <div>Đề thi thử Sở Hòa Bình lần 2 năm 2025</div>
-          <div class="sub-grade">Hòa Bình · 2025 · 22 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-107.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề thi thử Sở Hà Tĩnh năm 2025, Hà Tĩnh" class="btn btn-sm btn-primary" href="/exam_de-106.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Hải Dương" data-year="2025" data-kind="Tốt nghiệp THPT" data-official="">
         <div class="real-exam-name">
           <div>Đề thi thử Sở Hải Dương năm 2025</div>
-          <div class="sub-grade">Hải Dương · 2025 · 22 câu, chưa chấm điểm được</div>
+          <div class="sub-grade">Hải Dương · năm 2025 · 22 câu, chưa chấm điểm được</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-108.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề thi thử Sở Hải Dương năm 2025, Hải Dương" class="btn btn-sm btn-primary" href="/exam_de-108.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Hải Phòng" data-year="2025" data-kind="Tốt nghiệp THPT" data-official="">
         <div class="real-exam-name">
           <div>Đề thi thử Sở Hải Phòng lần 2 năm 2025</div>
-          <div class="sub-grade">Hải Phòng · 2025 · 22 câu, chưa chấm điểm được</div>
+          <div class="sub-grade">Hải Phòng · năm 2025 · 22 câu, chưa chấm điểm được</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-109.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề thi thử Sở Hải Phòng lần 2 năm 2025, Hải Phòng" class="btn btn-sm btn-primary" href="/exam_de-109.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Hòa Bình" data-year="2025" data-kind="Tốt nghiệp THPT" data-official="">
+        <div class="real-exam-name">
+          <div>Đề thi thử Sở Hòa Bình lần 2 năm 2025</div>
+          <div class="sub-grade">Hòa Bình · năm 2025 · 22 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề thi thử Sở Hòa Bình lần 2 năm 2025, Hòa Bình" class="btn btn-sm btn-primary" href="/exam_de-107.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Nghệ An" data-year="2025" data-kind="Tốt nghiệp THPT" data-official="">
         <div class="real-exam-name">
           <div>Đề thi thử Sở Nghệ An lần 2 năm 2025</div>
-          <div class="sub-grade">Nghệ An · 2025 · 22 câu, chưa chấm điểm được</div>
+          <div class="sub-grade">Nghệ An · năm 2025 · 22 câu, chưa chấm điểm được</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-110.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề thi thử Sở Nghệ An lần 2 năm 2025, Nghệ An" class="btn btn-sm btn-primary" href="/exam_de-110.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Nghệ An" data-year="2025" data-kind="Tốt nghiệp THPT" data-official="">
         <div class="real-exam-name">
           <div>Đề thi thử trường THPT Diễn Châu 5 – Nghệ An lần 1 năm 2025</div>
-          <div class="sub-grade">Nghệ An · 2025 · 22 câu, chưa chấm điểm được</div>
+          <div class="sub-grade">Nghệ An · năm 2025 · 22 câu, chưa chấm điểm được</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-183.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề thi thử trường THPT Diễn Châu 5 – Nghệ An lần 1 năm 2025, Nghệ An" class="btn btn-sm btn-primary" href="/exam_de-183.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Phú Thọ" data-year="2025" data-kind="Tốt nghiệp THPT" data-official="">
         <div class="real-exam-name">
           <div>Đề thi thử trường THPT chuyên Hùng Vương – Phú Thọ năm 2025</div>
-          <div class="sub-grade">Phú Thọ · 2025 · 22 câu, chưa chấm điểm được</div>
+          <div class="sub-grade">Phú Thọ · năm 2025 · 22 câu, chưa chấm điểm được</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-184.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề thi thử trường THPT chuyên Hùng Vương – Phú Thọ năm 2025, Phú Thọ" class="btn btn-sm btn-primary" href="/exam_de-184.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Quảng Ninh" data-year="2025" data-kind="Tốt nghiệp THPT" data-official="">
         <div class="real-exam-name">
           <div>Đề thi thử Sở Quảng Ninh năm 2025</div>
-          <div class="sub-grade">Quảng Ninh · 2025 · 22 câu, chưa chấm điểm được</div>
+          <div class="sub-grade">Quảng Ninh · năm 2025 · 22 câu, chưa chấm điểm được</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-111.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề thi thử Sở Quảng Ninh năm 2025, Quảng Ninh" class="btn btn-sm btn-primary" href="/exam_de-111.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025" data-kind="Tốt nghiệp THPT" data-official="">
         <div class="real-exam-name">
           <div>Đề khảo sát Sở Thanh Hóa năm 2025</div>
-          <div class="sub-grade">Thanh Hóa · 2025 · 22 câu, chưa chấm điểm được</div>
+          <div class="sub-grade">Thanh Hóa · năm 2025 · 22 câu, chưa chấm điểm được</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-112.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề khảo sát Sở Thanh Hóa năm 2025, Thanh Hóa" class="btn btn-sm btn-primary" href="/exam_de-112.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Thái Bình" data-year="2025" data-kind="Tốt nghiệp THPT" data-official="">
         <div class="real-exam-name">
           <div>Đề khảo sát Sở Thái Bình lần 1 năm 2025</div>
-          <div class="sub-grade">Thái Bình · 2025 · 22 câu, chưa chấm điểm được</div>
+          <div class="sub-grade">Thái Bình · năm 2025 · 22 câu, chưa chấm điểm được</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-113.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề khảo sát Sở Thái Bình lần 1 năm 2025, Thái Bình" class="btn btn-sm btn-primary" href="/exam_de-113.html">Làm đề</a>
       </div>
       
       <div class="sub-grade" data-real-empty hidden>Không có đề nào khớp bộ lọc.</div>
     </div>
   </div>
-  <script src="/static/js/real_exams.js"></script>
   
 
+  
+  <script src="/static/js/real_exams.js"></script>
+  
   
   
   <ul class="nav nav-tabs mb-3" id="exam-tabs" role="tablist">
@@ -909,15 +910,13 @@
 
           
           
-          <div class="sub-grade">Mỗi đề trong kho có 22 câu:</div>
-          <div class="sub-grade">Theo phần: Đại số &amp; Giải tích 17 câu · Hình học 5 câu</div>
+          <div class="sub-grade">Làm trong 90 phút. Đề trong kho có 21 câu:</div>
+          <div class="sub-grade">Theo phần: Đại số &amp; Giải tích 17 câu · Hình học 4 câu</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>12 câu trắc nghiệm nhiều lựa chọn · 12 điểm</li><li>3 câu đúng/sai · 3 điểm</li><li>6 câu trả lời ngắn · 6 điểm</li><li>1 câu tự luận · 1 điểm</li>
+            <li>12 câu trắc nghiệm nhiều lựa chọn · 5,71 điểm</li><li>3 câu đúng/sai · 1,43 điểm</li><li>6 câu trả lời ngắn · 2,86 điểm</li>
           </ul>
           
 
-          
-          <div class="sub-grade">Lớp 12 chưa có cấu trúc đề cho loại đề này.</div>
           
 
           
@@ -952,15 +951,13 @@
 
           
           
-          <div class="sub-grade">Mỗi đề trong kho có 22 câu:</div>
+          <div class="sub-grade">Làm trong 90 phút. Mỗi đề trong kho có 22 câu:</div>
           <div class="sub-grade">Theo phần: Đại số &amp; Giải tích 9 câu · Hình học 9 câu · Thống kê &amp; Xác suất 4 câu</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>12 câu trắc nghiệm nhiều lựa chọn · 12 điểm</li><li>4 câu đúng/sai · 4 điểm</li><li>6 câu trả lời ngắn · 6 điểm</li>
+            <li>12 câu trắc nghiệm nhiều lựa chọn · 3 điểm</li><li>4 câu đúng/sai · 4 điểm</li><li>6 câu trả lời ngắn · 3 điểm</li>
           </ul>
           
 
-          
-          <div class="sub-grade">Lớp 12 chưa có cấu trúc đề cho loại đề này.</div>
           
 
           
@@ -995,15 +992,13 @@
 
           
           
-          <div class="sub-grade">Mỗi đề trong kho có 22 câu:</div>
-          <div class="sub-grade">Theo phần: Đại số &amp; Giải tích 14 câu · Hình học 8 câu</div>
+          <div class="sub-grade">Làm trong 90 phút. Đề trong kho có 21 câu:</div>
+          <div class="sub-grade">Theo phần: Đại số &amp; Giải tích 13 câu · Hình học 8 câu</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>12 câu trắc nghiệm nhiều lựa chọn · 12 điểm</li><li>4 câu đúng/sai · 4 điểm</li><li>6 câu trả lời ngắn · 6 điểm</li>
+            <li>11 câu trắc nghiệm nhiều lựa chọn · 5,24 điểm</li><li>4 câu đúng/sai · 1,9 điểm</li><li>6 câu trả lời ngắn · 2,86 điểm</li>
           </ul>
           
 
-          
-          <div class="sub-grade">Lớp 12 chưa có cấu trúc đề cho loại đề này.</div>
           
 
           
@@ -1038,15 +1033,13 @@
 
           
           
-          <div class="sub-grade">Mỗi đề trong kho có 22 câu:</div>
-          <div class="sub-grade">Theo phần: Đại số &amp; Giải tích 7 câu · Hình học 10 câu · Thống kê &amp; Xác suất 3 câu · chưa phân mạch 2</div>
+          <div class="sub-grade">Làm trong 90 phút. Đề trong kho có 21 câu:</div>
+          <div class="sub-grade">Theo phần: Đại số &amp; Giải tích 6 câu · Hình học 10 câu · Thống kê &amp; Xác suất 3 câu · 2 câu tổng hợp</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>12 câu trắc nghiệm nhiều lựa chọn · 12 điểm</li><li>4 câu đúng/sai · 4 điểm</li><li>6 câu trả lời ngắn · 6 điểm</li>
+            <li>12 câu trắc nghiệm nhiều lựa chọn · 5,71 điểm</li><li>4 câu đúng/sai · 1,9 điểm</li><li>5 câu trả lời ngắn · 2,38 điểm</li>
           </ul>
           
 
-          
-          <div class="sub-grade">Lớp 12 chưa có cấu trúc đề cho loại đề này.</div>
           
 
           
@@ -1082,7 +1075,7 @@
           
 
           
-          <div class="sub-grade">Cấu trúc khác nhau theo từng đơn vị ra đề. Muốn chọn đúng tỉnh thì dùng danh sách phía trên.</div>
+          <div class="sub-grade">Làm trong 90 phút. Số câu mỗi đề khác nhau tuỳ nơi ra đề. Muốn chọn đúng tỉnh thì dùng danh sách phía trên.</div>
           
 
           

@@ -389,7 +389,6 @@
 <link rel="stylesheet" href="/static/practice.css">
 <link rel="stylesheet" href="/static/css/exam.css">
 <style>
-  .kd-img { max-width: 100%; height: auto; display: block; margin: 8px auto; }
   .kd-table { border-collapse: collapse; margin: 6px 0; }
   .kd-table td { border: 1px solid #d0d5dd; padding: 4px 10px; text-align: center; min-width: 32px; }
   .kd-blank-sel { min-width: 70px; display: inline-block; width: auto; }
@@ -408,7 +407,7 @@
     <div class="exam-chrome">
     <div class="exam-bar">
       <div class="exam-bar-id">
-        <h1 class="exam-bar-meta">
+        <h1 class="exam-bar-meta" title="Toán lớp 5 · Giữa học kì II · 10 câu · thang 10 điểm · 40 phút">
           Toán lớp 5 · Giữa học kì II ·
           10 câu · thang 10 điểm ·
           40 phút
@@ -419,7 +418,7 @@
            data-pager-arrow-keys>
         <button type="button" class="q-pager-btn" data-pager-prev aria-label="Câu trước"
                 aria-keyshortcuts="ArrowLeft">&#8249; Trước</button>
-        <span class="q-pager-count" data-pager-count></span>
+        <span class="q-pager-count" data-pager-count aria-live="polite"></span>
         <button type="button" class="q-pager-btn" data-pager-next aria-label="Câu sau"
                 aria-keyshortcuts="ArrowRight">Sau &#8250;</button>
       </div>
@@ -431,11 +430,12 @@
       </div>
       <div class="exam-bar-actions">
         <button type="submit" class="btn btn-primary" id="exam-submit">Nộp bài</button><div class="exam-note" id="demo-exam-note" style="display:none">Trang web chỉ xem được đề; việc nộp và chấm bài chạy trong ứng dụng cài trên máy.</div>
-        <a href="/exams.html" class="btn btn-outline-secondary" id="exam-leave">Rời phòng thi</a>
+        <a href="/exams?grade=5" class="btn btn-outline-secondary" id="exam-leave">Rời phòng thi</a>
       </div>
     </div>
 
-    <div class="exam-note warn" id="exam-unanswered" style="display:none"></div>
+    <div class="exam-note warn" id="exam-unanswered" role="alert" style="display:none"></div>
+    <div class="visually-hidden" id="exam-time-say" role="status"></div>
 
     
 
@@ -444,25 +444,25 @@
       <span class="exam-palette-note">4 câu chưa chấm điểm được: câu tự luận hoặc câu chưa có đáp án (4 điểm).</span>
       
       
-      <a class="exam-dot" href="#q-214" data-dot="214">1</a>
+      <a class="exam-dot" href="#q-214" data-dot="214" aria-label="Câu 1">1</a>
       
-      <a class="exam-dot" href="#q-215" data-dot="215">2</a>
+      <a class="exam-dot" href="#q-215" data-dot="215" aria-label="Câu 2">2</a>
       
-      <a class="exam-dot" href="#q-217" data-dot="217">3</a>
+      <a class="exam-dot" href="#q-217" data-dot="217" aria-label="Câu 3">3</a>
       
-      <a class="exam-dot" href="#q-218" data-dot="218">4</a>
+      <a class="exam-dot" href="#q-218" data-dot="218" aria-label="Câu 4">4</a>
       
-      <a class="exam-dot" href="#q-219" data-dot="219">5</a>
+      <a class="exam-dot" href="#q-219" data-dot="219" aria-label="Câu 5">5</a>
       
-      <a class="exam-dot" href="#q-220" data-dot="220">6</a>
+      <a class="exam-dot" href="#q-220" data-dot="220" aria-label="Câu 6">6</a>
       
-      <a class="exam-dot" href="#q-221" data-dot="221">7</a>
+      <a class="exam-dot" href="#q-221" data-dot="221" aria-label="Câu 7">7</a>
       
-      <a class="exam-dot" href="#q-222" data-dot="222">8</a>
+      <a class="exam-dot" href="#q-222" data-dot="222" aria-label="Câu 8">8</a>
       
-      <a class="exam-dot" href="#q-223" data-dot="223">9</a>
+      <a class="exam-dot" href="#q-223" data-dot="223" aria-label="Câu 9">9</a>
       
-      <a class="exam-dot" href="#q-224" data-dot="224">10</a>
+      <a class="exam-dot" href="#q-224" data-dot="224" aria-label="Câu 10">10</a>
       
     </div>
     </div>
@@ -477,7 +477,7 @@
            data-kind="mc">
         <div class="q-number">
           Câu 1.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần I — Trắc nghiệm nhiều lựa chọn</span>
           <span class="exam-points">1 điểm</span>
           
         </div>
@@ -522,7 +522,7 @@
            data-kind="mc">
         <div class="q-number">
           Câu 2.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần I — Trắc nghiệm nhiều lựa chọn</span>
           <span class="exam-points">1 điểm</span>
           <span class="exam-points">chưa có đáp án, chưa chấm điểm</span>
         </div>
@@ -567,7 +567,7 @@
            data-kind="mc">
         <div class="q-number">
           Câu 3.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần I — Trắc nghiệm nhiều lựa chọn</span>
           <span class="exam-points">1 điểm</span>
           
         </div>
@@ -579,28 +579,28 @@
           <div class="opt">
             <label>
               <input type="radio" name="q_217" value="A">
-              <strong>A)</strong> 1 014 cm$^{3}$.
+              <strong>A)</strong> 1 014 cm³.
             </label>
           </div>
           
           <div class="opt">
             <label>
               <input type="radio" name="q_217" value="B">
-              <strong>B)</strong> 2 197 cm$^{2}$.
+              <strong>B)</strong> 2 197 cm².
             </label>
           </div>
           
           <div class="opt">
             <label>
               <input type="radio" name="q_217" value="C">
-              <strong>C)</strong> 2 197 cm$^{3}$.
+              <strong>C)</strong> 2 197 cm³.
             </label>
           </div>
           
           <div class="opt">
             <label>
               <input type="radio" name="q_217" value="D">
-              <strong>D)</strong> 1 014 cm$^{2}$.
+              <strong>D)</strong> 1 014 cm².
             </label>
           </div>
           
@@ -612,7 +612,7 @@
            data-kind="mc">
         <div class="q-number">
           Câu 4.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần I — Trắc nghiệm nhiều lựa chọn</span>
           <span class="exam-points">1 điểm</span>
           
         </div>
@@ -624,50 +624,56 @@
           <div class="opt">
             <label>
               <input type="radio" name="q_218" value="A">
-              <strong>A)</strong> 64 cm$^{2}$.
+              <strong>A)</strong> 64 cm².
             </label>
           </div>
           
           <div class="opt">
             <label>
               <input type="radio" name="q_218" value="B">
-              <strong>B)</strong> 16 cm$^{2}$.
+              <strong>B)</strong> 16 cm².
             </label>
           </div>
           
           <div class="opt">
             <label>
               <input type="radio" name="q_218" value="C">
-              <strong>C)</strong> 96 cm$^{2}$.
+              <strong>C)</strong> 96 cm².
             </label>
           </div>
           
           <div class="opt">
             <label>
               <input type="radio" name="q_218" value="D">
-              <strong>D)</strong> 80 cm$^{2}$.
+              <strong>D)</strong> 80 cm².
             </label>
           </div>
           
         
       </div>
       
+    </div>
+    
+    <div class="exam-part">
+      
       
       <div class="question-block exam-q" id="q-219" data-qid="219"
            data-kind="blank">
         <div class="q-number">
           Câu 5.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần II — Trả lời ngắn</span>
           <span class="exam-points">1 điểm</span>
           
         </div>
         <div class="q-prompt q-blanks" style="margin-bottom:10px">Điền nội dung thích hợp vào chỗ trống:<br><br>Trong buổi tổng vệ sinh trường học, lớp 5A có 7 học sinh tham gia, lớp 5B có 13 học sinh tham gia, và lớp 5C có 15 học sinh tham gia. $\frac{15}{7}$ là tỉ số của số học sinh lớp <input type="text" class="blank-box" name="blank_219_1"
-         autocomplete="off" placeholder="?"> và học sinh lớp <input type="text" class="blank-box" name="blank_219_2"
-         autocomplete="off" placeholder="?">.</div>
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 1" placeholder="?"> và học sinh lớp <input type="text" class="blank-box" name="blank_219_2"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 2" placeholder="?">.</div>
         
 
         
-          <div class="exam-sub-hint">Điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2 · số âm -4 · căn √2 hoặc căn 2 · tập nghiệm {1; 3} · khoảng (2; +∞). Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng — 1 điểm của câu chia đều cho 2 ô.</div>
+          
+          <div class="exam-sub-hint">Em điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2. Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng.</div>
+          
         
       </div>
       
@@ -676,16 +682,18 @@
            data-kind="blank">
         <div class="q-number">
           Câu 6.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần II — Trả lời ngắn</span>
           <span class="exam-points">1 điểm</span>
           <span class="exam-points">chưa có đáp án, chưa chấm điểm</span>
         </div>
         <div class="q-prompt q-blanks" style="margin-bottom:10px">My cần cắt đi hình vuông nào trong hình bên để phần còn lại là hình khai triển của một hình lập phương?<br><br><img class="kd-img" src="/uploads/kd-a3fb8ddd97e13317e330.png" alt="Hình 1" loading="lazy"><br><br>Trả lời: My cần cắt đi hình vuông số <input type="text" class="blank-box" name="blank_220_1"
-         autocomplete="off" placeholder="?">.</div>
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 1" placeholder="?">.</div>
         
 
         
-          <div class="exam-sub-hint">Điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2 · số âm -4 · căn √2 hoặc căn 2 · tập nghiệm {1; 3} · khoảng (2; +∞). Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng.</div>
+          
+          <div class="exam-sub-hint">Em điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2. Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng.</div>
+          
         
       </div>
       
@@ -694,19 +702,21 @@
            data-kind="blank">
         <div class="q-number">
           Câu 7.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần II — Trả lời ngắn</span>
           <span class="exam-points">1 điểm</span>
           <span class="exam-points">chưa có đáp án, chưa chấm điểm</span>
         </div>
-        <div class="q-prompt q-blanks" style="margin-bottom:10px">So sánh:<br><br>Câu 1:<br><br>15 m$^{3}$ 5 dm$^{3}$ <select class="form-select form-select-sm kd-blank-sel" name="blank_221_1">
-    <option value="">…</option><option value="=">=</option><option value="&gt;">&gt;</option><option value="&lt;">&lt;</option></select> 15 050 dm$^{3}$<br><br>Câu 2:<br><br>5 m$^{3}$ 9 dm$^{3}$ <select class="form-select form-select-sm kd-blank-sel" name="blank_221_2">
-    <option value="">…</option><option value="=">=</option><option value="&lt;">&lt;</option><option value="&gt;">&gt;</option></select> 4 m$^{3}$ 99 dm$^{3}$<br><br>Câu 3:<br><br>1 dm$^{3}$ 250 cm$^{3}$ + 2,5 dm$^{3}$ <select class="form-select form-select-sm kd-blank-sel" name="blank_221_3">
-    <option value="">…</option><option value="&gt;">&gt;</option><option value="&lt;">&lt;</option><option value="=">=</option></select> 3 750 cm$^{3}$<br><br>Câu 4:<br><br>1,05 m$^{3}$ × 3 <select class="form-select form-select-sm kd-blank-sel" name="blank_221_4">
-    <option value="">…</option><option value="&lt;">&lt;</option><option value="=">=</option><option value="&gt;">&gt;</option></select> 315 000 cm$^{3}$</div>
+        <div class="q-prompt q-blanks" style="margin-bottom:10px">So sánh:<br><br>Câu 1:<br><br>15 m³ 5 dm³ <select class="form-select form-select-sm kd-blank-sel" aria-label="Ô trả lời 1" name="blank_221_1">
+    <option value="">…</option><option value="=">=</option><option value="&gt;">&gt;</option><option value="&lt;">&lt;</option></select> 15 050 dm³<br><br>Câu 2:<br><br>5 m³ 9 dm³ <select class="form-select form-select-sm kd-blank-sel" aria-label="Ô trả lời 2" name="blank_221_2">
+    <option value="">…</option><option value="=">=</option><option value="&lt;">&lt;</option><option value="&gt;">&gt;</option></select> 4 m³ 99 dm³<br><br>Câu 3:<br><br>1 dm³ 250 cm³ + 2,5 dm³ <select class="form-select form-select-sm kd-blank-sel" aria-label="Ô trả lời 3" name="blank_221_3">
+    <option value="">…</option><option value="&gt;">&gt;</option><option value="&lt;">&lt;</option><option value="=">=</option></select> 3 750 cm³<br><br>Câu 4:<br><br>1,05 m³ × 3 <select class="form-select form-select-sm kd-blank-sel" aria-label="Ô trả lời 4" name="blank_221_4">
+    <option value="">…</option><option value="&lt;">&lt;</option><option value="=">=</option><option value="&gt;">&gt;</option></select> 315 000 cm³</div>
         
 
         
-          <div class="exam-sub-hint">Điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2 · số âm -4 · căn √2 hoặc căn 2 · tập nghiệm {1; 3} · khoảng (2; +∞). Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng — 1 điểm của câu chia đều cho 4 ô.</div>
+          
+          <div class="exam-sub-hint">Em điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2. Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng.</div>
+          
         
       </div>
       
@@ -715,29 +725,31 @@
            data-kind="blank">
         <div class="q-number">
           Câu 8.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần II — Trả lời ngắn</span>
           <span class="exam-points">1 điểm</span>
           
         </div>
-        <div class="q-prompt q-blanks" style="margin-bottom:10px">Nhà chú Long có mảnh đất hình chữ nhật có chiều dài 32 m, chiều rộng 24 m.<br><br>Câu 1:<br><br>Trên mảnh đất đó chú Long xây nhà hết 192 m$^{2}$, diện tích đất còn lại để làm vườn. Hỏi diện tích làm vườn chiếm bao nhiêu phần trăm diện tích khu đất?<br><br>Bài giải<br><br>a) Diện tích mảnh đất của nhà chú Long là:<br><br><input type="text" class="blank-box" name="blank_222_1"
-         autocomplete="off" placeholder="?"> × <input type="text" class="blank-box" name="blank_222_2"
-         autocomplete="off" placeholder="?"> = <input type="text" class="blank-box" name="blank_222_3"
-         autocomplete="off" placeholder="?"> (m$^{2}$)<br><br>Diện tích làm vườn là:<br><br><input type="text" class="blank-box" name="blank_222_4"
-         autocomplete="off" placeholder="?"> – <input type="text" class="blank-box" name="blank_222_5"
-         autocomplete="off" placeholder="?"> = <input type="text" class="blank-box" name="blank_222_6"
-         autocomplete="off" placeholder="?"> (m$^{2}$)<br><br>Diện tích làm vườn chiếm số phần trăm diện tích khu đất là:<br><br><input type="text" class="blank-box" name="blank_222_7"
-         autocomplete="off" placeholder="?">: <input type="text" class="blank-box" name="blank_222_8"
-         autocomplete="off" placeholder="?"> × <input type="text" class="blank-box" name="blank_222_9"
-         autocomplete="off" placeholder="?"> % = <input type="text" class="blank-box" name="blank_222_10"
-         autocomplete="off" placeholder="?"> %<br><br>Câu 2:<br><br>Trên diện tích đất còn lại để làm vườn, người ta sử dụng 20% để trồng hoa hồng. Hỏi diện tích trồng hoa hồng là bao nhiêu mét vuông?<br><br>Bài giải<br><br>Diện tích trồng hoa hồng là:<br><br><input type="text" class="blank-box" name="blank_222_11"
-         autocomplete="off" placeholder="?"> × <input type="text" class="blank-box" name="blank_222_12"
-         autocomplete="off" placeholder="?">: <input type="text" class="blank-box" name="blank_222_13"
-         autocomplete="off" placeholder="?"> = <input type="text" class="blank-box" name="blank_222_14"
-         autocomplete="off" placeholder="?"> (m$^{2}$)</div>
+        <div class="q-prompt q-blanks" style="margin-bottom:10px">Nhà chú Long có mảnh đất hình chữ nhật có chiều dài 32 m, chiều rộng 24 m.<br><br>Câu 1:<br><br>Trên mảnh đất đó chú Long xây nhà hết 192 m², diện tích đất còn lại để làm vườn. Hỏi diện tích làm vườn chiếm bao nhiêu phần trăm diện tích khu đất?<br><br>Bài giải<br><br>a) Diện tích mảnh đất của nhà chú Long là:<br><br><input type="text" class="blank-box" name="blank_222_1"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 1" placeholder="?"> × <input type="text" class="blank-box" name="blank_222_2"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 2" placeholder="?"> = <input type="text" class="blank-box" name="blank_222_3"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 3" placeholder="?"> (m²)<br><br>Diện tích làm vườn là:<br><br><input type="text" class="blank-box" name="blank_222_4"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 4" placeholder="?"> – <input type="text" class="blank-box" name="blank_222_5"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 5" placeholder="?"> = <input type="text" class="blank-box" name="blank_222_6"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 6" placeholder="?"> (m²)<br><br>Diện tích làm vườn chiếm số phần trăm diện tích khu đất là:<br><br><input type="text" class="blank-box" name="blank_222_7"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 7" placeholder="?">: <input type="text" class="blank-box" name="blank_222_8"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 8" placeholder="?"> × <input type="text" class="blank-box" name="blank_222_9"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 9" placeholder="?"> % = <input type="text" class="blank-box" name="blank_222_10"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 10" placeholder="?"> %<br><br>Câu 2:<br><br>Trên diện tích đất còn lại để làm vườn, người ta sử dụng 20% để trồng hoa hồng. Hỏi diện tích trồng hoa hồng là bao nhiêu mét vuông?<br><br>Bài giải<br><br>Diện tích trồng hoa hồng là:<br><br><input type="text" class="blank-box" name="blank_222_11"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 11" placeholder="?"> × <input type="text" class="blank-box" name="blank_222_12"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 12" placeholder="?">: <input type="text" class="blank-box" name="blank_222_13"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 13" placeholder="?"> = <input type="text" class="blank-box" name="blank_222_14"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 14" placeholder="?"> (m²)</div>
         
 
         
-          <div class="exam-sub-hint">Điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2 · số âm -4 · căn √2 hoặc căn 2 · tập nghiệm {1; 3} · khoảng (2; +∞). Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng — 1 điểm của câu chia đều cho 14 ô.</div>
+          
+          <div class="exam-sub-hint">Em điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2. Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng.</div>
+          
         
       </div>
       
@@ -746,30 +758,32 @@
            data-kind="blank">
         <div class="q-number">
           Câu 9.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần II — Trả lời ngắn</span>
           <span class="exam-points">1 điểm</span>
           <span class="exam-points">chưa có đáp án, chưa chấm điểm</span>
         </div>
         <div class="q-prompt q-blanks" style="margin-bottom:10px">Một hình chữ nhật có chiều dài bằng $\frac43$ chiều rộng. Nếu tăng chiều rộng 7 m thì hình chữ nhật trở thành hình vuông. Tính diện tích của hình chữ nhật đó.<br><br>Bài giải<br><br>Nếu tăng chiều rộng 7 m thì hình chữ nhật trở thành hình vuông tức là chiều dài hơn chiều rộng <input type="text" class="blank-box" name="blank_223_1"
-         autocomplete="off" placeholder="?"> m.<br><br><img class="kd-img" src="/uploads/kd-ab192e946af27c233749.svg" alt="Hình 1" loading="lazy"><br><br>Hiệu số phần là:<br><br><input type="text" class="blank-box" name="blank_223_2"
-         autocomplete="off" placeholder="?"> – <input type="text" class="blank-box" name="blank_223_3"
-         autocomplete="off" placeholder="?"> = <input type="text" class="blank-box" name="blank_223_4"
-         autocomplete="off" placeholder="?"> (phần)<br><br>Chiều rộng hình chữ nhật là:<br><br><input type="text" class="blank-box" name="blank_223_5"
-         autocomplete="off" placeholder="?">: <input type="text" class="blank-box" name="blank_223_6"
-         autocomplete="off" placeholder="?"> × <input type="text" class="blank-box" name="blank_223_7"
-         autocomplete="off" placeholder="?"> = <input type="text" class="blank-box" name="blank_223_8"
-         autocomplete="off" placeholder="?"> (m)<br><br>Chiều dài hình chữ nhật là:<br><br><input type="text" class="blank-box" name="blank_223_9"
-         autocomplete="off" placeholder="?"> + <input type="text" class="blank-box" name="blank_223_10"
-         autocomplete="off" placeholder="?"> = <input type="text" class="blank-box" name="blank_223_11"
-         autocomplete="off" placeholder="?"> (m)<br><br>Diện tích hình chữ nhật là:<br><br><input type="text" class="blank-box" name="blank_223_12"
-         autocomplete="off" placeholder="?"> × <input type="text" class="blank-box" name="blank_223_13"
-         autocomplete="off" placeholder="?"> = <input type="text" class="blank-box" name="blank_223_14"
-         autocomplete="off" placeholder="?"> (m$^{2}$)<br><br>Đáp số: <input type="text" class="blank-box" name="blank_223_15"
-         autocomplete="off" placeholder="?"> m$^{2}$.</div>
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 1" placeholder="?"> m.<br><br><img class="kd-img" src="/uploads/kd-ab192e946af27c233749.svg" alt="Hình 1" loading="lazy"><br><br>Hiệu số phần là:<br><br><input type="text" class="blank-box" name="blank_223_2"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 2" placeholder="?"> – <input type="text" class="blank-box" name="blank_223_3"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 3" placeholder="?"> = <input type="text" class="blank-box" name="blank_223_4"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 4" placeholder="?"> (phần)<br><br>Chiều rộng hình chữ nhật là:<br><br><input type="text" class="blank-box" name="blank_223_5"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 5" placeholder="?">: <input type="text" class="blank-box" name="blank_223_6"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 6" placeholder="?"> × <input type="text" class="blank-box" name="blank_223_7"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 7" placeholder="?"> = <input type="text" class="blank-box" name="blank_223_8"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 8" placeholder="?"> (m)<br><br>Chiều dài hình chữ nhật là:<br><br><input type="text" class="blank-box" name="blank_223_9"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 9" placeholder="?"> + <input type="text" class="blank-box" name="blank_223_10"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 10" placeholder="?"> = <input type="text" class="blank-box" name="blank_223_11"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 11" placeholder="?"> (m)<br><br>Diện tích hình chữ nhật là:<br><br><input type="text" class="blank-box" name="blank_223_12"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 12" placeholder="?"> × <input type="text" class="blank-box" name="blank_223_13"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 13" placeholder="?"> = <input type="text" class="blank-box" name="blank_223_14"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 14" placeholder="?"> (m²)<br><br>Đáp số: <input type="text" class="blank-box" name="blank_223_15"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 15" placeholder="?"> m².</div>
         
 
         
-          <div class="exam-sub-hint">Điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2 · số âm -4 · căn √2 hoặc căn 2 · tập nghiệm {1; 3} · khoảng (2; +∞). Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng — 1 điểm của câu chia đều cho 15 ô.</div>
+          
+          <div class="exam-sub-hint">Em điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2. Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng.</div>
+          
         
       </div>
       
@@ -778,27 +792,29 @@
            data-kind="blank">
         <div class="q-number">
           Câu 10.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần II — Trả lời ngắn</span>
           <span class="exam-points">1 điểm</span>
           
         </div>
         <div class="q-prompt q-blanks" style="margin-bottom:10px">Trên một khối gỗ hình lập phương cạnh 10 cm, người ta đục một lỗ hình vuông cạnh 3 cm ở chính giữa, xuyên qua khối gỗ. Tính thể tích phần còn lại của khối gỗ.<br><br>Bài giải<br><br>Thể tích khối gỗ hình lập phương ban đầu là:<br><br><input type="text" class="blank-box" name="blank_224_1"
-         autocomplete="off" placeholder="?"> × <input type="text" class="blank-box" name="blank_224_2"
-         autocomplete="off" placeholder="?"> × <input type="text" class="blank-box" name="blank_224_3"
-         autocomplete="off" placeholder="?"> = <input type="text" class="blank-box" name="blank_224_4"
-         autocomplete="off" placeholder="?"> (cm$^{3}$)<br><br>Thể tích phần gỗ bị khoét đi là:<br><br><input type="text" class="blank-box" name="blank_224_5"
-         autocomplete="off" placeholder="?"> × <input type="text" class="blank-box" name="blank_224_6"
-         autocomplete="off" placeholder="?"> × <input type="text" class="blank-box" name="blank_224_7"
-         autocomplete="off" placeholder="?"> = <input type="text" class="blank-box" name="blank_224_8"
-         autocomplete="off" placeholder="?"> (cm$^{3}$)<br><br>Thể tích phần gỗ còn lại là:<br><br><input type="text" class="blank-box" name="blank_224_9"
-         autocomplete="off" placeholder="?"> – <input type="text" class="blank-box" name="blank_224_10"
-         autocomplete="off" placeholder="?"> = <input type="text" class="blank-box" name="blank_224_11"
-         autocomplete="off" placeholder="?"> (cm$^{3}$)<br><br>Đáp số: <input type="text" class="blank-box" name="blank_224_12"
-         autocomplete="off" placeholder="?"> cm$^{3}$.</div>
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 1" placeholder="?"> × <input type="text" class="blank-box" name="blank_224_2"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 2" placeholder="?"> × <input type="text" class="blank-box" name="blank_224_3"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 3" placeholder="?"> = <input type="text" class="blank-box" name="blank_224_4"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 4" placeholder="?"> (cm³)<br><br>Thể tích phần gỗ bị khoét đi là:<br><br><input type="text" class="blank-box" name="blank_224_5"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 5" placeholder="?"> × <input type="text" class="blank-box" name="blank_224_6"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 6" placeholder="?"> × <input type="text" class="blank-box" name="blank_224_7"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 7" placeholder="?"> = <input type="text" class="blank-box" name="blank_224_8"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 8" placeholder="?"> (cm³)<br><br>Thể tích phần gỗ còn lại là:<br><br><input type="text" class="blank-box" name="blank_224_9"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 9" placeholder="?"> – <input type="text" class="blank-box" name="blank_224_10"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 10" placeholder="?"> = <input type="text" class="blank-box" name="blank_224_11"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 11" placeholder="?"> (cm³)<br><br>Đáp số: <input type="text" class="blank-box" name="blank_224_12"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 12" placeholder="?"> cm³.</div>
         
 
         
-          <div class="exam-sub-hint">Điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2 · số âm -4 · căn √2 hoặc căn 2 · tập nghiệm {1; 3} · khoảng (2; +∞). Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng — 1 điểm của câu chia đều cho 12 ô.</div>
+          
+          <div class="exam-sub-hint">Em điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2. Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng.</div>
+          
         
       </div>
       

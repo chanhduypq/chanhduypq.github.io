@@ -434,12 +434,11 @@
     <h1 class="band-title h2">Luyện thi</h1>
     <p class="text-muted" style="margin-bottom:0">
       Chọn lớp để xem các loại đề của lớp mình: giữa học kì 1, cuối học kì 1, giữa học kì 2,
-      cuối học kì 2, cuối năm, và đề thi của các tỉnh thành. Mỗi loại đề có cấu trúc thống nhất — mấy
-      câu mỗi phần, mỗi phần bao nhiêu điểm, làm trong bao nhiêu phút — và số đề đang có trong
-      kho theo mẫu đó. Bấm một lần là vào làm một đề bạn chưa làm.
+      cuối học kì 2, cuối năm, và đề thi của các tỉnh thành. Mỗi loại ghi rõ mấy câu, làm trong bao
+      nhiêu phút và kho đang có bao nhiêu đề. Bấm một lần là vào làm một đề bạn chưa làm.
     </p>
     
-    <form method="post" action="/exams.html" class="exams-grade"><input type="hidden" name="_submit_ticket" value="ndvDGziUBB9GicCCxaSWmA">
+    <form method="post" action="/exams.html" class="exams-grade"><input type="hidden" name="_submit_ticket" value="kH2tJDlMrErp1gCrxFZy2A">
       <select class="form-select" id="exam-grade" name="grade" aria-label="Chọn lớp"
               data-goto="/exams_lop-{}.html">
         <option value="">— Chọn lớp —</option>
@@ -521,7 +520,7 @@
     
     <div style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
       <div><span class="mach-tag m-dai_so">Số và phép tính</span></div>
-      <div class="sub-grade" style="margin:6px 0">25 câu khác nhau chấm được (+55 câu tương tự)</div>
+      <div class="sub-grade" style="margin:6px 0">26 câu khác nhau chấm được (+55 câu tương tự)</div>
       
       <a class="btn btn-sm btn-primary" href="/luyen-mach?grade=3&amp;mach=dai_so">Luyện 10 câu Số và phép tính</a>
       
@@ -553,6 +552,9 @@
 
   
 
+  
+  <script src="/static/js/real_exams.js"></script>
+  
   
   
   <ul class="nav nav-tabs mb-3" id="exam-tabs" role="tablist">
@@ -599,15 +601,13 @@
 
           
           
-          <div class="sub-grade">Mỗi đề trong kho có 18 câu:</div>
-          <div class="sub-grade">Theo phần: Số và phép tính 15 câu · chưa phân mạch 3</div>
+          <div class="sub-grade">Làm trong 40 phút. Đề trong kho có 18 câu:</div>
+          <div class="sub-grade">Theo phần: Số và phép tính 15 câu · 3 câu tổng hợp</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>1 câu trắc nghiệm nhiều lựa chọn · 1 điểm</li><li>1 câu đúng/sai · 1 điểm</li><li>16 câu trả lời ngắn · 16 điểm</li>
+            <li>1 câu trắc nghiệm nhiều lựa chọn · 0,56 điểm</li><li>1 câu đúng/sai · 0,56 điểm</li><li>16 câu trả lời ngắn · 8,89 điểm</li>
           </ul>
           
 
-          
-          <div class="sub-grade">Lớp 3 chưa có cấu trúc đề cho loại đề này.</div>
           
 
           
@@ -642,15 +642,13 @@
 
           
           
-          <div class="sub-grade">Mỗi đề trong kho có 8 câu:</div>
-          <div class="sub-grade">Theo phần: Số và phép tính 4 câu · Hình học và Đo lường 2 câu · chưa phân mạch 2</div>
+          <div class="sub-grade">Làm trong 40 phút. Đề trong kho có 8 câu:</div>
+          <div class="sub-grade">Theo phần: Số và phép tính 5 câu · Hình học và Đo lường 2 câu · 1 câu tổng hợp</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>7 câu trắc nghiệm nhiều lựa chọn · 7 điểm</li><li>1 câu trả lời ngắn · 1 điểm</li>
+            <li>7 câu trắc nghiệm nhiều lựa chọn · 8,75 điểm</li><li>1 câu trả lời ngắn · 1,25 điểm</li>
           </ul>
           
 
-          
-          <div class="sub-grade">Lớp 3 chưa có cấu trúc đề cho loại đề này.</div>
           
 
           
@@ -685,15 +683,13 @@
 
           
           
-          <div class="sub-grade">Mỗi đề trong kho có 12 câu:</div>
-          <div class="sub-grade">Theo phần: Số và phép tính 6 câu · Hình học và Đo lường 2 câu · chưa phân mạch 4</div>
+          <div class="sub-grade">Làm trong 40 phút. Đề trong kho có 12 câu:</div>
+          <div class="sub-grade">Theo phần: Số và phép tính 6 câu · Hình học và Đo lường 2 câu · 4 câu tổng hợp</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>8 câu trắc nghiệm nhiều lựa chọn · 8 điểm</li><li>4 câu trả lời ngắn · 4 điểm</li>
+            <li>8 câu trắc nghiệm nhiều lựa chọn · 6,67 điểm</li><li>4 câu trả lời ngắn · 3,33 điểm</li>
           </ul>
           
 
-          
-          <div class="sub-grade">Lớp 3 chưa có cấu trúc đề cho loại đề này.</div>
           
 
           
@@ -728,15 +724,13 @@
 
           
           
-          <div class="sub-grade">Mỗi đề trong kho có 13 câu:</div>
-          <div class="sub-grade">Theo phần: Số và phép tính 8 câu · Hình học và Đo lường 1 câu · Thống kê &amp; Xác suất 3 câu · chưa phân mạch 1</div>
+          <div class="sub-grade">Làm trong 40 phút. Đề trong kho có 13 câu:</div>
+          <div class="sub-grade">Theo phần: Số và phép tính 8 câu · Hình học và Đo lường 1 câu · Thống kê &amp; Xác suất 3 câu · 1 câu tổng hợp</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>9 câu trắc nghiệm nhiều lựa chọn · 9 điểm</li><li>4 câu trả lời ngắn · 4 điểm</li>
+            <li>9 câu trắc nghiệm nhiều lựa chọn · 6,92 điểm</li><li>4 câu trả lời ngắn · 3,08 điểm</li>
           </ul>
           
 
-          
-          <div class="sub-grade">Lớp 3 chưa có cấu trúc đề cho loại đề này.</div>
           
 
           

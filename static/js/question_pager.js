@@ -72,9 +72,9 @@
      Hai con số đi CÙNG mức sàn 120px của `#exam-form > .scroll-area` (exam.css): ngưỡng bỏ
      cuộc cũ 200px cao hơn chính mức sàn đó, nên mọi cửa sổ thấp (vùng đọc 120–199px) không
      bao giờ được co và người làm bài phải kéo lên kéo xuống. Ngưỡng nay là MIN_AREA = 110px
-     (dưới mức sàn — tức chỉ bỏ khi bố cục chưa xong), sàn chữ 0,55 vẫn đọc được trên màn
-     hình máy tính (chữ 16px còn ~9px). Tìm 6 bước nhị phân để độ phân giải vẫn ~0,01. */
-  var MIN_ZOOM = 0.55;
+     (dưới mức sàn — tức chỉ bỏ khi bố cục chưa xong), sàn 0,7 giữ chữ 16px còn hơn 11px
+     (sàn 0,55 cũ ra chữ 9px, trẻ lớp 1 không đọc nổi). Tìm 6 bước nhị phân để độ phân giải vẫn ~0,01. */
+  var MIN_ZOOM = 0.7;
   var MIN_AREA = 110;
 
   function zoomable() {
@@ -92,7 +92,7 @@
     if (!zoomable() || !have || have < MIN_AREA) return;   // chưa bố cục xong: để nguyên
     if (shown(block) <= have) return;            // đã khít rồi
     block.style.zoom = String(MIN_ZOOM);
-    if (shown(block) > have) return;             // tới sàn vẫn chưa đủ: giữ sàn, cuộn tiếp
+    if (shown(block) > have) { block.style.zoom = ''; return; }   // co hết mức vẫn phải cuộn thì để chữ cỡ gốc cho dễ đọc
     var lo = MIN_ZOOM, hi = 1;
     for (var k = 0; k < 6; k++) {                // `lo` luôn vừa, `hi` luôn chưa vừa
       var mid = (lo + hi) / 2;
@@ -236,7 +236,14 @@
     if (!dots.length) return;
     var href = current && current.getAttribute('id') ? '#' + current.getAttribute('id') : '';
     dots.forEach(function (dot) {
-      dot.classList.toggle('current', !!href && dot.getAttribute('href') === href);
+      var here = !!href && dot.getAttribute('href') === href;
+      dot.classList.toggle('current', here);
+      if (dot.setAttribute) dot.setAttribute('aria-current', here ? 'true' : 'false');
+      var row = here && dot.closest && dot.closest('.exam-palette');       // bảng số chạy theo câu đang làm
+      if (!row) return;
+      var r = row.getBoundingClientRect(), d = dot.getBoundingClientRect();
+      if (d.left < r.left + 52 || d.right > r.right - 52) row.scrollLeft += d.left - r.left - r.width / 2;
+      if (d.top < r.top || d.bottom > r.bottom) row.scrollTop += d.top - r.top - r.height / 2;
     });
   }
 
@@ -268,19 +275,35 @@
        nguyên vẹn, không rơi đúng chỗ em đang đọc dở. */
     var page = document.getElementById('page-body');
     if (page && page.scrollTop) page.scrollTop = 0;
+    /* Màn thấp (điện thoại xoay ngang) thì cả tài liệu cuộn: đầu câu mới phải nằm trong tầm nhìn. */
+    var box = state.moved && list[i].getBoundingClientRect ? list[i].getBoundingClientRect() : null;
+    if (box && window.scrollBy && document.documentElement.scrollHeight > window.innerHeight + 4) {
+      var chrome = document.querySelector('.exam-chrome'), top = chrome ? chrome.getBoundingClientRect().height : 0;
+      if (box.top < top || box.top > window.innerHeight - 80) window.scrollBy(0, box.top - top - 8);
+    }
     /* Đo lại sau cùng: câu vừa hiện ra phải co cho vừa khít vùng đọc. */
     fitCurrent(bar);
   }
 
   function go(bar, n) {
+    var held = document.activeElement;
     index(bar, n);
+    state.moved = true;
     render(bar);
+    state.moved = false;
+    /* Nút vừa bấm bị tắt ở câu đầu/cuối thì con trỏ bàn phím không được rơi về đầu trang. */
+    if (held && held.disabled && held.closest && held.closest('[data-pager]') === bar) {
+      var other = piece(bar, held.hasAttribute('data-pager-next') ? 'prev' : 'next');
+      if (other && !other.disabled) other.focus();
+    }
     focusFirstBlank(bar);
   }
 
   function focusFirstBlank(bar) {
     var list = blocks(bar);
     var current = list.length ? list[index(bar)] : null;
+    /* Màn cảm ứng: đặt con trỏ vào ô là bàn phím ảo bật lên che nửa đề. */
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
     var field = current && current.querySelector('.blank-box, .number-box');
     if (field && !field.disabled && field.focus) field.focus();
   }
@@ -306,7 +329,11 @@
     if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight' &&
         ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return;
     if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    if (document.getElementById && document.getElementById('kd-zoom')) return;      // đang phóng to hình
     var target = ev.target;
+    /* Ô trống chưa gõ gì (máy tự đặt con trỏ vào) không giữ chân phím trái/phải. */
+    if ((ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') && target && target.classList && target.value === '' &&
+        target.classList.contains('blank-box')) target = null;
     var isRadio = target && target.tagName === 'INPUT' &&
       String(target.getAttribute('type') || '').toLowerCase() === 'radio';
     if (!isRadio && target && target.closest &&

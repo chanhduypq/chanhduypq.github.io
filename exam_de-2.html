@@ -389,7 +389,6 @@
 <link rel="stylesheet" href="/static/practice.css">
 <link rel="stylesheet" href="/static/css/exam.css">
 <style>
-  .kd-img { max-width: 100%; height: auto; display: block; margin: 8px auto; }
   .kd-table { border-collapse: collapse; margin: 6px 0; }
   .kd-table td { border: 1px solid #d0d5dd; padding: 4px 10px; text-align: center; min-width: 32px; }
   .kd-blank-sel { min-width: 70px; display: inline-block; width: auto; }
@@ -408,7 +407,7 @@
     <div class="exam-chrome">
     <div class="exam-bar">
       <div class="exam-bar-id">
-        <h1 class="exam-bar-meta">
+        <h1 class="exam-bar-meta" title="Toán lớp 1 · Giữa học kì II · 10 câu · thang 10 điểm · 40 phút">
           Toán lớp 1 · Giữa học kì II ·
           10 câu · thang 10 điểm ·
           40 phút
@@ -419,7 +418,7 @@
            data-pager-arrow-keys>
         <button type="button" class="q-pager-btn" data-pager-prev aria-label="Câu trước"
                 aria-keyshortcuts="ArrowLeft">&#8249; Trước</button>
-        <span class="q-pager-count" data-pager-count></span>
+        <span class="q-pager-count" data-pager-count aria-live="polite"></span>
         <button type="button" class="q-pager-btn" data-pager-next aria-label="Câu sau"
                 aria-keyshortcuts="ArrowRight">Sau &#8250;</button>
       </div>
@@ -431,36 +430,37 @@
       </div>
       <div class="exam-bar-actions">
         <button type="submit" class="btn btn-primary" id="exam-submit">Nộp bài</button><div class="exam-note" id="demo-exam-note" style="display:none">Trang web chỉ xem được đề; việc nộp và chấm bài chạy trong ứng dụng cài trên máy.</div>
-        <a href="/exams.html" class="btn btn-outline-secondary" id="exam-leave">Rời phòng thi</a>
+        <a href="/exams?grade=1" class="btn btn-outline-secondary" id="exam-leave">Rời phòng thi</a>
       </div>
     </div>
 
-    <div class="exam-note warn" id="exam-unanswered" style="display:none"></div>
+    <div class="exam-note warn" id="exam-unanswered" role="alert" style="display:none"></div>
+    <div class="visually-hidden" id="exam-time-say" role="status"></div>
 
     
 
     <div class="exam-palette" id="exam-palette">
       
       
-      <a class="exam-dot" href="#q-21" data-dot="21">1</a>
+      <a class="exam-dot" href="#q-21" data-dot="21" aria-label="Câu 1">1</a>
       
-      <a class="exam-dot" href="#q-22" data-dot="22">2</a>
+      <a class="exam-dot" href="#q-22" data-dot="22" aria-label="Câu 2">2</a>
       
-      <a class="exam-dot" href="#q-23" data-dot="23">3</a>
+      <a class="exam-dot" href="#q-23" data-dot="23" aria-label="Câu 3">3</a>
       
-      <a class="exam-dot" href="#q-24" data-dot="24">4</a>
+      <a class="exam-dot" href="#q-24" data-dot="24" aria-label="Câu 4">4</a>
       
-      <a class="exam-dot" href="#q-25" data-dot="25">5</a>
+      <a class="exam-dot" href="#q-25" data-dot="25" aria-label="Câu 5">5</a>
       
-      <a class="exam-dot" href="#q-26" data-dot="26">6</a>
+      <a class="exam-dot" href="#q-26" data-dot="26" aria-label="Câu 6">6</a>
       
-      <a class="exam-dot" href="#q-27" data-dot="27">7</a>
+      <a class="exam-dot" href="#q-27" data-dot="27" aria-label="Câu 7">7</a>
       
-      <a class="exam-dot" href="#q-29" data-dot="29">8</a>
+      <a class="exam-dot" href="#q-29" data-dot="29" aria-label="Câu 8">8</a>
       
-      <a class="exam-dot" href="#q-30" data-dot="30">9</a>
+      <a class="exam-dot" href="#q-30" data-dot="30" aria-label="Câu 9">9</a>
       
-      <a class="exam-dot" href="#q-31" data-dot="31">10</a>
+      <a class="exam-dot" href="#q-31" data-dot="31" aria-label="Câu 10">10</a>
       
     </div>
     </div>
@@ -475,7 +475,7 @@
            data-kind="mc">
         <div class="q-number">
           Câu 1.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần I — Trắc nghiệm nhiều lựa chọn</span>
           <span class="exam-points">1 điểm</span>
           
         </div>
@@ -520,7 +520,7 @@
            data-kind="mc">
         <div class="q-number">
           Câu 2.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần I — Trắc nghiệm nhiều lựa chọn</span>
           <span class="exam-points">1 điểm</span>
           
         </div>
@@ -565,7 +565,7 @@
            data-kind="mc">
         <div class="q-number">
           Câu 3.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần I — Trắc nghiệm nhiều lựa chọn</span>
           <span class="exam-points">1 điểm</span>
           
         </div>
@@ -610,7 +610,7 @@
            data-kind="mc">
         <div class="q-number">
           Câu 4.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần I — Trắc nghiệm nhiều lựa chọn</span>
           <span class="exam-points">1 điểm</span>
           
         </div>
@@ -655,7 +655,7 @@
            data-kind="mc">
         <div class="q-number">
           Câu 5.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần I — Trắc nghiệm nhiều lựa chọn</span>
           <span class="exam-points">1 điểm</span>
           
         </div>
@@ -695,29 +695,35 @@
         
       </div>
       
+    </div>
+    
+    <div class="exam-part">
+      
       
       <div class="question-block exam-q" id="q-26" data-qid="26"
            data-kind="blank">
         <div class="q-number">
           Câu 6.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần II — Trả lời ngắn</span>
           <span class="exam-points">1 điểm</span>
           
         </div>
-        <div class="q-prompt q-blanks" style="margin-bottom:10px">Đặt tính rồi tính: 68 + 1<br><table class="kd-table"><tr><td>+</td><td>[ô 1]</td><td>[ô 2]</td></tr><tr><td></td><td>[ô 3]</td></tr><tr><td></td><td>[ô 4]</td><td>[ô 5]</td></tr></table></div>
+        <div class="q-prompt q-blanks" style="margin-bottom:10px">Đặt tính rồi tính: 68 + 1<br><table class="kd-table"><tr><td>+</td><td>[ô 1]</td><td>[ô 2]</td></tr><tr><td></td><td></td><td>[ô 3]</td></tr><tr><td></td><td>[ô 4]</td><td>[ô 5]</td></tr></table></div>
         
         <div class="kd-blank-list">
-          <span class="exam-sub-hint">Ô 1:</span><input type="text" class="blank-box" name="blank_26_1"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 2:</span><input type="text" class="blank-box" name="blank_26_2"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 3:</span><input type="text" class="blank-box" name="blank_26_3"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 4:</span><input type="text" class="blank-box" name="blank_26_4"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 5:</span><input type="text" class="blank-box" name="blank_26_5"
-         autocomplete="off" placeholder="?">
+          <span class="kd-cell"><span class="exam-sub-hint">Ô 1:</span><input type="text" class="blank-box" name="blank_26_1"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 1" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 2:</span><input type="text" class="blank-box" name="blank_26_2"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 2" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 3:</span><input type="text" class="blank-box" name="blank_26_3"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 3" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 4:</span><input type="text" class="blank-box" name="blank_26_4"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 4" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 5:</span><input type="text" class="blank-box" name="blank_26_5"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 5" placeholder="?"></span>
         </div>
         
 
         
-          <div class="exam-sub-hint">Điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2 · số âm -4 · căn √2 hoặc căn 2 · tập nghiệm {1; 3} · khoảng (2; +∞). Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng — 1 điểm của câu chia đều cho 5 ô.</div>
+          
+          <div class="exam-sub-hint">Em điền kết quả vào ô trống.</div>
+          
         
       </div>
       
@@ -726,25 +732,27 @@
            data-kind="blank">
         <div class="q-number">
           Câu 7.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần II — Trả lời ngắn</span>
           <span class="exam-points">1 điểm</span>
           
         </div>
-        <div class="q-prompt q-blanks" style="margin-bottom:10px">Đặt tính rồi tính: 10 + 47<br><table class="kd-table"><tr><td>+</td><td>[ô 1]</td><td>[ô 2]</td></tr><tr><td>[ô 3]</td><td>[ô 4]</td></tr><tr><td></td><td>[ô 5]</td><td>[ô 6]</td></tr></table></div>
+        <div class="q-prompt q-blanks" style="margin-bottom:10px">Đặt tính rồi tính: 10 + 47<br><table class="kd-table"><tr><td>+</td><td>[ô 1]</td><td>[ô 2]</td></tr><tr><td></td><td>[ô 3]</td><td>[ô 4]</td></tr><tr><td></td><td>[ô 5]</td><td>[ô 6]</td></tr></table></div>
         
         <div class="kd-blank-list">
-          <span class="exam-sub-hint">Ô 1:</span><input type="text" class="blank-box" name="blank_27_1"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 2:</span><input type="text" class="blank-box" name="blank_27_2"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 3:</span><input type="text" class="blank-box" name="blank_27_3"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 4:</span><input type="text" class="blank-box" name="blank_27_4"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 5:</span><input type="text" class="blank-box" name="blank_27_5"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 6:</span><input type="text" class="blank-box" name="blank_27_6"
-         autocomplete="off" placeholder="?">
+          <span class="kd-cell"><span class="exam-sub-hint">Ô 1:</span><input type="text" class="blank-box" name="blank_27_1"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 1" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 2:</span><input type="text" class="blank-box" name="blank_27_2"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 2" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 3:</span><input type="text" class="blank-box" name="blank_27_3"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 3" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 4:</span><input type="text" class="blank-box" name="blank_27_4"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 4" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 5:</span><input type="text" class="blank-box" name="blank_27_5"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 5" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 6:</span><input type="text" class="blank-box" name="blank_27_6"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 6" placeholder="?"></span>
         </div>
         
 
         
-          <div class="exam-sub-hint">Điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2 · số âm -4 · căn √2 hoặc căn 2 · tập nghiệm {1; 3} · khoảng (2; +∞). Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng — 1 điểm của câu chia đều cho 6 ô.</div>
+          
+          <div class="exam-sub-hint">Em điền kết quả vào ô trống.</div>
+          
         
       </div>
       
@@ -753,25 +761,27 @@
            data-kind="blank">
         <div class="q-number">
           Câu 8.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần II — Trả lời ngắn</span>
           <span class="exam-points">1 điểm</span>
           
         </div>
-        <div class="q-prompt q-blanks" style="margin-bottom:10px">Đặt tính rồi tính: 52 + 15<br><table class="kd-table"><tr><td>+</td><td>[ô 1]</td><td>[ô 2]</td></tr><tr><td>[ô 3]</td><td>[ô 4]</td></tr><tr><td></td><td>[ô 5]</td><td>[ô 6]</td></tr></table></div>
+        <div class="q-prompt q-blanks" style="margin-bottom:10px">Đặt tính rồi tính: 52 + 15<br><table class="kd-table"><tr><td>+</td><td>[ô 1]</td><td>[ô 2]</td></tr><tr><td></td><td>[ô 3]</td><td>[ô 4]</td></tr><tr><td></td><td>[ô 5]</td><td>[ô 6]</td></tr></table></div>
         
         <div class="kd-blank-list">
-          <span class="exam-sub-hint">Ô 1:</span><input type="text" class="blank-box" name="blank_29_1"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 2:</span><input type="text" class="blank-box" name="blank_29_2"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 3:</span><input type="text" class="blank-box" name="blank_29_3"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 4:</span><input type="text" class="blank-box" name="blank_29_4"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 5:</span><input type="text" class="blank-box" name="blank_29_5"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 6:</span><input type="text" class="blank-box" name="blank_29_6"
-         autocomplete="off" placeholder="?">
+          <span class="kd-cell"><span class="exam-sub-hint">Ô 1:</span><input type="text" class="blank-box" name="blank_29_1"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 1" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 2:</span><input type="text" class="blank-box" name="blank_29_2"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 2" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 3:</span><input type="text" class="blank-box" name="blank_29_3"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 3" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 4:</span><input type="text" class="blank-box" name="blank_29_4"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 4" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 5:</span><input type="text" class="blank-box" name="blank_29_5"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 5" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 6:</span><input type="text" class="blank-box" name="blank_29_6"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 6" placeholder="?"></span>
         </div>
         
 
         
-          <div class="exam-sub-hint">Điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2 · số âm -4 · căn √2 hoặc căn 2 · tập nghiệm {1; 3} · khoảng (2; +∞). Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng — 1 điểm của câu chia đều cho 6 ô.</div>
+          
+          <div class="exam-sub-hint">Em điền kết quả vào ô trống.</div>
+          
         
       </div>
       
@@ -780,25 +790,27 @@
            data-kind="blank">
         <div class="q-number">
           Câu 9.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần II — Trả lời ngắn</span>
           <span class="exam-points">1 điểm</span>
           
         </div>
         <div class="q-prompt q-blanks" style="margin-bottom:10px">Cho các số: 75, 70, 9.<br><br>Câu 1:<br><br>a) Số?<br><table class="kd-table"><tr><td></td><td>Chục</td><td>Đơn vị</td></tr><tr><td>75</td><td>[ô 1]</td><td>[ô 2]</td></tr><tr><td>70</td><td>[ô 3]</td><td>[ô 4]</td></tr><tr><td>9</td><td>[ô 5]</td><td>[ô 6]</td></tr></table><br>Câu 2:<br><br>b) Sắp xếp 3 số trên theo chiều từ bé tới lớn.<br><br>70<br><br>9<br><br>75</div>
         
         <div class="kd-blank-list">
-          <span class="exam-sub-hint">Ô 1:</span><input type="text" class="blank-box" name="blank_30_1"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 2:</span><input type="text" class="blank-box" name="blank_30_2"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 3:</span><input type="text" class="blank-box" name="blank_30_3"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 4:</span><input type="text" class="blank-box" name="blank_30_4"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 5:</span><input type="text" class="blank-box" name="blank_30_5"
-         autocomplete="off" placeholder="?"><span class="exam-sub-hint">Ô 6:</span><input type="text" class="blank-box" name="blank_30_6"
-         autocomplete="off" placeholder="?">
+          <span class="kd-cell"><span class="exam-sub-hint">Ô 1:</span><input type="text" class="blank-box" name="blank_30_1"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 1" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 2:</span><input type="text" class="blank-box" name="blank_30_2"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 2" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 3:</span><input type="text" class="blank-box" name="blank_30_3"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 3" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 4:</span><input type="text" class="blank-box" name="blank_30_4"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 4" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 5:</span><input type="text" class="blank-box" name="blank_30_5"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 5" placeholder="?"></span><span class="kd-cell"><span class="exam-sub-hint">Ô 6:</span><input type="text" class="blank-box" name="blank_30_6"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 6" placeholder="?"></span>
         </div>
         
 
         
-          <div class="exam-sub-hint">Điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2 · số âm -4 · căn √2 hoặc căn 2 · tập nghiệm {1; 3} · khoảng (2; +∞). Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng — 1 điểm của câu chia đều cho 6 ô.</div>
+          
+          <div class="exam-sub-hint">Em điền kết quả vào ô trống.</div>
+          
         
       </div>
       
@@ -807,19 +819,21 @@
            data-kind="blank">
         <div class="q-number">
           Câu 10.
-          <span class="exam-part-badge">Phần I — Phần 1</span>
+          <span class="exam-part-badge">Phần II — Trả lời ngắn</span>
           <span class="exam-points">1 điểm</span>
           
         </div>
         <div class="q-prompt q-blanks" style="margin-bottom:10px">Hà có 20 chiếc nhãn vở, mẹ mua cho Hà thêm 2 nhãn vở nữa. Hỏi Hà có tất cả bao nhiêu nhãn vở?<br><br>Phép tính: <input type="text" class="blank-box" name="blank_31_1"
-         autocomplete="off" placeholder="?"> + <input type="text" class="blank-box" name="blank_31_2"
-         autocomplete="off" placeholder="?"> = <input type="text" class="blank-box" name="blank_31_3"
-         autocomplete="off" placeholder="?"><br><br>Trả lời: Hà có tất cả <input type="text" class="blank-box" name="blank_31_4"
-         autocomplete="off" placeholder="?"> nhãn vở.</div>
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 1" placeholder="?"> + <input type="text" class="blank-box" name="blank_31_2"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 2" placeholder="?"> = <input type="text" class="blank-box" name="blank_31_3"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 3" placeholder="?"><br><br>Trả lời: Hà có tất cả <input type="text" class="blank-box" name="blank_31_4"
+         autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-label="Ô trả lời 4" placeholder="?"> nhãn vở.</div>
         
 
         
-          <div class="exam-sub-hint">Điền kết quả vào ô trống: số thập phân 3,5 · phân số 7/2 · hỗn số 3 1/2 · số âm -4 · căn √2 hoặc căn 2 · tập nghiệm {1; 3} · khoảng (2; +∞). Đơn vị ghi hay không đều được, nhưng đã ghi thì phải đúng — 1 điểm của câu chia đều cho 4 ô.</div>
+          
+          <div class="exam-sub-hint">Em điền kết quả vào ô trống.</div>
+          
         
       </div>
       

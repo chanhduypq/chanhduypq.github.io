@@ -434,12 +434,11 @@
     <h1 class="band-title h2">Luyện thi</h1>
     <p class="text-muted" style="margin-bottom:0">
       Chọn lớp để xem các loại đề của lớp mình: giữa học kì 1, cuối học kì 1, giữa học kì 2,
-      cuối học kì 2, cuối năm, và đề thi của các tỉnh thành. Mỗi loại đề có cấu trúc thống nhất — mấy
-      câu mỗi phần, mỗi phần bao nhiêu điểm, làm trong bao nhiêu phút — và số đề đang có trong
-      kho theo mẫu đó. Bấm một lần là vào làm một đề bạn chưa làm.
+      cuối học kì 2, cuối năm, và đề thi của các tỉnh thành. Mỗi loại ghi rõ mấy câu, làm trong bao
+      nhiêu phút và kho đang có bao nhiêu đề. Bấm một lần là vào làm một đề bạn chưa làm.
     </p>
     
-    <form method="post" action="/exams.html" class="exams-grade"><input type="hidden" name="_submit_ticket" value="i4b2PdG0ZzF9g_NLRgOKhw">
+    <form method="post" action="/exams.html" class="exams-grade"><input type="hidden" name="_submit_ticket" value="Q4j-A9aCEggGnC2OTNPjzw">
       <select class="form-select" id="exam-grade" name="grade" aria-label="Chọn lớp"
               data-goto="/exams_lop-{}.html">
         <option value="">— Chọn lớp —</option>
@@ -521,7 +520,7 @@
     
     <div style="flex:1 1 220px; border:1px solid #e5e7eb; border-radius:10px; padding:10px 12px">
       <div><span class="mach-tag m-dai_so">Đại số</span></div>
-      <div class="sub-grade" style="margin:6px 0">25 câu khác nhau chấm được (+5 câu tương tự)</div>
+      <div class="sub-grade" style="margin:6px 0">26 câu khác nhau chấm được (+5 câu tương tự)</div>
       
       <a class="btn btn-sm btn-primary" href="/luyen-mach?grade=6&amp;mach=dai_so">Luyện 10 câu Đại số</a>
       
@@ -561,7 +560,7 @@
       
       <select class="form-select form-select-sm" style="width:auto" data-real-filter="province" aria-label="Mọi tỉnh">
         <option value="">Mọi tỉnh</option>
-        <option value="Bắc Ninh">Bắc Ninh</option><option value="Hà Nội">Hà Nội</option><option value="Lai Châu">Lai Châu</option><option value="Nghệ An">Nghệ An</option><option value="Thanh Hóa">Thanh Hóa</option><option value="Thái Nguyên">Thái Nguyên</option><option value="Đà Nẵng">Đà Nẵng</option>
+        <option value="Bắc Ninh">Bắc Ninh</option><option value="Đà Nẵng">Đà Nẵng</option><option value="Hà Nội">Hà Nội</option><option value="Lai Châu">Lai Châu</option><option value="Nghệ An">Nghệ An</option><option value="Thanh Hóa">Thanh Hóa</option><option value="Thái Nguyên">Thái Nguyên</option>
       </select>
       
       <select class="form-select form-select-sm" style="width:auto" data-real-filter="year" aria-label="Mọi năm">
@@ -583,23 +582,7 @@
           <div>Đề chọn đội tuyển Toán 6 năm 2026 – 2027 trường THCS Nguyễn Đăng Đạo – Bắc Ninh</div>
           <div class="sub-grade">Bắc Ninh · 2026-2027 · 5 câu, chưa chấm điểm được</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-203.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2026-2027" data-kind="Học sinh giỏi" data-official="">
-        <div class="real-exam-name">
-          <div>Đề chọn đội tuyển HSG Toán 6 năm 2026 – 2027 trường THCS Nguyễn Du – Thanh Hóa</div>
-          <div class="sub-grade">Thanh Hóa · 2026-2027 · 10 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-204.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Thái Nguyên" data-year="2026-2027" data-kind="Học sinh giỏi" data-official="">
-        <div class="real-exam-name">
-          <div>Đề chọn đội tuyển HSG Toán 6 năm 2026 – 2027 trường THCS Chu Văn An – Thái Nguyên</div>
-          <div class="sub-grade">Thái Nguyên · 2026-2027 · 10 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-205.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề chọn đội tuyển Toán 6 năm 2026 – 2027 trường THCS Nguyễn Đăng Đạo – Bắc Ninh, Bắc Ninh" class="btn btn-sm btn-primary" href="/exam_de-203.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Đà Nẵng" data-year="2026-2027" data-kind="Kiểm tra học kì" data-official="">
@@ -607,7 +590,23 @@
           <div>Đề tham khảo cuối kỳ 1 Toán 6 năm 2026 – 2027 trường THCS Mỹ Hòa – Đà Nẵng</div>
           <div class="sub-grade">Đà Nẵng · 2026-2027 · 21 câu, máy chấm 1 câu</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-114.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề tham khảo cuối kỳ 1 Toán 6 năm 2026 – 2027 trường THCS Mỹ Hòa – Đà Nẵng, Đà Nẵng" class="btn btn-sm btn-primary" href="/exam_de-114.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2026-2027" data-kind="Học sinh giỏi" data-official="">
+        <div class="real-exam-name">
+          <div>Đề chọn đội tuyển HSG Toán 6 năm 2026 – 2027 trường THCS Nguyễn Du – Thanh Hóa</div>
+          <div class="sub-grade">Thanh Hóa · 2026-2027 · 10 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề chọn đội tuyển HSG Toán 6 năm 2026 – 2027 trường THCS Nguyễn Du – Thanh Hóa, Thanh Hóa" class="btn btn-sm btn-primary" href="/exam_de-204.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Thái Nguyên" data-year="2026-2027" data-kind="Học sinh giỏi" data-official="">
+        <div class="real-exam-name">
+          <div>Đề chọn đội tuyển HSG Toán 6 năm 2026 – 2027 trường THCS Chu Văn An – Thái Nguyên</div>
+          <div class="sub-grade">Thái Nguyên · 2026-2027 · 10 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề chọn đội tuyển HSG Toán 6 năm 2026 – 2027 trường THCS Chu Văn An – Thái Nguyên, Thái Nguyên" class="btn btn-sm btn-primary" href="/exam_de-205.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Bắc Ninh" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
@@ -615,7 +614,7 @@
           <div>Đề khảo sát CLB Toán 6 lần 3 năm 2025 – 2026 trường THCS Đồi Ngô – Bắc Ninh</div>
           <div class="sub-grade">Bắc Ninh · 2025-2026 · 24 câu, chưa chấm điểm được · thiếu 1 câu so với đề gốc</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-220.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề khảo sát CLB Toán 6 lần 3 năm 2025 – 2026 trường THCS Đồi Ngô – Bắc Ninh, Bắc Ninh" class="btn btn-sm btn-primary" href="/exam_de-220.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Bắc Ninh" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
@@ -623,111 +622,7 @@
           <div>Đề chọn học sinh giỏi Toán 6 năm 2025 – 2026 xã Lục Ngạn – Bắc Ninh</div>
           <div class="sub-grade">Bắc Ninh · 2025-2026 · 23 câu, chưa chấm điểm được</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-221.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Hà Nội" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
-        <div class="real-exam-name">
-          <div>Đề thi giao lưu Olympic Toán 6 năm 2025 – 2026 cụm trường THCS – Hà Nội</div>
-          <div class="sub-grade">Hà Nội · 2025-2026 · 10 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-222.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Hà Nội" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
-        <div class="real-exam-name">
-          <div>Đề khảo sát CLB Toán 6 năm 2025 – 2026 trường THCS Cầu Giấy – Hà Nội</div>
-          <div class="sub-grade">Hà Nội · 2025-2026 · 7 câu, chưa chấm điểm được · thiếu 1 câu so với đề gốc</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-223.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Lai Châu" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
-        <div class="real-exam-name">
-          <div>Đề thi chọn HSG Toán 6 năm 2025 – 2026 trường THCS Tam Đường – Lai Châu</div>
-          <div class="sub-grade">Lai Châu · 2025-2026 · 6 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-224.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Nghệ An" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
-        <div class="real-exam-name">
-          <div>Đề thi HSG cấp xã Toán 6 năm 2025 – 2026 xã Phúc Lộc – Nghệ An</div>
-          <div class="sub-grade">Nghệ An · 2025-2026 · 7 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-225.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Nghệ An" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
-        <div class="real-exam-name">
-          <div>Đề KSCL học sinh giỏi Toán 6 lần 2 năm 2025 – 2026 cụm THCS Lâm-Văn-Kiều – Nghệ An</div>
-          <div class="sub-grade">Nghệ An · 2025-2026 · 8 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-226.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
-        <div class="real-exam-name">
-          <div>Đề giao lưu HSG Toán 6 năm 2025 – 2026 xã Hoa Lộc – Thanh Hóa</div>
-          <div class="sub-grade">Thanh Hóa · 2025-2026 · 11 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-227.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
-        <div class="real-exam-name">
-          <div>Đề giao lưu HSNK Toán 6 năm 2025 – 2026 xã Như Thanh – Thanh Hóa</div>
-          <div class="sub-grade">Thanh Hóa · 2025-2026 · 10 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-228.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
-        <div class="real-exam-name">
-          <div>Đề chọn học sinh giỏi Toán 6 năm 2025 – 2026 xã Xuân Tín – Thanh Hóa</div>
-          <div class="sub-grade">Thanh Hóa · 2025-2026 · 11 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-229.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
-        <div class="real-exam-name">
-          <div>Đề giao lưu HSG Toán 6 năm 2025 – 2026 xã Tống Sơn – Thanh Hóa</div>
-          <div class="sub-grade">Thanh Hóa · 2025-2026 · 8 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-230.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
-        <div class="real-exam-name">
-          <div>Đề giao lưu HSG Toán 6 năm 2025 – 2026 xã Quảng Ngọc – Thanh Hóa</div>
-          <div class="sub-grade">Thanh Hóa · 2025-2026 · 10 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-231.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
-        <div class="real-exam-name">
-          <div>Đề giao lưu HSG Toán 6 năm 2025 – 2026 xã Bá Thước – Thanh Hóa</div>
-          <div class="sub-grade">Thanh Hóa · 2025-2026 · 12 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-232.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
-        <div class="real-exam-name">
-          <div>Đề thi học sinh giỏi Toán 6 năm 2025 – 2026 xã Quảng Bình – Thanh Hóa</div>
-          <div class="sub-grade">Thanh Hóa · 2025-2026 · 10 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-233.html">Làm đề</a>
-      </div>
-      
-      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
-        <div class="real-exam-name">
-          <div>Đề chọn học sinh giỏi Toán 6 năm 2025 – 2026 xã Nga An – Thanh Hóa</div>
-          <div class="sub-grade">Thanh Hóa · 2025-2026 · 11 câu, chưa chấm điểm được</div>
-        </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-234.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề chọn học sinh giỏi Toán 6 năm 2025 – 2026 xã Lục Ngạn – Bắc Ninh, Bắc Ninh" class="btn btn-sm btn-primary" href="/exam_de-221.html">Làm đề</a>
       </div>
       
       <div class="real-exam-row" data-province="Đà Nẵng" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
@@ -735,15 +630,121 @@
           <div>Đề chọn học sinh giỏi Toán 6 năm 2025 – 2026 trường THCS Lê Lợi – Đà Nẵng</div>
           <div class="sub-grade">Đà Nẵng · 2025-2026 · 9 câu, chưa chấm điểm được · thiếu 1 câu so với đề gốc</div>
         </div>
-        <a class="btn btn-sm btn-primary" href="/exam_de-235.html">Làm đề</a>
+        <a aria-label="Làm đề: Đề chọn học sinh giỏi Toán 6 năm 2025 – 2026 trường THCS Lê Lợi – Đà Nẵng, Đà Nẵng" class="btn btn-sm btn-primary" href="/exam_de-235.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Hà Nội" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
+        <div class="real-exam-name">
+          <div>Đề thi giao lưu Olympic Toán 6 năm 2025 – 2026 cụm trường THCS – Hà Nội</div>
+          <div class="sub-grade">Hà Nội · 2025-2026 · 10 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề thi giao lưu Olympic Toán 6 năm 2025 – 2026 cụm trường THCS – Hà Nội, Hà Nội" class="btn btn-sm btn-primary" href="/exam_de-222.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Hà Nội" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
+        <div class="real-exam-name">
+          <div>Đề khảo sát CLB Toán 6 năm 2025 – 2026 trường THCS Cầu Giấy – Hà Nội</div>
+          <div class="sub-grade">Hà Nội · 2025-2026 · 7 câu, chưa chấm điểm được · thiếu 1 câu so với đề gốc</div>
+        </div>
+        <a aria-label="Làm đề: Đề khảo sát CLB Toán 6 năm 2025 – 2026 trường THCS Cầu Giấy – Hà Nội, Hà Nội" class="btn btn-sm btn-primary" href="/exam_de-223.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Lai Châu" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
+        <div class="real-exam-name">
+          <div>Đề thi chọn HSG Toán 6 năm 2025 – 2026 trường THCS Tam Đường – Lai Châu</div>
+          <div class="sub-grade">Lai Châu · 2025-2026 · 6 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề thi chọn HSG Toán 6 năm 2025 – 2026 trường THCS Tam Đường – Lai Châu, Lai Châu" class="btn btn-sm btn-primary" href="/exam_de-224.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Nghệ An" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
+        <div class="real-exam-name">
+          <div>Đề thi HSG cấp xã Toán 6 năm 2025 – 2026 xã Phúc Lộc – Nghệ An</div>
+          <div class="sub-grade">Nghệ An · 2025-2026 · 7 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề thi HSG cấp xã Toán 6 năm 2025 – 2026 xã Phúc Lộc – Nghệ An, Nghệ An" class="btn btn-sm btn-primary" href="/exam_de-225.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Nghệ An" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
+        <div class="real-exam-name">
+          <div>Đề KSCL học sinh giỏi Toán 6 lần 2 năm 2025 – 2026 cụm THCS Lâm-Văn-Kiều – Nghệ An</div>
+          <div class="sub-grade">Nghệ An · 2025-2026 · 8 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề KSCL học sinh giỏi Toán 6 lần 2 năm 2025 – 2026 cụm THCS Lâm-Văn-Kiều – Nghệ An, Nghệ An" class="btn btn-sm btn-primary" href="/exam_de-226.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
+        <div class="real-exam-name">
+          <div>Đề giao lưu HSG Toán 6 năm 2025 – 2026 xã Hoa Lộc – Thanh Hóa</div>
+          <div class="sub-grade">Thanh Hóa · 2025-2026 · 11 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề giao lưu HSG Toán 6 năm 2025 – 2026 xã Hoa Lộc – Thanh Hóa, Thanh Hóa" class="btn btn-sm btn-primary" href="/exam_de-227.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
+        <div class="real-exam-name">
+          <div>Đề giao lưu HSNK Toán 6 năm 2025 – 2026 xã Như Thanh – Thanh Hóa</div>
+          <div class="sub-grade">Thanh Hóa · 2025-2026 · 10 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề giao lưu HSNK Toán 6 năm 2025 – 2026 xã Như Thanh – Thanh Hóa, Thanh Hóa" class="btn btn-sm btn-primary" href="/exam_de-228.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
+        <div class="real-exam-name">
+          <div>Đề chọn học sinh giỏi Toán 6 năm 2025 – 2026 xã Xuân Tín – Thanh Hóa</div>
+          <div class="sub-grade">Thanh Hóa · 2025-2026 · 11 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề chọn học sinh giỏi Toán 6 năm 2025 – 2026 xã Xuân Tín – Thanh Hóa, Thanh Hóa" class="btn btn-sm btn-primary" href="/exam_de-229.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
+        <div class="real-exam-name">
+          <div>Đề giao lưu HSG Toán 6 năm 2025 – 2026 xã Tống Sơn – Thanh Hóa</div>
+          <div class="sub-grade">Thanh Hóa · 2025-2026 · 8 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề giao lưu HSG Toán 6 năm 2025 – 2026 xã Tống Sơn – Thanh Hóa, Thanh Hóa" class="btn btn-sm btn-primary" href="/exam_de-230.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
+        <div class="real-exam-name">
+          <div>Đề giao lưu HSG Toán 6 năm 2025 – 2026 xã Quảng Ngọc – Thanh Hóa</div>
+          <div class="sub-grade">Thanh Hóa · 2025-2026 · 10 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề giao lưu HSG Toán 6 năm 2025 – 2026 xã Quảng Ngọc – Thanh Hóa, Thanh Hóa" class="btn btn-sm btn-primary" href="/exam_de-231.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
+        <div class="real-exam-name">
+          <div>Đề giao lưu HSG Toán 6 năm 2025 – 2026 xã Bá Thước – Thanh Hóa</div>
+          <div class="sub-grade">Thanh Hóa · 2025-2026 · 12 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề giao lưu HSG Toán 6 năm 2025 – 2026 xã Bá Thước – Thanh Hóa, Thanh Hóa" class="btn btn-sm btn-primary" href="/exam_de-232.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
+        <div class="real-exam-name">
+          <div>Đề thi học sinh giỏi Toán 6 năm 2025 – 2026 xã Quảng Bình – Thanh Hóa</div>
+          <div class="sub-grade">Thanh Hóa · 2025-2026 · 10 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề thi học sinh giỏi Toán 6 năm 2025 – 2026 xã Quảng Bình – Thanh Hóa, Thanh Hóa" class="btn btn-sm btn-primary" href="/exam_de-233.html">Làm đề</a>
+      </div>
+      
+      <div class="real-exam-row" data-province="Thanh Hóa" data-year="2025-2026" data-kind="Học sinh giỏi" data-official="">
+        <div class="real-exam-name">
+          <div>Đề chọn học sinh giỏi Toán 6 năm 2025 – 2026 xã Nga An – Thanh Hóa</div>
+          <div class="sub-grade">Thanh Hóa · 2025-2026 · 11 câu, chưa chấm điểm được</div>
+        </div>
+        <a aria-label="Làm đề: Đề chọn học sinh giỏi Toán 6 năm 2025 – 2026 xã Nga An – Thanh Hóa, Thanh Hóa" class="btn btn-sm btn-primary" href="/exam_de-234.html">Làm đề</a>
       </div>
       
       <div class="sub-grade" data-real-empty hidden>Không có đề nào khớp bộ lọc.</div>
     </div>
   </div>
-  <script src="/static/js/real_exams.js"></script>
   
 
+  
+  <script src="/static/js/real_exams.js"></script>
+  
   
   
   <ul class="nav nav-tabs mb-3" id="exam-tabs" role="tablist">
@@ -797,15 +798,13 @@
 
           
           
-          <div class="sub-grade">Mỗi đề trong kho có 19 câu:</div>
-          <div class="sub-grade">Theo phần: Đại số 11 câu · Hình học 5 câu · chưa phân mạch 3</div>
+          <div class="sub-grade">Làm trong 90 phút. Đề trong kho có 19 câu:</div>
+          <div class="sub-grade">Theo phần: Đại số 12 câu · Hình học 5 câu · 2 câu tổng hợp</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>11 câu trắc nghiệm nhiều lựa chọn · 11 điểm</li><li>2 câu đúng/sai · 2 điểm</li><li>3 câu trả lời ngắn · 3 điểm</li><li>3 câu tự luận · 3 điểm</li>
+            <li>11 câu trắc nghiệm nhiều lựa chọn · 5,79 điểm</li><li>2 câu đúng/sai · 1,05 điểm</li><li>3 câu trả lời ngắn · 1,58 điểm</li><li>3 câu tự luận · 1,58 điểm</li>
           </ul>
           
 
-          
-          <div class="sub-grade">Lớp 6 chưa có cấu trúc đề cho loại đề này.</div>
           
 
           
@@ -839,16 +838,9 @@
           
 
           
-          
-          <div class="sub-grade">Mỗi đề trong kho có 21 câu:</div>
-          <div class="sub-grade">Theo phần: Đại số 12 câu · Hình học 7 câu · chưa phân mạch 2</div>
-          <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>13 câu trắc nghiệm nhiều lựa chọn · 13 điểm</li><li>2 câu đúng/sai · 2 điểm</li><li>3 câu trả lời ngắn · 3 điểm</li><li>3 câu tự luận · 3 điểm</li>
-          </ul>
-          
 
           
-          <div class="sub-grade">Lớp 6 chưa có cấu trúc đề cho loại đề này.</div>
+          <div class="sub-grade">Làm trong 90 phút. Số câu mỗi đề khác nhau tuỳ nơi ra đề. Muốn chọn đúng tỉnh thì dùng danh sách phía trên.</div>
           
 
           
@@ -883,15 +875,13 @@
 
           
           
-          <div class="sub-grade">Mỗi đề trong kho có 21 câu:</div>
+          <div class="sub-grade">Làm trong 90 phút. Đề trong kho có 21 câu:</div>
           <div class="sub-grade">Theo phần: Đại số 11 câu · Hình học 10 câu</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>12 câu trắc nghiệm nhiều lựa chọn · 12 điểm</li><li>2 câu đúng/sai · 2 điểm</li><li>4 câu trả lời ngắn · 4 điểm</li><li>3 câu tự luận · 3 điểm</li>
+            <li>12 câu trắc nghiệm nhiều lựa chọn · 5,71 điểm</li><li>2 câu đúng/sai · 0,95 điểm</li><li>4 câu trả lời ngắn · 1,9 điểm</li><li>3 câu tự luận · 1,43 điểm</li>
           </ul>
           
 
-          
-          <div class="sub-grade">Lớp 6 chưa có cấu trúc đề cho loại đề này.</div>
           
 
           
@@ -926,15 +916,13 @@
 
           
           
-          <div class="sub-grade">Mỗi đề trong kho có 21 câu:</div>
-          <div class="sub-grade">Theo phần: Đại số 7 câu · Hình học 8 câu · Thống kê &amp; Xác suất 3 câu · chưa phân mạch 3</div>
+          <div class="sub-grade">Làm trong 90 phút. Đề trong kho có 21 câu:</div>
+          <div class="sub-grade">Theo phần: Đại số 7 câu · Hình học 8 câu · Thống kê &amp; Xác suất 3 câu · 3 câu tổng hợp</div>
           <ul style="margin:6px 0 0; padding-left:18px; font-size:.85rem; color:#4b5563">
-            <li>12 câu trắc nghiệm nhiều lựa chọn · 12 điểm</li><li>2 câu đúng/sai · 2 điểm</li><li>4 câu trả lời ngắn · 4 điểm</li><li>3 câu tự luận · 3 điểm</li>
+            <li>12 câu trắc nghiệm nhiều lựa chọn · 5,71 điểm</li><li>2 câu đúng/sai · 0,95 điểm</li><li>4 câu trả lời ngắn · 1,9 điểm</li><li>3 câu tự luận · 1,43 điểm</li>
           </ul>
           
 
-          
-          <div class="sub-grade">Lớp 6 chưa có cấu trúc đề cho loại đề này.</div>
           
 
           
@@ -970,7 +958,7 @@
           
 
           
-          <div class="sub-grade">Cấu trúc khác nhau theo từng đơn vị ra đề. Muốn chọn đúng tỉnh thì dùng danh sách phía trên.</div>
+          <div class="sub-grade">Làm trong 150 phút. Số câu mỗi đề khác nhau tuỳ nơi ra đề. Muốn chọn đúng tỉnh thì dùng danh sách phía trên.</div>
           
 
           

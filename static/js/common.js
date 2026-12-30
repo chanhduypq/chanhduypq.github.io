@@ -33,10 +33,28 @@ window.smActions = smActions;
   }
   wire('click', 'data-act');
   wire('change', 'data-act-change');
+  /* Dùng bàn phím (mũi tên, gõ "Lớp 9") thì mỗi phím là một lần đổi: chờ em dừng tay, bấm Enter hoặc rời ô rồi mới nộp. */
+  var typed = 0, waiting = null;
+  function sendNow() {
+    var el = waiting;
+    waiting = null;
+    clearTimeout(sendNow.timer);
+    if (el && el.isConnected && el.form) el.form.requestSubmit();
+  }
+  document.addEventListener('keydown', function (ev) {
+    if (!ev.target || !ev.target.hasAttribute || !ev.target.hasAttribute('data-autosubmit')) return;
+    if (ev.key === 'Enter' && waiting) { ev.preventDefault(); sendNow(); return; }
+    typed = Date.now();
+    if (waiting) { clearTimeout(sendNow.timer); sendNow.timer = setTimeout(sendNow, 900); }
+  }, true);
+  document.addEventListener('focusout', function (ev) { if (waiting && ev.target === waiting) sendNow(); });
   document.addEventListener('change', function (ev) {
     var el = ev.target;
     if (!el || !el.hasAttribute) return;
-    if (el.hasAttribute('data-autosubmit') && el.form) el.form.requestSubmit();
+    if (el.hasAttribute('data-autosubmit') && el.form) {
+      if (Date.now() - typed > 400) el.form.requestSubmit();
+      else { waiting = el; clearTimeout(sendNow.timer); sendNow.timer = setTimeout(sendNow, 900); }
+    }
     /* Bản tĩnh: ô chọn lớp mở tệp của lớp đó (tools/export_static_site.py đổi thuộc tính). */
     var page = el.getAttribute('data-goto') || '';
     if (/^\/[\w-]+\{\}\.html$/.test(page) && /^[\w-]+$/.test(el.value || '')) {
@@ -519,7 +537,9 @@ function viNumbersCore(s, decSep, thouSep) {
     if (VI_SPACED_DIGIT_AFTER_RE.test(rest)) return m;
     if (VI_BLOCK_AFTER_RE.test(rest)) return m;
     var word = rest.match(VI_WORD_RE);
-    if (/^(?:19|20)\d\d$/.test(digits) && VI_YEAR_BEFORE_RE.test(str.slice(0, offset))) {
+    /* "năm 2026", "World Cup 2026", "2018, 2019, 2020": năm dương lịch. Chỉ tách nghìn khi có đơn vị theo sau ("2 026 m")
+       hoặc là số tròn trăm mà trước nó không có chữ "năm" ("2 000"). */
+    if (/^(?:19|20)\d\d$/.test(digits) && (VI_YEAR_BEFORE_RE.test(str.slice(0, offset)) || !/00$/.test(digits))) {
       var next = (rest.match(/^\s*([A-Za-zÀ-ỹ]+)/) || ['', ''])[1].toLowerCase();
       if (!Object.prototype.hasOwnProperty.call(VI_UNITS, next)) return m;
     }
@@ -540,6 +560,12 @@ function formatViNumbers(text) {
 function formatViNumbersInMath(expr) {
   var s = String(expr == null ? '' : expr);
   if (!/\d/.test(s)) return s;
+  /* "1,3" viết sẵn dấu phẩy: KaTeX coi phẩy là dấu ngăn nên hiện "1, 3". Danh sách "1,2,3" và tập hợp {1,2} thì để yên. */
+  if (!/\\\{[^}]*\d,\d/.test(s)) {
+    s = s.replace(/(^|[^\d,])(\d+),(\d+)(?!\d*,\d)(?!\d)/g, '$1$2{,}$3');
+  }
+  /* "42 500": TeX ăn mất dấu cách hàng nghìn. */
+  s = s.replace(/(^|[^\d.,}])(\d{1,3}(?: \d{3})+)(?![\d ]*\d)/g, function (_m, a, n) { return a + n.replace(/ /g, '~'); });
   return viNumbersCore(s, '{,}', '~');
 }
 

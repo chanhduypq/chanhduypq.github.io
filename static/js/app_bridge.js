@@ -25,6 +25,7 @@
     ["POST", "/livestream/robot/suggest"],
     ["GET", "/exam/\\d{1,9}"],
     ["POST", "/exam/\\d{1,9}/submit"],
+    ["GET", "/exam/\\d{1,9}/con-lai"],
     ["GET", "/grading_status/\\d{1,12}"],
     ["GET", "/history/detail/\\d{1,12}"],
     ["GET", "/history"],
@@ -122,8 +123,12 @@
     } catch (e) { /* trình duyệt chặn bộ nhớ */ }
     return id || 0;
   }
-  function withProfile(search) {
+  /* Đề đang mở thuộc hồ sơ lúc VÀO đề: đổi hồ sơ con ở tab khác giữa giờ thì bài vẫn nộp đúng chủ. */
+  var examProfile = null;
+  function withProfile(search, path) {
     var id = profile();
+    if (/^\/exam\/\d+$/.test(path || "")) examProfile = id;
+    else if (examProfile !== null && /^\/exam\/\d+\/(?:submit|con-lai)$/.test(path || "")) id = examProfile;
     return id ? (search ? search + "&" : "?") + "hs=" + id : search;
   }
 
@@ -168,12 +173,14 @@
       return nativeFetch(input, init);
     }
     var headers = cleanHeaders(init.headers || (input && input.headers));
+    /* Worker chỉ cho vài đầu đề đi qua, nên dấu "lượt gọi của ajax.js" đi nhờ trong Accept (services/app_relay.py đọc). */
+    if (init.headers && (init.headers["X-AJAX"] || init.headers["x-ajax"])) headers.Accept = "application/json;sm=ajax";
     var s = session();
     if (s) headers.Authorization = "Bearer " + s.token;
     var opts = {method: method, headers: headers, credentials: "omit"};
     if (method !== "GET" && init.body !== undefined) opts.body = init.body;
     if (init.signal) opts.signal = init.signal;
-    return nativeFetch(base() + "/api/app" + where.path + withProfile(where.search), opts).then(relabel);
+    return nativeFetch(base() + "/api/app" + where.path + withProfile(where.search, where.path), opts).then(relabel);
   }
 
   /* Bọc LUÔN, quyết lúc gọi: bộ triển khai chèn `DEMO_AI_PROXY_URL` ở CUỐI <head>, tức là SAU khi
@@ -190,7 +197,25 @@
 
   function swap(url, init) {
     if (!global.AJAX || typeof global.AJAX.load !== "function") return Promise.resolve(null);
-    return global.AJAX.load(url, Object.assign({history: "none"}, init || {}));
+    var opts = Object.assign({history: "none", stay: true, onUrl: function (real) { init = null; remember(real, "replace"); }}, init || {});
+    if (opts.step) remember(url, "push");
+    return global.AJAX.load(url, opts);
+  }
+
+  /* Trang tĩnh không có đường /history/detail/12 để tải lại, nên nhớ trang sống đang xem ngay trên địa chỉ tĩnh:
+     "exam_de-5.html?xem=/history/detail/12". F5, Quay lại và gửi đường dẫn đều về đúng chỗ. */
+  function remember(url, how) {
+    var where = pathOf(url), h = global.history;
+    if (!where || !allowed("GET", where.path) || !h || !h.pushState) return;
+    var q = "?xem=" + encodeURIComponent(where.path + where.search);
+    if (String(global.location.search || "") === q) return;
+    try { h[how === "push" ? "pushState" : "replaceState"]({bridge: 1}, "", global.location.pathname + q); } catch (e) { /* bị chặn */ }
+  }
+  function remembered() {
+    var m = /[?&]xem=([^&]+)/.exec(String((global.location || {}).search || ""));
+    var where = null;
+    try { where = m && pathOf(decodeURIComponent(m[1])); } catch (e) { where = null; }
+    return where && /^\//.test(where.path) && allowed("GET", where.path) ? where.path + where.search : "";
   }
 
   function examIdFromPage() {
@@ -204,13 +229,25 @@
 
   function wireExam() {
     if (!on() || !pageBody()) return;
-    var id = examIdFromPage();
+    var id = examIdFromPage(), held = remembered();
+    if (held) { swap(held); return; }
     if (id) {
-      swap("/exam/" + id);
+      if (session()) swap("/exam/" + id, {silent: true});      // khách chưa đăng nhập: để nguyên đề in sẵn cho xem
+      else if (global.authModalOpen) guestNote();
       return;
     }
     var path = String((global.location || {}).pathname || "").replace(/\.html$/, "");
+    var grade = /^\/exams(?:_lop-(\d{1,2}))?$/.exec(path);      // danh sách đề: số "đã làm", bốc đề, lọc mạch đều của tài khoản
+    if (grade && session()) { swap("/exams" + (grade[1] ? "?grade=" + grade[1] : ""), {silent: true}); return; }
     if (LIVE_PAGES[path]) swap(LIVE_PAGES[path] + String((global.location || {}).search || ""));
+  }
+
+  /* Khách xem đề in sẵn: nói rõ muốn nộp bài thì đăng nhập, không tự đẩy khách sang trang khác. */
+  function guestNote() {
+    var note = global.document.getElementById("exam-unanswered");
+    if (!note) return;
+    note.textContent = "Bạn đang xem đề. Muốn nộp bài và được chấm điểm thì đăng nhập; các đáp án đã làm trên máy này vẫn được giữ.";
+    note.style.display = "block";
   }
 
   /* Nộp đề (và mọi form khác tới route trong danh sách trắng): trình duyệt tự POST thì Pages trả
@@ -224,7 +261,29 @@
     var where = pathOf(form.getAttribute("action") || "");
     if (!where || method !== "POST" || !allowed("POST", where.path)) return;
     ev.preventDefault();
-    swap(where.path, {method: "POST", body: new global.FormData(form)});
+    var fail = function (extra) {
+      if (!global.document.body || !global.document.body.contains(form) || typeof global.CustomEvent !== "function") return;
+      form.dispatchEvent(new global.CustomEvent("ajax:failed", {bubbles: true, detail: extra || (global.AJAX.load || {}).last || {}}));
+    };
+    /* Đề in sẵn (mã lượt 0) nộp khi máy đã bật lại: mở lượt thật trước, đáp án nằm trong nháp và tự trở lại. */
+    var turn = form.id === "exam-form" && form.querySelector("input[name=attempt]");
+    if (turn && !Number(turn.value)) {
+      if (!session()) {
+        if (global.authModalOpen) global.authModalOpen("/login", "Đăng nhập");
+        fail({status: 401, message: LOGIN_MSG});
+        return;
+      }
+      fail({status: 503, message: "Đang mở lượt thi trên máy chủ."});
+      swap("/exam/" + examIdFromPage());
+      return;
+    }
+    swap(where.path, {method: "POST", body: new global.FormData(form), timeout: 120000}).then(function (v) { if (!v) fail(); }, function () { fail(); });
+  }
+
+  /** Biểu mẫu `data-ajax` (bộ lọc Lịch sử, Ôn hôm nay…) có đi được qua cầu không. */
+  function takes(form) {
+    var where = pathOf(form.getAttribute("action") || "");
+    return Boolean(on() && where && allowed("POST", where.path));
   }
 
   /* Link trong mảnh vừa tải ("Xem kết quả", "Làm lại đề", "Lịch sử"…) trỏ đường của máy chủ;
@@ -238,12 +297,14 @@
     if (!live && !/^\/(?:study|exams|hoc-tap-ca-nhan)$/.test(path)) return "";     // trang đề: thay tại chỗ như trước
     var hash = raw.indexOf("#") >= 0 ? raw.slice(raw.indexOf("#")) : "";
     var grade = /[?&]grade=(\d{1,2})(?:&|$)/.exec(where.search);
+    if (path === "/exams" && session()) return "";                                  // đã đăng nhập: danh sách sống
     if (path === "/exams") return "/exams" + (grade ? "_lop-" + grade[1] : "") + ".html";
     return path + ".html" + where.search + hash;
   }
 
   function onClick(ev) {
-    if (!on() || ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey) return;
+    if (!on() || ev.defaultPrevented || ev.button > 1) return;
+    var aside = ev.button === 1 || ev.metaKey || ev.ctrlKey || ev.shiftKey;      // mở tab mới: đường của máy chủ không có trên trang tĩnh
     var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
     if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
     var raw = a.getAttribute("href") || "";
@@ -251,15 +312,27 @@
     var where = pathOf(raw);
     if (!where || !pageBody()) return;
     var twin = staticTwin(raw, where);
+    if (aside) {
+      var tab = twin || (allowed("GET", where.path) ? global.location.pathname + "?xem=" + encodeURIComponent(where.path + where.search) : "");
+      if (tab) { ev.preventDefault(); global.open(tab, "_blank", "noopener"); }
+      return;
+    }
     if (twin) { ev.preventDefault(); global.location.assign(twin); return; }
     if (!allowed("GET", where.path)) return;
     ev.preventDefault();
-    swap(where.path + where.search);
+    swap(where.path + where.search, {step: true});
   }
 
   if (global.document && global.document.addEventListener) {
-    global.document.addEventListener("submit", onSubmit, false);
+    /* Nghe ở window: chạy SAU mọi handler gắn trên document, nên exam.js kịp hỏi "còn câu trống" trước khi gửi. */
+    (global.addEventListener ? global : global.document).addEventListener("submit", onSubmit, false);
     global.document.addEventListener("click", onClick, false);
+    global.document.addEventListener("auxclick", onClick, false);
+    if (global.addEventListener) global.addEventListener("popstate", function (ev) {
+      if (!on()) return;
+      var back = remembered();
+      if (back) swap(back); else if (ev.state === null || ev.state.bridge) global.location.reload();
+    });
     if (global.document.readyState === "loading") {
       global.document.addEventListener("DOMContentLoaded", wireExam);
     } else {
@@ -270,6 +343,7 @@
   global.AppBridge = {
     /** Chức năng gọi để biết có nên đi đường của máy (true) hay giữ nhánh "chỉ giao diện". */
     on: on,
+    takes: takes,
     pageBridged: pageBridged,
     /** "Giáo viên 1 kèm 1" báo đã nối được máy chủ: từ đây lớp chờ AI và mọi nút chạy như trong ứng dụng. */
     setLive: function () { live = true; },

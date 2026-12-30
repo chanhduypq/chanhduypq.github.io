@@ -121,6 +121,13 @@
 
   /* Công thức người dùng gõ (Unicode) -> LaTeX: gom chỉ số trên/dưới Unicode thành
      "^{...}"/"_{...}" rồi đổi vài ký hiệu phổ biến sang lệnh LaTeX. */
+  /* "x+1" đứng làm tử số, cơ số hay đối số thì phải có ngoặc: x+1/2 là x cộng một phần hai. */
+  function grouped(text, product) {
+    var t = String(text == null ? '' : text).trim();
+    if (/^\([^()]*\)$/.test(t)) return t;
+    return (product ? /[+\-−×:\/*\s]|\d[a-z]|[a-z]{2}/i : /[+\-−×:\/*\s]/).test(t.replace(/^\d+$/, '')) ? '(' + t + ')' : t;
+  }
+
   function toTex(text) {
     var s = String(text == null ? '' : text);
     var out = '', run = '', kind = '';
@@ -195,7 +202,7 @@
       { key: 'exp', label: 'Số mũ', ph: 'vd: 3' }
     ], function (v) {
       if (!v.base || !v.exp) return '';
-      return v.base + toSuperscript(v.exp);
+      return grouped(v.base) + toSuperscript(v.exp);
     }),
     msTpl('Mũ và căn', 'sqrt', 'Căn bậc n của a', '√(a)', [
       { key: 'expr', label: 'Biểu thức trong căn', ph: 'vd: 16 hoặc x+1' },
@@ -240,7 +247,7 @@
     ], function (v) {
       if (!v.num || !v.den) return '';
       if (v.den === '0') return '';
-      return MS_VULGAR[v.num + '/' + v.den] || (v.num + '/' + v.den);
+      return MS_VULGAR[v.num + '/' + v.den] || (grouped(v.num) + '/' + grouped(v.den, true));
     }),
     msSym('Phân số', '½', 'Một phần hai'),
     msSym('Phân số', '⅓', 'Một phần ba'),
@@ -339,7 +346,7 @@
       { key: 'arg', label: 'Đối số', ph: 'vd: 8 hoặc x+1' }
     ], function (v) {
       if (!v.base || !v.arg) return '';
-      return 'log' + toSubscript(v.base) + v.arg;
+      return 'log' + toSubscript(v.base) + grouped(v.arg);
     }),
     msSym('Lôgarit và lượng giác', 'log', 'Lôgarit', 'logarit'),
     msSym('Lôgarit và lượng giác', 'lg', 'Lôgarit thập phân (lg)', 'logarit thap phan'),
@@ -617,7 +624,13 @@
       left = Math.max(4, window.pageXOffset + document.documentElement.clientWidth - width - 8);
     }
     p.style.left = left + 'px';
-    p.style.top = (rect.bottom + window.pageYOffset + 4) + 'px';
+    /* Mở phía nào còn chỗ, và không bao giờ cao quá chỗ đó: phòng thi khoá cuộn trang nên nút "Chèn" tụt khỏi đáy là
+       không bấm được nữa. */
+    var tall = document.documentElement.clientHeight, below = tall - rect.bottom - 12, above = rect.top - 12;
+    var up = below < 300 && above > below;
+    p.style.maxHeight = Math.max(160, Math.min(360, up ? above : below)) + 'px';
+    p.style.top = up ? 'auto' : (rect.bottom + window.pageYOffset + 4) + 'px';
+    p.style.bottom = up ? (document.documentElement.clientHeight - window.pageYOffset - rect.top + 4) + 'px' : 'auto';
   }
 
   function close() {
@@ -669,6 +682,7 @@
     head.appendChild(x);
 
     renderChips('');
+    if (!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches))      // điện thoại: đừng bật bàn phím che danh sách
     window.setTimeout(function () { try { input.focus(); } catch (e) { /* cũ */ } }, 0);
   }
 

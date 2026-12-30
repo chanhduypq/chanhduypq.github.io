@@ -293,7 +293,9 @@
   function message(text, target, cls) {
     var host = target || body();
     if (!host) return;
+    Array.prototype.forEach.call(host.querySelectorAll('.ajax-msg'), function (old) { if (old.parentNode === host) host.removeChild(old); });
     var div = document.createElement('div');
+    div.setAttribute('role', 'alert');
     div.className = 'ajax-msg ' + (cls || 'ajax-msg-error');
     div.textContent = text;
     var btn = document.createElement('button');
@@ -376,12 +378,24 @@
     global.location.assign(url);
   }
 
+  /* Cả khối bị thay thì con trỏ bàn phím rơi về đầu trang và máy đọc màn hình im lặng: trả nó về đúng ô vừa dùng, không
+     còn ô ấy thì về tiêu đề của nội dung mới. */
+  function keepFocus(target, id) {
+    var now = document.activeElement;
+    if (now && now !== document.body && document.body.contains(now)) return;
+    var el = (id && document.getElementById(id)) || (target.querySelector && target.querySelector('h1, h2'));
+    if (!el || !el.focus) return;
+    if (/^H[12]$/.test(el.tagName)) { el.setAttribute('tabindex', '-1'); el.style.outline = 'none'; }
+    try { el.focus({ preventScroll: true }); } catch (e) { /* trình duyệt cũ */ }
+  }
+
   /* Sau khi da thay noi dung vao `target`: dong bo URL neu can, keo len dau trang,
      roi chay script/KaTeX trong manh moi va bao su kien `ajax:swapped`. */
   function afterSwap(target, opts, method, url) {
     if (opts.history === 'replace' && url) global.history.replaceState({ ajax: true }, '', url);
     if (opts.history === 'push' && url) global.history.pushState({ ajax: true }, '', url);
     if (opts.scroll !== false) scrollTop(target);
+    keepFocus(target, opts.focusId);
     return decorate(target).then(function () {
       if (typeof global.CustomEvent === 'function') {
         // detail.method: cho nav_activity.js biết đây là một lượt ghi (POST)
@@ -406,16 +420,24 @@
     var init = { method: method };
     if (opts.body) init.body = opts.body;
     if (opts.button) opts.button.disabled = true;
+    load.last = null;
+    opts.focusId = opts.focusId || (document.activeElement && target.contains(document.activeElement) ? document.activeElement.id : '');
     setBusy(true, target, opts.quiet);
     return request(opts.params ? withParams(url, opts.params) : url, init, opts.timeout).then(function (d) {
       setBusy(false, target, opts.quiet);
       if (opts.button) opts.button.disabled = false;
+      load.last = { status: d.status || 0, message: d.message || '' };
       if (d.downloaded) return null;           /* đã lưu tệp — trang giữ nguyên */
+      if (opts.stay && d.status === 401) {     /* trang web chưa đăng nhập: ở lại đây, đừng bỏ bài đang làm mà nhảy đi */
+        if (!opts.silent) message(d.message || 'Bạn cần đăng nhập để dùng phần này.', target);
+        return null;
+      }
       /* Lượt nộp bị máy chủ chuyển sang trang khác (nộp bài -> trang kết quả): địa chỉ theo trang
          mới để F5/chia sẻ link đúng chỗ đang xem. */
       if (opts.follow && d.redirected && d.url) opts = Object.assign({}, opts, { history: 'replace' });
       if (d.ok && d.html) {
-        if (d.page_url) { opts = Object.assign({}, opts, { history: 'replace' }); d.url = d.page_url; }
+        if (d.page_url && opts.onUrl) opts.onUrl(d.page_url);
+        else if (d.page_url) { opts = Object.assign({}, opts, { history: 'replace' }); d.url = d.page_url; }
         target.innerHTML = d.html;
         return afterSwap(target, opts, method, d.url);
       }
@@ -463,7 +485,8 @@
       unlockForm(form);
       /* Lượt gửi hỏng (mất mạng, bị chặn nhịp): trang làm bài cần biết để mở lại nút và giữ bài. */
       if (!v && document.body.contains(form) && typeof global.CustomEvent === 'function') {
-        form.dispatchEvent(new global.CustomEvent('ajax:failed', { bubbles: true }));
+        form.dispatchEvent(new global.CustomEvent('ajax:failed', { bubbles: true, detail: load.last || {} }));
+        if (form.querySelector('[data-autosubmit]')) form.reset();      // ô chọn trở về đúng lớp đang hiện bên dưới
       }
       return v;
     };
@@ -547,6 +570,7 @@
   function wireClicks(ev) {
     var link = ev.target && ev.target.closest ? ev.target.closest('a') : null;
     if (!link || !ajaxLink(link)) return;
+    if (demoPage() && global.AppBridge && global.AppBridge.on && global.AppBridge.on()) return;   // trang web: cầu nối lo
     if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey ||
         ev.shiftKey || ev.altKey) return;
     if (isBusy()) { ev.preventDefault(); return; }   /* dang chay: chan moi cu bam */
@@ -670,7 +694,8 @@
     var form = ev.target && ev.target.matches ? ev.target.closest('form') : null;
     if (!form || !ajaxForm(form) || ev.defaultPrevented) return;
     if (isBusy()) { ev.preventDefault(); return; }
-    if (demoPage()) {
+    var bridge = global.AppBridge;
+    if (demoPage() && !(bridge && bridge.takes && bridge.takes(form))) {
       ev.preventDefault();
       /* Gửi biểu mẫu trên bản demo là một việc đụng tới dữ liệu, nên hỏi danh tính khách
          TRƯỚC khi nói "chưa chạy trên demo". `ask` luôn trả về ngay khi khách bấm Bỏ qua và
@@ -687,7 +712,7 @@
       timeout: timeoutOf(form),
       button: ev.submitter || null,
       /* POST: giu nguyen URL hien tai de F5 khong gui lai bai lam (tru luot dung) */
-      history: isGet ? 'replace' : 'none'
+      history: isGet || (form.getAttribute('data-ajax') === 'url' && !demoPage()) ? 'replace' : 'none'
     });
   }
 

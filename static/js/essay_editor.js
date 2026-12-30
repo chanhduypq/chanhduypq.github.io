@@ -71,6 +71,109 @@
     }
   };
 
+  /* Bản đầy đủ của bài làm để cất nháp: HTML của bộ soạn thảo, hoặc chữ thô khi ô còn là textarea thường. */
+  window.essayData = function (ta) {
+    var ed = editorFor(ta);
+    try { return ed ? ed.getData() : String((ta && ta.value) || ''); } catch (e) { return String((ta && ta.value) || ''); }
+  };
+
+  /* Trả nháp vào ô. Bộ soạn thảo dựng muộn hơn nên giữ bản nháp lại, dựng xong mới đổ vào: đổ thẳng vào textarea
+     thì "a<b" bị đọc thành thẻ và mất cả đoạn. */
+  function asHtml(text) {
+    var t = String(text == null ? '' : text);
+    if (/<(?:p|ul|ol|figure|table|h\d|blockquote|div|img)\b/i.test(t)) return t;
+    return t.split(/\r?\n/).map(function (line) {
+      return '<p>' + line.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p>';
+    }).join('');
+  }
+  window.essayLoad = function (ta, text) {
+    var ed = editorFor(ta);
+    if (ed) { ed.setData(asHtml(text)); drawMath(ed); return; }
+    ta.__draft = String(text == null ? '' : text);
+    ta.value = toText(asHtml(text), true);
+  };
+
+  /* Chữ $...$ trong bài vừa khôi phục thành lại công thức đã vẽ. */
+  function drawMath(editor) {
+    if (!editor || !editor.__mathTexReady) return;
+    var hits = [];
+    var items = editor.model.createRangeIn(editor.model.document.getRoot()).getItems();
+    for (var step = items.next(); !step.done; step = items.next()) {
+      var item = step.value;
+      if (!item.is || !item.is('$textProxy')) continue;
+      var m, re = /\$([^$\n]+?)\$/g;
+      while ((m = re.exec(item.data))) hits.push({parent: item.parent, at: item.startOffset + m.index, len: m[0].length, tex: m[1]});
+    }
+    if (!hits.length) return;
+    editor.model.change(function (w) {
+      hits.reverse().forEach(function (h) {
+        w.remove(w.createRange(w.createPositionAt(h.parent, h.at), w.createPositionAt(h.parent, h.at + h.len)));
+        w.insert(w.createElement('mathTex', {tex: h.tex}), w.createPositionAt(h.parent, h.at));
+      });
+    });
+  }
+
+  /* Ảnh dán hay tải lên nằm ngay trong bài làm (đã thu nhỏ), không cần nơi chứa ảnh riêng. */
+  var MAX_SIDE = 1400;
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = reject;
+        img.onload = function () {
+          var k = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight, 1));
+          if (k === 1 && file.size < 300000) { resolve({default: reader.result}); return; }
+          var c = document.createElement('canvas');
+          c.width = Math.round(img.naturalWidth * k);
+          c.height = Math.round(img.naturalHeight * k);
+          var g = c.getContext('2d');
+          g.fillStyle = '#fff';
+          g.fillRect(0, 0, c.width, c.height);
+          g.drawImage(img, 0, 0, c.width, c.height);
+          resolve({default: c.toDataURL('image/jpeg', 0.8)});
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  function takeImages(editor) {
+    var repo = editor.plugins.has('FileRepository') && editor.plugins.get('FileRepository');
+    if (!repo) return;
+    repo.createUploadAdapter = function (loader) {
+      return {upload: function () { return loader.file.then(shrink); }, abort: function () {}};
+    };
+  }
+
+  /* Dán từ Word: bộ soạn thảo này không có số mũ nên "x²" rơi thành "x2" — đổi sang ký tự mũ, chỉ số thật. Ký hiệu
+     của phông Symbol (⇒ thành chữ "Þ") cũng được trả lại. */
+  var UP = {'0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻', '−': '⁻', 'n': 'ⁿ'};
+  var DOWN = {'0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉'};
+  function fromWord(html) {
+    function lift(map, mark) {
+      return function (_m, inner) {
+        var t = inner.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, '').trim();
+        if (!t) return '';
+        return t.split('').every(function (c) { return map[c]; }) ? t.split('').map(function (c) { return map[c]; }).join('') : mark + (t.length > 1 ? '(' + t + ')' : t);
+      };
+    }
+    return html.replace(/<sup\b[^>]*>([\s\S]*?)<\/sup>/gi, lift(UP, '^')).replace(/<sub\b[^>]*>([\s\S]*?)<\/sub>/gi, lift(DOWN, '_'))
+      .replace(/<span[^>]*font-family:\s*["']?Symbol[^>]*>([\s\S]*?)<\/span>/gi, function (_m, t) {
+        return t.replace(/Þ/g, '⇒').replace(/Û/g, '⇔').replace(/£/g, '≤').replace(/³/g, '≥').replace(/¹/g, '≠').replace(/Î/g, '∈').replace(/´/g, '×').replace(/®/g, '→').replace(/Ð/g, '∠');
+      });
+  }
+  function cleanPaste(editor) {
+    if (!editor.plugins.has('ClipboardPipeline')) return;
+    editor.plugins.get('ClipboardPipeline').on('inputTransformation', function (_ev, data) {
+      var html = data.dataTransfer && data.dataTransfer.getData('text/html');
+      if (!html || !/<su[pb]\b|Symbol/i.test(html)) return;
+      var body = /<body[^>]*>([\s\S]*)<\/body>/i.exec(html);
+      data.content = editor.data.processor.toView(fromWord(body ? body[1] : html));
+    }, {priority: 'highest'});
+  }
+
   window.essayWrite = function (ta, text) {
     var plain = String(text == null ? '' : text);
     var ed = editorFor(ta);
@@ -236,13 +339,29 @@
        gắn thêm còn chỗ đứng; ô để trống thuộc tính này nguyên như cũ. */
     var cfg = { licenseKey: 'GPL', language: { ui: 'vi', content: 'vi' } };
     if (ta.dataset.ckToolbar === 'none') cfg.toolbar = [];
+    if (FIELD.test(ta.name || '')) {
+      /* Bài toán không được tự sửa chữ: "f(c)" thành "f©", "2 * 3 * 4" mất dấu nhân, "- 3" thành chấm đầu dòng. */
+      cfg.removePlugins = ['Autoformat', 'TextTransformation'];
+      var name = ta.getAttribute && ta.getAttribute('aria-label');
+      if (name) cfg.label = name;
+    }
+    var typing = document.activeElement === ta;
     window.ensureCKEditor().then(function () {
+      if (ta.__draft !== undefined) ta.value = asHtml(ta.__draft);
+      else if (ta.value) ta.value = asHtml(ta.value);         // chữ gõ trong lúc chờ: không để "<" bị đọc thành thẻ
+      typing = typing && document.activeElement === ta;
       return window.ClassicEditor.create(ta, cfg);
     }).then(function (editor) {
       EDITORS[qid] = editor;
       // Công thức $...$ từ bảng "Gợi ý" phải hiện đã render ngay trong ô (xem đầu file).
       try { installMathRender(editor); }
       catch (e) { if (window.console) console.warn('Cong thuc trong o soan thao khong bat duoc:', e); }
+      try { takeImages(editor); cleanPaste(editor); drawMath(editor); }
+      catch (e) { if (window.console) console.warn('Dan anh trong o soan thao khong bat duoc:', e); }
+      if (typing) {                                          // em đang gõ dở thì con trỏ ở lại cuối bài
+        editor.editing.view.focus();
+        editor.model.change(function (w) { w.setSelection(editor.model.document.getRoot(), 'end'); });
+      }
       /* CKEditor chỉ ghi HTML trở lại textarea lúc destroy() và lúc form submit, nên
          `value` vẫn rỗng suốt lúc học sinh gõ. Trang thi đọc `value` để tô "đã làm" và đếm
          câu còn trống, nên mỗi lần editor đổi nội dung phải cập nhật textarea rồi báo sự
@@ -270,6 +389,7 @@
       window.dispatchEvent(new Event('resize'));
     }).catch(function (err) {
       if (window.console) console.warn('CKEditor tu luan khong san sang:', err);
+      if (ta.__draft !== undefined || /^<p>/.test(ta.value)) ta.value = toText(asHtml(ta.__draft !== undefined ? ta.__draft : ta.value), true);
       // Bài vẫn làm được bằng textarea thường, nên ô chèn ký hiệu cũng phải có.
       if (window.mathSuggestMount) window.mathSuggestMount(ta, qid);
       ta.dispatchEvent(new CustomEvent('essay-editor', {
