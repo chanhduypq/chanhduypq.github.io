@@ -2,9 +2,8 @@
 
 Trên máy đã cài, `/kich-hoat` là một route Flask: server đổi trạng thái trong bảng `users` rồi tự
 đặt cookie cho thiết bị vừa bấm. Trang tĩnh không có server nào chạy hộ, nên chính trình duyệt vừa
-bấm link phải làm ba việc: đọc mã khỏi `?kich-hoat=`, báo cho Worker (nơi thật sự giữ tài khoản
-trong KV), rồi xoá mã khỏi thanh địa chỉ — để lại mã trên URL là đưa chìa còn hiệu lực cho bất kỳ
-ai em gửi đường link đó.
+bấm link phải làm ba việc: đọc mã khỏi `?kich-hoat=`, hỏi Worker (nơi thật sự giữ tài khoản
+trong KV) đây là tài khoản nào rồi để chủ hộp thư xác nhận, và xoá mã khỏi thanh địa chỉ khi xong.
 
 Chỉ chạy khi `window.DEMO_STATIC_AUTH` bật. Ứng dụng trên máy có Flask lo chuyện này rồi; để JS xen
 vào là hai nơi cùng mở một cửa.
@@ -16,12 +15,15 @@ vào là hai nơi cùng mở một cửa.
   // Phải trùng khoá mà `auth_modal.js` dùng; test node đối chiếu hai chỗ này.
   var SESSION_KEY = 'softmath.auth';
   var TEXT = {
-    busy: 'Đang mở tài khoản của em…',
-    verified: 'Tài khoản đã kích hoạt. Trang đang mở đúng chỗ em đang làm…',
-    already: 'Tài khoản này đã mở rồi. Trang đang đưa em vào…',
-    expired: 'Link kích hoạt này đã hết hạn hoặc đã dùng rồi. Em về trang đăng ký bấm "Gửi lại mã" nhé.',
-    bad: 'Không nhận ra link kích hoạt này. Em mở lại đường link trong email giúp anh/chị.',
-    offline: 'Không nối được máy chủ. Em thử lại sau ít phút nhé.'
+    busy: 'Đang kiểm tra link kích hoạt…',
+    verified: 'Tài khoản đã kích hoạt. Trang đang mở lại…',
+    other: 'Tài khoản đã kích hoạt. Máy này vẫn đang dùng tài khoản khác; muốn đổi thì đăng xuất rồi đăng nhập.',
+    app: 'Tài khoản đã kích hoạt. Hãy quay lại máy vừa đăng ký, ứng dụng sẽ tự vào.',
+    already: 'Tài khoản này đã kích hoạt rồi. Anh/chị đăng nhập bình thường được.',
+    dropped: 'Đã huỷ lượt đăng ký đó. Không ai dùng được email của anh/chị để vào hệ thống.',
+    expired: 'Link kích hoạt này đã hết hạn. Hãy gửi lại link mới ở dưới.',
+    bad: 'Link kích hoạt này không dùng được (sai, hoặc bị cắt mất một đoạn). Vừa nhận thư thì chờ một phút rồi thử lại.',
+    offline: 'Không nối được máy chủ. Hãy thử lại sau ít phút.'
   };
 
   function bridgeBase() {
@@ -71,6 +73,7 @@ vào là hai nơi cùng mở một cửa.
     var line = global.document.createElement('p');
     line.className = 'mb-0';
     line.setAttribute('data-pages-activate-note', '');
+    line.setAttribute('role', 'status');
     line.textContent = text;
     box.appendChild(title);
     box.appendChild(line);
@@ -100,10 +103,7 @@ vào là hai nơi cùng mở một cửa.
     };
     if (!value.token) return false;
     var api = global.authStatic;
-    if (api && api.write) {
-      api.write(value);
-      return true;
-    }
+    if (api && api.write) return api.write(value) !== false;
     try {
       if (!global.localStorage) return false;
       global.localStorage.setItem(SESSION_KEY, JSON.stringify(value));
@@ -113,30 +113,105 @@ vào là hai nơi cùng mở một cửa.
     }
   }
 
-  function run(code) {
-    var box = panel('busy', TEXT.busy);
+  function ask(code, action) {
+    var body = { token: code };
+    if (action) body.viec = action;
     return global.fetch(bridgeBase() + '/api/activate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: code })
+      body: JSON.stringify(body)
     }).then(function (res) {
       return res.json().catch(function () { return {}; });
-    }).then(function (d) {
-      var status = (d && d.status) || 'unknown';
-      if (status === 'verified' || status === 'already') {
-        writeSession(d);
-        note(box, 'done', status === 'already' ? TEXT.already : TEXT.verified);
-        global.setTimeout(function () { global.location.reload(); }, 900);
-        return d;
-      }
-      // Ưu tiên chữ của máy chủ: Worker đã một lần chép nguyên văn lời của Flask, còn JS chỉ
-      // nói hộ khi máy chủ im lặng (lỗi mạng, bản demo chưa dựng lời).
-      if (status === 'expired') note(box, 'expired', (d && d.detail) || TEXT.expired);
-      else if (status === 'none') note(box, 'offline', (d && d.detail) || TEXT.offline);
-      else note(box, 'bad', (d && d.detail) || TEXT.bad);
-      return d;
-    }).catch(function () {
+    });
+  }
+
+  function clearActions(box) {
+    var old = box.querySelector('[data-pages-activate-actions]');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var row = global.document.createElement('div');
+    row.className = 'mt-2';
+    row.setAttribute('data-pages-activate-actions', '1');
+    box.appendChild(row);
+    return row;
+  }
+
+  function action(row, label, kind, fn) {
+    var button = global.document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-sm me-2 mb-2 ' + kind;
+    button.textContent = label;
+    button.addEventListener('click', fn);
+    row.appendChild(button);
+    return button;
+  }
+
+  function signedInHere() {
+    var held = global.authStatic && global.authStatic.read ? global.authStatic.read() : null;
+    return Boolean(held && held.token);
+  }
+
+  /** Link hỏng hay hết hạn: có ngay chỗ thử lại và chỗ xin link mới. */
+  function offerResend(box, code) {
+    var row = clearActions(box);
+    action(row, 'Thử lại', 'btn-outline-primary', function () { run(code); });
+    var email = global.document.createElement('input');
+    email.type = 'text';
+    email.className = 'form-control mb-2';
+    email.setAttribute('placeholder', 'Email đã đăng ký');
+    email.setAttribute('aria-label', 'Email đã đăng ký');
+    row.appendChild(email);
+    action(row, 'Gửi lại mã', 'btn-primary', function () {
+      if (!String(email.value || '').trim()) { email.focus(); return; }
+      global.fetch(bridgeBase() + '/api/activate-resend', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.value })
+      }).then(function (res) { return res.json(); }).then(function (d) {
+        note(box, 'resent', (d && d.detail) || TEXT.offline);
+      }).catch(function () { note(box, 'offline', TEXT.offline); });
+    });
+  }
+
+  /** Mở link chưa phải là kích hoạt: người lạ có thể đã đăng ký bằng email này rồi chờ người ta bấm hộ. */
+  function offerChoice(box, code, d) {
+    var user = d.user || {};
+    note(box, 'ready', 'Có người vừa đăng ký tài khoản bằng email ' + (user.email || 'này') +
+      (user.name ? ', với họ tên ' + user.name : '') + '. Chỉ bấm "Đúng là tôi" khi chính anh/chị (hoặc con) vừa đăng ký.');
+    var row = clearActions(box);
+    var yes = action(row, 'Đúng là tôi, kích hoạt', 'btn-primary', function () { finish(box, code, 'dong_y'); });
+    action(row, 'Không phải tôi', 'btn-outline-danger', function () { finish(box, code, 'khong'); });
+    if (yes.focus) yes.focus();
+  }
+
+  function finish(box, code, answer) {
+    clearActions(box);
+    note(box, 'busy', TEXT.busy);
+    return ask(code, answer).then(function (d) { show(box, code, d); return d; })
+      .catch(function () { note(box, 'offline', TEXT.offline); offerResend(box, code); });
+  }
+
+  function show(box, code, d) {
+    var status = (d && d.status) || 'unknown';
+    if (status === 'ready') return offerChoice(box, code, d);
+    if (status === 'verified') {
+      stripCode();
+      if (d.app) return note(box, 'done', TEXT.app);
+      if (signedInHere()) return note(box, 'done', TEXT.other);
+      if (!writeSession(d)) return note(box, 'done', TEXT.already);
+      note(box, 'done', TEXT.verified);
+      global.setTimeout(function () { global.location.reload(); }, 900);
+      return;
+    }
+    if (status === 'already' || status === 'dropped') { stripCode(); return note(box, 'done', (d && d.detail) || TEXT[status]); }
+    // Ưu tiên chữ của máy chủ; JS chỉ nói hộ khi máy chủ im lặng.
+    if (status === 'offline' || status === 'none') note(box, 'offline', (d && d.detail) || TEXT.offline);
+    else note(box, status === 'expired' ? 'expired' : 'bad', (d && d.detail) || TEXT[status === 'expired' ? 'expired' : 'bad']);
+    offerResend(box, code);
+  }
+
+  function run(code) {
+    var box = panel('busy', TEXT.busy);
+    return ask(code, 'xem').then(function (d) { show(box, code, d); return d; }).catch(function () {
       note(box, 'offline', TEXT.offline);
+      offerResend(box, code);
     });
   }
 
@@ -149,8 +224,7 @@ vào là hai nơi cùng mở một cửa.
     if (!code) return;
     if (!bridgeBase()) return;             // bản cài: Flask đã xử lý, đừng mở cửa hai lần
     started = true;
-    stripCode();
-    run(code);
+    run(code);                             // mã ở lại trên địa chỉ tới khi xong: rớt mạng thì tải lại là thử tiếp
   }
 
   if (global.document && global.document.readyState === 'loading') {

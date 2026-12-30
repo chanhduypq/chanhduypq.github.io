@@ -34,7 +34,11 @@
   var TITLE = '#auth-modal-title';
   /* Server dựa cờ này để render mảnh gọn: trong modal thì tiêu đề và lời giới thiệu
      của trang là thừa, còn form gửi từ modal phải giữ được dạng gọn. */
-  var HINT = 'Đăng nhập hoặc đăng ký ngay tại đây, không cần rời trang đang xem.';
+  var HINT = 'Đang mở biểu mẫu…';
+  var MSG_NET = 'Không kết nối được máy chủ. Chữ bạn đã gõ vẫn còn, hãy kiểm tra mạng rồi bấm lại.';
+  var MSG_SLOW = 'Máy chủ chưa trả lời. Hãy bấm lại sau ít phút.';
+  var MSG_STORE = 'Trình duyệt đang chặn lưu dữ liệu nên không giữ được phiên đăng nhập. Hãy cho phép cookie và dữ liệu trang web, hoặc mở bằng trình duyệt khác.';
+  var REQUEST_MS = 45000;
 
   function q(sel, root) { return (root || document).querySelector(sel); }
 
@@ -51,13 +55,51 @@
       typeof global.FormData === 'function' && !!modalInstance();
   }
 
-  function say(text, cls) {
+  /** Câu báo đặt NGAY TRÊN biểu mẫu, không xoá chữ đã gõ. */
+  function tell(form, text, cls) {
+    if (!form || !form.parentNode) return say(text, cls);
+    var old = form.parentNode.querySelector('[data-auth-notice]');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (!text) return;
+    var box = document.createElement('div');
+    box.className = 'alert py-2 ' + (cls || 'alert-danger');
+    box.setAttribute('role', 'alert');
+    box.setAttribute('data-auth-notice', '1');
+    box.textContent = text;
+    form.parentNode.insertBefore(box, form);
+  }
+
+  /** Không còn biểu mẫu nào trên trang (chưa tải được): báo trong cửa sổ, kèm nút thử lại. */
+  function say(text, cls, retry) {
     var host = body();
     if (!host) return;
-    host.innerHTML = '<div class="alert py-2 ' + (cls || 'alert-warning') + '">' +
-      text.replace(/[<>&]/g, function (c) {
-        return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c];
-      }) + '</div><div class="small text-muted">' + HINT + '</div>';
+    host.innerHTML = '<div class="alert py-2 ' + (cls || 'alert-warning') + '" role="alert">' + esc(text) + '</div>';
+    if (!retry) return;
+    var again = document.createElement('button');
+    again.type = 'button';
+    again.className = 'btn btn-outline-primary';
+    again.textContent = 'Thử lại';
+    again.addEventListener('click', retry);
+    host.appendChild(again);
+    again.focus();
+  }
+
+  /** Con trỏ về ô đang sai, không thì ô trống đầu tiên, không thì thẻ chờ (cho máy đọc màn hình đọc lên). */
+  function focusIn(host) {
+    if (!host || !host.querySelector) return;
+    assist(host);
+    var wrong = host.querySelector('input[aria-invalid]');
+    var first = wrong;
+    if (!first) {
+      var inputs = host.querySelectorAll('input:not([type=hidden]):not([type=file]), select, textarea');
+      for (var i = 0; i < inputs.length && !first; i += 1) if (!inputs[i].value) first = inputs[i];
+      first = first || inputs[0];
+    }
+    if (!first) {
+      first = host.querySelector('[data-auth-wait]') || host;
+      if (first.setAttribute && !first.getAttribute('tabindex')) first.setAttribute('tabindex', '-1');
+    }
+    if (first && typeof first.focus === 'function') first.focus();
   }
 
   /* Đích của form khi modal đã mở: giữ nguyên `?modal=1` cho tới lần gửi kế tiếp. */
@@ -70,8 +112,14 @@
       hidden.value = '1';
       form.appendChild(hidden);
     });
-    var first = host.querySelector('input:not([type=hidden]), select, textarea');
-    if (first && typeof first.focus === 'function') first.focus();
+    /* Đổi qua lại giữa hai biểu mẫu trong cùng cửa sổ: máy chủ phải giữ đích đã nhớ. */
+    Array.prototype.forEach.call(host.querySelectorAll('a[data-auth-modal]'), function (link) {
+      var href = link.getAttribute('href') || '';
+      if (href.charAt(0) === '/' && href.indexOf('tiep=1') < 0) {
+        link.setAttribute('href', href + (href.indexOf('?') >= 0 ? '&' : '?') + 'tiep=1');
+      }
+    });
+    focusIn(host);
     /* Mảnh AJAX vừa tải có thể CHÍNH là thẻ chờ (đăng ký trong popup, server trả mảnh pending
        thay vì đổi navbar) — nối vòng hỏi vào đúng chỗ mảnh được gắn vào DOM. */
     startActivationWait();
@@ -155,11 +203,15 @@
        Chỉ email + tên — mật khẩu nằm ở chỗ gọi chứ không bao giờ vào đây, và `pages_mirror.js` còn
        chặn lại lần nữa theo tên khóa. */
     mirrorAuth(value);
+    var kept = false;
     try {
-      if (!global.localStorage) return;
+      if (!global.localStorage) return false;
       if (value) global.localStorage.setItem(SESSION_KEY, JSON.stringify(value));
       else global.localStorage.removeItem(SESSION_KEY);
-    } catch (e) { /* chế độ ẩn danh: mất phiên chứ không mất trang */ }
+      kept = !value || global.localStorage.getItem(SESSION_KEY) !== null;
+    } catch (e) { kept = false; }
+    if (global.accountGuard) global.accountGuard.follow();
+    return kept;                       // false: trình duyệt chặn lưu hoặc hết chỗ, nơi gọi phải nói ra
   }
 
   function authFetch(path, init) {
@@ -170,8 +222,20 @@
     return global.fetch(apiBase() + path, init);
   }
 
+  /** Quá `REQUEST_MS` mà chưa có câu trả lời thì coi như hỏng: không để trang treo mãi. */
+  function timed(run) {
+    return new Promise(function (ok, bad) {
+      var clock = setTimeout(function () { bad(new Error('cham')); }, REQUEST_MS);
+      run.then(function (v) { clearTimeout(clock); ok(v); }, function (e) { clearTimeout(clock); bad(e); });
+    });
+  }
+
+  function why(error) {
+    return error && error.message === 'cham' ? MSG_SLOW : MSG_NET;
+  }
+
   function postAuth(kind, values) {
-    return authFetch('/api/' + kind, { method: 'POST', body: JSON.stringify(values) })
+    return timed(authFetch('/api/' + kind, { method: 'POST', body: JSON.stringify(values) }))
       .then(function (res) { return res.json(); });
   }
 
@@ -221,6 +285,7 @@
           '</div>' +
         '</div>' +
         '<hr class="dropdown-divider">' +
+        '<a href="#" class="dropdown-item acct-item" data-auth-password="1">Đổi mật khẩu</a>' +
         '<form method="post" class="acct-logout" data-auth-signout="Đăng xuất">' +
           '<button type="submit" class="dropdown-item acct-item acct-signout"' +
                   ' title="Đăng xuất" aria-label="Đăng xuất">Đăng xuất</button>' +
@@ -235,6 +300,7 @@
       var href = link.getAttribute('href') || '';
       if (href.indexOf('/login') < 0 && href.indexOf('/register') < 0
           && !/^(login|register)(\.html|[/?#]|$)/.test(href)) return;
+      if (link.closest && link.closest('.fill, ' + MODAL)) return;      // link trong thân biểu mẫu thì để nguyên
       if (link.getAttribute('data-auth-painted')) return;   // vẽ lần hai là cất trùng bản gốc
       link.setAttribute('data-auth-painted', '1');
       paintedLinks.push({
@@ -259,6 +325,7 @@
     host.innerHTML = accountMenuMarkup(user);
     paintedShell = host.firstElementChild;
     paintedShell.setAttribute('data-auth-static-menu', '1');
+    if (document.documentElement.classList) document.documentElement.classList.remove('signed-in-hint');
     var goc = paintedLinks[0].node;
     goc.parentNode.insertBefore(paintedShell, goc);
   }
@@ -267,6 +334,7 @@
      hai link vốn khác nhau (một vào /login, một vào /register), khôi phục cùng một chữ thì góc menu
      thành hai nút "Đăng nhập" cạnh nhau. */
   function paintSignedOut() {
+    if (document.documentElement.classList) document.documentElement.classList.remove('signed-in-hint');
     dropShell();
     paintedLinks.forEach(function (goc) {
       var link = goc.node;
@@ -287,7 +355,7 @@
   function signOut() {
     return authFetch('/api/logout', { method: 'POST' })
       .catch(function () { return null; })
-      .then(function () { writeSession(null); global.location.assign('/'); });
+      .then(function () { writeWait(''); writeSession(null); global.location.assign('/'); });
   }
 
   /* Ảnh đại diện cần Flask + kho tệp của máy để đọc; biểu mẫu trên trang tĩnh gửi sang Worker nên
@@ -301,27 +369,79 @@
     if (form) {
       var note = document.createElement('p');
       note.className = 'small text-muted';
-      note.textContent = 'Bản web demo chưa nhận ảnh đại diện; ảnh chỉ nạp được khi chạy ứng dụng trên máy.';
+      note.textContent = 'Trang web chưa nhận ảnh đại diện.';
       form.appendChild(note);
     }
   }
 
+  /* Quên mật khẩu và Đổi mật khẩu của bản web: dựng tại chỗ vì hai trang ấy của ứng dụng cần Flask. */
+  var PASSWORD_FORMS = {
+    forgot: {
+      title: 'Quên mật khẩu', button: 'Gửi mật khẩu mới',
+      lead: 'Nhập email đã đăng ký. Mật khẩu mới được gửi tới email đó và dùng được trong một ngày; mật khẩu cũ vẫn dùng bình thường cho tới khi bạn vào bằng mật khẩu mới.',
+      fields: [['email', 'Email', 'text', 'username']]
+    },
+    'change-password': {
+      title: 'Đổi mật khẩu', button: 'Đổi mật khẩu',
+      lead: 'Mật khẩu mới cần ít nhất 6 ký tự. Đổi xong, các máy khác phải đăng nhập lại.',
+      fields: [['current', 'Mật khẩu hiện tại', 'password', 'current-password'],
+        ['password', 'Mật khẩu mới', 'password', 'new-password'],
+        ['password2', 'Nhập lại mật khẩu mới', 'password', 'new-password']]
+    }
+  };
+
+  function passwordForm(kind) {
+    var spec = PASSWORD_FORMS[kind];
+    return '<p class="text-muted">' + esc(spec.lead) + '</p><form class="card card-body mb-3" method="post" data-auth-static="' +
+      kind + '" novalidate>' + spec.fields.map(function (f) {
+        return '<div class="mb-2"><input class="form-control" id="pages-' + f[0] + '" name="' + f[0] + '" type="' + f[2] +
+          '" placeholder="' + esc(f[1]) + '" aria-label="' + esc(f[1]) + '" autocomplete="' + f[3] + '"' +
+          (f[0] === 'email' ? ' inputmode="email"' : '') + '></div>';
+      }).join('') + '<button type="submit" class="btn btn-primary">' + esc(spec.button) + '</button></form>';
+  }
+
+  function openPassword(kind) {
+    var m = modalInstance(), host = body(), node = q(TITLE);
+    if (!m || !host) return false;
+    loadTurn += 1;
+    if (node) node.textContent = PASSWORD_FORMS[kind].title;
+    host.innerHTML = passwordForm(kind);
+    showModal(m, host);
+    return true;
+  }
+
+  var loadTurn = 0;                    // câu trả lời của lượt mở trước về muộn thì bỏ
+
+  /* Biểu mẫu nằm sẵn trên trang tĩnh /login, /register: gắn cùng luật như trong cửa sổ nổi. */
+  function dressStatic(host) {
+    dropAvatarField(host);
+    Array.prototype.forEach.call(host.querySelectorAll('form'), function (form) {
+      var kind = form.getAttribute('data-auth-validate');
+      if (kind) form.setAttribute('data-auth-static', kind);
+    });
+  }
+
   function loadFragment(host, url) {
+    var turn = loadTurn += 1;
+    if (/quen-mat-khau/.test(url)) { host.innerHTML = passwordForm('forgot'); focusIn(host); return Promise.resolve(); }
     host.innerHTML = '<div class="text-muted">' + HINT + '</div>';
-    return global.fetch(fragmentPath(url), { method: 'GET' }).then(function (res) {
+    return timed(global.fetch(fragmentPath(url), { method: 'GET' })).then(function (res) {
       if (!res.ok) throw new Error('static_' + res.status);
       return res.text();
     }).then(function (html) {
+      if (turn !== loadTurn) return;
       host.innerHTML = html;
-      dropAvatarField(host);
-      Array.prototype.forEach.call(host.querySelectorAll('form'), function (form) {
-        var kind = form.getAttribute('data-auth-validate');
-        if (kind) form.setAttribute('data-auth-static', kind);
-      });
-      var first = host.querySelector('input:not([type=hidden]), select, textarea');
-      if (first && typeof first.focus === 'function') first.focus();
+      dressStatic(host);
+      var waiting = readWait();
+      if (waiting && !waitCard()) {
+        // Đang chờ bấm link mà mở lại cửa sổ: thẻ chờ phải còn đó, máy vẫn tự vào được.
+        waitToken = waiting;
+        host.insertBefore(staticWaitCard({ email: readWaitMail(), detail: waitDetail(readWaitMail()) }), host.firstChild);
+        startActivationWait();
+      }
+      focusIn(host);
     }).catch(function () {
-      say('Không mở được biểu mẫu trên bản web demo. Hãy thử lại.', 'alert-danger');
+      if (turn === loadTurn) say('Không mở được biểu mẫu. Hãy kiểm tra mạng rồi thử lại.', 'alert-danger', function () { loadFragment(host, url); });
     });
   }
 
@@ -331,51 +451,147 @@
     var kind = form.getAttribute('data-auth-static') || form.getAttribute('data-auth-validate');
     var values = {};
     Array.prototype.forEach.call(
-      ['name', 'email', 'password', 'password2'],
+      ['name', 'email', 'current', 'password', 'password2'],
       function (key) {
         var el = inputOf(form, key);
         if (el) values[key] = el.value;
       });
-    var button = form.querySelector('button[type=submit]');
-    if (button) button.disabled = true;
+    if (values.email) values.email = tidyEmail(values.email);
+    tell(form, '');
+    var free = busy(form);
     return postAuth(kind, values).then(function (d) {
-      if (button) button.disabled = false;
-      if (d && d.signed_in) {
+      free();
+      if (kind === 'change-password' && d && d.ok) {
         writeSession({ token: d.token, email: (d.user || {}).email, name: (d.user || {}).name });
+        tell(form, d.detail, 'alert-success');
+        form.reset();
+        return;
+      }
+      if (kind === 'forgot' && d && !d.errors) return tell(form, d.detail, d.ok ? 'alert-success' : 'alert-warning');
+      if (d && d.signed_in) {
+        if (!writeSession({ token: d.token, email: (d.user || {}).email, name: (d.user || {}).name })) {
+          return tell(form, MSG_STORE);
+        }
+        writeWait('');
         paintSignedIn(d.user);
-        return finish(d.redirect || '/');
+        if (d.temp_password) remind(true);
+        return finish('/', true);
       }
       if (d && d.pending) {
         // Chưa có phiên là ĐÚNG, không phải lỗi: biểu mẫu đổi thành thẻ chờ và vòng hỏi bắt đầu.
         waitToken = String(d.wait || '');
         writeWait(waitToken);
-        writeWaitMail(((d.user || {}).email) || values.email || '');
-        mirrorRegister(((d.user || {}).email) || values.email || '', values.name);
+        writeWaitMail(((d.user || {}).email) || d.email || values.email || '');
+        if (kind === 'register') mirrorRegister(((d.user || {}).email) || values.email || '', values.name);
         var host = form.parentNode;
         if (!host) return;
-        host.replaceChild(staticWaitCard({
+        var card = staticWaitCard({
           detail: d.detail, mail_preview: d.mail_preview,
-          email: ((d.user || {}).email) || values.email
-        }), form);
+          email: ((d.user || {}).email) || d.email || values.email
+        });
+        host.replaceChild(card, form);
+        focusIn(card);
         startActivationWait();
         return;
       }
       var errors = (d && d.errors) || {};
       if (Object.keys(errors).length) return showErrors(form, errors);
-      say((d && d.detail) || 'Gửi biểu mẫu không thành. Hãy thử lại.', 'alert-danger');
-    }).catch(function () {
-      if (button) button.disabled = false;
-      say('Không kết nối được máy chủ tài khoản. Hãy thử lại.', 'alert-danger');
+      tell(form, (d && d.detail) || 'Gửi biểu mẫu không thành. Hãy thử lại.');
+    }).catch(function (e) {
+      free();
+      tell(form, why(e));
     });
+  }
+
+  /** Ô "Hiện mật khẩu", nhắc Caps Lock, xoá câu lỗi khi đã sửa, và email mang theo giữa hai biểu mẫu. */
+  var typedEmail = '';
+  function assist(host) {
+    if (!host || !host.querySelectorAll) return;
+    Array.prototype.forEach.call(host.querySelectorAll('form'), function (form) {
+      if (form.getAttribute('data-auth-assist') || !form.querySelectorAll) return;
+      var secrets = form.querySelectorAll('input[type="password"]');
+      var email = form.querySelector('input[name="email"]:not([type="hidden"])');
+      form.setAttribute('data-auth-assist', '1');
+      if (email && !email.value && typedEmail) email.value = typedEmail;
+      form.addEventListener('input', function (ev) {
+        var field = ev.target;
+        if (field === email) typedEmail = field.value;
+        var note = field.id && document.getElementById(field.id + '-error');
+        if (note && note.parentNode) note.parentNode.removeChild(note);
+        if (field.classList) field.classList.remove('is-invalid');
+        field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-describedby');
+      });
+      if (!secrets.length) return;
+      var row = document.createElement('div');
+      row.className = 'form-check mb-2';
+      row.innerHTML = '<input class="form-check-input" type="checkbox"><label class="form-check-label small">Hiện mật khẩu</label>' +
+        '<span class="small text-danger ms-2" role="status" data-caps hidden>Đang bật Caps Lock</span>';
+      var box = row.firstChild, caps = row.lastChild;
+      box.id = (secrets[0].id || 'auth') + '-show';
+      box.nextSibling.setAttribute('for', box.id);
+      box.addEventListener('change', function () {
+        Array.prototype.forEach.call(secrets, function (f) { f.type = box.checked ? 'text' : 'password'; });
+      });
+      form.addEventListener('keyup', function (ev) {
+        if (ev.getModifierState && ev.target.name && /password|current/.test(ev.target.name)) caps.hidden = !ev.getModifierState('CapsLock');
+      });
+      /* Gửi đi thì trả ô về dạng che, để trình duyệt vẫn mời lưu mật khẩu. */
+      form.addEventListener('submit', function () { box.checked = false; Array.prototype.forEach.call(secrets, function (f) { f.type = 'password'; }); });
+      var button = form.querySelector('button[type="submit"]');
+      if (button) button.parentNode.insertBefore(row, button);
+    });
+  }
+
+  /** Khoá nút và nói đang làm gì, trả về hàm mở lại. */
+  function busy(form) {
+    var button = form.querySelector('button[type=submit]');
+    if (!button) return function () {};
+    var label = button.textContent, held = document.activeElement;      // khoá nút là mất tiêu điểm, phím Esc hết tác dụng
+    button.disabled = true;
+    button.textContent = 'Đang gửi…';
+    return function () {
+      button.disabled = false;
+      button.textContent = label;
+      if (held && held.focus && document.body && document.body.contains && document.body.contains(held)) held.focus();
+    };
+  }
+
+  /** Vừa vào bằng mật khẩu gửi qua thư: trang mở lại thì mời đặt mật khẩu riêng. */
+  function remind(set) {
+    try {
+      if (set) return global.sessionStorage.setItem('softmath.mk-tam', '1');
+      if (!global.sessionStorage.getItem('softmath.mk-tam')) return;
+      global.sessionStorage.removeItem('softmath.mk-tam');
+    } catch (e) { return; }
+    openPassword('change-password');
+    tell(body().querySelector('form'), 'Bạn vừa vào bằng mật khẩu gửi qua thư. Hãy đặt mật khẩu riêng của bạn.', 'alert-warning');
   }
 
   function bootStaticSession() {
     if (!bridgeReady()) return;
     var session = readSession();
-    if (session && session.token) paintSignedIn(session);
+    if (session && session.token) {
+      paintSignedIn(session);
+      Array.prototype.forEach.call(document.querySelectorAll('.fill form[data-auth-validate]'), function (form) {
+        tell(form, 'Máy này đang dùng tài khoản ' + (session.email || '') + '. Muốn đổi thì đăng xuất ở góc phải trước.', 'alert-warning');
+      });
+      remind(false);
+    }
     if (!session || !session.token) return;
+    checkSession(session, false);
+  }
+
+  /* Một lần máy chủ nói "chưa thấy phiên" chưa đủ để xoá: kho của nó đọc trễ tới một phút giữa các vùng mạng,
+     xoá ngay là vừa đăng nhập xong đã bị đăng xuất. Hỏi lại lần nữa rồi mới tin. */
+  function checkSession(session, second) {
     authFetch('/api/me', { method: 'GET' }).then(function (res) {
-      if (res.status === 401) { writeSession(null); paintSignedOut(); return null; }
+      if (res.status === 401) {
+        if (!second) { setTimeout(function () { checkSession(session, true); }, 8000); return null; }
+        var now = readSession();
+        if (now && now.token === session.token) { writeSession(null); paintSignedOut(); }
+        return null;
+      }
       return res.json();
     }).then(function (d) {
       if (d && d.signed_in) {
@@ -416,8 +632,52 @@
     passwordLong: 'Mật khẩu tối đa ' + PASSWORD_MAX + ' ký tự.',
     password2Empty: 'Vui lòng nhập lại mật khẩu.',
     password2Match: 'Mật khẩu nhập lại chưa khớp.',
-    nameLong: 'Họ và tên tối đa ' + NAME_MAX + ' ký tự.'
+    nameLong: 'Họ và tên tối đa ' + NAME_MAX + ' ký tự.',
+    emailAccent: 'Email không có dấu tiếng Việt. Hãy tắt bộ gõ tiếng Việt rồi gõ lại.',
+    emailPhone: 'Ô này cần địa chỉ email, không dùng được số điện thoại.',
+    passwordSimple: 'Mật khẩu này quá dễ đoán. Hãy chọn mật khẩu khác.',
+    nameLink: 'Họ và tên không được chứa địa chỉ trang web.',
+    nameReserved: 'Tên này dành cho quản trị viên. Hãy dùng tên của bạn.'
   };
+  var INVISIBLE = /[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff\u00ad]/g;
+  var CONTROL = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g;
+  var LINK_IN_NAME = /https?:|www\.|:\/\/|[\w-]+\.(?:com|net|org|vn|info|xyz|top|shop|site|online|club|link|io|me|co|app|page|dev|ru|cn)\b/i;
+  var RESERVED_NAME = /^(?:quản trị viên|quan tri vien|admin|administrator)$/i;
+
+  function tidyEmail(value) {
+    var text = String(value || '').replace(INVISIBLE, '').trim().toLowerCase();
+    var held = /<\s*([^<>\s]+@[^<>\s]+)\s*>/.exec(text);          // "Nguyễn An <an@example.com>" chép từ ứng dụng thư
+    text = held ? held[1] : text.replace(/^mailto:/, '');
+    return text.replace(/\s+/g, '').replace(/^[.,;:()<>"']+|[.,;:()<>"']+$/g, '');
+  }
+
+  var COMMON_PASSWORD = /^(?:123456|1234567|12345678|123456789|1234567890|654321|123123|abc123|123abc|password|qwerty|matkhau)$/;
+  function tooSimple(password, email) {
+    var text = String(password || '').trim().toLowerCase();
+    return !text || /^(.)\1*$/.test(text) || COMMON_PASSWORD.test(text) || (Boolean(email) && text === email);
+  }
+
+  /* Đuôi thư hay gõ nhầm: hỏi lại một lần trước khi đăng ký, vì thư kích hoạt sẽ không bao giờ tới. */
+  var TYPO = {
+    'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'gmail.vn': 'gmail.com', 'gmail.com.vn': 'gmail.com',
+    'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com',
+    'gnail.com': 'gmail.com', 'gmaill.com': 'gmail.com', 'gmail.co': 'gmail.com', 'yahoo.con': 'yahoo.com',
+    'yaho.com': 'yahoo.com', 'hotmail.con': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'outlook.con': 'outlook.com'
+  };
+  function betterEmail(email) {
+    var parts = String(email || '').split('@');
+    return parts.length === 2 && TYPO[parts[1]] ? parts[0] + '@' + TYPO[parts[1]] : '';
+  }
+
+  function nfc(value) {
+    value = String(value || '');
+    return value.normalize ? value.normalize('NFC') : value;
+  }
+
+  /** Đếm theo chữ như máy chủ: một biểu tượng cảm xúc là một. */
+  function lengthOf(value) {
+    return Array.from ? Array.from(value).length : value.length;
+  }
 
   function inputOf(form, name) {
     return form.querySelector('[name="' + name + '"]');
@@ -435,15 +695,20 @@
   function checkEmail(value, errors) {
     if (!value) return errors.email = MSG.emailEmpty;
     if (value.length > EMAIL_MAX) return errors.email = MSG.emailLong;
-    if (!EMAIL_RE.test(value)) errors.email = MSG.emailFormat;
+    if (value.indexOf('@') > 64) return errors.email = MSG.emailFormat;
+    if (!EMAIL_RE.test(value)) {
+      errors.email = /^\+?[\d.-]{8,15}$/.test(value) ? MSG.emailPhone
+        : (/[à-ỹđ]/.test(value) ? MSG.emailAccent : MSG.emailFormat);
+    }
   }
 
   /* `minLen` = 0 với đăng nhập: tài khoản tạo từ trước có thể có mật khẩu ngắn hơn
      PASSWORD_MIN, chặn ở đây là tự khoá người thật (giống `_check_password` phía server). */
-  function checkPassword(value, errors, minLen) {
+  function checkPassword(value, errors, minLen, email) {
     if (!value) return errors.password = MSG.passwordEmpty;
-    if (minLen && value.length < minLen) return errors.password = MSG.passwordShort;
-    if (value.length > PASSWORD_MAX) errors.password = MSG.passwordLong;
+    if (minLen && lengthOf(value) < minLen) return errors.password = MSG.passwordShort;
+    if (lengthOf(value) > PASSWORD_MAX) errors.password = MSG.passwordLong;
+    else if (minLen && tooSimple(value, email)) errors.password = MSG.passwordSimple;
   }
 
   /* Luật thuần: vào {email, password, password2, name}, ra {tên trường: thông báo}.
@@ -451,16 +716,18 @@
      `auth_service.validate_login`/`validate_register` của Python. */
   function checkValues(kind, values) {
     var errors = {};
-    var email = String(values.email || '').trim().toLowerCase();
-    var password = String(values.password || '');
+    var email = tidyEmail(values.email);
+    var password = nfc(values.password);
     checkEmail(email, errors);
-    checkPassword(password, errors, kind === 'register' ? PASSWORD_MIN : 0);
+    checkPassword(password, errors, kind === 'register' ? PASSWORD_MIN : 0, email);
     if (kind !== 'register') return errors;
-    var again = String(values.password2 || '');
+    var again = nfc(values.password2);
     if (!again) errors.password2 = MSG.password2Empty;
     else if (password && again !== password) errors.password2 = MSG.password2Match;
-    var name = String(values.name || '').replace(/\s+/g, ' ').trim();
-    if (name.length > NAME_MAX) errors.name = MSG.nameLong;
+    var name = nfc(values.name).replace(INVISIBLE, '').replace(CONTROL, '').replace(/\s+/g, ' ').trim();
+    if (lengthOf(name) > NAME_MAX) errors.name = MSG.nameLong;
+    else if (LINK_IN_NAME.test(name)) errors.name = MSG.nameLink;
+    else if (RESERVED_NAME.test(name)) errors.name = MSG.nameReserved;
     return errors;
   }
 
@@ -478,6 +745,11 @@
       password2: valueOf(form, 'password2', true),
       name: valueOf(form, 'name')
     });
+    var better = kind === 'register' && !errors.email ? betterEmail(tidyEmail(valueOf(form, 'email'))) : '';
+    if (better && form.getAttribute('data-email-checked') !== better) {
+      form.setAttribute('data-email-checked', better);
+      errors.email = 'Có phải ý bạn là ' + better + '? Hãy sửa lại; nếu địa chỉ đã đúng thì bấm Đăng ký lần nữa.';
+    }
     var tooBig = avatarError(form);
     if (tooBig) errors.avatar = tooBig;
     return errors;
@@ -497,10 +769,15 @@
         if (message) input.classList.add('is-invalid');
         else input.classList.remove('is-invalid');
       }
+      if (input.removeAttribute) { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); }
       if (!message || !input.parentNode) return;
       var note = document.createElement('div');
       note.className = 'text-danger small mt-1 auth-error';
+      note.id = (input.id || 'auth-' + key) + '-error';
+      note.setAttribute('role', 'alert');
       note.textContent = message;
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', note.id);
       input.parentNode.appendChild(note);
       if (!first) first = input;
     });
@@ -518,12 +795,18 @@
     init.credentials = 'same-origin';
     var api = global.AJAX;
     var go = busy && api && api.busyFetch ? api.busyFetch : global.fetch;
-    return go(url, init).then(function (res) {
+    var stop = global.AbortController ? new global.AbortController() : null;
+    if (stop) init.signal = stop.signal;
+    return timed(go(url, init)).then(function (res) {
       var ctype = (res.headers && res.headers.get('content-type')) || '';
       if (ctype.indexOf('application/json') < 0) {
+        if (res.status >= 400) return { html: null, broken: true, message: 'Máy chủ đang gặp sự cố. Hãy thử lại sau ít phút.' };
         return { html: null, native: res.url || url };
       }
       return res.json().then(function (d) { return d || {}; });
+    }).catch(function (e) {
+      if (stop) stop.abort();              // gỡ luôn lớp phủ "đang tải" đang chờ lượt này
+      throw e;
     });
   }
 
@@ -531,17 +814,20 @@
     var host = body();
     if (!host) return;
     if (bridgeReady()) return loadFragment(host, url);
+    var turn = loadTurn += 1;
+    var again = function () { loadInto(url); };
     host.innerHTML = '<div class="text-muted">' + HINT + '</div>';
     return request(url, { method: 'GET' }).then(function (d) {
+      if (turn !== loadTurn) return;
       if (d && d.ok && d.html) {
         host.innerHTML = d.html;
         markFragment(host);
         return;
       }
-      if (d && d.signed_in) return finish(d.redirect || '/');
-      say('Không mở được biểu mẫu. Hãy thử lại.', 'alert-danger');
-    }).catch(function () {
-      say('Không kết nối được server. Hãy thử lại.', 'alert-danger');
+      if (d && d.signed_in) return finish(d.redirect || '/', d.stay);
+      say((d && (d.message || d.detail)) || 'Không mở được biểu mẫu.', 'alert-danger', again);
+    }).catch(function (e) {
+      if (turn === loadTurn) say(e && e.message === 'cham' ? MSG_SLOW : 'Không kết nối được máy chủ.', 'alert-danger', again);
     });
   }
 
@@ -574,9 +860,16 @@
     });
   }
 
-  function finish(url) {
+  /** `stay`: ở lại đúng trang đang xem, chữ đang gõ được điền lại sau khi trang tải lại. */
+  function finish(url, stay) {
     var m = modalInstance();
+    allowClose = true;
     if (m) m.hide();
+    var here = String(global.location.pathname || '');
+    if (stay && !/^\/(?:login|register|quen-mat-khau|kich-hoat)/.test(here)) {
+      if (global.accountGuard) global.accountGuard.keepTyped();
+      return global.location.reload();
+    }
     global.location.assign(url);
   }
 
@@ -585,23 +878,56 @@
     var host = body();
     var data = new global.FormData(form);
     data.set('modal', '1');
-    var button = form.querySelector('button[type=submit]');
-    if (button) button.disabled = true;
+    tell(form, '');
+    var free = busy(form);
     return request(form.getAttribute('action') || global.location.href,
                    { method: 'POST', body: data }, true).then(function (d) {
-      if (button) button.disabled = false;
-      if (d && d.signed_in) return finish(d.redirect || '/');
+      free();
+      if (d && d.signed_in) return finish(d.redirect || '/', d.stay);
       if (d && d.ok && d.html) {
         host.innerHTML = d.html;
         markFragment(host);
         return;
       }
       if (d && d.native) return finish(d.native);
-      say('Gửi biểu mẫu không thành. Hãy thử lại.', 'alert-danger');
-    }).catch(function () {
-      if (button) button.disabled = false;
-      say('Không kết nối được server. Hãy thử lại.', 'alert-danger');
+      if (d && d.ok && d.redirect) return finish(d.redirect);
+      tell(form, (d && (d.message || d.detail)) || 'Gửi biểu mẫu không thành. Hãy thử lại.');
+    }).catch(function (e) {
+      free();
+      tell(form, why(e));
     });
+  }
+
+  /* Bấm lỡ ra ngoài cửa sổ khi đã gõ dở thì giữ lại; nút ✕ và phím Esc vẫn đóng như thường. */
+  var allowClose = false, opener = null, pressedOutside = false;
+  function dirty() {
+    var host = body(), inputs = host && host.querySelectorAll ? host.querySelectorAll('input:not([type=hidden])') : [];
+    return [].some.call(inputs, function (f) { return f.value && f.value !== f.defaultValue; });
+  }
+
+  function wireModal(node) {
+    if (node.getAttribute('data-auth-wired')) return;
+    node.setAttribute('data-auth-wired', '1');
+    node.addEventListener('mousedown', function (ev) { pressedOutside = ev.target === node; });
+    node.addEventListener('keydown', function () { pressedOutside = false; });
+    node.addEventListener('hide.bs.modal', function (ev) {
+      if (pressedOutside && !allowClose && dirty()) ev.preventDefault();
+      pressedOutside = false;
+    });
+    node.addEventListener('shown.bs.modal', function () { focusIn(body()); });
+    node.addEventListener('hidden.bs.modal', function () {
+      loadTurn += 1;
+      if (opener && opener.focus && document.contains(opener)) opener.focus();
+      opener = null;
+    });
+  }
+
+  function showModal(m, host) {
+    var node = q(MODAL);
+    allowClose = false;
+    if (node) wireModal(node);
+    m.show();
+    if (node && node.classList && node.classList.contains('show')) focusIn(host);
   }
 
   /* Mở popup rồi tải mảnh biểu mẫu vào. Tách khỏi `link` vì hai lối vào khác nhau đưa tới
@@ -612,12 +938,23 @@
     var m = modalInstance();
     if (!url || !m) return false;
     if (node) node.textContent = title || 'Tài khoản';
-    m.show();
+    showModal(m, body());
     loadInto(url + (url.indexOf('?') >= 0 ? '&' : '?') + 'modal=1');
     return true;
   }
 
+  /** Đang đứng ở đúng trang có biểu mẫu ấy: đưa con trỏ vào đó thay vì mở bản thứ hai chồng lên. */
+  function formHere(href) {
+    var kind = /register/.test(href) ? 'register' : (/login/.test(href) ? 'login' : '');
+    var form = kind && document.querySelector('form[data-auth-validate="' + kind + '"]');
+    return form && !(form.closest && form.closest(MODAL)) ? form : null;
+  }
+
   function open(link) {
+    var inside = link.closest && link.closest(MODAL);
+    var held = inside ? null : formHere(link.getAttribute('href') || '');
+    if (held) { focusIn(held); return true; }
+    if (!inside) opener = link;
     return show(link.getAttribute('href'), link.getAttribute('data-auth-modal'));
   }
 
@@ -629,6 +966,13 @@
     var link = ev.target && ev.target.closest
       ? ev.target.closest('a[data-auth-modal], a[data-auth-gate]') : null;
     if (!link) {
+      var change = ev.target && ev.target.closest ? ev.target.closest('a[data-auth-password]') : null;
+      if (change && bridgeReady()) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openPassword('change-password');
+        return;
+      }
       var out = ev.target && ev.target.closest ? ev.target.closest('a[data-auth-signout]') : null;
       if (out && bridgeReady()) {
         ev.preventDefault();
@@ -638,6 +982,11 @@
       return;
     }
     if (!usable()) return;
+    if (bridgeReady() && /quen-mat-khau/.test(link.getAttribute('href') || '')) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      return openPassword('forgot');
+    }
     ev.preventDefault();
     ev.stopPropagation();
     /* `preventDefault` chạy TRƯỚC khi biết kết quả lượt hỏi: `gate()` tự lo phần điều hướng
@@ -674,10 +1023,13 @@
     if (!q(MODAL) || !form.closest(MODAL)) {
       // Trang tĩnh: form ở ngay trên trang chứ không trong popup, mà POST vào tệp .html thì
       // GitHub Pages trả 405 — nên luật gửi phải áp dụng cho cả trang đầy đủ `/login/`.
-      if (bridgeReady() && kind) {
+      if (bridgeReady() && (kind || form.getAttribute('data-auth-static'))) {
         ev.preventDefault();
         ev.stopImmediatePropagation();
         submitStatic(form);
+      } else if (kind) {
+        form.setAttribute('aria-busy', 'true');         // trang đầy đủ: nút khoá tới khi trang mới hiện
+        setTimeout(function () { busy(form); }, 0);
       }
       return;
     }
@@ -702,7 +1054,7 @@
      -------------------------------------------------------------------------- */
   var WAIT_STEP_MS = 6000;      // nhịp hỏi khi mọi thứ trơn
   var WAIT_MAX_MS = 30000;      // lùi tối đa khi Drive/kênh đang chậm
-  var WAIT_LIFE_MS = 20 * 60000; // chờ 20 phút rồi dừng: link còn hạn dài hơn nhiều, F5 luôn mở lại được
+  var WAIT_LIFE_MS = 60 * 60000; // chờ một giờ (thư chậm hay ở Thư rác), sau đó dừng và nói ra
   var waitTimer = null;
   var waitUntil = 0;
   var waitDelay = WAIT_STEP_MS;
@@ -791,6 +1143,12 @@
     line.setAttribute('data-auth-wait-note', '');
     line.textContent = (data && data.detail) || 'Đang chờ Anh/Chị bấm link kích hoạt…';
     box.appendChild(title);
+    if (data && data.email) {
+      var who = document.createElement('div');
+      who.className = 'small text-muted';
+      who.textContent = 'Tài khoản: ' + data.email;
+      box.appendChild(who);
+    }
     box.appendChild(line);
     if (data && data.mail_preview) {
       var open = document.createElement('a');
@@ -807,12 +1165,27 @@
       resendActivation(box, (data && data.email) || '');
     });
     box.appendChild(again);
+    var quit = document.createElement('button');
+    quit.type = 'button';
+    quit.className = 'btn btn-link btn-sm';
+    quit.textContent = 'Không phải tôi, thôi chờ';
+    quit.addEventListener('click', function () {
+      stopActivationWait();
+      writeWait('');
+      waitToken = '';
+      if (box.parentNode) box.parentNode.removeChild(box);
+    });
+    box.appendChild(quit);
     return box;
+  }
+
+  function waitDetail(mail) {
+    return 'Máy này vẫn đang chờ Anh/Chị bấm link kích hoạt' + (mail ? ' trong thư gửi tới ' + mail : '') + '…';
   }
 
   function resendActivation(card, email) {
     if (!email) {
-      waitNote(card, 'Em điền lại email vào ô đăng ký rồi bấm Gửi lại mã nhé.');
+      waitNote(card, 'Hãy điền lại email vào ô đăng ký rồi bấm Gửi lại mã.');
       return;
     }
     authFetch('/api/activate-resend', { method: 'POST', body: JSON.stringify({ email: email, wait: waitToken || readWait() }) })
@@ -848,7 +1221,7 @@
     waitToken = stored;
     document.body.insertBefore(
       staticWaitCard({
-        detail: 'Máy này vẫn đang chờ Anh/Chị bấm link kích hoạt…', email: readWaitMail(),
+        detail: waitDetail(readWaitMail()), email: readWaitMail(),
         heading: 'Đang chờ Anh/Chị bấm link kích hoạt'
       }),
       document.body.firstChild);
@@ -858,7 +1231,10 @@
   function waitOnce() {
     var card = waitCard();
     if (!card) return stopActivationWait();
-    if (Date.now() > waitUntil) return stopActivationWait();
+    if (Date.now() > waitUntil) {
+      waitNote(card, 'Máy này đã ngừng chờ. Bấm link trong thư xong thì tải lại trang này, hoặc đăng nhập bằng mật khẩu.');
+      return stopActivationWait();
+    }
     var init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' };
     var run = bridgeReady() ? authFetch(waitUrl(), { method: 'POST', body: waitBody() })
                             : global.fetch(waitUrl(), Object.assign({ credentials: 'same-origin' }, init));
@@ -872,27 +1248,47 @@
           stopActivationWait();
           if (d.token) {
             // Bản demo: phiên nằm trong localStorage, server không tự đặt cookie được.
-            writeSession({ token: d.token, email: (d.user || {}).email, name: (d.user || {}).name });
+            var held = readSession();
+            if (held && held.token) {              // thẻ khác đã có người dùng: không giật phiên của họ
+              waitNote(card, 'Tài khoản đã kích hoạt. Máy này đang dùng tài khoản ' + (held.email || 'khác') + '; muốn đổi thì đăng xuất trước.');
+              writeWait('');
+              return;
+            }
+            if (!writeSession({ token: d.token, email: (d.user || {}).email, name: (d.user || {}).name })) {
+              waitNote(card, 'Tài khoản đã kích hoạt. ' + MSG_STORE);
+              return;
+            }
           }
           writeWait('');
+          if (card.closest && card.closest(MODAL) && !(q(MODAL).classList || { contains: function () { return true; } }).contains('show')) {
+            // Người ta đã đóng cửa sổ và đang làm việc khác: đừng tải lại trang dưới tay họ.
+            paintSignedIn(d.user || {});
+            return;
+          }
+          if (d.stay !== undefined) return finish(d.redirect || '/', d.stay);
+          if (/^\/(?:login|register)/.test(String(global.location.pathname || ''))) return global.location.assign(d.redirect || '/');
+          if (global.accountGuard) global.accountGuard.keepTyped();
           global.location.reload();
           return;
         }
-        if (status === 'none') {                               // phiên này không còn chờ nữa
+        if (status === 'none' || status === 'gone') {          // phiên này không còn chờ nữa
           writeWait('');
+          waitNote(card, status === 'gone' ? 'Lượt đăng ký này đã bị huỷ hoặc xoá. Hãy đăng ký lại nếu cần.'
+            : 'Máy này không còn chờ nữa. Hãy đăng nhập bằng email và mật khẩu.');
           return stopActivationWait();
         }
         if (status === 'expired') {
           writeWait('');
           // Mã đã hết hạn thì hỏi thêm chỉ tổ chờ oan: dừng vòng, hàng chữ đổi sang đường
           // kế tiếp là nút "Gửi lại mã" ngay dưới thẻ.
-          waitNote(card, 'Link kích hoạt này đã hết hạn. Em bấm "Gửi lại mã" để lấy link mới nhé.');
+          waitNote(card, 'Link kích hoạt này đã hết hạn. Hãy bấm "Gửi lại mã" để lấy link mới.');
           return stopActivationWait();
         }
         if (status === 'offline') {
           waitDelay = Math.min(WAIT_MAX_MS, waitDelay * 2);   // kênh chậm: lùi ra, giữ nguyên chữ
         } else {
-          waitDelay = WAIT_STEP_MS;
+          // Hai phút đầu hỏi dày, sau đó thưa dần: thư tới chậm thì cũng chẳng cần biết ngay từng giây.
+          waitDelay = WAIT_LIFE_MS - (waitUntil - Date.now()) > 120000 ? Math.min(WAIT_MAX_MS, waitDelay + 2000) : WAIT_STEP_MS;
         }
         waitTimer = setTimeout(waitOnce, waitDelay);
       })
@@ -921,7 +1317,28 @@
     // Trang chờ hiện ra từ chính lượt tải trang (đăng ký xong server render mảnh pending), nên
     // vòng hỏi khởi động ngay ở đây chứ không chờ một cú click nào.
     waitToken = readWait();
+    if (bridgeReady() && document.querySelectorAll) {
+      Array.prototype.forEach.call(document.querySelectorAll('.fill'), function (host) {
+        if (host.querySelector('form[data-auth-validate]')) dressStatic(host);
+      });
+    }
+    var page = document.querySelector ? document.querySelector('.fill form[data-auth-validate]') : null;
+    if (page) {
+      if (global.navigator && global.navigator.cookieEnabled === false) tell(page, MSG_STORE, 'alert-warning');
+      focusIn(page.closest('.fill'));
+    }
+    Array.prototype.forEach.call(document.querySelectorAll ? document.querySelectorAll('form[action$="mat-khau"]') : [], function (form) { assist(form.parentNode); });
+    /* Ảnh đại diện hỏng hay đã mất: hiện chữ cái đầu của tên. */
+    document.addEventListener('error', function (ev) {
+      var img = ev.target;
+      if (!img || img.tagName !== 'IMG' || !img.closest || !img.closest('.acct-avatar')) return;
+      var letter = document.createElement('span');
+      letter.className = 'acct-initial';
+      letter.textContent = img.getAttribute('alt') || '?';
+      img.parentNode.replaceChild(letter, img);
+    }, true);
     startActivationWait();
+    if (bridgeReady() && global.location.hash === '#quen-mat-khau') openPassword('forgot');
     // Trang tĩnh còn thêm lối F5: thẻ chờ do JS dựng nên phải dựng lại từ chìa đã lưu.
     resumeStaticWait();
   }
@@ -937,6 +1354,7 @@
     fragmentPath: fragmentPath,
     apiBase: apiBase,
     sessionKey: SESSION_KEY,
+    recheck: function () { var s = readSession(); if (s && s.token) checkSession(s, false); },
     read: readSession,
     write: writeSession,
     menu: accountMenuMarkup,                      // thẻ tài khoản — test đối chiếu với template

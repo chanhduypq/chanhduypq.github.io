@@ -19,6 +19,12 @@
    "secret": false
   },
   {
+   "setting_key": "activation_no_letter",
+   "setting_value": "1",
+   "updated_at": "2026-12-30 23:11:38.455655",
+   "secret": false
+  },
+  {
    "setting_key": "REFERENCE_CRAWL_ENABLED",
    "setting_value": "true",
    "updated_at": "2026-12-13 08:07:40.200376",

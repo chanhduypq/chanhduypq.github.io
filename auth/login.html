@@ -9,6 +9,8 @@
   
 
   
+
+  
   
   <form method="post" action="/login" class="card card-body mb-3"
         style="max-width:460px" data-auth-validate="login" novalidate>
@@ -16,12 +18,14 @@
     <div class="mb-2">
       <input class="form-control" id="login-email" name="email" type="text" inputmode="email"
              value="" placeholder="Email" aria-label="Email"
-             autocomplete="username">
+             autocomplete="username"
+             >
       
     </div>
     <div class="mb-2">
       <input class="form-control" id="login-password" name="password" type="password"
-             placeholder="Mật khẩu" aria-label="Mật khẩu" autocomplete="current-password">
+             placeholder="Mật khẩu" aria-label="Mật khẩu" autocomplete="current-password"
+             >
       
     </div>
     <button type="submit" class="btn btn-primary">Đăng nhập</button>
@@ -32,6 +36,9 @@
     Chưa có tài khoản?
     <a href="/register" data-auth-modal="Đăng ký tài khoản">Đăng ký</a>
     
+    
+    <span class="text-muted" style="margin:0 6px">·</span>
+    <a href="/quen-mat-khau" data-auth-modal="Quên mật khẩu">Quên mật khẩu</a>
     
   </p>
   

@@ -251,9 +251,11 @@
 
   function renderFriends(body) {
     if (!state.signedIn) {
-      var p = el("p", "hc-empty", "Đăng nhập tài khoản để kết bạn và nhắn tin với bạn bè.");
+      var known = doc.querySelector(".acct-shell");
+      var p = el("p", "hc-empty", known ? "Chưa nối được máy chủ tin nhắn nên chưa xem được bạn bè. Hãy thử lại sau ít phút."
+        : "Đăng nhập tài khoản để kết bạn và nhắn tin với bạn bè.");
       body.appendChild(p);
-      var a = doc.querySelector("[data-auth-modal]");
+      var a = known ? null : doc.querySelector("[data-auth-modal]");
       if (a) {
         var b = el("button", "btn btn-primary btn-sm", "Đăng nhập");
         b.type = "button";

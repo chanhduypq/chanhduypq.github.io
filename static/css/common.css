@@ -670,6 +670,16 @@ code { color: #9b1c5c; }
   filter: invert(1) grayscale(100%) brightness(200%); opacity: .85;
 }
 #auth-modal .modal-header .btn-close:hover { opacity: 1; }
+/* Màu tương phản cao của Windows tự đổi nền đỏ thành trắng: lật màu nữa là dấu ✕ biến mất. */
+@media (forced-colors: active) {
+  #auth-modal .modal-header .btn-close { filter: none; opacity: 1; forced-color-adjust: none; background-color: #fff; }
+}
+/* Trong cửa sổ nổi biểu mẫu chiếm hết bề ngang, không dính lề trái. */
+#auth-modal .card { max-width: none !important; }
+/* Thẻ chứa biểu mẫu tài khoản chỉ cao bằng nội dung của nó. */
+.fill > .card[data-auth-validate], .fill > .card[data-auth-wait], .fill > form.card[action*="mat-khau"] { flex: 0 0 auto; }
+html.signed-in-hint .corner-auth[data-auth-modal] { visibility: hidden; }
+.account-changed { position: sticky; top: 0; z-index: 1080; }
 
 /* ---- Combobox: nhãn và mọi item canh giữa, sẵn sàng xuống dòng ----
    Mặc định của Bootstrap: .dropdown-item có `white-space: nowrap` nên nhãn dài ("Sinh nội
@@ -1193,12 +1203,12 @@ option, .dropdown-item {
 }
 .corner-auth:hover, .corner-auth:focus { background: #ffe3d4; color: #9a3412; }
 .corner-auth-primary {
-  border-color: #e2610d; color: #fff;
-  background: linear-gradient(#fb8b3c, #ea6a12);
+  border-color: #b93c0a; color: #fff;
+  background: linear-gradient(#d9480f, #b93c0a);
   box-shadow: 0 1px 2px rgba(124, 45, 18, .35);
 }
 .corner-auth-primary:hover, .corner-auth-primary:focus {
-  background: linear-gradient(#f97316, #c2410c); color: #fff;
+  background: linear-gradient(#b93c0a, #9a3412); color: #fff;
 }
 /* ---- Khối tài khoản kiểu Facebook (base/account_menu.html) ----
    Vòng tròn + họ tên là MỘT nút bấm; bảng thông tin xổ ra do Bootstrap vẽ

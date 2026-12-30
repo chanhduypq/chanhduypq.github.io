@@ -8,6 +8,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   
   <script src="/static/js/boot.js"></script>
+  <meta name="account-mark" content="">
+  <script src="/static/js/account_guard.js"></script>
   
   
   
@@ -390,8 +392,7 @@
   <h2 style="margin-bottom:4px">Đăng ký tài khoản</h2>
   <p class="text-muted" style="margin-bottom:16px">
     Chỉ cần email và mật khẩu. Tài khoản để bài làm của bạn lưu riêng, không phụ thuộc
-    vào máy đang dùng. Có thể kèm ảnh đại diện ngay bây giờ, hoặc đổi sau trong trang
-    Tài khoản.
+    vào máy đang dùng.
   </p>
   
 
@@ -403,37 +404,43 @@
   
   <form method="post" action="/register.html" class="card card-body mb-3"
         style="max-width:460px" data-auth-validate="register"
-        enctype="multipart/form-data" novalidate><input type="hidden" name="_submit_ticket" value="rV0UvlLZDsZT2LCT0rWcUw">
+        enctype="multipart/form-data" novalidate><input type="hidden" name="_submit_ticket" value="sJ-QnLcsdCBNSDMplbMZyw">
     
     <div class="mb-2">
       <input class="form-control" id="register-name" name="name" type="text"
              value="" placeholder="Họ và tên (không bắt buộc)"
-             aria-label="Họ và tên (không bắt buộc)" autocomplete="name">
+             aria-label="Họ và tên (không bắt buộc)" autocomplete="name"
+             >
       
     </div>
     <div class="mb-2">
       <input class="form-control" id="register-email" name="email" type="text" inputmode="email"
              value="" placeholder="Email" aria-label="Email"
-             autocomplete="username">
+             autocomplete="username"
+             >
       
     </div>
     <div class="mb-2">
       <input class="form-control" id="register-password" name="password" type="password"
-             placeholder="Mật khẩu (ít nhất 6 ký tự)" aria-label="Mật khẩu"
-             autocomplete="new-password">
+             placeholder="Mật khẩu" aria-label="Mật khẩu, ít nhất 6 ký tự"
+             autocomplete="new-password"
+             >
       
     </div>
+    <div class="small text-muted mb-1">Mật khẩu cần ít nhất 6 ký tự.</div>
     <div class="mb-2">
       <input class="form-control" id="register-password2" name="password2" type="password"
              placeholder="Nhập lại mật khẩu" aria-label="Nhập lại mật khẩu"
-             autocomplete="new-password">
+             autocomplete="new-password"
+             >
       
     </div>
     
     <div class="mb-2">
       <div class="small text-muted mb-1">Ảnh đại diện (không bắt buộc)</div>
       <input class="form-control" id="register-avatar" name="avatar" type="file"
-             accept="image/*" aria-label="Ảnh đại diện">
+             accept="image/*" aria-label="Ảnh đại diện"
+             >
       
     </div>
     <button type="submit" class="btn btn-primary">Đăng ký</button>

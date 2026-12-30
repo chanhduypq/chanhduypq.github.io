@@ -156,6 +156,7 @@
       if (!body || typeof body !== "object") return res;
       if (!body.message) body.message = body.detail || (res.status === 401 ? LOGIN_MSG : "");
       if (res.status === 401 && global.authModalOpen && !relabel.asked) {
+        if (session() && global.authStatic.recheck) global.authStatic.recheck();     // phiên chết: góc phải đổi theo
         relabel.asked = true;                        // mỗi trang chỉ mời đăng nhập một lần
         try { global.authModalOpen("/login", "Đăng nhập"); } catch (e) { /* trang không có popup */ }
       }
@@ -172,6 +173,12 @@
     var where = pathOf(input);
     if (!on() || !nativeFetch || !where || !allowed(method, where.path)) {
       return nativeFetch(input, init);
+    }
+    if (method !== "GET" && global.accountGuard && global.accountGuard.changed()) {
+      /* Trang đang hiện dữ liệu của tài khoản cũ: gửi đi là bài của em này vào sổ của em kia. */
+      return Promise.resolve(new Response(JSON.stringify({ok: false, error: "tai_khoan_da_doi",
+        message: "Tài khoản trên máy này vừa đổi ở thẻ khác nên chưa gửi. Hãy tải lại trang rồi làm lại."}),
+        {status: 409, headers: {"Content-Type": "application/json"}}));
     }
     var headers = cleanHeaders(init.headers || (input && input.headers));
     /* Worker chỉ cho vài đầu đề đi qua, nên dấu "lượt gọi của ajax.js" đi nhờ trong Accept (services/app_relay.py đọc). */
