@@ -402,7 +402,8 @@
 
           <form id="document-converter-form"
                 action="/document-converter.html"
-                method="post" enctype="multipart/form-data"><input type="hidden" name="_submit_ticket" value="P4hvfMLL5rRhrImWsCkQGA">
+                method="post" enctype="multipart/form-data"
+                data-max-bytes="12582912" data-max-mb="12"><input type="hidden" name="_submit_ticket" value="Yogu3Qqv-qNMSmfBJYF1rA">
             
 
             <div class="row g-3 mb-3">
@@ -416,6 +417,10 @@
                   <option value="word_pdf">Word sang PDF</option>
                 </select>
                 <div id="converter-direction-hint">
+                  <p class="small text-muted mb-0" id="converter-hint-pdf-word" hidden>
+                    PDF và ảnh chụp giấy tờ (JPG, PNG) thành File/Tập tin Word sửa được. Trang quét được nhận
+                    dạng chữ; PDF có mật khẩu thì trang sẽ hỏi mật khẩu.
+                  </p>
                   <p class="small text-muted mb-0" id="converter-hint-word-pdf" hidden>
                     File/Tập tin Word .docx được đọc đủ kiểu chữ, đánh số, bảng, hình, công thức và
                     đầu/chân trang, rồi in ra PDF đúng khổ giấy và lề như trong Word.
@@ -423,25 +428,29 @@
                 </div>
               </div>
             </div>
-            <div class="mb-3">
-              <div class="form-label">Chọn File/Tập tin PDF hoặc Word (.docx)</div>
+            <div class="mb-3 converter-drop" id="document-converter-drop">
+              <div class="form-label">Chọn File/Tập tin PDF hoặc Word (.docx), mỗi lượt một tệp</div>
               <div class="file-pick">
                 <label class="btn btn-outline-secondary" for="document-converter-file">Chọn File/Tập tin</label>
                 <input type="file" id="document-converter-file" name="file" required
-                       accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                       accept=".pdf,.docx,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                        aria-describedby="converter-limits">
                 <span class="file-name" data-empty="Chưa chọn File/Tập tin">Chưa chọn File/Tập tin</span>
               </div>
               <div id="converter-limits" class="form-text">
-                Tối đa 12 MiB mỗi File/Tập tin; PDF tối đa 100 trang.
-                Word chỉ hỗ trợ .docx (không hỗ trợ .doc); định dạng được nhận diện theo nội dung File/Tập tin.
+                Bấm nút, kéo thả vào đây hoặc dán (Ctrl+V). Tối đa 12 MB; PDF tối đa
+                100 trang. Word đời cũ (.doc) cần lưu lại thành .docx trước.
               </div>
             </div>
             <div class="mb-3" id="document-converter-password-box" hidden>
               <label class="form-label" for="document-converter-password">Mật khẩu mở PDF</label>
-              <input type="password" class="form-control" id="document-converter-password"
-                     name="pdf_password" autocomplete="off" maxlength="256"
-                     aria-describedby="document-converter-password-hint">
+              <div class="input-group">
+                <input type="password" class="form-control" id="document-converter-password"
+                       name="pdf_password" autocomplete="off" maxlength="256"
+                       aria-describedby="document-converter-password-hint">
+                <button type="button" class="btn btn-secondary" id="document-converter-password-show"
+                        aria-pressed="false" aria-controls="document-converter-password">Hiện</button>
+              </div>
               <div id="document-converter-password-hint" class="form-text">
                 PDF này bị khoá. Mật khẩu chỉ dùng để mở tệp trong lượt chuyển đổi này, không được lưu.
               </div>
@@ -452,11 +461,13 @@
           </form>
 
           
-          <div id="document-converter-status" class="alert mt-3 mb-0" role="status"
-               aria-live="polite" aria-atomic="true" data-ai-wait-keep hidden></div>
+          <div id="document-converter-status" class="alert mt-3 mb-0"
+               role="status" tabindex="-1" aria-live="polite" aria-atomic="true" data-ai-wait-keep
+               hidden></div>
           <noscript>
             <p class="small text-muted mt-3 mb-0">
-              Khi trình duyệt không chạy kịch bản, biểu mẫu vẫn gửi File/Tập tin và tải kết quả; lỗi sẽ hiển thị dưới dạng dữ liệu.
+              Trình duyệt đang tắt JavaScript. Bạn vẫn chuyển được trên máy (bấm nút rồi chờ tới khi tệp
+              tải về), còn bản web thì cần bật JavaScript.
             </p>
           </noscript>
         </div>
@@ -470,14 +481,16 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="document-converter-file-mismatch-label">File/Tập tin không khớp chiều chuyển đổi</h5>
+        <h5 class="modal-title" id="document-converter-file-mismatch-label">Tệp chưa khớp chiều chuyển đổi</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
       </div>
       <div class="modal-body">
         <p id="document-converter-file-mismatch-message"></p>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Đã hiểu</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Để tôi chọn lại</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal"
+                id="document-converter-file-mismatch-swap">Đổi chiều giúp tôi</button>
       </div>
     </div>
   </div>

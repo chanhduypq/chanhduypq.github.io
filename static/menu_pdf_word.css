@@ -6,7 +6,7 @@
 
 .converter-display { background: #000; color: #fff; }
 .converter-display .form-label, .converter-display .form-text { color: #fff; }
-.converter-display .text-muted { color: #ccc; }
+.converter-display .text-muted { color: #ccc !important; }
 
 /* bug_0c3900bd — ô chọn File/Tập tin nằm TRONG vùng đen mà vẫn ăn chữ xám của common.css
    (`.btn-outline-secondary { color: #475569 }` và `.file-pick > .file-name` cùng màu):
@@ -22,3 +22,11 @@
 .converter-display .file-pick > .btn:focus,
 .converter-display .file-pick > .btn:active { color: #fff; }
 .converter-display .file-pick > .file-name { color: #cbd5e1; }
+
+/* Kéo thả tệp, chữ to và giãn chữ của người mắt kém, nút trong khung kết quả (30-12). */
+.converter-drop { border: 1px dashed transparent; border-radius: 8px; }
+.converter-drop.is-over { border-color: #e2e8f0; background: #111827; outline: 6px solid #111827; }
+#document-converter-form .select2-container .select2-selection--single { height: auto; min-height: 38px; }
+#document-converter-form .select2-container .select2-selection__rendered { white-space: normal; overflow: visible; }
+#document-converter-status ul { margin: .5rem 0 0; padding-left: 1.25rem; }
+#document-converter-status .btn { margin: .5rem .5rem 0 0; }

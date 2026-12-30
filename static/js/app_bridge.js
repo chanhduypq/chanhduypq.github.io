@@ -15,6 +15,7 @@
 
   var RULES = [
     ["POST", "/document-converter"],
+    ["GET", "/document-converter/job/[A-Za-z0-9_\\-]{20,64}(?:/(?:file|huy))?"],
     ["GET", "/document_draft/template/[A-Za-z0-9_\\-]{1,64}"],
     ["POST", "/document_draft/(?:generate|chat|preview|export)"],
     ["POST", "/tao-bai-dang-facebook/generate"],
@@ -350,6 +351,7 @@
     profile: profile,
     allowed: allowed,
     rules: RULES,
+    session: session,
     fetch: bridgedFetch
   };
 })(window);
