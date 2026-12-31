@@ -2117,9 +2117,21 @@
     }).catch(function () { done(drawFail("ai_tat")); });
   }
 
+  var EXAMPLE = /^[^\wÀ-ỹ\n]*Ví dụ[^:\n]{0,40}:[^\wÀ-ỹ\n]*\n?[^\wÀ-ỹ\n]*(\S[^\n]*(?:\n+[ \t]*(?:Gọi|Kẻ|Vẽ|Biết|Cho)[ \t][^\n]*){0,3})/m;
+
+  /** Đề của "Ví dụ: Cho tam giác ABC…" trong lời giảng — bản JS của `figure_gen.example_given`. */
+  function exampleGiven(text, scene, prompt) {
+    if (scene === null || namedPoints(prompt).length) return "";
+    var found = String(text == null ? "" : text).match(EXAMPLE);
+    var given = found ? found[1].replace(/[$*]/g, "").trim() : "";
+    return namedPoints(given).filter(function (n) { return scene.points && scene.points.has(n); }).length >= 3 ? given : "";
+  }
+
   /** Câu trả lời -> (chữ hiển thị, cảnh ĐÃ QUA CỔNG); đúng thứ tự `figure_gen.scene_from_message`. */
   function sceneFromMessage(text, prompt, want) {
-    var got = sceneFromAnswer(text), kind = figureKind(prompt);
+    var got = sceneFromAnswer(text);
+    prompt = exampleGiven(got.clean, got.scene, prompt) || prompt;
+    var kind = figureKind(prompt);
     if (got.scene !== null || want || kind === fig("need_axes")) {
       var fixed = fixedScene(prompt);
       if (fixed !== null) return {clean: got.clean, scene: fixed};
