@@ -71,6 +71,34 @@
     return node;
   }
 
+  /* Danh sách bài để nghe giảng (services/lesson_guide.py): mỗi dòng "3) Bài 12. …" thành một nút, khỏi phải gõ. */
+  var MENU_MARK = "Con chọn một bài để thầy giảng";
+
+  function mountMenu(wrap, text) {
+    var said = String(text || ""), found = [];
+    if (!wrap || said.indexOf(MENU_MARK) < 0 || wrap.querySelector(".ps-menu")) return;
+    var head = said.replace(/^(\d{1,2}\)) (.+)$\n?/gm, function (_line, no, name) { found.push([no + " " + name.trim(), name.trim()]); return ""; });
+    if (!found.length) return;
+    wrap.querySelector(".ps-bubble").textContent = head.trim();        /* tên bài đã nằm trên nút, khỏi liệt kê hai lần */
+    if (said.indexOf('gõ "bài khác"') >= 0) found.push(["Bài khác…", "bài khác"]);
+    var row = document.createElement("span");
+    row.className = "ps-menu";
+    found.forEach(function (one) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn-outline-light btn-sm";
+      button.textContent = one[0];
+      button.addEventListener("click", function () {
+        var form = byId("ps-chat-form");
+        if (!form || turnBusy) return;
+        form._ask = { text: one[1] };
+        send(null);
+      });
+      row.appendChild(button);
+    });
+    wrap.insertBefore(row, wrap.querySelector(".ps-time"));
+  }
+
   function bubble(role, text, refused, branch, steps, figure) {
     var wrap = document.createElement("div");
     wrap.className = "ps-msg ps-msg-" + (role === "user" ? "user" : "bot") +
@@ -87,7 +115,7 @@
        `textContent` của bóng nói lúc đọc lại gấp ba chữ thật (defect đo 11-12) — bản demo cần đúng
        đoạn chữ này để nói, còn bản ứng dụng lấy theo id từ máy chủ. */
     if (role !== "user") wrap._psText = stripFigureFence(text);
-    if (role !== "user") appendSteps(wrap, steps);
+    if (role !== "user") { appendSteps(wrap, steps); mountMenu(wrap, text); }
     var time = document.createElement("span");
     time.className = "ps-time";
     var label = role === "user" ? "" : (urls.branches || {})[branch || ""] || "";
@@ -1702,6 +1730,7 @@
     mountFigure(target, data && data.figure);
     richIn(target);
     mathIn(target);
+    mountMenu(pending, pending._psText);
     if (data && data.refused) pending.classList.add("ps-msg-refused");
     var stamp = pending.querySelector(".ps-time");
     if (stamp) stamp.textContent = nowText() +
@@ -3404,6 +3433,7 @@
       var said = node.querySelector(".ps-bubble");
       if (!said || node._psText || said.querySelector(".katex")) return;
       node._psText = said.textContent.trim();
+      mountMenu(node, node._psText);
       richIn(said);
       if (!node.classList.contains("ps-msg-refused")) mountCopy(node);
     });
