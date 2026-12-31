@@ -99,6 +99,40 @@
     wrap.insertBefore(row, wrap.querySelector(".ps-time"));
   }
 
+  /* Lời giảng theo bài ("“Bài 11. …” (Toán lớp 8). Thầy giảng…", `lesson_guide.heading`): nút mở đúng trang sách của
+     bài để em đối chiếu. Có ngay từ dòng đầu, xem sách trong lúc chờ thầy giảng cũng được. */
+  function mountPages(wrap, text) {
+    var hit = /^\s*“(.+?)” \(Toán lớp (\d{1,2})\)\./.exec(String(text || ""));
+    if (!wrap || !hit || wrap.querySelector(".ps-pages")) return;
+    var label = "📖 Xem trang sách", button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-outline-light btn-sm ps-pages";
+    button.textContent = label;
+    button.setAttribute("data-label", label);
+    button.setAttribute("data-topic-name", hit[1]);
+    button.addEventListener("click", function () { openPages(button, hit[1], hit[2]); });
+    wrap.insertBefore(button, wrap.querySelector(".ps-bubble").nextSibling);
+  }
+
+  function openPages(button, name, grade) {
+    var root = document.querySelector("[data-map-url]"), url = root ? root.getAttribute("data-map-url") : "";
+    function sorry() { button.disabled = false; chatNotice("Chưa mở được trang sách của bài này. Em thử lại sau nhé.", true); }
+    if (button.getAttribute("data-topic-id")) { if (!window.openLessonTopic || !window.openLessonTopic(button)) sorry(); return; }
+    if (!url) { sorry(); return; }
+    button.disabled = true;
+    window.fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "grade=" + grade, { credentials: "same-origin", headers: { "Accept": "application/json" } })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        (data.strands || []).forEach(function (strand) {
+          strand.lessons.forEach(function (one) {
+            if (one.has_lesson && one.name.replace(/\s+/g, " ").trim() === name) button.setAttribute("data-topic-id", String(one.id));
+          });
+        });
+        button.disabled = false;
+        if (!button.getAttribute("data-topic-id") || !window.openLessonTopic || !window.openLessonTopic(button)) sorry();
+      }).catch(sorry);
+  }
+
   function bubble(role, text, refused, branch, steps, figure) {
     var wrap = document.createElement("div");
     wrap.className = "ps-msg ps-msg-" + (role === "user" ? "user" : "bot") +
@@ -115,7 +149,7 @@
        `textContent` của bóng nói lúc đọc lại gấp ba chữ thật (defect đo 11-12) — bản demo cần đúng
        đoạn chữ này để nói, còn bản ứng dụng lấy theo id từ máy chủ. */
     if (role !== "user") wrap._psText = stripFigureFence(text);
-    if (role !== "user") { appendSteps(wrap, steps); mountMenu(wrap, text); }
+    if (role !== "user") { appendSteps(wrap, steps); mountMenu(wrap, text); mountPages(wrap, text); }
     var time = document.createElement("span");
     time.className = "ps-time";
     var label = role === "user" ? "" : (urls.branches || {})[branch || ""] || "";
@@ -1672,6 +1706,7 @@
            hình rồi biến mất còn hại hơn không vẽ. Khung cuối thay bằng chữ chuẩn hóa của server. */
         quiet.classList.remove("text-muted");
         quiet.textContent = stripFigureFence(full);
+        mountPages(pending, full);
         readSoFar = full;
         if (!halt.parentNode && pending.appendChild) pending.appendChild(halt);
         scrollDown();
@@ -1731,6 +1766,7 @@
     richIn(target);
     mathIn(target);
     mountMenu(pending, pending._psText);
+    mountPages(pending, pending._psText);
     if (data && data.refused) pending.classList.add("ps-msg-refused");
     var stamp = pending.querySelector(".ps-time");
     if (stamp) stamp.textContent = nowText() +
@@ -3434,6 +3470,7 @@
       if (!said || node._psText || said.querySelector(".katex")) return;
       node._psText = said.textContent.trim();
       mountMenu(node, node._psText);
+      mountPages(node, node._psText);
       richIn(said);
       if (!node.classList.contains("ps-msg-refused")) mountCopy(node);
     });
