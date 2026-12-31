@@ -1,4 +1,4 @@
-body{font-family: Arial, "SM Viet", sans-serif}
+#page-body{font-family: Arial, "SM Viet", sans-serif}      /* chỉ nội dung: đặt ở body thì menu đổi phông, đổi cỡ theo từng trang */
 .q{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin:16px 0}
 .opt{margin:4px 0}
 .src{font-size:.75rem;color:#666}

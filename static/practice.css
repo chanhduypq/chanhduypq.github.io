@@ -1,4 +1,4 @@
-body{font-family: Arial, "SM Viet", sans-serif}
+#page-body{font-family: Arial, "SM Viet", sans-serif}      /* chỉ nội dung: đặt ở body thì menu đổi phông, đổi cỡ theo từng trang */
 .q{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin:16px 0}
 .opt{margin:4px 0}
 /* Câu Đúng/Sai: mỗi phát biểu a/b/c… một hàng, hai ô Đúng/Sai nằm cạnh nhau.
@@ -207,7 +207,7 @@ input[type=checkbox], input[type=radio]{cursor:pointer}
   font-variant-numeric:tabular-nums}
 .q-structured-guard-line{white-space:pre;min-width:max-content;line-height:2.2}
 .q-structured-guard-line .blank-box{width:58px;min-width:48px;margin:0 8px}
-.q-structured-image{display:block;max-width:100%;max-height:260px;object-fit:contain;
+.q-structured-image{display:block;max-width:100%;max-height:260px;--cao:260px;object-fit:contain;
   margin:0 auto 12px;border-radius:6px}
 .q-structured-stem{margin:8px 0}
 .q-structured-expression-intro{margin:8px 0 4px}

@@ -3343,6 +3343,7 @@
       return ok;
     });
     window.PSLivePending = livePending;
+    if (window.Steady) window.Steady.hold(livePending, 4000);      // nối được máy chủ rồi hãy hiện: cách hỏi, lịch sử, nút đều đổi
   }
 
   function adoptLive(doc, real) {

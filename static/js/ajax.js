@@ -245,6 +245,8 @@
 
   function decorate(container) {
     hoistStyles(container);
+    if (global.renderStoredSolutions) global.renderStoredSolutions(container);      /* trước khi chờ tệp nào: chữ thô không kịp hiện */
+    if (global.renderPageMath) global.renderPageMath(container);
     return runScripts(container).then(function () {
       if (global.renderStoredSolutions) global.renderStoredSolutions(container);
       if (global.renderPageMath) global.renderPageMath(container);
@@ -410,6 +412,11 @@
     });
   }
 
+  /* Thay nội dung mà không giật: xem static/js/steady.js. */
+  function steady(target, change) {
+    return global.Steady ? global.Steady.swap(target, change) : change();
+  }
+
   /* Tai manh noi dung tu `url` va thay vao `opts.target`.
      opts: {method, body, params, target, history('replace'|'push'|'none'), button, quiet} */
   function load(url, opts) {
@@ -445,15 +452,19 @@
       if (d.ok && d.html) {
         if (d.page_url && opts.onUrl) opts.onUrl(d.page_url);
         else if (d.page_url) { opts = Object.assign({}, opts, { history: 'replace' }); d.url = d.page_url; }
-        target.innerHTML = d.html;
-        return afterSwap(target, opts, method, d.url);
+        return steady(target, function () {
+          target.innerHTML = d.html;
+          return afterSwap(target, opts, method, d.url);
+        });
       }
       if (d.htmlOnly && d.htmlText) {          /* route tra tron trang -> lay #page-body */
         var page = parsePage(d.htmlText);
         if (page) {
-          target.innerHTML = page.html;
-          runPageScripts(page.doc);
-          return afterSwap(target, opts, method, d.url);
+          return steady(target, function () {
+            target.innerHTML = page.html;
+            runPageScripts(page.doc);
+            return afterSwap(target, opts, method, d.url);
+          });
         }
         if (method !== 'GET') {                /* trang lạ không có khung #page-body */
           if (d.redirected && d.url) goto(d.url);

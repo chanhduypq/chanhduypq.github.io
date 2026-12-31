@@ -17,7 +17,9 @@
   <title>Ứng dụng Toán học</title>
   
   <link rel="stylesheet" href="/static/bootstrap-5.0.2-dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  
+  <link rel="preload" href="/static/font-awesome/fonts/fontawesome-webfont.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/font-awesome/css/font-awesome.min.css">
   <link rel="stylesheet" href="/static/css/common.css">
   <style>
     /* Menu con ("Ký hiệu toán học") mở ra ngoài khối menu. Ở bề ngang hẹp,
@@ -37,6 +39,8 @@
   
   <script src="/static/js/vn_text.js"></script>
   <script src="/static/js/common.js"></script>
+  
+  <script src="/static/js/steady.js"></script>
   <script src="/static/js/ajax.js"></script>
   
   <script src="/static/js/ai_wait.js"></script>
@@ -44,7 +48,7 @@
   <script src="/static/js/ai_stream.js"></script>
   
   
-  <script src="/static/js/figure_rules.js"></script>
+  <script defer src="/static/js/figure_rules.js"></script>
   <script src="/static/js/demo_ai.js"></script>
   
   <script src="/static/js/app_bridge.js"></script>
@@ -126,6 +130,10 @@
 </div>
   
   
+  <button type="button" class="corner-icon hc-feedback-btn" id="hub-feedback-btn" title="Góp ý" aria-label="Góp ý"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6.6 3h10.8A4.6 4.6 0 0 1 22 7.6v6.8A4.6 4.6 0 0 1 17.4 19H11l-4.6 3.2c-.7.5-1.6 0-1.6-.9V19A4.6 4.6 0 0 1 2 14.4V7.6A4.6 4.6 0 0 1 6.6 3Zm1 7.1a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Zm4.4 0a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Zm4.4 0a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Z"/></svg><span class="hc-btn-text">Góp ý</span></button>
+  
+  
+  
   
   <a href="/login.html" class="corner-auth" title="Đăng nhập"
      aria-label="Đăng nhập" data-auth-modal="Đăng nhập">Đăng nhập</a>
@@ -140,12 +148,13 @@
   
   <div class="navbar-decoration">
     
-    <img src="/static/images/bac-ho.jpg" alt="Bác Hồ" class="navbar-decoration-left">
+    <img style="--rong:450px;--tl:1.7857" src="/static/images/bac-ho.jpg" alt="Bác Hồ" class="navbar-decoration-left">
     
-    <img src="/static/images/thien-ton-phat-quang.png" alt="Thiền Tôn Phật Quang" class="navbar-decoration-right">
+    <img style="--rong:96px;--tl:1.0000" src="/static/images/thien-ton-phat-quang.png" alt="Thiền Tôn Phật Quang" class="navbar-decoration-right">
     
   </div>
   </div>
+  <script src="/static/js/top_boot.js"></script>
   
 
 
@@ -393,7 +402,7 @@
   
   
   <form method="post" action="/login.html" class="card card-body mb-3"
-        style="max-width:460px" data-auth-validate="login" novalidate><input type="hidden" name="_submit_ticket" value="VkPv0TPzuITGydzS-hbjOA">
+        style="max-width:460px" data-auth-validate="login" novalidate><input type="hidden" name="_submit_ticket" value="GBGdLzpyj4PqOApmfBOsfQ">
     
     <div class="mb-2">
       <input class="form-control" id="login-email" name="email" type="text" inputmode="email"

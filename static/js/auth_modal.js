@@ -425,7 +425,7 @@
   function loadFragment(host, url) {
     var turn = loadTurn += 1;
     if (/quen-mat-khau/.test(url)) { host.innerHTML = passwordForm('forgot'); focusIn(host); return Promise.resolve(); }
-    host.innerHTML = '<div class="text-muted">' + HINT + '</div>';
+    host.innerHTML = '<div class="text-muted auth-wait' + (/register/.test(url) ? ' auth-wait-long' : '') + '">' + HINT + '</div>';
     return timed(global.fetch(fragmentPath(url), { method: 'GET' })).then(function (res) {
       if (!res.ok) throw new Error('static_' + res.status);
       return res.text();
@@ -820,7 +820,7 @@
     if (bridgeReady()) return loadFragment(host, url);
     var turn = loadTurn += 1;
     var again = function () { loadInto(url); };
-    host.innerHTML = '<div class="text-muted">' + HINT + '</div>';
+    host.innerHTML = '<div class="text-muted auth-wait' + (/register/.test(url) ? ' auth-wait-long' : '') + '">' + HINT + '</div>';
     return request(url, { method: 'GET' }).then(function (d) {
       if (turn !== loadTurn) return;
       if (d && d.ok && d.html) {

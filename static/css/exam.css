@@ -326,18 +326,18 @@ body:has(#exam-form) .page-upgrade { display: none; }
 }
 
 /* ---- Hình, bảng, công thức trong đề (phòng thi, kết quả, phiên ôn) ---- */
-.kd-img { max-width: 100%; height: auto; max-height: 460px; display: block; margin: 8px auto; }
+.kd-img { max-width: 100%; height: auto; max-height: 460px; --cao: 460px; display: block; margin: 8px auto; }
 .kd-img-missing { color: #92400e; }
 /* Hình nhỏ để đếm (10 con rùa, biểu đồ tranh) nằm cạnh nhau, không mỗi hình một dòng. */
 .kd-img + br:has(+ .kd-img) { display: none; }
-.kd-img.kd-many.kd-many { display: inline-block; vertical-align: middle; max-height: 96px; max-width: min(120px, calc(50% - 12px)); margin: 4px; }
-.kd-table .kd-img, .kd-table .kd-img.kd-many.kd-many { display: inline-block; vertical-align: middle; max-height: 64px; margin: 2px; }
-.opt .kd-img { display: inline-block; vertical-align: middle; margin: 4px; max-height: 260px; }
+.kd-img.kd-many.kd-many { display: inline-block; vertical-align: middle; max-height: 96px; --cao: 96px; max-width: min(120px, calc(50% - 12px)); margin: 4px; }
+.kd-table .kd-img, .kd-table .kd-img.kd-many.kd-many { display: inline-block; vertical-align: middle; max-height: 64px; --cao: 64px; margin: 2px; }
+.opt .kd-img { display: inline-block; vertical-align: middle; margin: 4px; max-height: 260px; --cao: 260px; }
 .kd-table { max-width: 100%; display: block; width: max-content; overflow-x: auto; overscroll-behavior-x: contain; }
 /* Ô nhập nằm ngay trong ô bảng (đặt tính cột, bảng chục/đơn vị): gọn như ô vở. */
 .q-blanks .kd-table .blank-box { min-width: 2.6em; width: 2.6em; margin: 0; padding: 3px 4px; }
 .kd-table .kd-blank-sel { min-width: 56px; }
-.kd-decor .kd-img { max-height: 96px; }
+.kd-decor .kd-img { max-height: 96px; --cao: 96px; }
 .kd-paper-notes summary { cursor: pointer; }
 .q-blanks .blank-box { field-sizing: content; min-width: 78px; max-width: 100%; }
 .opt { overflow-x: auto; }

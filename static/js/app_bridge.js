@@ -211,6 +211,12 @@
     return global.AJAX.load(url, opts);
   }
 
+  /** Trang tĩnh vừa mở mà có bản sống của tài khoản: chờ bản sống rồi mới hiện, đừng hiện bản in sẵn rồi thay cả trang. */
+  function first(url, init) {
+    var work = swap(url, init);
+    return global.Steady ? global.Steady.hold(work, session() ? 5000 : 1500) : work;
+  }
+
   /* Trang tĩnh không có đường /history/detail/12 để tải lại, nên nhớ trang sống đang xem ngay trên địa chỉ tĩnh:
      "exam_de-5.html?xem=/history/detail/12". F5, Quay lại và gửi đường dẫn đều về đúng chỗ. */
   function remember(url, how) {
@@ -239,16 +245,16 @@
   function wireExam() {
     if (!on() || !pageBody()) return;
     var id = examIdFromPage(), held = remembered();
-    if (held) { swap(held); return; }
+    if (held) { first(held); return; }
     if (id) {
-      if (session()) swap("/exam/" + id, {silent: true});      // khách chưa đăng nhập: để nguyên đề in sẵn cho xem
+      if (session()) first("/exam/" + id, {silent: true});      // khách chưa đăng nhập: để nguyên đề in sẵn cho xem
       else if (global.authModalOpen) guestNote();
       return;
     }
     var path = String((global.location || {}).pathname || "").replace(/\.html$/, "");
     var grade = /^\/exams(?:_lop-(\d{1,2}))?$/.exec(path);      // danh sách đề: số "đã làm", bốc đề, lọc mạch đều của tài khoản
-    if (grade && session()) { swap("/exams" + (grade[1] ? "?grade=" + grade[1] : ""), {silent: true}); return; }
-    if (LIVE_PAGES[path]) swap(LIVE_PAGES[path] + String((global.location || {}).search || ""));
+    if (grade && session()) { first("/exams" + (grade[1] ? "?grade=" + grade[1] : ""), {silent: true}); return; }
+    if (LIVE_PAGES[path]) first(LIVE_PAGES[path] + String((global.location || {}).search || ""));
   }
 
   /* Khách xem đề in sẵn: nói rõ muốn nộp bài thì đăng nhập, không tự đẩy khách sang trang khác. */

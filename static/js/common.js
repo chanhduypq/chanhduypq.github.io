@@ -898,9 +898,9 @@ function typesetPage() {
     window.renderStoredSolutions(document.body);
     window.renderPageMath(document.body);
   } finally {
-    /* KaTeX thiếu tệp hay chữ độc làm hỏng một công thức cũng KHÔNG được phép giữ cả trang ẩn:
-       chỗ này luôn gỡ lớp, kể cả khi hai lượt trên bắn lỗi. */
-    revealPageBody();
+    /* KaTeX thiếu tệp hay chữ độc làm hỏng một công thức cũng KHÔNG được phép giữ cả trang ẩn.
+       Có steady.js thì nó gỡ lớp, sau khi phông công thức và dữ liệu đầu trang đã sẵn. */
+    if (!window.Steady) revealPageBody();
   }
 }
 /* Chỉ nghe DOMContentLoaded — common.js nằm trong <head> nên lúc tài liệu còn đang phân tích.

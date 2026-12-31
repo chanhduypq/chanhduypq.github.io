@@ -1,7 +1,7 @@
 /* ==========================================================================
    admin.css — style chung cho các trang admin (users, algorithms, topics...)
    ========================================================================== */
-body { font-family: Arial, sans-serif; }
+#page-body{font-family: Arial, "SM Viet", sans-serif}      /* chỉ nội dung: đặt ở body thì menu đổi phông, đổi cỡ theo từng trang */
 table { width: 100%; border-collapse: collapse; }
 th, td { border: 1px solid #e5e7eb; padding: 8px; }
 .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }

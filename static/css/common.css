@@ -237,6 +237,30 @@ img, video, audio { max-width: 100%; }
    ResizeObserver, `fitOne`) chạy đúng như lúc chữ đã hiện, và khi gỡ lớp không có nét vẽ lại nào
    dịch chữ. Dải menu + footer đứng NGOÀI #page-body nên khách vẫn thấy khung trang ngay. */
 html.js-boot #page-body { visibility: hidden; }
+/* Những khối nằm ngoài #page-body mà vị trí phụ thuộc nội dung: cùng hiện một lượt với nội dung. */
+html.js-boot:not(.top-ready) .site-top { visibility: hidden; }        /* gỡ bởi nav_boot.js, khi đã đo dải đỉnh và tô nút đang đứng */
+html.acct-wait .topband > :not(.marquee-shell) { visibility: hidden; }
+html.js-boot .footer-shell, html.js-boot .page-upgrade, html.js-boot .feature-theme { visibility: hidden; }
+/* Mạng chậm: có vạch chạy ở mép trên để biết trang đang mở. Mở nhanh (dưới 0,4 giây) thì không hiện. */
+html.js-boot::before {
+  content: ""; position: fixed; z-index: 2100; top: 0; left: 0; height: 3px; width: 35%;
+  background: #2563eb; opacity: 0; animation: steady-run 1.2s ease-in-out .4s infinite;
+}
+@keyframes steady-run { from { transform: translateX(-100%); opacity: 1; } to { transform: translateX(300%); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { html.js-boot::before { animation-duration: 4s; } }
+/* Khối đang thay nội dung (Steady.swap), ảnh JS chèn chưa giải mã xong (Steady.image): giữ chỗ, chưa hiện. */
+.steady-hold > *, .steady-img { visibility: hidden; }
+/* Thanh cuộn luôn có chỗ: nội dung dài ra, ngắn lại hay mở hộp thoại đều không đẩy trang sang ngang. */
+html { scrollbar-gutter: stable; }
+@supports (scrollbar-gutter: stable) {
+  body.modal-open, .modal-open .site-top-fixed { padding-right: 0 !important; }
+}
+/* Ảnh đã được máy chủ khai cỡ (services/image_size.py): chừa đúng chỗ trước khi tải xong.
+   `--cao` là trần chiều cao của loại ảnh, đặt cạnh luật max-height của nó. Không đụng ảnh đã có cỡ riêng. */
+:where(img[style*="--tl"]) {
+  aspect-ratio: var(--tl); height: auto; max-width: 100%;
+  width: min(var(--rong), calc(var(--cao, 100000px) * var(--tl)));
+}
 #page-body {
   width: min(var(--page-width), 100%);
   margin: 0 auto;
@@ -503,7 +527,7 @@ code { color: #9b1c5c; }
    xuống dòng khi hẹp: học sinh thấy chúng đồng thời thay vì phải cuộn qua từng ảnh
    full-width. `flex-basis` 220px là mức một tranh vẫn đọc rõ trên điện thoại. */
 .q-figure-imgs { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
-.q-figure-imgs .q-figure-img { flex: 1 1 220px; max-height: 320px; object-fit: contain; }
+.q-figure-imgs .q-figure-img { flex: 1 1 220px; max-height: 320px; --cao: 320px; object-fit: contain; }
 /* Chữ ghi chú nằm TRÊN nền cam của khối hình: xám #6b7280 chỉ 3.89:1 ở đó nên dùng
    màu chữ chung --meta-fg (6.09:1), vẫn nhạt hơn tiêu đề mà đọc được. */
 .q-figure-note { font-size: .9rem; color: var(--meta-fg); margin-top: 6px; font-style: italic; }
@@ -536,7 +560,7 @@ code { color: #9b1c5c; }
 /* Ảnh inline trong đề bài: giữ nguyên vị trí giữa câu chữ (nối cột, mỗi ý một tranh) và
    chỉ chặn kích thước tràn khung. `max-height` đủ để nhiều ảnh nhỏ tự xếp cạnh nhau trên
    một hàng vì <img> nội tuyến không buộc xuống dòng; ảnh lớn vẫn được toàn bề ngang. */
-.q-prompt img { max-width: 100%; max-height: 360px; height: auto; border-radius: 6px;
+.q-prompt img { max-width: 100%; max-height: 360px; --cao: 360px; height: auto; border-radius: 6px;
                 background: #fff; vertical-align: middle; }
 /* Cùng một ảnh lặp từ ba lần là ký hiệu để đếm/ghép, không phải hình dữ liệu. Giữ
    đúng vị trí trong câu nhưng chặn chiều cao, tránh sáu chữ số cả trăm px cộng lại. */
@@ -664,6 +688,9 @@ code { color: #9b1c5c; }
 #auth-modal .modal-header {
   background: #b42318; border-bottom: 0; position: relative;
 }
+/* Hộp thoại cao sẵn cỡ biểu mẫu sắp tới, khỏi hiện bé rồi phình ra. */
+#auth-modal .auth-wait { min-height: 236px; }
+#auth-modal .auth-wait-long { min-height: 380px; }
 #auth-modal .modal-title { width: 100%; text-align: center; color: #fff; }
 #auth-modal .modal-header .btn-close {
   position: absolute; right: 1rem; top: 50%; transform: translateY(-50%);

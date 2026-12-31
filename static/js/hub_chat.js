@@ -113,14 +113,15 @@
   // ------------------------------------------------------------------ nút trên dải đầu trang
 
   function mountButtons() {
-    if (doc.getElementById("hub-feedback-btn")) return;
+    if (doc.getElementById("hub-chat-shell")) return;
     var bell = doc.getElementById("notif-shell");
     var host = bell ? bell.parentNode : doc.querySelector(".topband");
     if (!host) return;
     var after = bell ? bell.nextSibling : null;
 
     if (!cfg().admin) {
-      var fb = el("button", "corner-icon hc-feedback-btn");
+      var held = doc.getElementById("hub-feedback-btn");      // base.html đã in sẵn: chỉ nối việc bấm
+      var fb = held || el("button", "corner-icon hc-feedback-btn");
       fb.type = "button";
       fb.id = "hub-feedback-btn";
       fb.title = "Góp ý";
@@ -129,7 +130,7 @@
       // ba chấm khoét bằng fill-rule="evenodd" nên vẫn theo `currentColor` của ô.
       fb.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6.6 3h10.8A4.6 4.6 0 0 1 22 7.6v6.8A4.6 4.6 0 0 1 17.4 19H11l-4.6 3.2c-.7.5-1.6 0-1.6-.9V19A4.6 4.6 0 0 1 2 14.4V7.6A4.6 4.6 0 0 1 6.6 3Zm1 7.1a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Zm4.4 0a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Zm4.4 0a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Z"/></svg><span class="hc-btn-text">Góp ý</span>';
       fb.addEventListener("click", function () { openSupport(); });
-      host.insertBefore(fb, after);
+      if (!held) host.insertBefore(fb, after);
       after = fb.nextSibling;
     }
 
