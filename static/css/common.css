@@ -1240,6 +1240,16 @@ option, .dropdown-item {
 .corner-auth-primary:hover, .corner-auth-primary:focus {
   background: linear-gradient(#b93c0a, #9a3412); color: #fff;
 }
+/* Hai nút khách xếp thành MỘT CỘT DỌC: "Đăng nhập" ở trên, "Đăng ký" ở dưới (luật 31-12).
+   Cột phải tự `align-self: center` vì `.topband` là flex align-items: stretch — nếu không
+   nó bị kéo cao bằng cả dải rồi hai nút căng theo thành khối chữ nhật. */
+.corner-auth-stack {
+  flex: 0 0 auto; align-self: center;
+  display: flex; flex-direction: column; align-items: stretch;
+}
+/* Con phải ghi đè `align-self: center` của `.corner-auth`: trong cột, lề đó khiến mỗi nút
+   co về bề ngang chữ của nó nên "Đăng ký" ngắn hơn "Đăng nhập", cột lệch hàng. */
+.corner-auth-stack > .corner-auth { align-self: stretch; }
 /* ---- Khối tài khoản kiểu Facebook (base/account_menu.html) ----
    Vòng tròn + họ tên là MỘT nút bấm; bảng thông tin xổ ra do Bootstrap vẽ
    (`data-bs-toggle="dropdown"`), cùng cơ chế với các menu con ở `base/menu.html`
