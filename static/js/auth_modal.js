@@ -328,6 +328,7 @@
     if (document.documentElement.classList) document.documentElement.classList.remove('signed-in-hint');
     var goc = paintedLinks[0].node;
     goc.parentNode.insertBefore(paintedShell, goc);
+    if (typeof global.CustomEvent === 'function' && document.dispatchEvent) document.dispatchEvent(new global.CustomEvent('account:menu'));
   }
 
   /* Trả lại ĐÚNG nhãn và ĐÚNG lối của từng link theo bản đã cất. Không được cứng chữ "Đăng nhập":
@@ -947,7 +948,7 @@
     if (mark && page.mark) mark.setAttribute('content', page.mark);
     if (global.accountGuard) global.accountGuard.follow(true);
     if (blocked) { giveBack(); calmRefusal(); }
-    if (typeof global.CustomEvent === 'function') document.dispatchEvent(new global.CustomEvent('auth:signed-in'));
+    if (typeof global.CustomEvent === 'function') document.dispatchEvent(new global.CustomEvent('auth:signed-in', { detail: page }));
     var m = modalInstance(), box = body();
     if (page.ask && box) {
       var node = q(TITLE);

@@ -1275,6 +1275,9 @@ option, .dropdown-item {
 .acct-item:hover, .acct-item:focus { background: #eef2ff; color: #0f172a; }
 /* Đăng xuất vẫn là POST; form nằm trong bảng chỉ chiếm một dòng. */
 .acct-logout { margin: 0; }
+/* Cửa sổ "Cài đặt": mỗi hộp thoại đã nhớ một khung. */
+.prefs-group { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+.prefs-group legend { float: none; width: auto; font-size: 1rem; font-weight: 600; margin: 0; padding: 0 6px; }
 .acct-signout { width: 100%; border: 0; background: none; text-align: left;
                 cursor: pointer; font: inherit; }
 /* Trang /tai-khoan: khối thông tin + ô tải ảnh lên. */

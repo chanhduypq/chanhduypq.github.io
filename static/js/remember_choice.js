@@ -50,6 +50,12 @@
     try { s.setItem(PREFIX + scope, value); return true; } catch (e) { return false; }
   }
 
+  /** Báo cho mục "Cài đặt" ở góc tài khoản (remember_settings.js) hiện ra hoặc ẩn đi ngay. */
+  function tell(scope, value) {
+    if (typeof window.CustomEvent !== "function" || !document.dispatchEvent) return;
+    document.dispatchEvent(new window.CustomEvent("remember:changed", { detail: { scope: scope, value: value } }));
+  }
+
   function forget(scope) {
     var s = store();
     if (!s || !scope) return;
@@ -64,6 +70,7 @@
     p.box.checked = false;
     root.setAttribute("data-remember-value", "");
     showRow(p, true);
+    tell(p.scope, "");
     var url = root.getAttribute("data-remember-forget") || "";
     if (!url || typeof window.fetch !== "function") return;
     window.fetch(url, {
@@ -76,9 +83,13 @@
   /* Trang "Sở thích" xoá trí nhớ trong tài khoản: trình duyệt này cũng phải quên theo, vì nó được hỏi trước. */
   function onForget(ev) {
     var form = ev.target;
+    if (form && form.action && /\/so-thich\/doi$/.test(String(form.action).split("?")[0])) {
+      write(form.querySelector('[name="scope"]').value, form.querySelector('[name="choice"]').value);
+      return;
+    }
     if (!form || !form.action || !/\/so-thich\/quen$/.test(String(form.action).split("?")[0])) return;
     var one = form.querySelector('[name="scope"]'), s = store();
-    if (one && one.value) { forget(one.value); return; }
+    if (one && one.value) { forget(one.value); return; }          // trang Cài đặt
     if (!s) return;
     var keys = [];
     for (var i = 0; i < s.length; i++) if (String(s.key(i)).indexOf(PREFIX) === 0) keys.push(s.key(i));
@@ -98,10 +109,8 @@
 
   /** Giá trị ĐƯỢC NHỚ của một hộp thoại: máy này nhớ, hoặc tài khoản đã cất xuống DB. */
   function valueFor(scope) {
-    var v = read(scope);
-    if (v) return v;
-    var root = rootFor(scope);
-    return root ? clean(root.getAttribute("data-remember-value")) : "";
+    var root = rootFor(scope), p = parts(root);
+    return p ? saved(p) : read(scope);
   }
 
   function parts(root) {
@@ -116,6 +125,11 @@
       value: clean(root.getAttribute("data-remember-value")),
       endpoint: root.getAttribute("data-remember-endpoint") || ""
     };
+  }
+
+  /** Đã đăng nhập thì tài khoản nói trước: đổi ở máy khác rồi mà máy này còn giữ chọn lựa cũ là làm sai ý. */
+  function saved(p) {
+    return (p.endpoint && p.value) || read(p.scope) || p.value;
   }
 
   function inputs(p) {
@@ -146,8 +160,8 @@
   function apply(root) {
     var p = parts(root);
     if (!p) return false;
-    var saved = read(p.scope) || p.value;
-    if (!saved || !tick(p, saved)) {
+    var value = saved(p);
+    if (!value || !tick(p, value)) {
       p.box.checked = false;
       showRow(p, true);
       return false;
@@ -192,6 +206,7 @@
     if (!p) return false;
     if (!p.box.checked) {
       forget(p.scope);
+      tell(p.scope, "");
       return false;
     }
     var value = picked(p);
@@ -203,6 +218,7 @@
       send(p.endpoint, p.scope, value);
       ok = true;
     }
+    if (ok) tell(p.scope, value);
     return ok;
   }
 
