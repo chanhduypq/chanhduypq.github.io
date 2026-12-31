@@ -210,7 +210,9 @@
               typeof global.authModalOpen === 'function') {
             global.authModalOpen(data.redirect, 'Đăng nhập');
           }
-          fail(data.message || data.detail || data.error || 'Máy trả lời lỗi (' + resp.status + ').');
+          fail(data.message || data.detail || data.error || (resp.status >= 500
+            ? 'Máy chủ của hệ thống đang khởi động lại hoặc mất kết nối. Bạn chờ khoảng một phút rồi gửi lại nhé.'
+            : 'Máy trả lời lỗi (' + resp.status + ').'));
           return null;
         });
       }
