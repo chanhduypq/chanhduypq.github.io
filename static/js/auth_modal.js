@@ -824,7 +824,7 @@
         markFragment(host);
         return;
       }
-      if (d && d.signed_in) return finish(d.redirect || '/', d.stay);
+      if (d && d.signed_in) return finish(d.redirect || '/', d.stay, d.page);
       say((d && (d.message || d.detail)) || 'Không mở được biểu mẫu.', 'alert-danger', again);
     }).catch(function (e) {
       if (turn === loadTurn) say(e && e.message === 'cham' ? MSG_SLOW : 'Không kết nối được máy chủ.', 'alert-danger', again);
@@ -847,12 +847,14 @@
     return !!(d && d.error === 'login_required' && d.redirect);
   }
 
+  var gated = false;                   // cửa sổ mở từ nút dẫn tới trang khác: vào xong thì đi tiếp tới đó
+
   function gate(link) {
     var href = link.getAttribute('href');
     if (!href) return;
     var title = link.getAttribute('data-auth-gate') || 'Đăng nhập';
     request(href, { method: 'GET' }).then(function (d) {
-      if (needsLogin(d)) return show(d.redirect, title);
+      if (needsLogin(d)) { gated = true; return show(d.redirect, title); }
       global.location.assign(href);
     }).catch(function () {
       /* Không hỏi được server thì để trình duyệt đi tiếp — mất popup còn hơn mất trang. */
@@ -860,13 +862,179 @@
     });
   }
 
-  /** `stay`: ở lại đúng trang đang xem, chữ đang gõ được điền lại sau khi trang tải lại. */
-  function finish(url, stay) {
+  /* ---- Đăng nhập giữa chừng một biểu mẫu (31-12) ----
+     Bấm gửi mới biết phải đăng nhập thì vào xong phải đứng NGUYÊN ở biểu mẫu ấy với mọi thứ đã nhập: chữ, ô chọn,
+     tệp đính kèm, bản xem trước, tab đang mở. Tải lại trang không giữ nổi tệp và các phần do JS dựng, nên không
+     tải lại: chỉ thay góc tài khoản, mã chống giả mạo và dấu chủ ngay trên trang đang mở. */
+  var blocked = false;                 // cửa sổ này mở ra vì một lượt gửi bị chặn
+  var touched = false;                 // người dùng đã nhập gì đó trên trang
+  var lastAct = null;                  // ô cuối cùng được dùng trước khi cửa sổ mở
+  var wiped = [];                      // ô bị JS của trang xoá trắng ngay lúc bấm gửi
+
+  function pageField(node) {
+    return !!(node && node.closest && /^(?:INPUT|TEXTAREA|SELECT)$/.test(node.tagName || '') && node.type !== 'hidden' &&
+      !node.closest(MODAL + ', [data-auth-validate], [data-auth-wait]'));
+  }
+
+  function watchForms() {
+    var note = function (ev) {
+      if (ev.isTrusted === false || !pageField(ev.target)) return;
+      touched = true;
+      lastAct = ev.target;
+    };
+    document.addEventListener('input', note, true);
+    document.addEventListener('change', note, true);
+    /* Khung chat thường xoá ô nhập ngay khi gửi, trước lúc máy chủ trả lời "phải đăng nhập": nhớ lại chữ vừa bị xoá. */
+    var act = function (ev) {
+      if (ev.type === 'keydown' && ev.key !== 'Enter') return;
+      var at = ev.target;
+      if (!at || !at.closest || at.closest(MODAL)) return;
+      if (ev.type === 'click' && !at.closest('button, input[type=submit], input[type=button], [role=button]')) return;
+      var before = [].filter.call(document.querySelectorAll('textarea, input'), function (f) {
+        return pageField(f) && f.value && ['checkbox', 'radio', 'file', 'button', 'submit', 'password'].indexOf(f.type) < 0;
+      }).map(function (f) { return { f: f, v: f.value }; });
+      var gone = function () { return before.filter(function (x) { return !x.f.value; }); };
+      wiped = [];
+      setTimeout(function () { wiped = gone(); }, 60);
+      setTimeout(function () { if (!wiped.length) wiped = gone(); }, 600);
+    };
+    ['click', 'submit', 'keydown'].forEach(function (kind) { document.addEventListener(kind, act, true); });
+  }
+
+  function giveBack() {
+    wiped.forEach(function (x) {
+      if (x.f.value || !document.contains(x.f)) return;
+      x.f.value = x.v;
+      x.f.dispatchEvent(new global.Event('input', { bubbles: true }));
+      lastAct = x.f;
+    });
+    wiped = [];
+  }
+
+  /** Thay mã chống giả mạo cũ ở mọi chỗ trang đang giữ: thẻ meta, ô ẩn, thuộc tính data-. */
+  function renewCsrf(fresh) {
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    var old = meta && meta.getAttribute('content');
+    if (!fresh || !old || old === fresh) return;
+    Array.prototype.forEach.call(document.querySelectorAll('input[type=hidden]'), function (f) {
+      if (f.value === old) f.value = fresh;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-csrf-token], [data-csrf]'), function (n) {
+      ['data-csrf-token', 'data-csrf'].forEach(function (name) {
+        if (n.getAttribute(name) === old) n.setAttribute(name, fresh);
+      });
+    });
+    meta.setAttribute('content', fresh);
+  }
+
+  function settleHere(page) {
+    page = page || {};
+    var was = global.accountGuard ? global.accountGuard.owner() : '';
+    if (was && page.mark && was !== page.mark) {          // người khác vào: trang đang mở là của người trước
+      global.location.reload();
+      return;
+    }
+    if (page.menu) {
+      hideCornerLinks();
+      dropShell();
+      var host = document.createElement('div');
+      host.innerHTML = page.menu;
+      paintedShell = host.querySelector('.acct-shell');
+      if (paintedShell && paintedLinks.length) paintedLinks[0].node.parentNode.insertBefore(paintedShell, paintedLinks[0].node);
+    }
+    renewCsrf(page.csrf);
+    var mark = document.querySelector('meta[name="account-mark"]');
+    if (mark && page.mark) mark.setAttribute('content', page.mark);
+    if (global.accountGuard) global.accountGuard.follow(true);
+    if (blocked) { giveBack(); calmRefusal(); }
+    if (typeof global.CustomEvent === 'function') document.dispatchEvent(new global.CustomEvent('auth:signed-in'));
+    var m = modalInstance(), box = body();
+    if (page.ask && box) {
+      var node = q(TITLE);
+      if (node) node.textContent = 'Bài làm trước đó';
+      box.innerHTML = page.ask;                  // hỏi ngay trong cửa sổ, biểu mẫu bên dưới còn nguyên
+      wireGuestAsk(box);
+      focusIn(box);
+      return;
+    }
+    backToForm(m);
+  }
+
+  /* Lời báo lỗi của lượt bị chặn ("hãy đăng nhập", "tải lại trang") đã hết đúng: thay ngay tại chỗ nó đang hiện. */
+  var refusal = '';
+
+  function calmRefusal() {
+    var said = refusal, root = document.querySelector('#page-body') || document.body;
+    refusal = '';
+    if (!said || said.length < 8 || !root || !document.createTreeWalker) return;
+    var walk = document.createTreeWalker(root, 4), node, found = [];
+    while ((node = walk.nextNode())) if (node.data.indexOf(said) >= 0) found.push(node);
+    found.forEach(function (at) {
+      at.data = at.data.replace(said, 'Bạn đã đăng nhập, hãy bấm gửi lại.');
+      var bar = at.parentNode && at.parentNode.closest ? at.parentNode.closest('.alert-danger, .alert-warning') : null;
+      if (bar) { bar.classList.remove('alert-danger', 'alert-warning'); bar.classList.add('alert-success'); }
+    });
+  }
+
+  function backToForm(m, text) {
+    blocked = false;
+    opener = lastAct && document.contains(lastAct) ? lastAct : opener;
+    allowClose = true;
+    if (m) m.hide();
+    toast((text || 'Đã đăng nhập.') + (touched ? ' Những gì bạn đã nhập vẫn còn, hãy bấm gửi lại.' : ''));
+  }
+
+  function toast(text) {
+    if (!document.body) return;
+    var old = document.querySelector('[data-auth-toast]');
+    if (old) old.parentNode.removeChild(old);
+    var box = document.createElement('div');
+    box.className = 'alert alert-success py-2 auth-toast';
+    box.setAttribute('role', 'status');
+    box.setAttribute('data-auth-toast', '1');
+    box.textContent = text;
+    document.body.appendChild(box);
+    setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 7000);
+  }
+
+  function wireGuestAsk(host) {
+    var form = host.querySelector('form');
+    if (!form) return;
+    form.setAttribute('data-guest-ask', '1');
+    var choice = 'sau';
+    form.addEventListener('click', function (ev) {
+      var button = ev.target && ev.target.closest ? ev.target.closest('button[name=chon]') : null;
+      if (button) choice = button.value;
+    });
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var data = new global.FormData(form);
+      data.set('chon', choice);
+      request(form.getAttribute('action'), { method: 'POST', body: data }, true).then(function (d) {
+        /* Đề mở lúc còn là khách mà không nhận về tài khoản: mở lượt mới, đáp án có bản nháp điền lại. */
+        if (choice !== 'co' && document.querySelector('form[data-answer-form], #exam-form')) {
+          if (global.accountGuard) global.accountGuard.keepTyped();
+          allowClose = true;
+          global.location.reload();
+          return;
+        }
+        backToForm(modalInstance(), (d && d.message) || '');
+      }).catch(function (e) { tell(form, why(e)); });
+    });
+  }
+
+  /** `stay`: ở lại đúng trang đang xem. `page`: phần góc trang của phiên mới (`routes/auth.py:_page_bits`). */
+  function finish(url, stay, page) {
+    var here = String(global.location.pathname || '');
+    var formPage = !/^\/(?:login|register|quen-mat-khau|kich-hoat|bai-truoc)/.test(here);
+    /* Trang chỉ mới có lời mời đăng nhập, chưa có biểu mẫu nào: phải tải lại mới hiện ra phần của tài khoản. */
+    var empty = document.querySelector('[data-login-first]');
+    if (formPage && !empty && (blocked || touched) && !gated && (page || bridgeReady())) return settleHere(page);
     var m = modalInstance();
     allowClose = true;
     if (m) m.hide();
-    var here = String(global.location.pathname || '');
-    if (stay && !/^\/(?:login|register|quen-mat-khau|kich-hoat)/.test(here)) {
+    if (stay && formPage) {
       if (global.accountGuard) global.accountGuard.keepTyped();
       return global.location.reload();
     }
@@ -883,7 +1051,7 @@
     return request(form.getAttribute('action') || global.location.href,
                    { method: 'POST', body: data }, true).then(function (d) {
       free();
-      if (d && d.signed_in) return finish(d.redirect || '/', d.stay);
+      if (d && d.signed_in) return finish(d.redirect || '/', d.stay, d.page);
       if (d && d.ok && d.html) {
         host.innerHTML = d.html;
         markFragment(host);
@@ -954,7 +1122,7 @@
     var inside = link.closest && link.closest(MODAL);
     var held = inside ? null : formHere(link.getAttribute('href') || '');
     if (held) { focusIn(held); return true; }
-    if (!inside) opener = link;
+    if (!inside) { opener = link; gated = false; }
     return show(link.getAttribute('href'), link.getAttribute('data-auth-modal'));
   }
 
@@ -997,7 +1165,7 @@
 
   function onSubmit(ev) {
     var form = ev.target && ev.target.closest ? ev.target.closest('form') : null;
-    if (!form) return;
+    if (!form || form.hasAttribute('data-guest-ask')) return;      // câu hỏi "bài trước": wireGuestAsk lo
     /* Thẻ tài khoản kiểu Facebook nộp đăng xuất bằng `form.acct-logout`. Trên máy thì Flask có
        route `/logout`; ở Pages không có server nên phiếu ấy phải rẽ sang cầu nối — nếu không thì
        trình duyệt POST vào một tệp `.html` và GitHub Pages trả 405 ngay trên mắt người dùng. */
@@ -1260,6 +1428,10 @@
             }
           }
           writeWait('');
+          if ((d.page || bridgeReady()) && (blocked || touched) && !gated && !document.querySelector('[data-login-first]')) {
+            if (d.token) paintSignedIn(d.user || {});
+            return finish(d.redirect || '/', true, d.page);
+          }
           if (card.closest && card.closest(MODAL) && !(q(MODAL).classList || { contains: function () { return true; } }).contains('show')) {
             // Người ta đã đóng cửa sổ và đang làm việc khác: đừng tải lại trang dưới tay họ.
             paintSignedIn(d.user || {});
@@ -1337,15 +1509,54 @@
       letter.textContent = img.getAttribute('alt') || '?';
       img.parentNode.replaceChild(letter, img);
     }, true);
+    watchForms();
     startActivationWait();
     if (bridgeReady() && global.location.hash === '#quen-mat-khau') openPassword('forgot');
     // Trang tĩnh còn thêm lối F5: thẻ chờ do JS dựng nên phải dựng lại từ chìa đã lưu.
     resumeStaticWait();
   }
 
-  global.authModalOpen = function (url, title) {
-    return show(url, title);
+  /** Một lượt gửi vừa bị chặn vì chưa đăng nhập: mở cửa sổ ngay trên biểu mẫu, trả lại chữ trang đã xoá. */
+  global.authModalOpen = function (url, title, quiet) {
+    /* `quiet`: trang tự hỏi dữ liệu lúc mở chứ người dùng chưa gửi gì, vào xong cứ tải lại cho đủ phần của họ. */
+    blocked = !quiet;
+    gated = false;
+    if (blocked) {
+      giveBack();
+      setTimeout(function () { if (blocked) giveBack(); }, 700);      // đóng cửa sổ không đăng nhập thì chữ cũng còn
+    }
+    var node = q(MODAL);
+    if (node && node.classList && node.classList.contains('show')) return true;       // đang mở rồi
+    return usable() ? show(url, title) : false;
   };
+
+  /* Mọi lượt gọi máy chủ của mọi chức năng đi qua `fetch`: gặp câu trả lời "phải đăng nhập" thì mở cửa sổ tại đây,
+     khỏi trông vào từng chức năng nhớ tự mở. Câu trả lời vẫn về nguyên vẹn cho nơi gọi. */
+  function watchFetch() {
+    if (typeof global.fetch !== 'function' || global.fetch.authWatched || !global.document) return;
+    var plain = global.fetch;
+    var watched = function (input, init) {
+      var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+      var going = plain.apply(global, arguments);
+      if (method === 'GET' || !going || !going.then) return going;            // hỏi thăm ngầm thì không mở cửa sổ
+      return going.then(function (res) {
+        var type = (res && [400, 401, 403].indexOf(res.status) >= 0 && res.headers && res.headers.get &&
+                    res.headers.get('content-type')) || '';
+        if (type.indexOf('json') < 0 || typeof res.clone !== 'function') return res;
+        return res.clone().json().then(function (d) {
+          /* Trang mở lúc còn đăng nhập mà phiên đã hết: máy chủ chê mã cũ. Vào lại tại chỗ là có mã mới. */
+          var expired = d && d.error === 'csrf_invalid' && global.accountGuard && global.accountGuard.owner();
+          if (needsLogin(d) || expired) refusal = String(d.message || d.detail || '');
+          if (needsLogin(d) || expired) global.authModalOpen((d && d.redirect) || '/login?lai=1', 'Đăng nhập');
+          return res;
+        }).catch(function () { return res; });
+      });
+    };
+    watched.authWatched = true;
+    global.fetch = watched;
+  }
+
+  watchFetch();
 
   /* Luật thuần của nhánh tĩnh, bóc ra cho test chạy bằng node trên giá trị thật (đối chiếu với
      bước xuất Pages và wrangler.toml), không phải đọc chuỗi trong file. */

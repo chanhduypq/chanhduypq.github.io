@@ -679,6 +679,9 @@ code { color: #9b1c5c; }
 /* Thẻ chứa biểu mẫu tài khoản chỉ cao bằng nội dung của nó. */
 .fill > .card[data-auth-validate], .fill > .card[data-auth-wait], .fill > form.card[action*="mat-khau"] { flex: 0 0 auto; }
 html.signed-in-hint .corner-auth[data-auth-modal] { visibility: hidden; }
+/* Câu báo ngắn sau khi đăng nhập ngay trên biểu mẫu đang làm. */
+.auth-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1090;
+              max-width: min(92vw, 520px); box-shadow: 0 6px 18px rgba(15, 23, 42, .2); }
 .account-changed { position: sticky; top: 0; z-index: 1080; }
 
 /* ---- Combobox: nhãn và mọi item canh giữa, sẵn sàng xuống dòng ----

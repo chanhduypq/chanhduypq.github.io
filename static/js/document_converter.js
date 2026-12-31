@@ -51,6 +51,11 @@
     if (status.scrollIntoView) status.scrollIntoView({block: "nearest"});
   }
 
+  /* Vừa đăng nhập ngay trên trang: lời nhắc đăng nhập/tải lại trang không còn đúng, tệp và chiều chuyển vẫn nguyên. */
+  document.addEventListener("auth:signed-in", function () {
+    if (status && !status.hidden && !run) showStatus("Bạn đã đăng nhập. Hãy bấm Chuyển đổi và tải về lần nữa.", "success");
+  });
+
   function clearStatus() {
     if (status) { status.hidden = true; status.textContent = ""; }
     if (lastUrl) { window.URL.revokeObjectURL(lastUrl); lastUrl = ""; }
@@ -630,6 +635,7 @@
     }
     if (onWeb() && window.AppBridge.session && !window.AppBridge.session()) {
       showProblem(new Problem("Bạn hãy đăng nhập để chuyển đổi tài liệu.", "login_required"));
+      if (window.authModalOpen) window.authModalOpen("/login", "Đăng nhập");
       return;
     }
     checkFile().then(function (ok) { if (ok) convert(file); });

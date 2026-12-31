@@ -147,7 +147,7 @@
 
   /* Lời "chưa đăng nhập"/"máy đang tắt" của Worker nằm ở `detail`; JS các chức năng đọc `message`
      (đúng khuôn route của máy). Chép sang cho trang in ra chữ thật thay vì "lỗi không rõ". */
-  function relabel(res) {
+  function relabel(res, sending) {
     if (res.status !== 401 && res.status !== 503 && res.status !== 502 && res.status !== 429 &&
         res.status !== 413 && res.status !== 403) return res;
     var ct = res.headers.get("content-type") || "";
@@ -155,10 +155,10 @@
     return res.clone().json().then(function (body) {
       if (!body || typeof body !== "object") return res;
       if (!body.message) body.message = body.detail || (res.status === 401 ? LOGIN_MSG : "");
-      if (res.status === 401 && global.authModalOpen && !relabel.asked) {
+      if (res.status === 401 && global.authModalOpen && (sending || !relabel.asked)) {
         if (session() && global.authStatic.recheck) global.authStatic.recheck();     // phiên chết: góc phải đổi theo
-        relabel.asked = true;                        // mỗi trang chỉ mời đăng nhập một lần
-        try { global.authModalOpen("/login", "Đăng nhập"); } catch (e) { /* trang không có popup */ }
+        relabel.asked = true;                        // hỏi thăm ngầm thì mời một lần, bấm gửi thì lần nào cũng mời
+        try { global.authModalOpen("/login", "Đăng nhập", !sending); } catch (e) { /* trang không có popup */ }
       }
       return new Response(JSON.stringify(body), {status: res.status, statusText: res.statusText,
         headers: {"Content-Type": "application/json"}});
@@ -188,7 +188,8 @@
     var opts = {method: method, headers: headers, credentials: "omit"};
     if (method !== "GET" && init.body !== undefined) opts.body = init.body;
     if (init.signal) opts.signal = init.signal;
-    return nativeFetch(base() + "/api/app" + where.path + withProfile(where.search, where.path), opts).then(relabel);
+    return nativeFetch(base() + "/api/app" + where.path + withProfile(where.search, where.path), opts)
+      .then(function (res) { return relabel(res, method !== "GET"); });
   }
 
   /* Bọc LUÔN, quyết lúc gọi: bộ triển khai chèn `DEMO_AI_PROXY_URL` ở CUỐI <head>, tức là SAU khi
@@ -336,6 +337,9 @@
     (global.addEventListener ? global : global.document).addEventListener("submit", onSubmit, false);
     global.document.addEventListener("click", onClick, false);
     global.document.addEventListener("auxclick", onClick, false);
+    /* Đăng nhập tại chỗ, trang không tải lại: đề in sẵn đổi sang lượt thi thật (đáp án có bản nháp điền lại),
+       trang Lịch sử, Ôn hôm nay… lấy phần của tài khoản. Trang chức năng thì để nguyên biểu mẫu. */
+    global.document.addEventListener("auth:signed-in", wireExam);
     if (global.addEventListener) global.addEventListener("popstate", function (ev) {
       if (!on()) return;
       var back = remembered();

@@ -1341,6 +1341,7 @@
     var mine = bubble("user", text, false);
     log.appendChild(mine);
     scrollDown();
+    noteBoxes(text, area, given);
     if (area && !given) chatClear(area);
     setChatLocked(true);
     if (btnSend) btnSend.disabled = true;
@@ -1499,8 +1500,25 @@
   }
 
   /* Chưa có lời giải (huỷ chờ, mất mạng, hết phiên): trả câu hỏi về ô gõ để em khỏi gõ lại. */
+  /* Hai ô lúc bấm gửi: lượt gửi bị chặn (chưa đăng nhập, mất mạng) thì chữ về ĐÚNG ô của nó, còn cả công thức. */
+  var sentBoxes = null;
+
+  function noteBoxes(text, area, given) {
+    sentBoxes = { text: text, given: !!given, quick: given ? "" : quickText(),
+                  long: !given && area && boxHasText(area) ? (window.essayData ? window.essayData(area) : area.value) : "" };
+  }
+
   function giveBack(text) {
-    var q = quickBox(), area = byId("ps-chat-text");
+    var q = quickBox(), area = byId("ps-chat-text"), was = sentBoxes;
+    if (was && was.text === text) {
+      if (was.given) return;                          // câu nhờ từ tab khác: không phải chữ em gõ ở đây
+      if (was.long && area && !boxHasText(area) && window.essayLoad) {
+        window.essayLoad(area, was.long);
+        if (q && was.quick && !q.value.trim()) q.value = was.quick;
+        syncBoxLock();
+        return;
+      }
+    }
     if (!text || (area && boxHasText(area)) || !q || q.value.trim()) return;
     if (text.indexOf("\n") >= 0 && area && window.essayWrite) window.essayWrite(area, text);
     else q.value = text;
@@ -3284,6 +3302,24 @@
     if (typeof window.CustomEvent === "function") document.dispatchEvent(new window.CustomEvent("ps-live", { detail: { doc: doc } }));
     return true;
   }
+
+  /* Đăng nhập ngay trên trang (cửa sổ nổi, không tải lại): chủ dữ liệu vừa đổi nên lấy lại dấu chủ, cuộc đang mở và
+     danh sách Lịch sử của tài khoản. Câu đang gõ, tệp đính kèm, đề vừa ra vẫn nguyên trên màn hình. */
+  function adoptAccount() {
+    if (staticSite()) { goLive(); return; }
+    if (!box || !window.DOMParser) return;
+    window.fetch(urls.page || window.location.pathname, { credentials: "same-origin" }).then(function (resp) {
+      return resp.ok ? resp.text() : "";
+    }).then(function (html) {
+      var doc = html ? new DOMParser().parseFromString(html, "text/html") : null;
+      var real = doc && doc.getElementById("personal-study-chat");
+      if (!real) return;
+      box.setAttribute("data-who", real.getAttribute("data-who") || "");
+      box.setAttribute("data-chat", real.getAttribute("data-chat") || "0");
+      hsDirty = true;
+    }).catch(function () { /* mất mạng: lượt gửi sau sẽ báo */ });
+  }
+  document.addEventListener("auth:signed-in", adoptAccount);
 
   /* ===== Hai cửa sổ cùng mở một cuộc =====
      Bên này hỏi xong thì báo; bên kia (cùng cuộc, không đang chờ) lấy lại lời mới. Quay lại cửa sổ sau khi

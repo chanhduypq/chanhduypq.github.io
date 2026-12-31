@@ -46,7 +46,7 @@
   }
 
   /** Đổi chủ: khách vừa đăng nhập thì giữ bài đang làm (vẫn là người ấy), còn lại thì đổi ngăn. */
-  function settle() {
+  function settle(same) {
     var s = store('localStorage'), t = store('sessionStorage');
     if (!s) return false;
     try {
@@ -55,7 +55,7 @@
       if (before) {
         var held = {l: take(s, LOCAL), t: t ? take(t, TAB) : {}};
         s.setItem(STASH + before, JSON.stringify(held));
-      } else {
+      } else if (!same) {
         s.removeItem(LOCAL[0]);             // trò chuyện của khách: có thể là bạn khác vừa ngồi máy này
       }
       if (now) {
@@ -72,32 +72,61 @@
     }
   }
 
-  /* ---- Chữ đang gõ trên trang khi đăng nhập bằng cửa sổ nổi: trang tải lại thì điền lại. ---- */
+  /* ---- Biểu mẫu đang điền dở khi phải RỜI trang để đăng nhập: về lại trang thì điền lại. ----
+     Đăng nhập bằng cửa sổ nổi thì trang không tải lại (static/js/auth_modal.js), nên phần này chỉ dành cho
+     lượt gửi bị máy chủ chuyển thẳng sang /login và cho trang đăng ký chờ kích hoạt. */
+  var LIFE_MS = 30 * 60000;
+
   function fields() {
-    return [].filter.call(doc.querySelectorAll('textarea, input[type="text"], input[type="search"], input:not([type])'), function (f) {
-      return (f.id || f.name) && !f.readOnly && !(f.closest && f.closest('#auth-modal, [data-auth-validate], [data-auth-wait]'));
+    return [].filter.call(doc.querySelectorAll('textarea, select, input'), function (f) {
+      return (f.id || f.name) && !f.readOnly &&
+        ['hidden', 'password', 'file', 'submit', 'button', 'reset', 'image'].indexOf(f.type) < 0 &&
+        !(f.closest && f.closest('#auth-modal, [data-auth-validate], [data-auth-wait]'));
     });
+  }
+
+  function isBox(f) { return f.type === 'checkbox' || f.type === 'radio'; }
+
+  function nameOf(f) {
+    return (f.id ? '#' + f.id : 'n:' + f.name) + (isBox(f) ? '=' + f.value : '');
+  }
+
+  function defaultOf(f) {
+    if (f.tagName !== 'SELECT') return f.defaultValue;
+    for (var i = 0; i < f.options.length; i += 1) if (f.options[i].defaultSelected) return f.options[i].value;
+    return f.options.length ? f.options[0].value : '';
+  }
+
+  function edited(f) {
+    return isBox(f) ? f.checked !== f.defaultChecked : String(f.value) !== String(defaultOf(f));
   }
 
   function keepTyped() {
     var t = store('sessionStorage'), out = {};
-    fields().forEach(function (f) {
-      if (f.value && f.value !== f.defaultValue) out[f.id ? '#' + f.id : f.name] = f.value;
-    });
+    fields().forEach(function (f) { if (edited(f)) out[nameOf(f)] = isBox(f) ? f.checked : f.value; });
     if (!t || !Object.keys(out).length) return;
-    try { t.setItem(TYPED, JSON.stringify({p: global.location.pathname, v: out})); } catch (e) { /* hết chỗ */ }
+    try {
+      t.setItem(TYPED, JSON.stringify({p: global.location.pathname, t: Date.now(), g: !owner(), v: out}));
+    } catch (e) { /* hết chỗ */ }
   }
 
   function restoreTyped() {
-    var t = store('sessionStorage'), held = null;
-    try { held = JSON.parse((t && t.getItem(TYPED)) || 'null'); if (t) t.removeItem(TYPED); } catch (e) { return; }
-    if (!held || held.p !== global.location.pathname) return;
-    fields().forEach(function (f) {
-      var text = held.v[f.id ? '#' + f.id : f.name];
-      if (!text || f.value) return;
-      f.value = text;
-      f.dispatchEvent(new global.Event('input', {bubbles: true}));
-    });
+    var t = store('sessionStorage'), held = null, here = global.location.pathname;
+    if (!t || /^\/(?:login|register|quen-mat-khau|kich-hoat|bai-truoc)/.test(here)) return;      // đang trên đường đăng nhập
+    try { held = JSON.parse(t.getItem(TYPED) || 'null'); if (held) t.removeItem(TYPED); } catch (e) { return; }
+    if (!held || held.p !== here || Date.now() - Number(held.t || 0) > LIFE_MS || (held.g && !owner())) return;
+    /* Chọn lớp có thể dựng lại danh sách bài: điền ô chọn trước, rồi các ô còn lại, rồi rà lại một lượt. */
+    var fill = function () {
+      fields().forEach(function (f) {
+        var value = held.v[nameOf(f)];
+        if (value === undefined || edited(f)) return;
+        if (isBox(f)) { if (f.checked === value) return; f.checked = value; }
+        else { if (f.value === value) return; f.value = value; if (f.value !== value) { f.value = defaultOf(f); return; } }
+        ['input', 'change'].forEach(function (kind) { f.dispatchEvent(new global.Event(kind, {bubbles: true})); });
+      });
+    };
+    fill();
+    setTimeout(fill, 700);
   }
 
   /* ---- Thẻ khác vừa đổi tài khoản: trang này đang hiện dữ liệu của người cũ. ---- */
@@ -132,12 +161,22 @@
       warn();
     });
   }
-  if (doc && doc.addEventListener) doc.addEventListener('DOMContentLoaded', function () { setTimeout(restoreTyped, 300); });
+  if (doc && doc.addEventListener) {
+    doc.addEventListener('DOMContentLoaded', function () { setTimeout(restoreTyped, 300); });
+    /* Khách gửi biểu mẫu theo lối thường của trình duyệt: máy chủ có thể trả về trang đăng nhập. */
+    doc.addEventListener('submit', function (ev) {
+      var form = ev.target;
+      if (ev.defaultPrevented || owner() || !form || String(form.method).toLowerCase() !== 'post') return;
+      if (form.closest && form.closest('#auth-modal, .fill form[data-auth-validate], .acct-logout')) return;
+      keepTyped();
+    });
+  }
 
   global.accountGuard = {
     settle: settle, owner: owner, keepTyped: keepTyped,
     /* Phiên đổi ngay tại trang này (đăng nhập, đăng xuất): đừng tự cảnh báo chính mình. */
-    follow: function () { mine = owner(); changed = false; settle(); },
+    /* `same`: vẫn người đang ngồi máy vừa đăng nhập tại chỗ, đừng dọn cuộc trò chuyện họ đang viết. */
+    follow: function (same) { mine = owner(); changed = false; settle(same); },
     changed: function () { return changed; }
   };
 })(window);

@@ -431,6 +431,10 @@
       if (opts.button) opts.button.disabled = false;
       load.last = { status: d.status || 0, message: d.message || '' };
       if (d.downloaded) return null;           /* đã lưu tệp — trang giữ nguyên */
+      if (method !== 'GET' && d.error === 'login_required' && global.authModalOpen && global.authModalOpen(d.redirect || '/login', 'Đăng nhập')) {
+        return null;                            /* cửa sổ đăng nhập mở ngay trên biểu mẫu, không bỏ trang mà đi */
+      }
+      if (d.error === 'login_required' && global.accountGuard) global.accountGuard.keepTyped();   /* đành rời trang: về lại thì điền lại */
       if (opts.stay && d.status === 401) {     /* trang web chưa đăng nhập: ở lại đây, đừng bỏ bài đang làm mà nhảy đi */
         if (!opts.silent) message(d.message || 'Bạn cần đăng nhập để dùng phần này.', target);
         return null;

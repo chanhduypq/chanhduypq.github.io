@@ -524,6 +524,7 @@
         return;
       }
       showError(data.message || 'Không lấy được kết quả. Bạn có thể thử lại.');
+      if (data.error === 'login_required' && window.authModalOpen) window.authModalOpen('/login', 'Đăng nhập');
     }).catch(function () {
       showError('Không nối được tới máy chủ. Kiểm tra lại rồi thử lại.');
     });
