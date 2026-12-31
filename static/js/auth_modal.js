@@ -598,6 +598,9 @@
       if (d && d.signed_in) {
         writeSession({ token: session.token, email: d.user.email, name: d.user.name });
         paintSignedIn(d.user);
+        if (d.prefs && typeof global.CustomEvent === 'function') {      // chọn lựa "Nhớ" của tài khoản: remember_settings.js
+          document.dispatchEvent(new global.CustomEvent('account:prefs', { detail: d.prefs }));
+        }
       }
     }).catch(function () { /* cầu nối đang nghẽn: giữ nguyên những gì đang hiển thị */ });
   }

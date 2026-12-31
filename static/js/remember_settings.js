@@ -2,7 +2,7 @@
    được ngay tại đây.
 
    Chỉ hiện khi có chọn lựa đang được nhớ, và hiện NGAY lúc vừa bấm "Nhớ", không đợi tải lại trang. Chạy cả
-   trong ứng dụng (cất ở tài khoản, `/api/nho-chon`) lẫn trên trang web tĩnh (cất trong trình duyệt).
+   trong ứng dụng (`/api/nho-chon`) lẫn trên trang web tĩnh (Worker `/api/prefs`); cả hai đều đi theo tài khoản.
    Danh sách hộp thoại và nhãn do máy chủ in ra (`#remember-dialogs`, từ services/user_pref.py). */
 (function (global) {
   'use strict';
@@ -34,6 +34,59 @@
 
   function hasChoice(dialog, value) {
     return SAFE.test(value) && dialog.choices.some(function (c) { return c[0] === value; });
+  }
+
+  /* ---------------- trang web tĩnh: chọn lựa đi theo tài khoản ----------------
+     Trình duyệt giữ một bản để dùng ngay; `~` ghi lần đồng bộ cuối {t: giờ của Worker, d: còn nợ một lượt gửi}.
+     Kho của Worker đọc trễ tới một phút, nên bản đọc về cũ hơn `t` thì bỏ qua, đừng đè chọn lựa vừa đổi. */
+  function webSession() {
+    var auth = global.authStatic, s = auth && auth.ready && auth.ready() ? auth.read() : null;
+    return !onServer() && s && s.token ? s : null;
+  }
+
+  function mark(next) {
+    if (next) { local('~', JSON.stringify(next)); return next; }
+    try { return JSON.parse(local('~') || 'null') || { t: 0 }; } catch (e) { return { t: 0 }; }
+  }
+
+  function localMap() {
+    var map = {};
+    dialogs.forEach(function (d) { var v = local(d.scope); if (hasChoice(d, v)) map[d.scope] = v; });
+    return map;
+  }
+
+  /** Đưa cả bản đang nhớ lên tài khoản. Hỏng thì ghi nợ, lần mở trang sau gửi lại. */
+  function push() {
+    var s = webSession();
+    if (!s) return Promise.resolve(true);
+    var was = mark({ t: mark().t, d: 1 });
+    return global.fetch(global.authStatic.apiBase() + '/api/prefs', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.token },
+      body: JSON.stringify({ m: localMap() })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.ok) return false;
+      mark({ t: Math.max(Number(d.t) || 0, was.t) });
+      return true;
+    }).catch(function () { return false; });
+  }
+
+  function pull(prefs) {
+    if (!webSession() || !prefs || !prefs.m) return;
+    var mine = mark(), mineMap = localMap(), theirs = Number(prefs.t) || 0;
+    if (mine.d) { push(); return; }
+    if (theirs > mine.t) {
+      var extra = false;
+      dialogs.forEach(function (d) {
+        var v = String(prefs.m[d.scope] || '');
+        if (hasChoice(d, v)) mirror(d.scope, v);
+        else if (mineMap[d.scope] && mine.t) mirror(d.scope, '');        // đã bỏ nhớ ở máy khác
+        else if (mineMap[d.scope]) extra = true;                         // nhớ lúc chưa đăng nhập: góp vào tài khoản
+      });
+      mark({ t: theirs });
+      if (extra) push();
+      if (global.RememberChoice) global.RememberChoice.refreshAll();
+      paint();
+    } else if (!mine.t && Object.keys(mineMap).length) push();
   }
 
   /** Giá trị đang nhớ: tài khoản trước, trình duyệt sau (chọn lúc chưa đăng nhập). */
@@ -174,10 +227,13 @@
         mirror(scope, hit.value);
       }));
     });
+    var shared = true;
     if (!jobs.length) { say(body, 'Bạn chưa đổi chọn lựa nào.', true); return Promise.resolve(); }
     button.disabled = true;
-    return Promise.all(jobs).then(function () {
-      fill(body); say(body, 'Đã lưu. Lần sau hệ thống làm theo chọn lựa mới.');
+    return Promise.all(jobs).then(push).then(function (ok) { shared = ok; }).then(function () {
+      fill(body);
+      say(body, shared ? 'Đã lưu. Lần sau hệ thống làm theo chọn lựa mới.'
+        : 'Đã lưu trên máy này. Chưa đưa lên tài khoản được, lần mở trang sau hệ thống tự gửi lại.');
     }, function () {
       say(body, 'Chưa lưu được. Kiểm tra kết nối rồi bấm Lưu lại.', true);
     }).then(function () {
@@ -197,8 +253,10 @@
     var d = (ev && ev.detail) || {};
     if (d.scope) { if (d.value) held[d.scope] = d.value; else delete held[d.scope]; }
     paint();
+    push();
   });
   doc.addEventListener('account:menu', paint);
+  doc.addEventListener('account:prefs', function (ev) { pull(ev && ev.detail); });
   /* Đăng nhập tại chỗ: trang in cho khách nên các hộp thoại chưa biết nơi cất của tài khoản. */
   doc.addEventListener('auth:signed-in', function (ev) {
     var page = ev && ev.detail;
@@ -211,6 +269,7 @@
       });
       if (global.RememberChoice) global.RememberChoice.refreshAll();
     }
+    if (webSession()) global.authStatic.recheck();
     paint();
   });
 
