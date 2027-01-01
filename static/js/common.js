@@ -956,6 +956,15 @@ function insertAiFigure(box, meta) {
   box.insertBefore(wrap, box.firstChild);
 }
 
+/* Chữ đang về: chỉ vá phần mới vào hộp, không dựng lại cả hộp mỗi mảnh (static/js/steady.js). */
+function paintLive(box, html) {
+  if (!window.Steady || !window.Steady.morph || !box.cloneNode) { box.innerHTML = html; return; }
+  var next = box.cloneNode(false);
+  next.innerHTML = html;
+  window.Steady.morph(box, next);
+}
+window.paintLive = paintLive;
+
 function startSSE(url, box, btn, doneLabel, doneSuffix, onDone, onMeta) {
   var suffix = (doneSuffix === undefined) ? ' (ẩn/hiện)' : doneSuffix;
   /* Bản demo (GitHub Pages) không có máy chủ của hệ thống: mỗi lượt SSE ở đây đều chờ
@@ -1040,7 +1049,7 @@ function startSSE(url, box, btn, doneLabel, doneSuffix, onDone, onMeta) {
     }
     if (e.data === '') return;
     buffer += sseUnescape(e.data);
-    box.innerHTML = '<p>' + renderMd(buffer) + '</p>';
+    paintLive(box, '<p>' + renderMd(window.Steady && window.Steady.whole ? window.Steady.whole(buffer) : buffer) + '</p>');
   };
 
   es.onerror = function() {

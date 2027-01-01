@@ -319,6 +319,20 @@
   }
 
   function scrollDown() { if (log) log.scrollTop = log.scrollHeight; }
+  /* Chữ đang về: chỉ cuộn theo khi em đang ở cuối khung, em kéo lên đọc lại thì để yên. */
+  function scrollWith() { if (window.Steady && window.Steady.follow) window.Steady.follow(log); else scrollDown(); }
+
+  /* Một nhịp chữ của thầy: dựng bản mới ở ngoài (bỏ khối hình và công thức còn dở) rồi chỉ vá chỗ khác vào bóng nói. Chữ thô
+     `$…$` không bao giờ lên màn hình, công thức đã hiện thì đứng yên. */
+  function speak(target, full, done) {
+    var S = window.Steady, text = stripFigureFence(full);
+    if (!S || !S.morph || !target.cloneNode) { target.textContent = text; richIn(target); mathIn(target); return; }
+    var next = target.cloneNode(false);
+    next.textContent = done ? text : S.whole(text);
+    richIn(next);
+    mathIn(next);
+    S.morph(target, next);
+  }
 
   /* Bộ soạn thảo của ô hỏi đáp, do essay_editor.js báo lên qua sự kiện `essay-editor`. */
   var chatEditor = null;
@@ -1474,9 +1488,8 @@
     window.DemoAI.ask(question, function (full) {
       /* Cắt khối ```hinh``` NGAY TỪNG NHỊP: trang tĩnh không có Python dựng SVG, nếu để đi thì
          học sinh thấy JSON chảy dần trên màn hình rồi biến mất — xấu hơn là không thấy gì. */
-      target.textContent = stripFigureFence(full);
-      mathIn(target);
-      scrollDown();
+      speak(target, full);
+      scrollWith();
     }, function (full) {
       /* Dựng SVG NGAY TRONG trình duyệt: máy làm việc đó bằng Python ở
          `figure_from_answer`; trang tĩnh không có Flask nên phải có bản JS
@@ -1491,10 +1504,7 @@
         ? window.DemoAI.figureFromAnswer(full, question, want)
         : {clean: stripFigureFence(full), src: ""};
       var clean = drawn.clean;
-      if (target.textContent !== clean) {
-        target.textContent = clean;
-        mathIn(target);
-      }
+      speak(target, clean, true);
       mountFigure(target, drawn.src);
       /* `personal_chat.ensure_figure`: xin vẽ mà lời đáp chưa ra hình -> nhờ bộ AI của tab Vẽ hình
          trên máy (qua cầu nối). Ảnh gắn khi về tới, chữ đã chốt không đổi. */
@@ -1699,17 +1709,17 @@
       credentials: "same-origin",
       body: payload,
       target: quiet,
+      paint: speak,         // một nơi vẽ duy nhất: trước đây cả ai_stream.js lẫn onDelta cùng ghi, chữ thô và chữ đẹp thay nhau nhấp nháy
       wait: false,          // lớp phủ AIWait đang do bóng nói này mở, client không đụng tới
       onDelta: function (full) {
         window.AIWait.hide();
         /* Cắt khối ```hinh``` NGAY TỪNG NHỊP (như `bridgeAsk`): để JSON vẽ hình chảy dần trên màn
            hình rồi biến mất còn hại hơn không vẽ. Khung cuối thay bằng chữ chuẩn hóa của server. */
         quiet.classList.remove("text-muted");
-        quiet.textContent = stripFigureFence(full);
         mountPages(pending, full);
         readSoFar = full;
         if (!halt.parentNode && pending.appendChild) pending.appendChild(halt);
-        scrollDown();
+        scrollWith();
       },
       onDone: function (part, meta) {
         window.AIWait.hide();
@@ -1760,11 +1770,9 @@
       ? (data.answer || data.message)
       : "Máy chưa trả lời được. Bạn thử lại sau nhé.";
     target.classList.remove("text-muted");
-    target.textContent = stripFigureFence(answer);
+    speak(target, answer, true);
     pending._psText = stripFigureFence(answer);
     mountFigure(target, data && data.figure);
-    richIn(target);
-    mathIn(target);
     mountMenu(pending, pending._psText);
     mountPages(pending, pending._psText);
     if (data && data.refused) pending.classList.add("ps-msg-refused");

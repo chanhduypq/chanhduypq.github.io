@@ -346,7 +346,7 @@
       if (name) cfg.label = name;
     }
     var typing = document.activeElement === ta;
-    window.ensureCKEditor().then(function () {
+    return window.ensureCKEditor().then(function () {
       if (ta.__draft !== undefined) ta.value = asHtml(ta.__draft);
       else if (ta.value) ta.value = asHtml(ta.value);         // chữ gõ trong lúc chờ: không để "<" bị đọc thành thẻ
       typing = typing && document.activeElement === ta;
@@ -455,7 +455,9 @@
         if (!key || ta.dataset.essayEditor) {
           return;
         }
-        mount(ta, key);
+        var made = mount(ta, key), box = ta.getBoundingClientRect ? ta.getBoundingClientRect() : { width: 0 };
+        /* Ô nằm ngay màn hình đầu: chờ dựng xong bộ soạn thảo rồi trang mới hiện, khỏi thấy ô trơn biến thành ô có thanh nút. */
+        if (window.Steady && box.width && box.top < window.innerHeight) window.Steady.hold(made);
       });
   }
 

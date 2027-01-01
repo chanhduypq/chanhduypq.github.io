@@ -122,14 +122,18 @@ html, #page-body { scroll-padding-top: calc(var(--fixed-top) + 12px); }
 
 .nav-tabs > li > .nav-link {
   background: var(--tb, #f1f5f9); color: var(--tf, #1e293b);
-  border: 1px solid transparent; border-radius: 8px 8px 0 0;
+  border: 1px solid transparent; border-radius: 8px 8px 0 0; transition: none;
 }
+/* Đổi tab là đổi một lần. Hiệu ứng mờ dần của Bootstrap cho khung cũ mờ hẳn, trang trắng rồi khung mới mới hiện: ba lần đổi
+   hình cho một cú bấm. Nút tab cũng bỏ hiệu ứng, vì Bootstrap đợi nó xong mới báo `shown.bs.tab` để trang nạp dữ liệu. */
+.tab-content > .tab-pane.fade, .tab-content > .tab-pane.fade:not(.show) { transition: none; opacity: 1; }
 .nav-tabs > li > .nav-link:hover, .nav-tabs > li > .nav-link:focus {
   background: var(--to, #e2e8f0); color: var(--tf, #1e293b); border-color: var(--td, #cbd5e1);
 }
 .nav-tabs > li > .nav-link.active,
 .nav-tabs > li > .nav-link[aria-selected="true"] {
-  background: var(--to, #e2e8f0); color: var(--tf, #1e293b); font-weight: 700;
+  background: var(--to, #e2e8f0); color: var(--tf, #1e293b);
+  -webkit-text-stroke: .45px currentColor;        /* đậm lên mà không rộng ra: nút bên cạnh không bị đẩy khi đổi tab */
   border-color: var(--td, #cbd5e1); box-shadow: inset 0 -3px 0 var(--td, #64748b);
 }
 
@@ -236,18 +240,30 @@ img, video, audio { max-width: 100%; }
    không phải `display`/`opacity`: khối vẫn chiếm chỗ nên mọi phép đo chiều cao (--fixed-top,
    ResizeObserver, `fitOne`) chạy đúng như lúc chữ đã hiện, và khi gỡ lớp không có nét vẽ lại nào
    dịch chữ. Dải menu + footer đứng NGOÀI #page-body nên khách vẫn thấy khung trang ngay. */
-html.js-boot #page-body { visibility: hidden; }
-/* Những khối nằm ngoài #page-body mà vị trí phụ thuộc nội dung: cùng hiện một lượt với nội dung. */
-html.js-boot:not(.top-ready) .site-top { visibility: hidden; }        /* gỡ bởi nav_boot.js, khi đã đo dải đỉnh và tô nút đang đứng */
+html.js-boot body > * { visibility: hidden; }        /* menu, nội dung, chân trang hiện CÙNG một lượt, không hiện menu trước rồi mới tới bài */
+/* Mạng chậm quá 1,2 giây: cho thấy menu trước, sau khi nav_boot.js đã đo dải đỉnh và tô nút đang đứng. */
+html.js-boot.top-ready .site-top { animation: steady-late 1ms 1.2s forwards; }
+@keyframes steady-late { to { visibility: visible; } }
+/* Sang trang khác: giữ hình trang cũ tới khi trang mới gỡ `js-boot` (static/js/boot.js cắt ngang), rồi đổi một lần, không mờ dần.
+   7 giây chỉ là trần khi trang mới hỏng. */
+@view-transition { navigation: auto; }
+::view-transition-group(root), ::view-transition-image-pair(root) { animation: none; }
+::view-transition-old(root) { animation: steady-keep 7s linear both; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: none; opacity: 0; mix-blend-mode: normal; }
+html.js-boot::before { view-transition-name: steady-bar; }        /* vạch báo đang mở nằm trên hình trang cũ */
+@keyframes steady-keep { from, to { opacity: 1; } }
 html.acct-wait .topband > :not(.marquee-shell) { visibility: hidden; }
-html.js-boot .footer-shell, html.js-boot .page-upgrade, html.js-boot .feature-theme { visibility: hidden; }
 /* Mạng chậm: có vạch chạy ở mép trên để biết trang đang mở. Mở nhanh (dưới 0,4 giây) thì không hiện. */
-html.js-boot::before {
+html.js-boot::before, html.steady-go::before {
   content: ""; position: fixed; z-index: 2100; top: 0; left: 0; height: 3px; width: 35%;
   background: #2563eb; opacity: 0; animation: steady-run 1.2s ease-in-out .4s infinite;
 }
 @keyframes steady-run { from { transform: translateX(-100%); opacity: 1; } to { transform: translateX(300%); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { html.js-boot::before { animation-duration: 4s; } }
+/* Khối xổ ra (menu điện thoại, mục gập) mở một lần, không đẩy nội dung bên dưới trôi dần. */
+.collapsing { transition: none; }
+/* Trang sách trong hộp lý thuyết: mọi trang cùng khổ 720 x 1011, chừa sẵn chỗ rồi dùng khổ thật khi tải xong. */
+#lesson-image img { width: 100%; height: auto; aspect-ratio: auto 720 / 1011; }
 /* Khối đang thay nội dung (Steady.swap), ảnh JS chèn chưa giải mã xong (Steady.image): giữ chỗ, chưa hiện. */
 .steady-hold > *, .steady-img { visibility: hidden; }
 /* Thanh cuộn luôn có chỗ: nội dung dài ra, ngắn lại hay mở hộp thoại đều không đẩy trang sang ngang. */
@@ -1017,42 +1033,28 @@ option, .dropdown-item {
   letter-spacing: .04em; color: #b42318; margin-right: 4px; flex-shrink: 0;
   display: inline-flex; position: relative; isolation: isolate;
 }
-.nav-label-app {
-  animation: nav-label-app-slide 30s cubic-bezier(.22, .8, .26, 1) infinite;
-}
+/* Chữ tên menu đứng yên, chỉ vạch dưới chạy: bản cũ cho cả chữ biến mất rồi trượt vào lại mỗi 30 giây và mỗi lần đổi trang. */
 .nav-label-app::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px;
   border-radius: 999px; background: #2563eb; transform-origin: left center;
-  animation: nav-label-app-line 30s cubic-bezier(.22, .8, .26, 1) 120ms infinite;
+  animation: nav-label-app-line 30s cubic-bezier(.22, .8, .26, 1) var(--nhip, 0ms) infinite;
   z-index: -1;
-}
-.nav-label-other {
-  animation: nav-label-other-slide 30s cubic-bezier(.22, .8, .26, 1) 80ms infinite;
 }
 .nav-label-other::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px;
   border-radius: 999px; background: #16a34a; transform-origin: right center;
-  animation: nav-label-other-line 30s cubic-bezier(.22, .8, .26, 1) 180ms infinite;
+  animation: nav-label-other-line 30s cubic-bezier(.22, .8, .26, 1) var(--nhip, 0ms) infinite;
   z-index: -1;
-}
-@keyframes nav-label-app-slide {
-  0%, 4% { opacity: 0; transform: translateX(-24px); }
-  10%, 100% { opacity: 1; transform: translateX(0); }
 }
 @keyframes nav-label-app-line {
   0%, 5% { transform: scaleX(0); opacity: 0; }
   11%, 100% { transform: scaleX(1); opacity: 1; }
-}
-@keyframes nav-label-other-slide {
-  0%, 4% { opacity: 0; transform: translateX(24px); }
-  10%, 100% { opacity: 1; transform: translateX(0); }
 }
 @keyframes nav-label-other-line {
   0%, 5% { transform: scaleX(0); opacity: 0; }
   11%, 100% { transform: scaleX(1); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nav-label-app, .nav-label-other,
   .nav-label-app::after, .nav-label-other::after { animation: none; }
 }
 @media (max-width: 768px) {
@@ -1360,7 +1362,7 @@ option, .dropdown-item {
 }
 .marquee-track {
   display: inline-flex; white-space: nowrap;
-  animation: marquee-scroll 24s linear infinite;
+  animation: marquee-scroll 24s linear var(--nhip, 0ms) infinite;
 }
 /* Chữ tri ân gấp đôi cỡ cũ và đỏ: #c92a2a đạt 5,14:1 trên đúng nền vàng #fff8e1 của dải
    (#e03131 chỉ 4,25:1 nên không dùng). Cỡ chữ tăng làm dải cao thêm — chiều cao phần dính
@@ -1437,13 +1439,16 @@ option, .dropdown-item {
    trang chan moi cu bam (tren ca banner/menu, footer, modal), `.ajax-progress` la
    thanh tien trinh o dinh trang. Hai phan tu nay do ajax.js chen vao <body>. */
 html.ajax-busy { cursor: progress; }
-.ajax-loading { opacity: .55; pointer-events: none; }
+/* Lượt nhanh (dưới 0,3 giây) chỉ khoá bấm, không làm mờ trang rồi sáng lại. */
+.ajax-loading { pointer-events: none; animation: ajax-dim .15s .3s both; }
+@keyframes ajax-dim { from { opacity: 1; } to { opacity: .55; } }
+@keyframes ajax-late { from { opacity: 0; } to { opacity: 1; } }
 .ajax-overlay {
   position: fixed; inset: 0; z-index: 2000; display: none;
   align-items: center; justify-content: center;
   background: rgba(241, 245, 249, .55);
 }
-html.ajax-busy .ajax-overlay { display: flex; }
+html.ajax-busy .ajax-overlay { display: flex; animation: ajax-late .15s .3s both; }
 .ajax-spinner {
   width: 42px; height: 42px; border-radius: 50%;
   border: 4px solid rgba(37, 99, 235, .25); border-top-color: #2563eb;
@@ -1539,8 +1544,9 @@ html.ajax-busy .ajax-progress { display: block; }
 html.chat-disabled {
   pointer-events: none;
   user-select: none;
-  opacity: 0.85;
+  animation: ajax-soft .15s .3s both;
 }
+@keyframes ajax-soft { from { opacity: 1; } to { opacity: .85; } }
 /* Khối chatbox được đánh dấu vẫn bấm được giữa lúc trang khoá (nút Đóng/Xoá của
    "Trợ giúp", ô cuộn của các chatbox module), và cả nút "Hủy chờ" mà ai_wait.js vẽ vào
    lớp phủ khi khối gọi truyền hàm hủy. */

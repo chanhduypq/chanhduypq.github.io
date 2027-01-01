@@ -2086,6 +2086,11 @@
   function draw(prompt, grade, done) {
     var text = String(prompt == null ? "" : prompt).trim();
     if (!text) { done(drawFail("trong")); return; }
+    /* figure_rules.js nạp không chặn trang: em bấm vẽ trước khi nó tới thì đợi, đừng rơi sang bộ AI. */
+    if (!window.FigureRules && /^(loading|interactive)$/.test(document.readyState || "")) {
+      window.addEventListener("load", function () { draw(prompt, grade, done); }, { once: true });
+      return;
+    }
     var kind = figureKind(text);
     var fixed = null;
     try { fixed = fixedScene(text); } catch (e) { fixed = null; }

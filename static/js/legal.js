@@ -439,8 +439,8 @@
              stream: 1},
       target: out,
       raw: true,            // trang này nói không với innerHTML: bản soạn AI chỉ là văn bản thô
+      paint: function (box, text) { box.textContent = plainAnswer(text); },
       wait: false,          // lời chờ đang do dòng trạng thái của trang lo, client không đụng tới
-      onDelta: function (full) { out.textContent = plainAnswer(full); },
       onDone: function (text, meta) {
         done();
         meta = meta || {};
@@ -556,12 +556,12 @@
         messages: messages,
         target: bubble,
         raw: true,            // trang này nói không với innerHTML: chữ AI chỉ là văn bản thô
+        paint: function (box, text) { box.textContent = plainAnswer(text); },
         wait: false,          // lớp phủ AIWait đang do bóng nói này mở, client không đụng tới
         onDelta: function (full) {
           /* Lớp phủ PHẢI gỡ ngay mẩu đầu: nó phủ kín trang thì người dùng chỉ thấy màn chờ, không
              thấy máy viết từng chữ bên dưới. */
           window.AIWait.hide();
-          if (bubble) bubble.textContent = plainAnswer(full);
         },
         onDone: function (text, meta) {
           unlock();

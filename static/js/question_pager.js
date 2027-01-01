@@ -491,6 +491,7 @@
        hơn vùng đọc. */
     window.addEventListener('resize', refitSoon);
     window.addEventListener('load', refitSoon);
+    document.addEventListener('steady:ready', function () { bars().forEach(fitCurrent); });   // trước khi trang hiện, không đợi hẹn giờ
     document.addEventListener('load', refitSoon, true);
     setTimeout(refitSoon, 300);
     setTimeout(refitSoon, 1200);

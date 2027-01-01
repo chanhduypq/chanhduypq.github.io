@@ -28,35 +28,41 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  function paint(target, text, raw) {
+  function paint(target, text, raw, done) {
     if (!target) return;
+    /* `raw` là hàm (`opts.paint`): nhịp vẽ vẫn ở đây, để không có hai bên cùng ghi một ô chữ rồi đè nhau. */
+    if (typeof raw === 'function') { raw(target, text, !!done); return; }
     if (raw || typeof global.renderMd !== 'function') {
-      target.textContent = text;
-    } else {
-      /* renderMd che công thức chưa đóng nên giữa dòng không vỡ KaTeX; nó tự escape chữ. */
-      target.innerHTML = global.renderMd(text);
+      if (target.textContent !== text) target.textContent = text;
+      return;
     }
+    /* renderMd tự escape chữ. Đang viết dở thì bỏ công thức chưa đóng ở cuối, và chỉ vẽ phần mới: xem static/js/steady.js. */
+    var S = global.Steady, html = global.renderMd(S && S.whole && !done ? S.whole(text) : text);
+    if (!S || !S.morph || !target.cloneNode) { target.innerHTML = html; return; }
+    var next = target.cloneNode(false);
+    next.innerHTML = html;
+    S.morph(target, next);
   }
 
   /* Bộ đệm chữ + lịch vẽ. `finish()` bắt buộc chạy lúc hết để phần chữ dồn trong TICK cuối
      không mất — thiếu nó câu trả lời cụt đúng đoạn cuối. */
   function makeTyper(target, raw) {
     var buf = '', dirty = false, timer = null;
-    function flush() {
+    function flush(done) {
       timer = null;
-      if (!dirty) return;
+      if (!dirty && !(done === true && buf)) return;
       dirty = false;
-      paint(target, buf, raw);
+      paint(target, buf, raw, done === true);
     }
     return {
       push: function (piece) {
         buf += piece;
         dirty = true;
-        if (!timer) timer = global.setTimeout(flush, TICK_MS);
+        if (!timer) timer = global.setTimeout(function () { flush(); }, TICK_MS);
       },
       finish: function () {
         if (timer) { global.clearTimeout(timer); timer = null; }
-        flush();
+        flush(true);
       },
       text: function () { return buf; }
     };
@@ -83,7 +89,8 @@
   function run(opts) {
     opts = opts || {};
     var target = opts.target || null;
-    var typer = makeTyper(target, opts.raw);
+    /* `paint(target, text, done)`: chức năng tự dựng chữ theo kiểu của mình, vẫn theo nhịp vẽ của tệp này. */
+    var typer = makeTyper(target, typeof opts.paint === 'function' ? opts.paint : opts.raw);
     var controller = (typeof global.AbortController === 'function') ? new global.AbortController() : null;
     var settled = false;
     var meta = null;

@@ -175,6 +175,10 @@
     log.scrollTop = log.scrollHeight;
   }
 
+  function say(box, text) {
+    if (window.paintLive) window.paintLive(box, rich(text)); else box.innerHTML = rich(text);
+  }
+
   function bubble(role, text, kind) {
     var wrap = el('div', 'ca-msg ' + (role === 'user' ? 'me' : 'bot') + (kind ? ' ' + kind : ''));
     var box = el('div', 'ca-bubble');
@@ -300,7 +304,7 @@
       (function step() {
         buffer += r.lines[i];
         i += 1;
-        box.innerHTML = rich(buffer);             // link nội bộ đã đổi tên tệp, vẫn escape như máy chủ
+        say(box, buffer);             // link nội bộ đã đổi tên tệp, vẫn escape như máy chủ
         scrollDown();
         if (i < r.lines.length) { demoTimer = window.setTimeout(step, 90); return; }
         demoTimer = null;
@@ -352,7 +356,7 @@
         return;
       }
       buffer += sseUnescape(event.data);
-      box.innerHTML = rich(buffer);
+      say(box, buffer);
       window.AIWait.setText(buffer.trim() || 'Hệ thống đang soạn câu trả lời…');
       scrollDown();
     };

@@ -177,6 +177,8 @@
   var timer = null;
   function later(fn) {
     if (timer) clearTimeout(timer);
+    /* Đã có select2 thì dựng ngay trong nhịp này, trước khi trình duyệt vẽ: để trễ là thấy ô thô rồi mới thấy ô đẹp. */
+    if (localeOk) { timer = null; fn(); return; }
     timer = setTimeout(function () { timer = null; fn(); }, 180);
   }
 
@@ -191,7 +193,11 @@
       for (var i = 0; i < records.length; i += 1) {
         var t = records[i].target;
         if (t && t.nodeName === 'SELECT' && t.hasAttribute(DONE)) { changed.push(t); }
-        added = true;
+        for (var k = 0; k < records[i].addedNodes.length && !added; k += 1) {
+          var n = records[i].addedNodes[k];
+          added = n.nodeType === 1 && (n.nodeName === 'SELECT' || n.nodeName === 'OPTION' || !!n.querySelector && !!n.querySelector('select'));
+        }
+        if (t && t.nodeName === 'SELECT') added = true;
       }
       if (!added) return;
       later(function () {
@@ -225,7 +231,10 @@
       });
     });
     observe();
-    if (onFeaturePage()) { ready().then(function (ok) { if (ok) scan(null); }); }
+    if (onFeaturePage()) {
+      var first = ready().then(function (ok) { if (ok) scan(null); });
+      if (global.Steady) global.Steady.hold(first);          // dựng xong ô chọn rồi trang mới hiện
+    }
   }
 
   global.FEATURE_SELECT2 = { scan: scan, refitPane: refitPane, refitOne: refitOne,
