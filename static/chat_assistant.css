@@ -50,7 +50,8 @@
   bottom: calc(100% + 10px);
   z-index: 1049;
   flex-direction: column;
-  width: min(380px, calc(100vw - 36px));
+  width: min(380px, calc(100vw - 44px));
+  white-space: normal;      /* #ca-root đặt nowrap cho nút, chữ trong khung phải xuống dòng */
   /* Chừa đủ chỗ cho banner + menu dính đỉnh nên panel không bao giờ chui xuống
      dưới khối cố định đó. */
   max-height: min(560px, calc(100vh - var(--fixed-top) - 60px));
@@ -62,6 +63,8 @@
 }
 
 #ca-root.open #ca-panel { display: flex; }
+/* Màn rất hẹp: đầu khung xuống dòng để nút Đóng không bị đẩy ra ngoài. */
+@media (max-width: 340px) { #ca-head { flex-wrap: wrap; } }
 
 #ca-head {
   display: flex;
@@ -137,6 +140,7 @@
 #ca-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 
 .ca-chip {
+  max-width: 100%; white-space: normal; text-align: left;
   border: 1px solid #cbd5e1;
   background: #fff;
   border-radius: 999px;

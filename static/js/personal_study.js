@@ -265,7 +265,31 @@
      tắc "không dựng HTML từ chữ người dùng" ở đầu tệp vẫn nguyên. */
   function mathIn(node) {
     if (node && window.renderPageMath) window.renderPageMath(node);
+    linkIn(node);
     return node;
+  }
+
+  /* Địa chỉ đề thi có lời giải (tra_san._papers) thành chữ bấm được. Chỉ nhận đúng trang đề ngoài đã khai trong kho, chữ
+     khác có "http" vẫn là chữ thường. */
+  var PAPER_RE = /https:\/\/loigiaihay\.com\/[\w%.-]+\.html/;
+
+  function linkIn(node) {
+    if (!node || !node.textContent || !PAPER_RE.test(node.textContent) || !document.createTreeWalker) return;
+    var walk = document.createTreeWalker(node, 4), texts = [];
+    while (walk.nextNode()) if (PAPER_RE.test(walk.currentNode.nodeValue) && !walk.currentNode.parentNode.closest("a")) texts.push(walk.currentNode);
+    texts.forEach(function (t) {
+      var hit;
+      while ((hit = PAPER_RE.exec(t.nodeValue))) {
+        var rest = t.splitText(hit.index), a = document.createElement("a");
+        t = rest.splitText(hit[0].length);
+        a.href = hit[0];
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = "ps-paper";
+        a.textContent = "Mở đề";
+        rest.parentNode.replaceChild(a, rest);
+      }
+    });
   }
 
   /* Cùng khuôn `utils.TIME_FMT` ("%H:%M:%S %d/%m/%Y"): trang in lịch sử bằng Python còn bóng

@@ -435,6 +435,7 @@
                            padding: 6px 10px; border-radius: 10px 10px 10px 2px;
                            text-align: left; white-space: pre-wrap }
   .ps-msg-refused .ps-bubble { background: #78350f }
+  .ps-msg-bot .ps-paper { color: #93c5fd; font-weight: 600 }
   #personal-study-log .ps-bubble.text-muted { color: #cbd5e1 !important }
   /* Nút "Nghe" ở GÓC PHẢI PHÍA TRÊN mỗi lời của máy (yêu cầu người dùng 12-12). Tuyệt đối theo
      .ps-msg để không chen vào chữ trong bong bóng (`white-space: pre-wrap` mà chèn inline là dấu
@@ -606,7 +607,7 @@
   .ps-attach { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px }
   .ps-attach-btn { background: #e0e7ff; border: 1px solid #c7d2fe; border-radius: 10px;
                    color: #3730a3; font-size: .85rem; font-weight: 600; padding: 4px 10px;
-                   cursor: pointer; user-select: none;
+                   cursor: pointer; user-select: none; max-width: 100%; white-space: normal;
                    transition: background-color .12s ease, border-color .12s ease }
   .ps-attach-btn:hover,
   .ps-attach-btn:focus-visible { background: #c7d2fe; border-color: #a5b4fc; color: #3730a3;
@@ -635,8 +636,9 @@
   #personal-study-chat .ck.ck-toolbar .ps-attach-btn { background: #e0e7ff; color: #3730a3;
                                                        border-radius: .45rem; padding: .45rem .9rem;
                                                        font-size: .9375rem; font-weight: 600;
-                                                       flex: 0 0 auto; white-space: nowrap;
+                                                       flex: 0 1 auto; max-width: calc(100% - 12px); white-space: normal;
                                                        cursor: pointer; margin: 0 6px }
+  #personal-study-chat .ck.ck-toolbar { flex-wrap: wrap }
   #personal-study-chat .ck.ck-toolbar .ps-attach-btn:hover { background: #c7d2fe; color: #3730a3 }
   /* Thanh này chỉ có ba nút riêng của trang, không còn nhóm mặc định nào để dồn vào "Xem thêm". */
   #personal-study-chat .ck.ck-toolbar { flex-wrap: wrap }
@@ -677,7 +679,7 @@
   .ps-lesson .ps-badge { font-size: .75rem; color: #166534; background: #dcfce7;
                          border-radius: 99px; padding: 0 .5rem }
   .ps-exam-grid { display: grid; gap: .75rem;
-                  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)) }
+                  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)) }
   .ps-exam-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: .75rem;
                   display: flex; flex-direction: column; gap: .35rem }
   .ps-exam-card h3 { font-size: 1rem; margin: 0 }
@@ -725,11 +727,11 @@
   .ps-draw-cmds { text-align: left; font-size: .8125rem; margin-top: .5rem }
   .ps-draw-cmds code { white-space: pre-wrap }
   .ps-draw-gallery { display: grid; gap: .5rem; margin-top: .5rem;
-                     grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)) }
+                     grid-template-columns: repeat(auto-fill, minmax(min(7.5rem, 100%), 1fr)) }
   .ps-draw-gallery button { border: 1px solid #e2e8f0; border-radius: 8px; background: #fff;
                             padding: .25rem; font-size: .75rem; color: #334155; text-align: left }
   .ps-draw-gallery img { width: 100%; height: 5.5rem; object-fit: contain; display: block }
-  .ps-draw-gallery span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+  .ps-draw-gallery span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere }
 
   /* 30-12: bảng trong lời giải, nút Chép / Dừng, in ra giấy, điện thoại. */
   .ps-table { border-collapse: collapse; margin: .35rem 0; white-space: normal }
@@ -749,9 +751,12 @@
     html.ps-printing #ps-print img { max-width: 9cm }
   }
   @media (max-width: 575.98px) {
-    /* Bảy tab xếp bốn hàng đẩy ô hỏi xuống dưới hai màn hình: cho một hàng, vuốt ngang. */
-    .ps-hub-bar ~ .nav-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch }
-    .ps-hub-bar ~ .nav-tabs .nav-link { white-space: nowrap; padding: .4rem .6rem }
+    /* Mọi tab đều thấy ngay, không phải vuốt ngang mới biết còn tab: chữ gọn lại để bảy tab
+       chỉ chiếm hai, ba hàng, không đẩy ô hỏi xuống quá xa. */
+    .ps-hub-bar ~ .nav-tabs { flex-wrap: wrap; gap: 4px; border-bottom-width: 0 }
+    .ps-hub-bar ~ .nav-tabs .nav-item { flex: 1 1 auto }
+    .ps-hub-bar ~ .nav-tabs .nav-link { width: 100%; padding: .4rem .5rem; font-size: .875rem; line-height: 1.25;
+      border-radius: 8px; overflow-wrap: anywhere }
     #personal-study-log { min-height: 120px; max-height: 55vh }
     .ps-intro, .ps-hub-bar .ps-hub-note { display: none }        /* nhường chỗ cho ô hỏi */
     /* Dưới 16px thì iPhone tự phóng to trang mỗi lần chạm vào ô. */
@@ -864,7 +869,7 @@
           </p>
           
         </div>
-        <form method="get" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="iABntobHXZ39VxRI9lgY-g">
+        <form method="get" id="ps-chat-form"><input type="hidden" name="_submit_ticket" value="VSDLswYISJe6eJ0iNP4_zw">
           
           
           <div class="ps-box ps-box-quick">
@@ -909,7 +914,7 @@
         </form>
         
         <form method="get" action="/hoc-tap-ca-nhan.html" class="mt-1"
-              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="l1rmxrW8VOl9J_LwXFcvgg">
+              id="ps-new-form"><input type="hidden" name="_submit_ticket" value="to0PoIwENQZ3CrIiwmuiMA">
           
           <input type="hidden" name="action" value="cuoc_moi">
           <button class="btn btn-sm ps-new-chat" type="submit" id="ps-new-chat"
@@ -922,7 +927,7 @@
 
     
     <div class="tab-pane fade" id="ps-practice" role="tabpanel" aria-labelledby="ps-tab-practice">
-      <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-ex-form" class="row g-2 align-items-end" autocomplete="off"><input type="hidden" name="_submit_ticket" value="yLLcEjBArsAp_gqubYWsyQ">
+      <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-ex-form" class="row g-2 align-items-end" autocomplete="off"><input type="hidden" name="_submit_ticket" value="dm-smGCTXKGYh6uEVgeJhg">
         
         <div class="col-12 col-md-6">
           <label class="form-label small mb-1" for="ps-ex-topic">Chủ đề / bài học</label>
@@ -974,7 +979,7 @@
     
     <div class="tab-pane fade" id="ps-draw" role="tabpanel" aria-labelledby="ps-tab-draw">
       <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-draw-form" autocomplete="off"
-            data-draw-url="/hoc-tap-ca-nhan/ve-hinh"><input type="hidden" name="_submit_ticket" value="ZvP6WjR7zIpJeussd0zYUQ">
+            data-draw-url="/hoc-tap-ca-nhan/ve-hinh"><input type="hidden" name="_submit_ticket" value="lP4wspQb0DNr8brwVExOzQ">
         
         <label class="form-label small mb-1" for="ps-draw-text">Em muốn vẽ hình gì?</label>
         <textarea class="form-control form-control-sm essay-box" id="ps-draw-text" rows="3"
@@ -1198,7 +1203,7 @@
        data-remember-endpoint="">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
-        <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="im-shebV04T5xAHoLqoIzg">
+        <form method="get" action="/hoc-tap-ca-nhan.html" id="ps-reset-form"><input type="hidden" name="_submit_ticket" value="1bKRUk6CLjmb1t_6wmm_wQ">
           
           <input type="hidden" name="action" value="khoi_dong_lai">
           <div class="modal-header">

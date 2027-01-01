@@ -27,7 +27,8 @@ body:has(#exam-form) .page-upgrade { display: none; }
 #page-body:has(#exam-form) {
   height: calc(100dvh - var(--fixed-top) - var(--site-top-h));
   min-height: 0;
-  overflow: hidden;
+  /* Chữ hệ thống phóng rất to thì riêng khung điều khiển đã cao hơn cửa sổ: cho cuộn, kẻo đề bài nằm ngoài tầm với. */
+  overflow: hidden auto;
 }
 /* Nhưng dính đỉnh chỉ ổn khi khung đó NHỎ hơn cột nội dung. Đo thật ở cửa sổ 510x426:
    cột chỉ cao 201px (trừ 74 đỉnh + 151 footer) còn khung điều khiển tới 268px — thanh
@@ -295,7 +296,13 @@ body:has(#exam-form) .page-upgrade { display: none; }
   .exam-head { flex-direction: column; }
   .exam-statement-pick { width: 100%; }
   .exam-bar { padding: 6px 8px; gap: 6px 8px; margin-bottom: 6px; }
-  .exam-bar-actions .btn { padding: 4px 8px; font-size: .85rem; }
+  .exam-bar-actions .btn { padding: 4px 8px; font-size: .85rem; white-space: normal; }
+  .exam-bar-actions { min-width: 0; max-width: 100%; }
+  .exam-bar-meta { white-space: normal; }
+  /* Chừa lối cho hai nút mũi tên dính hai mép để không nút nào che chữ. */
+  .exam-note, .exam-chrome details { padding-left: 48px; padding-right: 48px; }
+  .exam-clock { max-width: 100%; flex-wrap: wrap; padding: 2px 8px; gap: 0 8px; }
+  .exam-clock-value { font-size: clamp(1rem, 5vw, 1.25rem); }
   .exam-palette { flex-wrap: nowrap; overflow-x: auto; }           /* một hàng, vuốt ngang: chừa màn hình cho đề bài */
   .exam-palette > * { flex: 0 0 auto; }
   /* Dòng mô tả loại đề/số câu KHÔNG bị ẩn trên màn hẹp nữa: từ khi bỏ "Đề số …" nó là
@@ -350,21 +357,37 @@ body:has(#exam-form) .page-upgrade { display: none; }
    thì mép phải của bảng mờ đi để biết là kéo ngang được. */
 @media (max-width: 699px) {
   .exam-palette-note { display: none; }                  /* đã có trong "Lưu ý về đề này": nhường chỗ cho đề bài */
-  body:has(#exam-form) .navbar-decoration, body:has(#exam-form) .marquee-shell { display: none; }
+  /* Hai ảnh vẫn hiện, chỉ gọn lại: nằm cạnh nhau một hàng trong dải đang có sẵn, không lấy thêm chỗ của đề bài. */
+  body:has(#exam-form) .navbar-decoration { flex-wrap: nowrap; padding-left: 8px; gap: 6px; }
+  body:has(#exam-form) .marquee-shell { display: none; }
   .kd-paper-notes { padding: 4px 12px; margin-bottom: 6px; }
   .exam-bar-meta { white-space: normal; }
   .kd-table { background: linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)), linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) 100% 0,
       linear-gradient(to right, rgba(15, 23, 42, .28), rgba(15, 23, 42, 0)), linear-gradient(to left, rgba(15, 23, 42, .28), rgba(15, 23, 42, 0)) 100% 0;
     background-repeat: no-repeat; background-size: 36px 100%, 36px 100%, 14px 100%, 14px 100%; background-attachment: local, local, scroll, scroll; }
 }
+@media (max-width: 300px) { body:has(#exam-form) .navbar-decoration { flex-wrap: wrap; } }
 /* Điện thoại xoay ngang: đồng hồ và nút Nộp vẫn đứng ở đỉnh khi kéo xuống; phần đầu trang gọn lại. */
-@media (max-height: 480px) {
-  body:has(#exam-form) .navbar-decoration, body:has(#exam-form) .marquee-shell, body:has(#exam-form) .navbar-toggle-row { display: none; }
+@media (max-height: 480px) and (orientation: landscape) {
+  body:has(#exam-form) .navbar-decoration { padding-block: 2px; }
+  body:has(#exam-form) .navbar-decoration img { height: auto; max-height: 34px; width: auto; max-width: 45%; }
+  body:has(#exam-form) .marquee-shell, body:has(#exam-form) .navbar-toggle-row { display: none; }
   #exam-form .exam-bar { position: fixed; top: var(--fixed-top); left: 0; right: 0; z-index: 6; margin: 0; border-radius: 0; flex-wrap: nowrap; padding: 3px 8px; }
-  #exam-form .exam-bar-id { flex: 1 1 60px; }
+  /* Thanh dính đỉnh chỉ cao một hàng: tên đề dài gói một dòng, kẻo nó cao kín màn hình và che cả đề bài. */
+  #exam-form .exam-bar-id { flex: 1 1 60px; overflow: hidden; }
+  #exam-form .exam-bar-id .sub-grade { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .78rem; margin: 0; }
+  #exam-form .exam-bar-actions, #exam-form .exam-clock { flex: 0 0 auto; flex-wrap: nowrap; }
+  /* Chữ hệ thống phóng to: thanh một hàng vẫn đủ chỗ cho đồng hồ, Nộp bài và Rời phòng thi. */
+  #exam-form .exam-bar-actions .btn { padding: 4px 8px; font-size: min(.85rem, 17px); white-space: nowrap; }
+  #exam-form .exam-clock { padding: 2px 8px; }
+  #exam-form .exam-clock-value { font-size: min(1.25rem, 22px); }
+  #exam-form .exam-clock-label { font-size: min(.75rem, 14px); }
+  #exam-form .exam-bar-nav .q-pager-count { font-size: min(1rem, 18px); padding: 4px 8px; }
   #exam-form .exam-bar-meta { white-space: nowrap; }
   #page-body:has(#exam-form) { padding-top: 56px; }
 }
+@media (max-height: 480px) and (max-width: 680px) and (orientation: landscape) { #exam-form .exam-clock-label { display: none; } }
+@media (max-height: 480px) and (max-width: 440px) and (orientation: landscape) { #exam-form .exam-bar-id { display: none; } #exam-form .exam-bar { gap: 4px; } #exam-form .exam-bar-actions { gap: 4px; } }
 /* In cả đề ra giấy: mọi câu, không menu, không đồng hồ. */
 @media print {
   body:has(#exam-form) .topband, body:has(#exam-form) .navbar-shell, body:has(#exam-form) .navbar-decoration,

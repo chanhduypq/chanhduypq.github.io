@@ -1561,3 +1561,32 @@ function vnLocalizeForm(form) {
     vnLocalizeForm(ev.target);
   }, true);
 })();
+
+/* ---- Phím Escape đóng hộp thoại đang mở ----
+   Bootstrap chỉ nghe phím ở CHÍNH hộp thoại, mà tiêu điểm chỉ vào hộp sau khi nó trượt xong: bấm Escape sớm (lỡ tay mở nhầm) thì
+   không có gì xảy ra. Nghe ở cả trang, hộp đang trượt vào thì chờ nó xong rồi đóng. */
+document.addEventListener('keydown', function (ev) {
+  if (ev.key !== 'Escape' || ev.defaultPrevented || !window.bootstrap || !window.bootstrap.Modal) return;
+  var open = document.querySelectorAll('.modal.show'), box = open[open.length - 1];
+  if (!box || box.contains(ev.target) || box.getAttribute('data-bs-keyboard') === 'false' || box.getAttribute('data-bs-backdrop') === 'static') return;
+  var modal = window.bootstrap.Modal.getInstance(box);
+  if (!modal) return;
+  if (modal._isTransitioning) box.addEventListener('shown.bs.modal', function () { modal.hide(); }, { once: true });
+  else modal.hide();
+});
+
+/* ---- Phím mũi tên đổi tab ----
+   Đứng ở một tab: trái/phải (lên/xuống) sang tab kề, Home/End tới tab đầu/cuối, tab ẩn thì bỏ qua. */
+document.addEventListener('keydown', function (ev) {
+  var tab = ev.target && ev.target.closest ? ev.target.closest('[role="tab"][data-bs-toggle]') : null;
+  var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: 0, End: 0 }[ev.key];
+  if (!tab || step === undefined || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+  var list = tab.closest('[role="tablist"]');
+  if (!list) return;
+  var all = Array.prototype.filter.call(list.querySelectorAll('[role="tab"][data-bs-toggle]'), function (t) { return t.offsetParent && !t.disabled; });
+  var to = ev.key === 'Home' ? all[0] : ev.key === 'End' ? all[all.length - 1] : all[(all.indexOf(tab) + step + all.length) % all.length];
+  if (!to || to === tab) return;
+  ev.preventDefault();
+  to.focus();
+  to.click();
+});

@@ -424,7 +424,7 @@
   /* padding-right chừa chỗ cho ✕ VÀ cho mũi tên ▼ mà Chrome tự vẽ ở cuối ô khi ô có
      `list=`: ▼ chiếm ~20px sát mép phải nên ✕ phải đứng trước nó, chữ gõ không được
      trượt xuống dưới hai ký hiệu. */
-  .study-filter #study-lesson { width: 15rem; padding-right: 52px; }
+  .study-filter #study-lesson { width: 15rem; max-width: 100%; padding-right: 52px; }
   /* Ô gõ nền trắng trên dải xanh, viền đậm: người dùng phân biệt được chỗ để gõ mà
      không cần nhãn (đã bỏ hết combobox và nút lọc). */
   .study-filter #study-lesson { background-color: #fff; border-color: #1d4ed8; color: #0f172a; }
@@ -446,7 +446,7 @@
     /* Màn hẹp: dải lọc xuống hàng riêng và chiếm trọn hàng (`flex-basis: 100%`), ô gõ
        co giãn theo hàng. Chữ dài thì cuộn trong ô, không tràn ra trang. */
     .study-filter { flex: 1 1 100%; }
-    .study-filter #study-lesson { flex: 1 1 auto; width: auto; }
+    .study-filter #study-lesson { flex: 1 1 auto; width: auto; min-width: 0; }
   }
 
   /* Nút ✕ ĐỎ xoá chữ: nằm trong ô gõ, sát mép phải nhưng tránh 20px cuối nơi trình

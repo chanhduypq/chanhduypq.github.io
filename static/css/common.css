@@ -250,16 +250,30 @@ html.js-boot.top-ready .site-top { animation: steady-late 1ms 1.2s forwards; }
 ::view-transition-group(root), ::view-transition-image-pair(root) { animation: none; }
 ::view-transition-old(root) { animation: steady-keep 7s linear both; mix-blend-mode: normal; }
 ::view-transition-new(root) { animation: none; opacity: 0; mix-blend-mode: normal; }
-html.js-boot::before { view-transition-name: steady-bar; }        /* vạch báo đang mở nằm trên hình trang cũ */
+/* Thanh phần trăm đứng trên hình trang cũ, và là bản đang chạy chứ không phải ảnh chụp. */
+#page-progress { view-transition-name: page-progress; }
+::view-transition-group(page-progress) { animation: none; z-index: 10; }
+::view-transition-old(page-progress) { display: none; }
+::view-transition-new(page-progress) { animation: none; opacity: 1; mix-blend-mode: normal; }
 @keyframes steady-keep { from, to { opacity: 1; } }
 html.acct-wait .topband > :not(.marquee-shell) { visibility: hidden; }
-/* Mạng chậm: có vạch chạy ở mép trên để biết trang đang mở. Mở nhanh (dưới 0,4 giây) thì không hiện. */
-html.js-boot::before, html.steady-go::before {
-  content: ""; position: fixed; z-index: 2100; top: 0; left: 0; height: 3px; width: 35%;
-  background: #2563eb; opacity: 0; animation: steady-run 1.2s ease-in-out .4s infinite;
+/* Thanh phần trăm khi mở màn hình mới (static/js/boot.js): đè lên mép trên, không chiếm chỗ nên không đẩy chữ nào. */
+#page-progress {
+  position: fixed; z-index: 2147483000; inset: 0 0 auto 0; height: 6px; pointer-events: none;
+  background: rgba(37, 99, 235, .22); transition: opacity .25s .15s;
 }
-@keyframes steady-run { from { transform: translateX(-100%); opacity: 1; } to { transform: translateX(300%); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { html.js-boot::before { animation-duration: 4s; } }
+#page-progress > i {
+  display: block; height: 100%; background: linear-gradient(90deg, #2563eb, #16a34a);
+  transform-origin: 0 50%; transform: scaleX(0); transition: transform .12s linear;
+}
+#page-progress > b {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  padding: 3px 12px; border-radius: 999px; background: #1e293b; color: #fff;
+  font: 600 14px/1.45 system-ui, "Segoe UI", Roboto, Arial, sans-serif; font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, .35);
+}
+#page-progress.is-done { opacity: 0; }
+@media print { #page-progress { display: none; } }
 /* Khối xổ ra (menu điện thoại, mục gập) mở một lần, không đẩy nội dung bên dưới trôi dần. */
 .collapsing { transition: none; }
 /* Trang sách trong hộp lý thuyết: mọi trang cùng khổ 720 x 1011, chừa sẵn chỗ rồi dùng khổ thật khi tải xong. */
@@ -626,7 +640,7 @@ code { color: #9b1c5c; }
   gap: 3px; width: 52px; height: 52px; min-height: 52px; padding: 5px 3px;
   border: 1px solid #b91c1c; border-radius: 10px;
   background: #991b1b; color: #fff; box-shadow: 0 4px 14px rgba(15, 23, 42, .22);
-  font: inherit; font-size: .7rem; font-weight: 600; line-height: 1.15; text-align: center;
+  font: inherit; font-size: min(.7rem, 13px); font-weight: 600; line-height: 1.15; text-align: center;
   cursor: pointer;
 }
 .back-to-top[hidden] { display: none; }
@@ -637,6 +651,8 @@ code { color: #9b1c5c; }
 @media (max-width: 480px) {
   .back-to-top { right: 8px; width: 46px; height: 48px; min-height: 48px; }
 }
+/* Màn thấp (điện thoại xoay ngang): đứng hẳn trên nút Trợ giúp, không chui xuống dưới nó. */
+@media (max-height: 480px) { .back-to-top { top: auto; bottom: 62px; transform: none; } }
 @media print { .back-to-top { display: none !important; } }
 
 /* ---- Phản hồi khi rê chuột (hover) cho mọi menu / button ----
@@ -770,6 +786,11 @@ option, .dropdown-item {
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
+}
+/* Ô đơn cũng vậy: nhãn dài xuống dòng và ô cao theo, không cắt thành "…" trên màn hẹp. */
+.select2-container.select2-container--default .select2-selection--single { height: auto; }
+.select2-container.select2-container--default .select2-selection--single .select2-selection__rendered {
+  white-space: normal; overflow-wrap: anywhere; line-height: 1.35; padding-top: 7px; padding-bottom: 7px;
 }
 /* Mỗi ô đã chọn là một hàng trong hộp; cho nó quyền chiếm tối đa bề rộng hộp để
    xuống dòng thay vì tràn ra ngoài. */
@@ -1351,6 +1372,21 @@ option, .dropdown-item {
      cái chuông. `min-width: 0` mở cho dải co đúng tỷ lệ theo hộp, và `object-fit: contain`
      (đã có ở khối `.navbar-decoration img`) giữ nguyên tỷ lệ bức ảnh trong ô nhỏ lại. */
   .navbar-decoration img { zoom: .72; min-width: 0; }
+  /* Bề ngang phải nói thẳng ra: trong dải hẹp, ảnh chưa có số đo co về 0 và biến mất. */
+  .navbar-decoration-left { width: min(107px, 100%); }
+  .navbar-decoration-right { width: min(60px, 100%); }
+}
+/* Máy gập, đồng hồ, cỡ chữ hệ thống rất lớn: góc phải giữ nguyên cỡ chữ vừa phải để hai ảnh vẫn còn chỗ mà hiện,
+   ảnh co theo bề ngang còn lại chứ không biến mất. */
+@media (max-width: 430px) {
+  .corner-auth { font-size: clamp(12px, .85rem, 15px); }
+}
+@media (max-width: 340px) {
+  .corner-auth { min-width: 68px; padding: 7px 5px; margin-left: 4px; }
+  .corner-icon { margin-left: 4px; }
+  .site-top-fixed { --corner-w: 172px; }
+  .site-top-fixed > .navbar-decoration { padding-left: 8px; gap: 6px; }
+  .navbar-decoration img { zoom: 1; width: auto; max-width: 100%; height: auto; max-height: 34px; }
 }
 
 /* ---- Banner chạy chữ lời tri ân ---- */
@@ -1409,6 +1445,17 @@ option, .dropdown-item {
 .footer-info { grid-column: 2; text-align: center; }
 .footer-help { grid-column: 3; width: max-content; justify-self: center; }
 .footer-line + .footer-line { margin-top: 4px; }
+.footer-line { overflow-wrap: anywhere; }
+/* Chữ hệ thống phóng to trên màn hẹp: nút, ô chọn, ô nhập co theo khung và xuống dòng, không đẩy trang tràn ngang. */
+@media (max-width: 575.98px) {
+  #page-body .btn { white-space: normal; max-width: 100%; }
+  #page-body select, #page-body .form-select, #page-body .form-control { max-width: 100%; min-width: 0; }
+  #page-body .input-group { min-width: 0; max-width: 100%; }
+  #page-body .input-group-text { white-space: normal; min-width: 0; flex-shrink: 1; overflow-wrap: anywhere; }
+  #page-body .ck.ck-toolbar, #page-body .ck.ck-toolbar > .ck-toolbar__items { flex-wrap: wrap; }
+  #page-body .ck.ck-toolbar > .ck-toolbar__items { min-width: 0; flex: 1 1 60%; }
+  #page-body .input-group > .btn { flex-shrink: 1; }
+}
 .footer-copyright { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .footer-avatar {
   width: 48px; height: 48px; flex: 0 0 auto;
@@ -1455,19 +1502,8 @@ html.ajax-busy .ajax-overlay { display: flex; animation: ajax-late .15s .3s both
   animation: ajax-spin .8s linear infinite;
 }
 @keyframes ajax-spin { to { transform: rotate(360deg); } }
-.ajax-progress {
-  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 2001;
-  overflow: hidden; background: transparent; display: none;
-}
-html.ajax-busy .ajax-progress { display: block; }
-.ajax-progress-fill {
-  width: 35%; height: 100%; background: #2563eb; border-radius: 2px;
-  animation: ajax-progress-slide 1.1s ease-in-out infinite;
-}
-@keyframes ajax-progress-slide {
-  0% { margin-left: -35%; }
-  100% { margin-left: 100%; }
-}
+/* Vạch chạy cũ nhường chỗ cho thanh phần trăm #page-progress (static/js/boot.js đọc lớp `ajax-busy`). */
+html.ajax-busy .ajax-progress, .ajax-progress { display: none; }
 .ajax-msg {
   display: flex; align-items: center; gap: 8px;
   margin: 12px auto; padding: 10px 14px; max-width: 720px;

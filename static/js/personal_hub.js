@@ -555,7 +555,8 @@
     var input = byId("ps-map-filter");
     var tree = byId("ps-map-tree");
     if (!input || !tree) return;
-    var q = SHORT[fold(input.value)] || fold(input.value), found = 0;
+    var typed = fold(input.value.replace(/[.,;:!?]+\s*$/, ""));
+    var q = SHORT[typed] || typed, found = 0;
     var weakOnly = !!(byId("ps-map-weak") && byId("ps-map-weak").checked);
     [].forEach.call(tree.querySelectorAll(".ps-strand"), function (strand) {
       var strandHit = false, whole = q && (strand.getAttribute("data-fold") || "").indexOf(q) >= 0;
@@ -1300,6 +1301,15 @@
   /* Trang tĩnh GitHub Pages: bộ xuất chèn `window.DEMO_AI_PROXY_URL` (có thể rỗng) vào mọi trang. */
   function staticPage() { return typeof window.DEMO_AI_PROXY_URL === "string" && !window.PSLive; }
 
+  /* Lời gõ vội -> đề đủ tên điểm mà bộ dựng hình theo quy tắc đọc được, khỏi phải nhờ AI. */
+  function fuller(text) {
+    return text
+      .replace(/(đồng hồ[^\d]*)(\d{1,2}) ?rưỡi/i, "$1$2 giờ 30 phút")
+      .replace(/tam giác((?: (?:vuông cân|cân|vuông|đều))?) tại ([ABC])(?![A-Za-z])/i, "tam giác ABC$1 tại $2")
+      .replace(/nửa đường tròn đường kính/i, "nửa đường tròn tâm O đường kính")
+      .replace(/([,;] ?)(?:điểm )?([A-Z]) (?:nằm )?(?:trên|ở trên) (nửa )?đường tròn/, "$1điểm $2 thuộc $3đường tròn");
+  }
+
   /** Kết quả vẽ (route máy hoặc `DemoAI.draw`) -> hình + lời báo, một chỗ cho cả hai đường. */
   function drawShow(what, body) {
     if (!body.ok || !body.figure) {
@@ -1333,7 +1343,7 @@
        trong trình duyệt, hình cần AI thì gửi về máy qua cầu nối — kết quả cùng khuôn với route. */
     if (staticPage() && window.DemoAI && typeof window.DemoAI.draw === "function") {
       drawBusy(true);
-      window.DemoAI.draw(what, grade(), function (body) {
+      window.DemoAI.draw(fuller(what), grade(), function (body) {
         drawBusy(false);
         drawShow(what, body || {});
       });
@@ -1350,7 +1360,7 @@
       method: "POST", credentials: "same-origin",
       headers: { "Content-Type": "application/json", "Accept": "application/json",
                  "X-CSRF-Token": drawCsrf() },
-      body: JSON.stringify({ text: what, grade: grade() })
+      body: JSON.stringify({ text: fuller(what), grade: grade() })
     }).then(function (res) {
       return res.json().catch(function () { return { ok: false }; }).then(function (body) {
         return { status: res.status, body: body || {} };
