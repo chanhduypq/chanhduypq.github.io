@@ -99,6 +99,29 @@
     wrap.insertBefore(row, wrap.querySelector(".ps-time"));
   }
 
+  /* "Có phải bạn muốn hỏi: “…” không?" (`qa_memory.guess_text`): hai nút trả lời, khỏi gõ. */
+  function mountGuess(wrap, text) {
+    var hit = /^\s*Có phải bạn muốn hỏi: “([\s\S]+?)” không\?/.exec(String(text || ""));
+    if (!wrap || !hit || wrap.querySelector(".ps-guess")) return;
+    var row = document.createElement("span");
+    row.className = "ps-menu ps-guess";
+    [["Đúng, xem lời giải", "btn-success"], ["Không phải", "btn-outline-light"]].forEach(function (one) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn btn-sm " + one[1];
+      button.textContent = one[0];
+      button.addEventListener("click", function () {
+        var form = byId("ps-chat-form");
+        if (!form || turnBusy) return;
+        row.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+        form._ask = { text: one[0] };
+        send(null);
+      });
+      row.appendChild(button);
+    });
+    wrap.insertBefore(row, wrap.querySelector(".ps-time"));
+  }
+
   /* Lời giảng theo bài ("“Bài 11. …” (Toán lớp 8). Thầy giảng…", `lesson_guide.heading`): nút mở đúng trang sách của
      bài để em đối chiếu. Có ngay từ dòng đầu, xem sách trong lúc chờ thầy giảng cũng được. */
   function mountPages(wrap, text) {
@@ -149,7 +172,7 @@
        `textContent` của bóng nói lúc đọc lại gấp ba chữ thật (defect đo 11-12) — bản demo cần đúng
        đoạn chữ này để nói, còn bản ứng dụng lấy theo id từ máy chủ. */
     if (role !== "user") wrap._psText = stripFigureFence(text);
-    if (role !== "user") { appendSteps(wrap, steps); mountMenu(wrap, text); mountPages(wrap, text); }
+    if (role !== "user") { appendSteps(wrap, steps); mountMenu(wrap, text); mountGuess(wrap, text); mountPages(wrap, text); }
     var time = document.createElement("span");
     time.className = "ps-time";
     var label = role === "user" ? "" : (urls.branches || {})[branch || ""] || "";
@@ -1550,6 +1573,7 @@
       /* Chữ thật vừa dứt điểm: bóng nói chờ trở thành nội dung nghe được, nên phải cập nhật cả bản
          chữ (`_psText`) lẫn nút 🔊 — KaTeX đã thay text node nên đọc từ màn hình không còn đúng. */
       pending._psText = clean;
+      mountGuess(pending, clean);
       richIn(target);
       mountCopy(pending);
       mountListen(pending, 0);
@@ -1798,6 +1822,7 @@
     pending._psText = stripFigureFence(answer);
     mountFigure(target, data && data.figure);
     mountMenu(pending, pending._psText);
+    mountGuess(pending, pending._psText);
     mountPages(pending, pending._psText);
     if (data && data.refused) pending.classList.add("ps-msg-refused");
     var stamp = pending.querySelector(".ps-time");
@@ -3504,6 +3529,7 @@
       if (!said || node._psText || said.querySelector(".katex")) return;
       node._psText = said.textContent.trim();
       mountMenu(node, node._psText);
+      mountGuess(node, node._psText);
       mountPages(node, node._psText);
       richIn(said);
       if (!node.classList.contains("ps-msg-refused")) mountCopy(node);
