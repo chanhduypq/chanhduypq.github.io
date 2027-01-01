@@ -1796,18 +1796,19 @@
     // Luật người dùng 08-12: mỗi bước của bài giải phải có link hỏi tiếp.
     appendSteps(pending, data && data.steps);
     if (data && data.reused && data.question) mountAgain(pending, data.question);
+    else if (data && data.question && /^(giai|kho|so_tay|chep)$/.test(data.san || "")) mountAgain(pending, data.question, "Chưa đúng ý em? ", "Nhờ AI trả lời lại");
     scrollDown();
   }
 
   /* Lời chép từ lịch sử (câu này em đã hỏi): nói rõ và cho nút xin AI giải lại từ đầu. */
-  function mountAgain(pending, question) {
+  function mountAgain(pending, question, note, label) {
     var row = document.createElement("div");
     row.className = "small text-muted mt-1";
-    row.appendChild(document.createTextNode("Câu này em đã hỏi, đây là lời giải lần trước. "));
+    row.appendChild(document.createTextNode(note || "Câu này em đã hỏi, đây là lời giải lần trước. "));
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn btn-link btn-sm p-0 align-baseline";
-    btn.textContent = "Giải lại từ đầu";
+    btn.textContent = label || "Giải lại từ đầu";
     btn.addEventListener("click", function () {
       if (turnBusy) return;
       btn.disabled = true;
