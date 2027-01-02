@@ -83,6 +83,33 @@
    "secret": false
   },
   {
+   "setting_key": "AI_COLAB_BASE",
+   "setting_value": "",
+   "updated_at": "2027-01-02 20:54:42.701061",
+   "secret": true,
+   "secret_length": 57
+  },
+  {
+   "setting_key": "AI_COLAB_USERNAME",
+   "setting_value": "",
+   "updated_at": "2027-01-02 20:54:42.960740",
+   "secret": true,
+   "secret_length": 8
+  },
+  {
+   "setting_key": "AI_COLAB_PASSWORD",
+   "setting_value": "",
+   "updated_at": "2027-01-02 20:54:42.963315",
+   "secret": true,
+   "secret_length": 32
+  },
+  {
+   "setting_key": "AI_RUNTIME",
+   "setting_value": "colab",
+   "updated_at": "2027-01-02 20:54:42.964965",
+   "secret": false
+  },
+  {
    "setting_key": "SITE_TICKER_ON",
    "setting_value": "false",
    "updated_at": "2026-12-29 22:49:50.567285",
