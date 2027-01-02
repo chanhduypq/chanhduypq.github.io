@@ -521,6 +521,11 @@
     try { data = JSON.parse(m[0]); } catch (e) { return null; }
     if (!isObj(data)) return null;
 
+    if (isObj(data.bbt) && window.FigureTable) {            // bảng biến thiên: `figure_bbt.block`
+      var rows = {};
+      Object.keys(data.bbt).forEach(function (k) { rows[k] = Array.isArray(data.bbt[k]) ? data.bbt[k].join(" ") : data.bbt[k]; });
+      return window.FigureTable.block(rows);
+    }
     var points = new Map();
     toList(data.points).forEach(function (p) {
       if (!isObj(p)) return;
@@ -2095,7 +2100,7 @@
     var fixed = null;
     try { fixed = fixedScene(text); } catch (e) { fixed = null; }
     var refuse = fixed === null && window.FigureDiagram ? window.FigureDiagram.refuse(text) : "";
-    if (refuse) { done({ok: false, reason: "de_chua_ro", message: refuse}); return; }
+    if (refuse && !(base() && window.FigureTable && window.FigureTable.askAi(text))) { done({ok: false, reason: "de_chua_ro", message: refuse}); return; }
     if (kind === "bieu_do" && fixed === null) { done(drawFail("bieu_do")); return; }
     if (fixed !== null) {
       try { done(drawOk(fixed, fixed.chart ? "so_lieu" : truthy(fixed.curves) ? "cong_thuc" : "quy_tac")); return; }
@@ -2137,9 +2142,14 @@
     var got = sceneFromAnswer(text);
     prompt = exampleGiven(got.clean, got.scene, prompt) || prompt;
     var kind = figureKind(prompt);
-    if (got.scene !== null || want || kind === fig("need_axes")) {
+    if (got.scene !== null || want || kind === fig("need_axes") || window.FigureTable && window.FigureTable.wants(prompt)) {
       var fixed = fixedScene(prompt);
-      if (fixed !== null) return {clean: got.clean, scene: fixed};
+      if (fixed !== null && (fixed.chart || !(got.scene && got.scene.chart))) return {clean: got.clean, scene: fixed};
+    }
+    if (got.scene !== null && got.scene.chart) return {clean: got.clean, scene: got.scene};
+    if (got.scene === null && window.FigureTable && window.FigureTable.wants(prompt)) {
+      var typed = window.FigureTable.rowsIn(got.clean);       // AI quên khối mà kẻ bảng bằng chữ
+      if (typed !== null) return {clean: got.clean, scene: typed};
     }
     if (kind === fig("need_axes")) {
       var block = graphScene(text);
